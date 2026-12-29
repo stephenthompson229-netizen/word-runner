@@ -148,7 +148,7 @@ details{border-top:1px solid #dccbd6;padding:10px 0}summary{cursor:pointer;min-h
 .beHow{display:grid;gap:8px}@media(min-width:640px){.beHow{grid-template-columns:1fr 1fr}}.beHow>div{display:grid;grid-template-columns:46px 1fr;gap:12px;align-items:center;background:var(--soft);border-radius:10px;padding:8px 10px}.beHow kbd{width:46px;height:46px;display:grid;place-items:center;border-radius:10px;background:#ffe9a8;font:800 28px/1 "Barlow Condensed","Arial Narrow",sans-serif}.beHow>div:nth-child(n+3) kbd{background:#a8e6f0}.beHow small{display:block}
 .shells{display:flex;gap:12px;flex-wrap:wrap;margin:8px 0 2px;justify-content:center}.shells span{text-align:center;width:58px;opacity:.8}.shells span.on{opacity:1;font-weight:700}.shells img,.items .shells img{width:46px;height:46px;display:block;margin:0 auto}.rec .shells span{width:96px}.rec .shells img{width:84px;height:84px}.cup.beachCup{display:block}.beachCup .shells{justify-content:flex-start}@media(max-width:360px){.beKey small{font-size:12px}}
 .nameTap{background:none;border:0;padding:8px 6px 8px 0;margin:-8px 0;min-height:0;font:inherit;font-weight:700;color:#7a1f0c;text-align:left;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.nameTap svg{width:7px;height:11px;margin-left:6px}
-#latest .nameTap svg{display:none}.nameTap.plain{font-weight:400;color:inherit;text-decoration-color:#b9a3b4}.pbTag{display:block;font-weight:400;font-size:14px}.pick2[aria-pressed=true]{background:var(--plum);color:#fff}
+#latest .nameTap svg,#chalAll .nameTap svg{display:none}.chalRow{display:grid;grid-template-columns:52px 1fr 10px;gap:12px;align-items:center;width:100%;text-align:left;padding:10px 12px;margin-top:8px}.chalRow>img,.chalRow>svg:first-child{width:52px;height:56px;object-fit:contain}.chalRow>svg:last-child{width:8px;height:12px}.chalRow b,.chalRow small{display:block;line-height:1.3}.chalRow small{font-weight:400;font-size:15px;margin-top:2px}#chalPic{flex:none}#chalPic img,#chalPic svg{width:64px;height:68px;object-fit:contain;display:block}.nameTap.plain{font-weight:400;color:inherit;text-decoration-color:#b9a3b4}.pbTag{display:block;font-weight:400;font-size:14px}.pick2[aria-pressed=true]{background:var(--plum);color:#fff}
 /* the trophy cabinet */
 .cabinet{background:#4a2413;color:#fff;border:8px solid #6b3a1f;box-shadow:inset 0 0 0 3px #2c140a}.cabinet{scroll-margin-top:130px}.cabinet>p{margin:6px 0 14px;font-weight:700}#trophies{display:grid;gap:14px}@media(min-width:860px){#trophies{grid-template-columns:1fr 1fr}}
 .shelfBox{background:linear-gradient(#ffffff24,#ffffff08 45%),#2c140a;border-radius:10px;padding:12px;border-bottom:12px solid #8a5230}.plate{display:flex;gap:12px;align-items:center;background:linear-gradient(90deg,#c9962b,#ffe9a0,#c9962b);color:#24102f;border-radius:8px;padding:4px 14px;font-weight:700;font-size:19px;line-height:1.2}.plate b{font:800 48px/1 "Barlow Condensed","Arial Narrow",sans-serif}.plate small{display:block;font-weight:400;font-size:15px}
@@ -264,6 +264,7 @@ details{border-top:1px solid #dccbd6;padding:10px 0}summary{cursor:pointer;min-h
   <h1>Leaderboard</h1><p id="cloud" style="margin:6px 0 14px"></p><button id="toRecs" style="margin-bottom:16px">See the age group world records</button>
   <div class="card" id="picAsk" style="margin-bottom:16px" hidden><h2>Show your photo?</h2><div class="faceRow" style="margin-top:8px"><span id="picAskFace"></span><p id="picAskP"></p></div><div class="row" id="picAskRow" style="margin-top:12px"><button class="go" id="picYes">Show my photo</button><button id="picNo">No thanks</button></div><p id="picAskMsg" role="status" class="small" style="margin-top:10px;font-weight:700"></p></div>
   <div class="two" style="margin-top:0"><div class="card"><h2>Fastest runners</h2><p class="small" style="margin-top:4px">Tap a name to see their trophies, or a parkrun to see every result there.</p><div id="faceRace" hidden></div><label for="course" style="margin-top:10px">Parkrun</label><select id="course"></select><button id="courseOpen" style="margin-top:10px" hidden></button><div id="best"></div></div><div class="card"><h2>Latest results</h2><div id="latest"></div></div>
+  <div class="card"><h2>Challenges</h2><p class="small" style="margin:4px 0 8px">Tap one to see who has finished it and how they did.</p><div id="chalList"></div></div>
   <div class="card"><h2>Questions answered</h2><p class="small" style="margin:4px 0 8px">Right first time means no second goes.</p><div id="quizAll"></div></div>
   <div class="card"><h2>Share with friends</h2><p style="margin:6px 0 12px">This leaderboard updates by itself for everybody. Send your latest run and the standings to your WhatsApp group.</p><button class="go" id="copyMine">Share with friends</button><p id="copyMsg" role="status" class="small" style="margin-top:10px;font-weight:700"></p><textarea id="codeOut" rows="4" readonly aria-label="Your message" hidden></textarea></div>
   <details class="card"><summary style="font-weight:700">Add results from an old message</summary><form id="codeForm"><label for="codeIn" style="margin-top:6px">Paste the newest message from your group</label><textarea id="codeIn" rows="3" required autocomplete="off" spellcheck="false" placeholder="Paste the whole message here"></textarea><div class="row"><button class="go">Update my leaderboard</button><button type="button" id="codePaste">Paste for me</button></div></form><p id="codeMsg" role="status" class="small" style="margin-top:10px"></p><div class="row" id="friends" style="margin-top:10px"></div></details></div>
@@ -286,8 +287,15 @@ details{border-top:1px solid #dccbd6;padding:10px 0}summary{cursor:pointer;min-h
   <div class="row hiRow"><span id="personFace"></span><h1 id="personH"></h1></div><p id="personMsg" role="status" style="margin:6px 0 14px"></p>
   <div id="personAll" hidden><div id="personTop"><div class="pic"><canvas id="personCv" role="img" aria-label="Their runner" style="height:clamp(210px,34vh,290px)"></canvas></div><div class="nums" id="personN" style="margin:14px 0 0"></div>
     <div class="two"><div class="card cabinet"><h2>Trophy cabinet</h2><div id="personCups" style="margin-top:12px;display:grid;gap:14px"></div></div><div class="card"><h2>Medals and badges</h2><div id="personMedals"></div></div></div>
+    <div class="card" style="margin-top:16px"><h2>Challenges</h2><div id="personChal" style="margin-top:8px"></div></div>
     <div class="card" style="margin-top:16px"><h2>Question topics</h2><div id="personTopics"></div></div></div>
     <div class="card" style="margin-top:16px"><h2>Best at each parkrun</h2><div id="personPbs"></div></div></div>
+</section>
+<section id="chalSec" hidden>
+  <button id="chalBack" style="margin-bottom:14px">Back</button>
+  <div class="row hiRow"><span id="chalPic"></span><h1 id="chalH"></h1></div><p id="chalMsg" role="status" style="margin:6px 0 14px"></p>
+  <div class="nums" id="chalN" style="margin:14px 0 0"></div>
+  <div class="card" style="margin-top:16px"><label for="chalPick">Challenge</label><select id="chalPick"></select><div id="chalAll"></div></div>
 </section>
 <section id="courseSec" hidden>
   <button id="courseBack" style="margin-bottom:14px">Back</button>
@@ -319,7 +327,7 @@ details{border-top:1px solid #dccbd6;padding:10px 0}summary{cursor:pointer;min-h
 <section id="settings" hidden>
   <h1>Settings</h1><p style="margin:6px 0 14px">These switches are saved on this device.</p>
   <div class="card"><label class="switch" for="setSound"><span><b>Sound</b><small>Music, the countdown voice and sound effects.</small></span><input type="checkbox" role="switch" id="setSound"></label>
-    <label class="switch" for="setShow"><span><b id="setShowN">Show me on the leaderboard</b><small>Everybody who plays can see your name, times, trophies, kit, question topics and how many you got right.</small></span><input type="checkbox" role="switch" id="setShow"></label>
+    <label class="switch" for="setShow"><span><b id="setShowN">Show me on the leaderboard</b><small>Everybody who plays can see your name, times, trophies, kit, challenges, question topics and how many you got right.</small></span><input type="checkbox" role="switch" id="setShow"></label>
     <label class="switch" for="setPractice"><span><b>Show training practice</b><small>Try the sessions you run yourself, for free.</small></span><input type="checkbox" role="switch" id="setPractice"></label>
     <div class="shown" id="setPracBox" hidden><p class="small" style="margin-bottom:12px">Practice does not change your fitness or your points.</p><div class="row"><button class="go" id="proBeach">Practise the wobbly beach run</button><button class="go" id="proTrack">Practise the VO2 max session</button><button class="go" id="proLong">Practise the long run</button><button class="go" id="proThresh">Practise the threshold run</button><button class="go" id="proCamp">Practise the Kenya altitude run</button><button class="go" id="proTwo">Practise the two-hour marathon</button><button class="go" id="proMile">Practise the world-class 1500m</button><button class="go" id="proOly">Practise the Olympic 1500m final</button><button class="go" id="proCross">Practise the cross country championships</button></div></div>
     <label class="switch" for="setPreviews"><span><b>Show celebration previews</b><small>See the award nights and parties before you win them.</small></span><input type="checkbox" role="switch" id="setPreviews"></label>
@@ -333,15 +341,15 @@ details{border-top:1px solid #dccbd6;padding:10px 0}summary{cursor:pointer;min-h
 </section>
 </main>
 <div id="finale" role="dialog" aria-label="Lifetime achievement award" hidden><canvas id="finCv"></canvas><div class="foot"><p id="finT"></p><button id="finWear" hidden>Wear it now</button> <button class="go" id="finX">Take a bow</button></div><div id="finFace" hidden></div></div>
-<script src="config.js?v=6"></script>
-<script src="questions.js?v=6"></script>
-<script src="carol.js?v=6"></script>
-<script src="maths.js?v=6"></script>
-<script src="maths6.js?v=6"></script>
-<script src="general.js?v=6"></script>
-<script src="settings.js?v=6"></script><script src="board.js?v=6"></script>
-<script src="art.js?v=6"></script><script src="legends.js?v=6"></script>
-<script src="routes.js?v=6"></script><script src="party.js?v=6"></script><script src="streak.js?v=6"></script><script src="songs.js?v=6"></script><script src="voice.js?v=6"></script><script src="mile.js?v=6"></script><script src="two.js?v=6"></script><script src="olympic.js?v=6"></script><script src="cross.js?v=6"></script><script src="beach.js?v=6"></script><script src="perfect.js?v=6"></script>
-<script src="game.js?v=6"></script>
+<script src="config.js?v=7"></script>
+<script src="questions.js?v=7"></script>
+<script src="carol.js?v=7"></script>
+<script src="maths.js?v=7"></script>
+<script src="maths6.js?v=7"></script>
+<script src="general.js?v=7"></script>
+<script src="settings.js?v=7"></script><script src="board.js?v=7"></script>
+<script src="art.js?v=7"></script><script src="legends.js?v=7"></script>
+<script src="routes.js?v=7"></script><script src="party.js?v=7"></script><script src="streak.js?v=7"></script><script src="songs.js?v=7"></script><script src="voice.js?v=7"></script><script src="mile.js?v=7"></script><script src="two.js?v=7"></script><script src="olympic.js?v=7"></script><script src="cross.js?v=7"></script><script src="beach.js?v=7"></script><script src="perfect.js?v=7"></script>
+<script src="game.js?v=7"></script>
 </body>
 </html>
