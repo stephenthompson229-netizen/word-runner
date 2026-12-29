@@ -5,6 +5,6 @@ A running game: answer ten questions, train your runner, then race a 5k against 
 - It is plain HTML and JavaScript with no build step. GitHub Pages serves it from the main branch.
 - Progress saves by itself to Supabase. Nobody needs an account: each runner has a personal link.
 - `config.js` says which Supabase project to use. Its key is the public one.
-- The files in `supabase` create the database. Run them in order, once, in a new project: `setup.sql`, then `02_runner_page.sql`, `03_parkruns_and_questions.sql`, `04_photos.sql`, `05_topics.sql`, `06_challenges.sql`, then `07_topic_scores.sql`.
+- The files in `supabase` create the database. Run them in order, once, in a new project: `setup.sql`, then `02_runner_page.sql`, `03_parkruns_and_questions.sql`, `04_photos.sql`, `05_topics.sql`, `06_challenges.sql`, `07_topic_scores.sql`, then `08_copies.sql`.
 - When a script changes, raise the `?v=` number on every script line in `index.html`, so phones fetch the new version.
 - `.github/workflows/keep-awake.yml` stops the free database going to sleep.

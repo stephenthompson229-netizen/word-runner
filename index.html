@@ -201,6 +201,7 @@ details{border-top:1px solid #dccbd6;padding:10px 0}summary{cursor:pointer;min-h
 <header><b>Word Runner</b>
 <button data-go="home">Run</button><button data-go="shop">Shop</button><button data-go="profile">Profile</button><button data-go="board">Leaderboard</button><button data-go="report">Progress</button><button data-go="settings">Settings</button></header>
 <main>
+<div class="card" id="hereCard" style="margin-bottom:16px;border:4px solid var(--vis)" hidden><h2>Open your personal link</h2><p id="hereP" style="margin:6px 0 10px"></p><p class="small" style="margin-bottom:10px">You will find it in Settings on the device you moved first, or in the message you sent yourself. You can paste a message with several links in it.</p><form id="hereForm"><label for="hereIn">Personal link, code or whole message</label><textarea id="hereIn" rows="3" required autocomplete="off" autocapitalize="off" spellcheck="false"></textarea><div class="row" style="margin-top:10px"><button class="go">Open</button><button type="button" id="hereSkip"></button></div></form><p id="hereMsg" role="status" class="small" style="margin-top:10px;font-weight:700"></p></div>
 <section id="hello" hidden>
   <div class="pic"><canvas id="helloCv" style="height:300px"></canvas></div>
   <form class="card" id="nameForm"><h1>Who is running?</h1><p style="margin:10px 0 14px">Answer questions, earn points, train hard and chase a 5k personal best.</p>
@@ -341,15 +342,15 @@ details{border-top:1px solid #dccbd6;padding:10px 0}summary{cursor:pointer;min-h
 </section>
 </main>
 <div id="finale" role="dialog" aria-label="Lifetime achievement award" hidden><canvas id="finCv"></canvas><div class="foot"><p id="finT"></p><button id="finWear" hidden>Wear it now</button> <button class="go" id="finX">Take a bow</button></div><div id="finFace" hidden></div></div>
-<script src="config.js?v=8"></script>
-<script src="questions.js?v=8"></script>
-<script src="carol.js?v=8"></script>
-<script src="maths.js?v=8"></script>
-<script src="maths6.js?v=8"></script>
-<script src="general.js?v=8"></script>
-<script src="settings.js?v=8"></script><script src="board.js?v=8"></script>
-<script src="art.js?v=8"></script><script src="legends.js?v=8"></script>
-<script src="routes.js?v=8"></script><script src="party.js?v=8"></script><script src="streak.js?v=8"></script><script src="songs.js?v=8"></script><script src="voice.js?v=8"></script><script src="mile.js?v=8"></script><script src="two.js?v=8"></script><script src="olympic.js?v=8"></script><script src="cross.js?v=8"></script><script src="beach.js?v=8"></script><script src="perfect.js?v=8"></script>
-<script src="game.js?v=8"></script>
+<script src="config.js?v=9"></script>
+<script src="questions.js?v=9"></script>
+<script src="carol.js?v=9"></script>
+<script src="maths.js?v=9"></script>
+<script src="maths6.js?v=9"></script>
+<script src="general.js?v=9"></script>
+<script src="settings.js?v=9"></script><script src="board.js?v=9"></script>
+<script src="art.js?v=9"></script><script src="legends.js?v=9"></script>
+<script src="routes.js?v=9"></script><script src="party.js?v=9"></script><script src="streak.js?v=9"></script><script src="songs.js?v=9"></script><script src="voice.js?v=9"></script><script src="mile.js?v=9"></script><script src="two.js?v=9"></script><script src="olympic.js?v=9"></script><script src="cross.js?v=9"></script><script src="beach.js?v=9"></script><script src="perfect.js?v=9"></script>
+<script src="game.js?v=9"></script>
 </body>
 </html>
