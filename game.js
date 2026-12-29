@@ -372,15 +372,15 @@ const OWED = { vo2: 'owed', long: 'owedLong', lt: 'owedLt' };
 /* long runs go round the routes in order, starting with the Thames Path */
 const nextRoute = r => ROUTES[(r.runs || 0) % ROUTES.length];
 let view = '', frame = 0, running = null, session = null;
-const VIEWS = ['hello', 'design', 'home', 'quiz', 'sum', 'shop', 'plan', 'race', 'track', 'board', 'report', 'profile', 'settings'];
+const VIEWS = ['hello', 'design', 'home', 'quiz', 'sum', 'shop', 'plan', 'race', 'track', 'board', 'person', 'report', 'profile', 'settings'];
 const animate = f => { cancelAnimationFrame(frame); const t0 = performance.now(); /* the first frame can be stamped just before t0, so the time never goes below 0 */ const tick = now => { const t = Math.max(0, now - t0) / 1000; if (f(t) !== false && !calm) frame = requestAnimationFrame(tick); }; frame = requestAnimationFrame(tick); };
 const go = v => {
   if (running && v !== 'race' && !running.over) { running.settle(); hushBand(); hushCount(); } /* leaving in the middle of a race keeps the time as it stands */
   if (session && v !== 'track') { hushBand(); hushCount(); session.over = true; session = null; } /* a session left early earns nothing, but it stays paid for */
-  if (!me() && v !== 'board') v = 'hello';
+  if (!me() && v !== 'board' && v !== 'person') v = 'hello';
   const same = v === view; view = v; if (!same) { cropDone(); $('faceMsg').textContent = ''; } if (!same) { $('homeMsg').hidden = true; $('saveMsg').textContent = ''; } VIEWS.forEach(x => $(x).hidden = x !== v);
-  document.querySelectorAll('header [data-go]').forEach(b => { const tab = v === 'design' && !newcomer ? lookFrom : v === 'track' ? (session && session.practice ? 'settings' : 'shop') : ['quiz', 'sum', 'race', 'plan', 'hello', 'design'].includes(v) ? 'home' : v, on = b.dataset.go === tab; on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
-  cancelAnimationFrame(frame); ({ hello, design, home, quiz, sum, shop, plan, race: () => {}, track, board, report, profile, settings })[v](); if (!same) scrollTo(0, 0); if (['quiz', 'plan', 'track'].includes(view)) playDay();
+  document.querySelectorAll('header [data-go]').forEach(b => { const tab = v === 'design' && !newcomer ? lookFrom : v === 'track' ? (session && session.practice ? 'settings' : 'shop') : ['quiz', 'sum', 'race', 'plan', 'hello', 'design'].includes(v) ? 'home' : v === 'person' ? 'board' : v, on = b.dataset.go === tab; on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
+  cancelAnimationFrame(frame); ({ hello, design, home, quiz, sum, shop, plan, race: () => {}, track, board, person, report, profile, settings })[v](); if (!same) scrollTo(0, 0); if (['quiz', 'plan', 'track'].includes(view)) playDay();
 };
 document.querySelectorAll('header [data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
 const jog = (cv, r, id, s = 1.75, medal) => animate(t => { const { c, w } = fit(cv); drawScene(c, w, id, t * 190, t, sky(r).id); drawRunner(c, w * .42, 368, s, t * (8.2 + 2 * look(r).fit), medal ? { ...look(r), medal } : look(r)); drawWeather(c, w, sky(r).id, t); });
@@ -453,6 +453,8 @@ $('faceOff').onclick = () => { setFace(me().id, null); faceCard(); $('faceMsg').
 const showFinFace = r => { const u = faceOf(r.id), el = $('finFace'); el.hidden = true; el.classList.remove('off'); el.innerHTML = u ? `<i class="rays"></i><i class="ring"></i><img src="${u}" alt="Photo of ${esc(r.name)}">${[0, 1, 2, 3, 4, 5].map(i => `<b style="--a:${i * 60}deg"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1l2.7 5.8 6.3.8-4.6 4.4 1.2 6.3L10 15.2l-5.6 3.1 1.2-6.3L1 7.6l6.300-.8z"/></svg></b>`).join('')}` : ''; void el.offsetWidth; el.hidden = !u; };
 
 /* ---------- home ---------- */
+/* every medal and badge in a grid. none: what to write under one that has not been won */
+const medalsShow = (r, none = 'To win') => `<div class="medals">${AWARDS.map(a => { const on = wonBy(r, a); return `<div>${medalSvg(a, on)}<b>${a.n % 1 ? '' : 'Sub '}${shortTime(a.n)}</b><small>${on ? 'Won' : none}</small></div>`; }).join('')}<div>${crossBadge(crossPlace(r))}<b>Cross</b><small>${crossPlace(r) ? OLY_MEDALS[crossPlace(r)].name : none}</small></div><div>${badgePic(!!r.train.camp)}<b>Kenya</b><small>${r.train.camp ? 'Won' : none}</small></div><div>${twoBadge(!!r.train.two)}<b>1:59</b><small>${r.train.two ? 'Won' : none}</small></div><div>${mileBadge(!!r.train.mile)}<b>1500m</b><small>${r.train.mile ? 'Won' : none}</small></div><div>${olyBadge(olyPlace(r))}<b>Olympic</b><small>${olyPlace(r) ? OLY_MEDALS[olyPlace(r)].name : none}</small></div></div>`;
 const home = () => { $('keepMsg').textContent = ''; keep(); if (me() && me().rounds) holdOn();
   const r = me(), c = course(r), b = best(r.races), last = r.races[r.races.length - 1];
   $('hi').textContent = b ? (b.t < GOAL ? `${r.name}, you broke ${shortTime(won(r).pop().n)}!` : `Ready to run, ${r.name}?`) : `Welcome, ${r.name}`; $('hiFace').innerHTML = facePic(r);
@@ -465,7 +467,7 @@ const home = () => { $('keepMsg').textContent = ''; keep(); if (me() && me().rou
   $('sets').innerHTML = Object.entries(SETS).map(([k, s]) => { const on = k === setOf(r), u = on ? r.cur : r.side && r.side[k] && r.side[k].cur; return `<button data-set="${k}" aria-pressed="${on}"><b>${s.name}</b><small>${s.about}</small><small>${u ? `Stopped at question ${u.n + 1}` : on ? 'In use' : 'Tap to switch'}</small></button>`; }).join('');
   const next = nextAward(r);
   $('homeCab').innerHTML = `<b>${r.tens || 0}</b> perfect ${r.tens === 1 ? 'round' : 'rounds'} and <b>${topRounds(r)}</b> of 9 or 10 out of 10`;
-  $('medals').innerHTML = `<div class="medals">${AWARDS.map(a => { const on = wonBy(r, a); return `<div>${medalSvg(a, on)}<b>${a.n % 1 ? '' : 'Sub '}${shortTime(a.n)}</b><small>${on ? 'Won' : 'To win'}</small></div>`; }).join('')}<div>${crossBadge(crossPlace(r))}<b>Cross</b><small>${crossPlace(r) ? OLY_MEDALS[crossPlace(r)].name : 'To win'}</small></div><div>${badgePic(!!r.train.camp)}<b>Kenya</b><small>${r.train.camp ? 'Won' : 'To win'}</small></div><div>${twoBadge(!!r.train.two)}<b>1:59</b><small>${r.train.two ? 'Won' : 'To win'}</small></div><div>${mileBadge(!!r.train.mile)}<b>1500m</b><small>${r.train.mile ? 'Won' : 'To win'}</small></div><div>${olyBadge(olyPlace(r))}<b>Olympic</b><small>${olyPlace(r) ? OLY_MEDALS[olyPlace(r)].name : 'To win'}</small></div></div><p>${!next ? 'You have won every medal. What a runner!' : `Next medal: break ${minutes(next.n)}.${b ? ` That is ${mmss(b.t - next.t + 1)} faster than your best.` : ''}`}</p>`;
+  $('medals').innerHTML = `${medalsShow(r)}<p>${!next ? 'You have won every medal. What a runner!' : `Next medal: break ${minutes(next.n)}.${b ? ` That is ${mmss(b.t - next.t + 1)} faster than your best.` : ''}`}</p>`;
   const others = Object.values(S.runners).filter(x => x.id !== r.id);
   $('who').innerHTML = others.map(x => `<button data-r="${esc(x.id)}">${facePic(x, 'tiny')}Switch to ${esc(x.name)}</button>`).join('') + '<button data-look>Change my look</button><button data-new>Add a runner</button><button data-move>Play on another device</button>';
   jog($('homeCv'), r, c.id, 1.75, won(r).pop());
@@ -540,7 +542,7 @@ const cheer = r => { const a = r.tens || 0, b = topRounds(r); return !b ? 'It is
 /* the message after a round of nine or ten */
 const wellDone = r => { if (last.ok < 9) return ''; const ten = last.ok === 10, n = topRounds(r), said = ten ? ['Every single one right first time. That is outstanding!', 'Flawless! All that reading and thinking is paying off.', 'Ten out of ten. You should be really proud of that!'] : ['Nine right first time is a brilliant score. One more for a perfect ten!', 'So close to perfect! That is a superb round.', 'Nine out of ten is top marks in anybody’s book. Well done!'];
   return `<div class="rec"><h3>Congratulations, ${esc(r.name)}!</h3><p>${said[n % 3]}</p><p>You now have <b>${plural(r.tens || 0, 'perfect round')}</b> and <b>${plural(n, 'round')} of 9 or 10</b>.</p>${(last.cups || []).length ? `<div class="newCups">${last.cups.map(x => `<div>${cupArt(x.shelf.id, x.i, x.n, true)}<b>${cupName(x)}</b><small>${plural(x.n, x.shelf.one)}</small></div>`).join('')}</div><p><b>New in your trophy cabinet!</b></p>` : ''}<button id="toCab" style="margin-top:12px">See my trophy cabinet</button></div>`; };
-const openCabinet = () => { repTabs.open = 'awards'; go('report'); document.querySelector('.cabinet').scrollIntoView({ block: 'start' }); };
+const openCabinet = () => { repTabs.open = 'awards'; go('report'); document.querySelector('#rep-awards .cabinet').scrollIntoView({ block: 'start' }); };
 const learn = ids => ids.map(id => Q[id]).filter(Boolean).map(q => `<details><summary>${rich(q.topic === 'reading' ? q.ask : q.line || q.ask)}</summary><p>${q.line ? rich(q.topic === 'reading' ? q.line : q.ask) + '<br>' : ''}<b>${rich(q.a)}</b><br>${rich(q.why)}</p></details>`).join('');
 const sum = () => { if (!last) return go('home'); const r = me();
   $('sumH').textContent = last.ok === 10 ? `Perfect ten, ${r.name}!` : last.ok > 6 ? `Strong round, ${r.name}` : `Round done, ${r.name}`;
@@ -1720,10 +1722,32 @@ const cname = id => ([...COURSES, ...PLACES].find(c => c.id === id) || { name: '
 const who = r => esc(r.name) + (r.real ? ' <span class="small">(real parkrun time)</span>' : '');
 /* real results show the month and year only */
 const when = (r, at) => r.real ? new Date(at).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' }) : day(at);
+/* ---------- somebody's page ----------
+   Opened by tapping a name on the leaderboard. Runners on this device are drawn from here; everybody else's trophies and kit come from the online store. */
+let personId = null, personFrom = 'board';
+const nameTap = r => r.real ? who(r) : `<button class="nameTap" data-p="${esc(r.fid || r.id)}" aria-label="See ${esc(r.name)}’s trophies">${esc(r.name)}<svg viewBox="0 0 8 12" aria-hidden="true"><path d="M1.5 1.5L6 6l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>`;
+$('best').onclick = $('latest').onclick = e => { const b = e.target.closest('[data-p]'); if (b) { personId = b.dataset.p; go('person'); } };
+$('personBack').onclick = () => go('board');
+const person = async () => {
+  const id = personId, own = S.runners[id], seen = boardAll().find(x => !x.real && (x.fid || x.id) === id); if (!own && !seen) return go('board');
+  if (own) return personShow(own, own.races.length);
+  $('personH').textContent = seen.name; $('personMsg').textContent = `Fetching ${seen.name}’s trophies…`; $('personAll').hidden = true;
+  let card = null, failed = false; try { card = cloudOn ? await rpc('wr_card', { p_id: id }) : null; } catch { failed = true; } if (view !== 'person' || personId !== id) return;
+  let r = null; if (card) try { const { results, parkruns, seen_at, ...rest } = card, got = readShared(id, JSON.stringify([card.name, results])); r = tidySave({ ...newRunner(card.name), ...rest, races: got ? got.races : [] }); r.last = seen_at; } catch { r = null; }
+  if (r) return personShow(r, card.parkruns);
+  $('personMsg').textContent = failed ? 'The trophies could not be fetched just now. Check your connection and try again.' : `${seen.name} has not moved to this website yet, so only race times are shown.`;
+  personTimes(seen); $('personAll').hidden = false; $('personTop').hidden = true; };
+const personTimes = r => { $('personPbs').innerHTML = `<table><tr><th>Parkrun</th><th>Best</th></tr>${[...COURSES, ...PLACES].map(c => [c, best(r.races, c.id)]).filter(x => x[1]).map(([c, x]) => `<tr><td>${c.name}</td><td class="t">${mmss(x.t)}</td></tr>`).join('') || '<tr><td colspan="2">No races yet</td></tr>'}</table>`; };
+const personShow = (r, parkruns) => {
+  const b = best(r.races), rank = boardAll().filter(x => !x.real && x.races.length).map(x => [x.fid || x.id, best(x.races).t]).sort((a, c) => a[1] - c[1]).findIndex(x => x[0] === personId) + 1, blocks = sessions(r), cups = cupsWon(r).length, medals = won(r).length + ['camp', 'two', 'mile', 'oly', 'cross'].filter(k => r.train[k]).length;
+  $('personH').textContent = r.name; $('personMsg').textContent = `${rank ? `Number ${rank} on the leaderboard. ` : ''}${STAGES.filter(x => blocks >= x[0]).pop()[1]}.`; $('personAll').hidden = $('personTop').hidden = false;
+  $('personN').innerHTML = [[b ? mmss(b.t) : 'None yet', '5k personal best'], [medals, medals === 1 ? 'medal or badge' : 'medals and badges'], [cups, cups === 1 ? 'trophy' : 'trophies'], [Number.isInteger(parkruns) ? parkruns : r.races.length, 'parkruns'], [blocks, 'training blocks'], [r.streak ? r.streak.best : 0, 'day best streak']].map(([a, l]) => `<div><span class="big">${a}</span>${l}</div>`).join('');
+  $('personCups').innerHTML = cabinetShow(r).replace(/<p>.*?<\/p>/g, ''); $('personMedals').innerHTML = medalsShow(r, 'Not yet') + (r.beachTop ? `<p style="margin-top:10px"><b>Wobbly beach run:</b> ${beachM(r.beachTop)}</p>` : ''); personTimes(r);
+  jog($('personCv'), r, b ? r.races[r.races.length - 1].c : 'peninsula'); };
 const board = () => {
   const f = $('course').value, rs = boardAll(), top = rs.map(r => ({ r, b: best(r.races, f) })).filter(x => x.b).sort((a, b) => a.b.t - b.b.t); note(); readBoardOnline(); $('copyMine').hidden = !me(); readyShare();
   $('friends').innerHTML = Object.values(S.friends).map(f => `${f.backup ? `<button data-k="${esc(f.id)}">Copy ${esc(f.name)}’s backup (${day(f.backup.at)})</button>` : ''}<button data-f="${esc(f.id)}">Remove ${esc(f.name)}${f.real ? '’s real times' : ''}</button>`).join('');
-  $('best').innerHTML = top.length ? `<table><tr><th>Place</th><th>Runner</th><th>Time</th><th>${f ? 'Date' : 'Parkrun'}</th></tr>${top.map((x, i) => `<tr class="${x.r.id === S.active ? 'me' : ''}"><td>${i + 1}</td><td>${faceFor(x.r) ? facePic(faceFor(x.r), 'tiny hop') : ''}${who(x.r)}</td><td class="t">${mmss(x.b.t)}</td><td>${f ? when(x.r, x.b.at) : cname(x.b.c)}</td></tr>`).join('')}</table>` : '<p>No times here yet. Finish a round and run the race to set one.</p>';
+  $('best').innerHTML = top.length ? `<table><tr><th>Place</th><th>Runner</th><th>Time</th><th>${f ? 'Date' : 'Parkrun'}</th></tr>${top.map((x, i) => `<tr class="${x.r.id === S.active ? 'me' : ''}"><td>${i + 1}</td><td>${faceFor(x.r) ? facePic(faceFor(x.r), 'tiny hop') : ''}${nameTap(x.r)}</td><td class="t">${mmss(x.b.t)}</td><td>${f ? when(x.r, x.b.at) : cname(x.b.c)}</td></tr>`).join('')}</table>` : '<p>No times here yet. Finish a round and run the race to set one.</p>';
   /* everybody on this device who has a photo runs in a lane. The fastest time on the board is nearest the finish. */
   const lanes = top.map((x, i) => ({ ...x, place: i + 1 })).map(x => ({ ...x, own: faceFor(x.r) })).filter((x, i, all) => x.own && faceOf(x.own.id) && all.findIndex(y => y.own === x.own) === i).slice(0, 5); $('faceRace').hidden = !lanes.length;
   $('faceRace').innerHTML = lanes.map((x, i) => `<div class="lane${x.own.id === S.active ? ' mine' : ''}" style="--to:${Math.round(34 + 58 * Math.max(0, Math.min(1, (top[0].b.t / x.b.t - .6) / .4)))}%;--wait:${i * .18}s"><span class="who1"><b>${x.place}</b> ${esc(x.r.name)}</span><span class="dash"><i></i><i></i><i></i>${facePic(x.own)}${x.place === 1 ? '<svg class="crown" viewBox="0 0 40 24" aria-hidden="true"><path d="M3 22L1 5l10 7 9-11 9 11 10-7-2 17z" fill="#ffd23d" stroke="#24102f" stroke-width="2"/></svg>' : ''}</span><span class="tm">${mmss(x.b.t)}</span></div>`).join('');
@@ -1731,7 +1755,7 @@ const board = () => {
   $('recSum').innerHTML = !me() ? 'Add a runner to start chasing them.' : `${esc(me().name)} has beaten <b>${n} of ${RECORDS.length}</b>.${nx ? ` Next to chase: ${nx.name}’s ${nx.time}, for ${recName(nx)}.` : ' That is every one!'}`;
   for (const k of ['W', 'M']) $('rec' + k).innerHTML = `<table><tr><th>Age</th><th>Record</th><th>Held by</th><th>You</th></tr>${RECORDS.filter(x => x.sex === k).map(x => { const on = mb && mb.t < x.t; return `<tr class="${on ? 'me' : ''}"><td>${x.ages}</td><td class="t">${x.time}</td><td><b>${x.name}</b>, ${x.from}<br><small>Aged ${x.age}, ${x.date}, ${x.place}</small></td><td>${on ? '<b>Beaten</b>' : mb ? `${mmss(Math.floor(mb.t - x.t) + 1)} to find` : 'To beat'}</td></tr>`; }).join('')}</table>`;
   const all = rs.flatMap(r => r.races.map((x, i) => ({ r, x, pb: !r.races.slice(0, i).some(y => y.t <= x.t) }))).sort((a, b) => b.x.at - a.x.at).slice(0, 15);
-  $('latest').innerHTML = all.length ? `<table><tr><th>Date</th><th>Runner</th><th>Parkrun</th><th>Time</th></tr>${all.map(({ r, x, pb }) => `<tr><td>${when(r, x.at)}</td><td>${faceFor(r) ? facePic(faceFor(r), 'tiny') : ''}${who(r)}</td><td>${cname(x.c)}</td><td class="t">${mmss(x.t)}${pb ? ' PB' : ''}</td></tr>`).join('')}</table>` : '<p>Results will appear here after the first race.</p>';
+  $('latest').innerHTML = all.length ? `<table><tr><th>Date</th><th>Runner</th><th>Parkrun</th><th>Time</th></tr>${all.map(({ r, x, pb }) => `<tr><td>${when(r, x.at)}</td><td>${faceFor(r) ? facePic(faceFor(r), 'tiny') : ''}${nameTap(r)}</td><td>${cname(x.c)}</td><td class="t">${mmss(x.t)}${pb ? ' PB' : ''}</td></tr>`).join('')}</table>` : '<p>Results will appear here after the first race.</p>';
 };
 $('course').onchange = () => board(); $('toRecs').onclick = () => { $('recs').scrollIntoView({ behavior: calm ? 'auto' : 'smooth' }); $('recs').focus({ preventScroll: true }); };
 

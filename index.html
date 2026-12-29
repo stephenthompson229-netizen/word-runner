@@ -147,6 +147,7 @@ details{border-top:1px solid #dccbd6;padding:10px 0}summary{cursor:pointer;min-h
 #bePad{display:flex;gap:18px;justify-content:space-between;margin-top:12px;outline:0}#bePad[hidden]{display:none}.bePair{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:1;max-width:380px}.beKey{min-height:132px;padding:6px 2px;border-radius:18px;background:#ffe9a8;box-shadow:0 7px 0 #c99a3a;display:grid;place-content:center;justify-items:center;gap:6px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#beO,#beP{background:#a8e6f0;box-shadow:0 7px 0 #3a93a8}.beKey:hover:enabled{background:#ffe9a8}#beO:hover:enabled,#beP:hover:enabled{background:#a8e6f0}.beKey b{font:800 50px/1 "Barlow Condensed","Arial Narrow",sans-serif;pointer-events:none}.beKey small{font-weight:400;font-size:14px;line-height:1.15;pointer-events:none}.beKey.down,.beKey.down:hover:enabled{background:#ff9d2e!important;transform:translateY(6px);box-shadow:none}
 .beHow{display:grid;gap:8px}@media(min-width:640px){.beHow{grid-template-columns:1fr 1fr}}.beHow>div{display:grid;grid-template-columns:46px 1fr;gap:12px;align-items:center;background:var(--soft);border-radius:10px;padding:8px 10px}.beHow kbd{width:46px;height:46px;display:grid;place-items:center;border-radius:10px;background:#ffe9a8;font:800 28px/1 "Barlow Condensed","Arial Narrow",sans-serif}.beHow>div:nth-child(n+3) kbd{background:#a8e6f0}.beHow small{display:block}
 .shells{display:flex;gap:12px;flex-wrap:wrap;margin:8px 0 2px;justify-content:center}.shells span{text-align:center;width:58px;opacity:.8}.shells span.on{opacity:1;font-weight:700}.shells img,.items .shells img{width:46px;height:46px;display:block;margin:0 auto}.rec .shells span{width:96px}.rec .shells img{width:84px;height:84px}.cup.beachCup{display:block}.beachCup .shells{justify-content:flex-start}@media(max-width:360px){.beKey small{font-size:12px}}
+.nameTap{background:none;border:0;padding:8px 6px 8px 0;margin:-8px 0;min-height:0;font:inherit;font-weight:700;color:#7a1f0c;text-align:left;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.nameTap svg{width:7px;height:11px;margin-left:6px}
 /* the trophy cabinet */
 .cabinet{background:#4a2413;color:#fff;border:8px solid #6b3a1f;box-shadow:inset 0 0 0 3px #2c140a}.cabinet{scroll-margin-top:130px}.cabinet>p{margin:6px 0 14px;font-weight:700}#trophies{display:grid;gap:14px}@media(min-width:860px){#trophies{grid-template-columns:1fr 1fr}}
 .shelfBox{background:linear-gradient(#ffffff24,#ffffff08 45%),#2c140a;border-radius:10px;padding:12px;border-bottom:12px solid #8a5230}.plate{display:flex;gap:12px;align-items:center;background:linear-gradient(90deg,#c9962b,#ffe9a0,#c9962b);color:#24102f;border-radius:8px;padding:4px 14px;font-weight:700;font-size:19px;line-height:1.2}.plate b{font:800 48px/1 "Barlow Condensed","Arial Narrow",sans-serif}.plate small{display:block;font-weight:400;font-size:15px}
@@ -260,7 +261,7 @@ details{border-top:1px solid #dccbd6;padding:10px 0}summary{cursor:pointer;min-h
 </section>
 <section id="board" hidden>
   <h1>Leaderboard</h1><p id="cloud" style="margin:6px 0 14px"></p><button id="toRecs" style="margin-bottom:16px">See the age group world records</button>
-  <div class="two" style="margin-top:0"><div class="card"><h2>Fastest runners</h2><div id="faceRace" hidden></div><label for="course" style="margin-top:10px">Parkrun</label><select id="course"></select><div id="best"></div></div><div class="card"><h2>Latest results</h2><div id="latest"></div></div>
+  <div class="two" style="margin-top:0"><div class="card"><h2>Fastest runners</h2><p class="small" style="margin-top:4px">Tap a name to see their trophies and medals.</p><div id="faceRace" hidden></div><label for="course" style="margin-top:10px">Parkrun</label><select id="course"></select><div id="best"></div></div><div class="card"><h2>Latest results</h2><div id="latest"></div></div>
   <div class="card"><h2>Share with friends</h2><p style="margin:6px 0 12px">This leaderboard updates by itself for everybody. Send your latest run and the standings to your WhatsApp group.</p><button class="go" id="copyMine">Share with friends</button><p id="copyMsg" role="status" class="small" style="margin-top:10px;font-weight:700"></p><textarea id="codeOut" rows="4" readonly aria-label="Your message" hidden></textarea></div>
   <details class="card"><summary style="font-weight:700">Add results from an old message</summary><form id="codeForm"><label for="codeIn" style="margin-top:6px">Paste the newest message from your group</label><textarea id="codeIn" rows="3" required autocomplete="off" spellcheck="false" placeholder="Paste the whole message here"></textarea><div class="row"><button class="go">Update my leaderboard</button><button type="button" id="codePaste">Paste for me</button></div></form><p id="codeMsg" role="status" class="small" style="margin-top:10px"></p><div class="row" id="friends" style="margin-top:10px"></div></details></div>
   <h2 id="recs" tabindex="-1">Age group world records</h2><p style="margin-top:6px">The fastest 5k road runs by people aged 40 and over. Chase them all, whatever your own age. <span id="recSum"></span></p>
@@ -276,6 +277,13 @@ details{border-top:1px solid #dccbd6;padding:10px 0}summary{cursor:pointer;min-h
     <div id="faceEdit" hidden><p style="margin:4px 0 12px">Drag the photo until your face is in the circle.</p><canvas id="faceCv" width="320" height="320" tabindex="0" role="img" aria-label="Your photo. Use the arrow keys to move it."></canvas><label for="faceZoom" style="margin-top:12px">Zoom</label><input type="range" id="faceZoom" min="1" max="5" step="0.01" value="1"><div class="row" style="margin-top:12px"><button class="go" id="faceUse">Use this photo</button><button id="faceStop">Cancel</button></div></div>
     <input type="file" id="faceFile" accept="image/*" hidden><p id="faceMsg" role="status" class="small" style="margin-top:10px;font-weight:700"></p><p class="small" style="margin-top:4px">Your photo stays on this device. It is not saved online, and it is not in your backup or results code, so friends never see it on their leaderboards.</p></div>
   <div class="card streak" id="proStreak" style="margin-top:16px"></div>
+</section>
+<section id="person" hidden>
+  <button id="personBack" style="margin-bottom:14px">Back to the leaderboard</button>
+  <h1 id="personH"></h1><p id="personMsg" role="status" style="margin:6px 0 14px"></p>
+  <div id="personAll" hidden><div id="personTop"><div class="pic"><canvas id="personCv" role="img" aria-label="Their runner" style="height:clamp(210px,34vh,290px)"></canvas></div><div class="nums" id="personN" style="margin:14px 0 0"></div>
+    <div class="two"><div class="card cabinet"><h2>Trophy cabinet</h2><div id="personCups" style="margin-top:12px;display:grid;gap:14px"></div></div><div class="card"><h2>Medals and badges</h2><div id="personMedals"></div></div></div></div>
+    <div class="card" style="margin-top:16px"><h2>Best at each parkrun</h2><div id="personPbs"></div></div></div>
 </section>
 <section id="report" hidden>
   <h1 id="repH"></h1><div class="nums" id="repN" style="margin:14px 0 0"></div>
@@ -314,15 +322,15 @@ details{border-top:1px solid #dccbd6;padding:10px 0}summary{cursor:pointer;min-h
 </section>
 </main>
 <div id="finale" role="dialog" aria-label="Lifetime achievement award" hidden><canvas id="finCv"></canvas><div class="foot"><p id="finT"></p><button id="finWear" hidden>Wear it now</button> <button class="go" id="finX">Take a bow</button></div><div id="finFace" hidden></div></div>
-<script src="config.js"></script>
-<script src="questions.js"></script>
-<script src="carol.js"></script>
-<script src="maths.js"></script>
-<script src="maths6.js"></script>
-<script src="general.js"></script>
-<script src="settings.js"></script><script src="board.js"></script>
-<script src="art.js"></script><script src="legends.js"></script>
-<script src="routes.js"></script><script src="party.js"></script><script src="streak.js"></script><script src="songs.js"></script><script src="voice.js"></script><script src="mile.js"></script><script src="two.js"></script><script src="olympic.js"></script><script src="cross.js"></script><script src="beach.js"></script><script src="perfect.js"></script>
-<script src="game.js"></script>
+<script src="config.js?v=2"></script>
+<script src="questions.js?v=2"></script>
+<script src="carol.js?v=2"></script>
+<script src="maths.js?v=2"></script>
+<script src="maths6.js?v=2"></script>
+<script src="general.js?v=2"></script>
+<script src="settings.js?v=2"></script><script src="board.js?v=2"></script>
+<script src="art.js?v=2"></script><script src="legends.js?v=2"></script>
+<script src="routes.js?v=2"></script><script src="party.js?v=2"></script><script src="streak.js?v=2"></script><script src="songs.js?v=2"></script><script src="voice.js?v=2"></script><script src="mile.js?v=2"></script><script src="two.js?v=2"></script><script src="olympic.js?v=2"></script><script src="cross.js?v=2"></script><script src="beach.js?v=2"></script><script src="perfect.js?v=2"></script>
+<script src="game.js?v=2"></script>
 </body>
 </html>
