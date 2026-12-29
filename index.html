@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Word Runner</title>
+<meta name="description" content="Answer ten questions, train your runner and race a 5k. A running game for practising English and maths, with a leaderboard to share with friends.">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#2b1238">
+<meta property="og:title" content="Word Runner"><meta property="og:description" content="Answer questions, train your runner and race your friends."><meta property="og:image" content="icon-512.png">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><link rel="manifest" href="manifest.json">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Barlow+Condensed:wght@600;800&display=swap">
+<style>
+:root{color-scheme:light;--track:#c4381d;--deep:#8f2411;--plum:#2b1238;--vis:#eaff3d;--ink:#24102f;--soft:#f3e9ee;--good:#0b7045;--bad:#b3123f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;color:#fff;font:17px/1.5 "Atkinson Hyperlegible",Verdana,sans-serif;overflow-x:clip;background:var(--track) repeating-linear-gradient(90deg,transparent 0 118px,#ffffff2e 118px 121px)}
+h1,h2,h3,.big{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.05;margin:0}
+h1{font-size:clamp(36px,6vw,52px)}h2{font-size:30px}h3{font-size:22px}
+p{margin:0}[hidden]{display:none!important}canvas{display:block;width:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:8px 18px;font-weight:700;background:var(--soft);color:var(--ink)}
+button:hover:enabled{background:#fff}button:disabled{cursor:default;opacity:.55}
+.go{background:var(--vis)}.go:hover:enabled{background:#f6ff9c}
+:focus-visible{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 6px var(--ink)}
+header{display:flex;align-items:center;gap:6px;padding:8px max(16px,3vw);background:var(--plum);flex-wrap:wrap}
+header b{font:800 27px/1 "Barlow Condensed","Arial Narrow",sans-serif;margin-right:auto}
+header button{background:none;color:#fff;padding:8px 12px}header button:hover:enabled{background:#ffffff26}
+header button[aria-current=page],header button[aria-current=page]:hover:enabled{background:#fff;color:var(--ink)}
+main{max-width:1180px;margin:auto;padding:18px max(16px,2vw) 48px}
+.card{background:#fff;color:var(--ink);border-radius:16px;padding:20px}
+.pic{border-radius:16px;overflow:hidden;background:#9fd3ea}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.big{font-size:40px;display:block}
+.small{font-size:15px}
+/* name */
+#hello .card{max-width:560px;margin:-22px auto 0;position:relative}
+label{font-weight:700;display:block}input[type=text],select,textarea{width:100%;border:2px solid #8d7599;border-radius:9px;min-height:48px;padding:8px 12px;background:#fff;color:var(--ink);font-size:18px;margin:6px 0 14px}textarea{font-size:16px;resize:vertical;overflow-wrap:anywhere}
+/* design */
+.shop.des{gap:16px}#desPic{position:sticky;top:8px;z-index:2}#desCv{height:clamp(210px,34vh,300px)}@media(min-width:820px){#desCv{height:400px}}
+.opt{margin-bottom:18px}.opt h2{font-size:23px;margin-bottom:8px}.opt button:not(.sw){border:3px solid transparent}.opt button[aria-pressed=true]:not(.sw){background:#fff;border-color:var(--track)}.opt .row{gap:12px}
+/* home */
+#home .top{display:flex;justify-content:space-between;gap:16px;align-items:end;flex-wrap:wrap;margin:18px 0}
+#home .top p{max-width:52ch;margin-top:8px}
+#start{font-size:21px;min-height:58px;padding-inline:28px}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:14px;background:var(--plum);border-radius:16px;padding:18px 20px}
+/* quiz: a race bib */
+#lane{margin-bottom:12px;border-radius:12px;overflow:hidden}
+.bib{position:relative;padding:0 0 20px;overflow:hidden;max-width:860px;margin:auto}
+.bib::before,.bib::after{content:"";position:absolute;width:13px;height:13px;border-radius:50%;background:var(--track);box-shadow:inset 0 2px 3px #0005;top:12px}
+.bib::before{left:12px}.bib::after{right:12px}
+.strip{background:var(--plum);color:#fff;padding:9px 38px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:15px}
+.in{padding:16px 22px 0}
+#ask{font-size:19px;font-weight:700}
+#line{font-size:21px;line-height:1.5;margin-top:10px;padding:12px 16px;background:var(--soft);border-radius:10px;overflow-wrap:break-word}
+#line.story{font-size:18px;line-height:1.55}
+#line u{text-decoration-thickness:3px;text-underline-offset:4px;text-decoration-color:var(--track);font-weight:700}
+#pick{display:grid;gap:10px;margin-top:16px}
+@media(min-width:640px){#pick{grid-template-columns:1fr 1fr}}
+#pick button{display:flex;gap:12px;align-items:center;text-align:left;min-height:60px;font-size:18px;line-height:1.3;font-weight:400;border:3px solid transparent;padding:8px 12px}
+#pick button:hover:enabled{border-color:var(--track);background:var(--soft)}
+#pick kbd{flex:none;width:30px;height:30px;border-radius:7px;background:var(--plum);color:#fff;display:grid;place-items:center;font:700 15px "Atkinson Hyperlegible",sans-serif}
+#pick .yes{border-color:var(--good);background:#dcf5e7;opacity:1}#pick .no{border-color:var(--bad);background:#fde4eb;opacity:1}
+#msg{margin-top:14px;padding:12px 16px;border-radius:10px;background:var(--soft)}#msg.good{background:#dcf5e7;color:#063d25}#msg.bad{background:#fde4eb;color:#6e0a27}#msg b{display:block}
+#next{margin-top:14px;width:100%;min-height:54px;font-size:19px}
+/* shop */
+.shop{display:grid;gap:16px}
+@media(min-width:820px){.shop{grid-template-columns:minmax(0,340px) minmax(0,1fr);align-items:start}#mirror{position:sticky;top:12px}}
+#mirror{background:var(--plum);border-radius:16px;padding:16px}
+#mirror .pic{margin-bottom:12px}
+/* the tabs stay at the top while the shelves scroll */
+#shopBar{position:sticky;top:0;z-index:3;background:#fff;margin:-20px -20px 18px;padding:14px 20px 12px;border-radius:16px 16px 0 0;border-bottom:1px solid #dccbd6}#shopPts{font-weight:700;margin-bottom:8px}
+#shopTabs,.tabs{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}#shopTabs button,.tabs button{padding:6px 4px;font-size:16px;line-height:1.15}#shopTabs [aria-selected=true],#repTabs [aria-selected=true]{background:var(--plum);color:#fff}
+.tabs{grid-template-columns:repeat(5,1fr);position:sticky;top:0;z-index:3;background:#fff;padding:10px;border-radius:16px;margin-top:16px;box-shadow:0 6px 14px #0003}#rep-awards{grid-template-columns:minmax(0,1fr)}.wideP{grid-column:1/-1}@media(max-width:600px){.tabs{grid-template-columns:repeat(6,1fr)}.tabs button{grid-column:span 2}.tabs button:nth-child(n+4){grid-column:span 3}}
+@media(max-width:1100px){#shopTabs{grid-template-columns:repeat(3,1fr)}}@media(max-width:600px){#shopBar{margin:-16px -16px 16px;padding:12px 12px 10px}#shopTabs button,.tabs button{font-size:15px}#shopCv{height:150px!important}}@media(max-width:350px){.tabs{padding:8px 6px;gap:4px}.tabs button{padding:6px 1px;font-size:14px}}
+.shelf{margin-bottom:22px}.shelf p{margin:2px 0 10px}
+.items{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(148px,1fr))}
+.items button{display:grid;gap:4px;padding:10px;text-align:left;align-content:start;border:3px solid transparent;font-size:15px;line-height:1.25}
+.items button[aria-pressed=true]{border-color:var(--track);background:#fff}
+.items button:disabled{opacity:.78}.items button[aria-pressed=true]:disabled{opacity:1}
+.items small{font-weight:400;font-size:14px}.items svg,.items img{height:62px;width:100%;object-fit:contain}.items .whole{grid-column:1/-1;text-align:center}.items .whole img{height:190px}.items small.junk{color:#8f1030;font-weight:700}
+.meter{display:block;height:9px;border-radius:4px;background:#d9c7d2;overflow:hidden}.meter i{display:block;height:100%;background:var(--track)}
+.items.pacers{grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr))}.items .pacer{grid-template-columns:130px 1fr;gap:14px;align-items:center}.pacer canvas{width:130px;height:190px}.pacer span{display:grid;gap:4px;font-size:18px}
+.sw{width:46px;height:46px;min-height:46px;padding:0;border-radius:50%;border:3px solid #fff;outline:2px solid #a48fae}.sw[aria-pressed=true]{outline:4px solid var(--track)}
+sup{font-size:.76em;line-height:0;vertical-align:.5em}#sets{grid-template-columns:1fr 1fr}#sets button{padding:14px;gap:3px}#sets b{font:800 24px/1.1 "Barlow Condensed","Arial Narrow",sans-serif}#sets small{font-size:15px}#sets small:last-child{font-weight:700}
+@media(max-width:600px){#homeCv{height:clamp(190px,30vh,260px)!important}#setsH+p{display:none}#setsH{margin-bottom:10px}#sets{gap:8px}#sets button{padding:10px 12px;min-height:48px}#sets b{font-size:21px}#sets small:not(:last-child){display:none}}
+/* plan */
+.items.plans{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}.plans button{padding:14px;gap:3px}.plans .t{font:800 24px/1.1 "Barlow Condensed","Arial Narrow",sans-serif}.plans small{font-size:15px}
+#sky{margin:14px 0}
+/* race */
+#race .pic,#track .pic{position:relative}#cv,#trCv{height:min(58vh,440px);height:min(46svh,440px)}
+#clock{position:absolute;right:12px;top:12px;background:#150a1b;color:var(--vis);border-radius:9px;padding:6px 14px;font-size:clamp(32px,6vw,50px);font-variant-numeric:tabular-nums}
+#where,#trWhere{position:absolute;left:12px;top:12px;background:#fff;color:var(--ink);border-radius:9px;padding:6px 12px;font-weight:700;max-width:52%}
+#shout,#trShout{text-align:center;font-size:19px;min-height:2.9em;padding:10px;background:var(--plum);border-radius:0 0 16px 16px;margin-top:-14px;padding-top:24px}
+.tapper{max-width:760px;margin:10px auto 0;display:grid;gap:8px}
+.gauge{background:var(--plum);border-radius:12px;padding:10px 12px 6px}.zones{position:relative;height:18px;border-radius:9px;background:linear-gradient(90deg,#8d7ba0 0 35.2%,#27b36a 35.2% 55.6%,#ffb52e 55.6% 68.5%,#e5333f 68.5%)}
+#needle,#trNeedle,#ltNeedle,#olNeedle{position:absolute;top:-5px;width:8px;height:28px;margin-left:-4px;border-radius:4px;background:#fff;box-shadow:0 0 0 2px var(--ink)}
+.names{display:grid;grid-template-columns:35.2% 20.4% 12.9% 31.5%;font-size:14px;text-align:center;margin-top:5px;white-space:nowrap}
+.tapper .foot{min-height:104px;border-radius:18px;display:grid;place-content:center;justify-items:center;gap:6px;line-height:1.1;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;box-shadow:0 6px 0 #a9ba1c}.tapper .foot b{font:800 34px/1 "Barlow Condensed","Arial Narrow",sans-serif}
+.tapper .foot .keys{font-size:15px;font-weight:400}.tapper .foot kbd,.how kbd{display:inline-block;min-width:30px;padding:6px 8px;border-radius:7px;background:#fff;color:var(--ink);box-shadow:0 2px 0 #8d7ba0;font-family:inherit;font-size:17px;font-weight:700;line-height:1;text-align:center}
+.tapper .foot.down{transform:translateY(5px);box-shadow:0 1px 0 #a9ba1c}.tapper .foot.hot{background:#ffb52e;box-shadow:0 6px 0 #b5760b}.tapper .foot.bad{background:#ff8d8d;box-shadow:0 6px 0 #a83232}.tapper .foot.flat{background:#cfc4d4;box-shadow:0 6px 0 #8d7ba0}.tapper .foot.due{outline:5px solid #fff;outline-offset:-5px}
+.beat{text-align:center;line-height:1.2;margin-top:6px}#tapWord,.tapWord{display:block;font:800 30px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;color:var(--vis)}#tapWord.warn,.tapWord.warn{color:#ffb3b3}.tapRate{font-size:15px}
+/* the feet sit side by side on a phone, and at the left and right edges of the screen on anything wider */
+.tapper{grid-template:"g g" "l r" "b b"/1fr 1fr;outline:0}.gauge{grid-area:g}#footL,.fl{grid-area:l}#footR,.fr{grid-area:r}.bars{grid-area:b}
+@media(min-width:640px){.tapper{max-width:none;gap:10px 16px;grid-template:"l g r" "l b r"/minmax(140px,1fr) minmax(0,2.4fr) minmax(140px,1fr)}.tapper .foot{margin-bottom:6px}}
+/* the altitude camp has a third button, for drinks */
+#ltDrink{display:none;grid-area:d}#track.camp #ltDrink{display:grid}#track.camp .tapper{grid-template:"g g" "l r" "d d" "b b"/1fr 1fr}#track.camp .foot{min-height:84px}#track.camp #ltDrink{min-height:58px}
+@media(max-width:639px){#track.camp #trCv{height:min(34svh,400px)}}
+@media(min-width:640px){#track.camp .tapper{grid-template:"l g r" "l d r" "l b r"/minmax(140px,1fr) minmax(0,2.4fr) minmax(140px,1fr)}#track.camp #ltDrink{grid-auto-flow:column;align-items:center;gap:14px}}
+/* key names show on computers, finger instructions on phones and tablets */
+.byKey{display:none}@media(hover:hover) and (pointer:fine){.byKey{display:revert}.byTouch{display:none}}
+@media(max-width:639px){#cv,#trCv{height:min(40svh,440px)}}
+@media(min-width:640px) and (max-height:480px){#cv{height:32svh}#shout,#trShout{min-height:0;font-size:17px;padding:20px 10px 6px}.tapper{margin-top:8px;row-gap:6px}#clock{font-size:30px}.names{display:none}}
+.bars{display:grid;grid-template-columns:1.4fr 1fr;gap:16px;font-size:15px;line-height:1.3;background:var(--plum);border-radius:12px;padding:7px 12px 10px}.bars .meter{height:13px;border-radius:7px;margin-top:3px;background:#5d4a69}#energy{background:var(--vis)}#energy.low{background:#ff9d3c}#tired{width:0;background:#ff6b6b}
+#result,#trEnd{text-align:center;margin-top:14px;display:grid;gap:10px;justify-items:center}
+#trEnd .time{font-size:clamp(64px,13vw,104px);line-height:.95}#result .time{font-size:clamp(70px,15vw,120px);line-height:.95;font-variant-numeric:tabular-nums}
+.pb{background:var(--vis);border-radius:8px;padding:4px 16px;font-size:26px}
+/* age group world records */
+.rec{background:var(--plum);color:#fff;border:4px solid var(--vis);border-radius:14px;padding:16px;margin:14px auto;max-width:560px}.rec h3{font:800 30px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;color:var(--vis);margin:0 0 8px}.rec dl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.rec dd{margin:0;font-size:36px}.rec p+p{margin-top:8px}
+#recs{margin-top:32px;font-size:34px;scroll-margin-top:110px;outline:none}#recW td:last-child,#recM td:last-child{white-space:nowrap}@media(min-width:601px){#recW td:first-child,#recM td:first-child{white-space:nowrap}}@media(max-width:600px){#recW,#recM{margin:0 -6px}#recW table,#recM table{font-size:15px}#recW td,#recM td{padding:9px 4px}#recW td:last-child,#recM td:last-child{white-space:normal;min-width:58px;overflow-wrap:normal}}
+/* tables */
+.two{display:grid;gap:16px;margin-top:16px}@media(min-width:860px){.two{grid-template-columns:1fr 1fr;align-items:start}}
+table{width:100%;border-collapse:collapse;margin-top:10px;font-size:16px}th{text-align:left;font-size:14px;padding:4px 6px}td{padding:9px 6px;border-top:1px solid #dccbd6;overflow-wrap:anywhere}td.t{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}tr.me td{background:#f7ffc2}
+.bar{margin-top:12px;font-size:16px}.bar div{display:flex;justify-content:space-between;gap:8px}.bar .meter{height:14px;margin-top:3px}
+#chart svg{width:100%;height:230px;display:block;font:14px "Atkinson Hyperlegible",sans-serif;touch-action:pan-y}#read{min-height:1.6em;font-size:15px}
+.dial{width:100%;max-width:300px;margin:12px auto 0;display:block}.dial path{fill:none;stroke-width:16}.dial text{font:800 44px "Barlow Condensed","Arial Narrow",sans-serif;fill:var(--ink)}.dial .b{font-size:22px}
+#proTrend svg{width:100%;height:190px;display:block;font:14px "Atkinson Hyperlegible",sans-serif}
+.z{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:7px;margin-right:9px;font:700 14px "Atkinson Hyperlegible",sans-serif;color:#24102f}.z1{background:#f8ded6}.z2{background:#f0b8a8}.z3{background:#e58d76}.z4{background:#c4381d;color:#fff}.z5{background:#9a2712;color:#fff}.z6{background:#661607;color:#fff}
+@media(min-width:860px){#rep-training,#rep-fitness{align-items:stretch}#rep-training>.card:last-child,#rep-races>.card:last-child,#rep-fitness>.card:nth-child(5){grid-column:1/-1}}
+#proSteps{margin:8px 0 0;padding-left:26px}#proSteps li{padding:7px 8px}#proSteps li.now{background:#f7ffc2;border-radius:8px}#proSteps span{float:right;font-size:15px}
+details{border-top:1px solid #dccbd6;padding:10px 0}summary{cursor:pointer;min-height:28px}details p{margin-top:6px}
+/* awards */
+.medals{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:10px 0;text-align:center;max-width:560px}.medals div{display:grid;line-height:1.25}.medals b{white-space:nowrap}@media(max-width:600px){.medals{gap:2px}.medals b{font-size:15px}}.medals img{height:78px;width:100%;object-fit:contain;margin-bottom:4px}.medals svg{height:78px;width:100%;margin-bottom:4px}
+.cup{display:grid;grid-template-columns:46px 1fr auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid #dccbd6;line-height:1.35}.cup svg{width:46px;height:60px}.cup img{width:46px;height:46px}.cup small{font-size:15px}
+/* what each challenge needs, on its picture and under its description */
+.chPic{position:relative;display:block;max-width:440px;width:100%;margin:0 auto;border-radius:10px;overflow:hidden}.items .chPic img{height:auto;display:block}.chPic.locked img{filter:grayscale(.85) brightness(.5)}.chTag{display:grid;gap:2px;padding:8px 12px;background:#0b7045f2;color:#fff;font-size:15px;line-height:1.25}.chTag b{display:flex;gap:7px;align-items:center;justify-content:center;font:800 23px/1.1 "Barlow Condensed","Arial Narrow",sans-serif}.items .chTag svg{width:19px;height:19px;flex:none}.chPic.short .chTag{background:#8a4b00f2}
+.chPic.locked .chTag{position:absolute;inset:0;align-content:center;justify-items:center;background:#1a0b2473;font-size:18px;font-weight:700;padding:14px}.chPic.locked .chTag b{font-size:32px;color:var(--vis)}.items .chPic.locked svg{width:30px;height:32px}.chPic.locked .chTag>span{max-width:260px;text-shadow:0 1px 4px #000}
+.items button.whole:disabled:has(.chPic){opacity:1}.needs{background:var(--soft);border-radius:12px;padding:14px;margin:0 0 12px}.needs ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:12px}.needs li{display:grid;grid-template-columns:30px 1fr;gap:10px}.needs li>i{width:30px;height:30px;border-radius:50%;background:var(--plum);color:#fff;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:15px}.needs li.ok>i{background:var(--good)}.needs svg{width:17px;height:17px}.needs b,.needs small{display:block;line-height:1.3}.needs small{font-size:15px}.needs .meter{margin-top:5px}
+/* the Olympic final: pace buttons on top, with the lanes and the kick underneath */
+#olPad{grid-template:"g g g g g g" "l l l r r r" "i i k k o o" "b b b b b b"/1fr 1fr 1fr 1fr 1fr 1fr}#olEase{grid-area:l}#olPush{grid-area:r}#olIn{grid-area:i}#olKick{grid-area:k}#olOut{grid-area:o}#olPad .foot{min-height:84px;background:#cfc4d4;box-shadow:0 6px 0 #8d7ba0}#olPad #olIn,#olPad #olOut,#olPad #olKick{min-height:62px}#olPad #olIn b,#olPad #olOut b{font-size:23px}#olPad #olKick b{font-size:29px}
+#olPad #olPush.lit{background:#eaff3d;box-shadow:0 6px 0 #9db01a;outline:5px solid #fff;outline-offset:-5px}#olPad #olEase.lit{background:#5cc0ff;box-shadow:0 6px 0 #1f78b0;outline:5px solid #fff;outline-offset:-5px}#olPad #olIn.lit,#olPad #olOut.lit{background:#8df5b8;box-shadow:0 6px 0 #1fa95f}#olPad #olKick.lit{background:#d3202f;color:#fff;box-shadow:0 6px 0 #7c0f19;outline:4px solid #ffd23d;outline-offset:-4px}#olPad #olKick.shut{opacity:.6}
+#olPad.sprint #olEase,#olPad.sprint #olPush{background:#eaff3d;box-shadow:0 6px 0 #9db01a;outline:5px solid #fff;outline-offset:-5px}#olPad .foot.down{transform:translateY(5px);box-shadow:none}#olPad.sprint .zones.thr{background:linear-gradient(90deg,#3f74c9,#7cc3ee 60%,#1fa95f 82%)}#olDist,#olLegs{background:var(--vis)}#olLegs.low{background:#ff9d3c}
+@media(min-width:640px){#olPad{grid-template:"l g g g g r" "l i k k o r" "l b b b b r"/minmax(140px,1.6fr) 1fr 1fr 1fr 1fr minmax(140px,1.6fr)}#olPad .foot{margin-bottom:6px}#olPad #olIn,#olPad #olOut,#olPad #olKick{grid-auto-flow:column;align-items:center;gap:10px}}
+#ltPad.sprint #ltEase,#ltPad.sprint #ltPush{background:#d3202f;color:#fff;box-shadow:0 6px 0 #7c0f19;outline:5px solid #ffd23d;outline-offset:-5px}#ltPad.sprint #ltDrink{visibility:hidden}#ltPad.sprint .zones.thr{background:linear-gradient(90deg,#3f74c9,#7cc3ee 60%,#1fa95f 80%)}#ltPad.sprint .foot.down{transform:translateY(5px);box-shadow:none}
+.olyMedal img{width:130px;display:block;margin:0 auto}.olyTable .mine td{background:var(--vis);font-weight:700}
+/* the wobbly beach run */
+#bePad{display:flex;gap:18px;justify-content:space-between;margin-top:12px;outline:0}#bePad[hidden]{display:none}.bePair{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:1;max-width:380px}.beKey{min-height:132px;padding:6px 2px;border-radius:18px;background:#ffe9a8;box-shadow:0 7px 0 #c99a3a;display:grid;place-content:center;justify-items:center;gap:6px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#beO,#beP{background:#a8e6f0;box-shadow:0 7px 0 #3a93a8}.beKey:hover:enabled{background:#ffe9a8}#beO:hover:enabled,#beP:hover:enabled{background:#a8e6f0}.beKey b{font:800 50px/1 "Barlow Condensed","Arial Narrow",sans-serif;pointer-events:none}.beKey small{font-weight:400;font-size:14px;line-height:1.15;pointer-events:none}.beKey.down,.beKey.down:hover:enabled{background:#ff9d2e!important;transform:translateY(6px);box-shadow:none}
+.beHow{display:grid;gap:8px}@media(min-width:640px){.beHow{grid-template-columns:1fr 1fr}}.beHow>div{display:grid;grid-template-columns:46px 1fr;gap:12px;align-items:center;background:var(--soft);border-radius:10px;padding:8px 10px}.beHow kbd{width:46px;height:46px;display:grid;place-items:center;border-radius:10px;background:#ffe9a8;font:800 28px/1 "Barlow Condensed","Arial Narrow",sans-serif}.beHow>div:nth-child(n+3) kbd{background:#a8e6f0}.beHow small{display:block}
+.shells{display:flex;gap:12px;flex-wrap:wrap;margin:8px 0 2px;justify-content:center}.shells span{text-align:center;width:58px;opacity:.8}.shells span.on{opacity:1;font-weight:700}.shells img,.items .shells img{width:46px;height:46px;display:block;margin:0 auto}.rec .shells span{width:96px}.rec .shells img{width:84px;height:84px}.cup.beachCup{display:block}.beachCup .shells{justify-content:flex-start}@media(max-width:360px){.beKey small{font-size:12px}}
+/* the trophy cabinet */
+.cabinet{background:#4a2413;color:#fff;border:8px solid #6b3a1f;box-shadow:inset 0 0 0 3px #2c140a}.cabinet{scroll-margin-top:130px}.cabinet>p{margin:6px 0 14px;font-weight:700}#trophies{display:grid;gap:14px}@media(min-width:860px){#trophies{grid-template-columns:1fr 1fr}}
+.shelfBox{background:linear-gradient(#ffffff24,#ffffff08 45%),#2c140a;border-radius:10px;padding:12px;border-bottom:12px solid #8a5230}.plate{display:flex;gap:12px;align-items:center;background:linear-gradient(90deg,#c9962b,#ffe9a0,#c9962b);color:#24102f;border-radius:8px;padding:4px 14px;font-weight:700;font-size:19px;line-height:1.2}.plate b{font:800 48px/1 "Barlow Condensed","Arial Narrow",sans-serif}.plate small{display:block;font-weight:400;font-size:15px}
+.cups{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:14px 0 8px;text-align:center;align-items:start}.cups svg{width:100%;height:78px;display:block}.cups small{font-size:14px;opacity:.75}.cups .on small{opacity:1;font-weight:700}.cups .on svg{filter:drop-shadow(0 4px 5px #000a)}.shelfBox p{font-size:15px}
+.newCups{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;text-align:center;margin:12px 0 4px}.newCups svg{width:86px;height:104px;display:block;margin:auto;animation:cupIn .8s cubic-bezier(.2,1.5,.4,1) both}.newCups b,.newCups small{display:block}@keyframes cupIn{from{transform:scale(.2) rotate(-40deg);opacity:0}}@media(prefers-reduced-motion:reduce){.newCups svg{animation:none}}.homeCab{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+/* the runner's photo */
+.face{width:64px;height:64px;border-radius:50%;object-fit:cover;border:3px solid #fff;display:block;flex:none}.face.big1{width:104px;height:104px;border-color:var(--vis);box-shadow:0 0 0 2px var(--ink)}.face.tiny{width:30px;height:30px;border-width:2px;display:inline-block;vertical-align:middle;margin:-4px 8px -4px -6px}
+#facePic,#hiFace{flex:none}.hiRow{flex-wrap:nowrap}#hiFace:empty{display:none}.faceRow{display:flex;gap:18px;align-items:center;margin-top:10px}#faceEdit{max-width:340px}#faceCv{width:100%;max-width:300px;aspect-ratio:1;border-radius:50%;border:4px solid var(--track);touch-action:none;cursor:grab;margin:auto}#faceZoom{width:100%;height:44px;accent-color:var(--track)}
+#finFace{--s:clamp(84px,13vh,124px);position:absolute;left:calc(50% - var(--s)/2);top:37.5%;width:var(--s);height:var(--s);pointer-events:none;animation:faceIn 1.1s 1.2s cubic-bezier(.2,1.5,.4,1) both,faceBob 1.2s 2.3s ease-in-out infinite alternate;transition:opacity .4s}#finFace.off{opacity:0}
+#finFace img{position:absolute;inset:7%;width:86%;height:86%;border-radius:50%;object-fit:cover;border:3px solid #fff}#finFace .ring{position:absolute;inset:0;border-radius:50%;background:conic-gradient(#ffd23d,#fff6c9,#e0a91c,#ffd23d,#fff6c9,#e0a91c,#ffd23d);animation:turn 5s linear infinite;box-shadow:0 0 26px #ffd23d99}#finFace .rays{position:absolute;inset:-24%;border-radius:50%;background:repeating-conic-gradient(#ffe27a66 0 12deg,transparent 12deg 30deg);-webkit-mask:radial-gradient(#000 45%,transparent 70%);mask:radial-gradient(#000 45%,transparent 70%);animation:turn 14s linear infinite reverse}
+#finFace b{position:absolute;inset:-9%;animation:orbit 7s linear infinite}#finFace svg{position:absolute;left:calc(50% - 8px);top:-6px;width:16px;fill:#ffd23d;stroke:#24102f;stroke-width:1}
+@media(min-aspect-ratio:1/1){#finFace{--s:clamp(70px,10.5vw,132px);left:2.5%;top:14%}}
+@keyframes faceIn{from{transform:translateY(-70vh) rotate(-300deg) scale(.3)}to{transform:none}}@keyframes faceBob{from{transform:translateY(4px) rotate(-4deg)}to{transform:translateY(-6px) rotate(4deg)}}@keyframes turn{to{transform:rotate(1turn)}}@keyframes orbit{from{transform:rotate(var(--a))}to{transform:rotate(calc(var(--a) + 1turn))}}
+/* the photos racing on the leaderboard */
+#faceRace{margin-top:12px;border-radius:12px;overflow:hidden;background:#cf4d2c;color:#fff;padding:4px 0}.lane{display:grid;grid-template-columns:86px 1fr 52px;align-items:center;gap:6px;padding:0 10px;height:66px;border-bottom:2px solid #ffffffb0}.lane:last-child{border:0}.lane.mine{background:#ffffff26}.lane .who1{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lane .who1 b{font:800 26px/1 "Barlow Condensed","Arial Narrow",sans-serif;color:var(--vis);margin-right:4px}.lane .tm{font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.dash{position:relative;height:100%;display:block}.dash::after{content:"";position:absolute;right:0;top:0;bottom:0;width:8px;background:repeating-conic-gradient(#fff 0 25%,#24102f 0 50%) 0 0/8px 8px}.dash .face,.dash .crown,.dash>i{position:absolute;left:0}.dash .face{width:46px;height:46px;top:11px;left:calc(var(--to) - 46px);animation:runIn 1.8s var(--wait) cubic-bezier(.2,.7,.3,1) backwards,stride .36s ease-in-out infinite alternate}
+.dash .crown{width:28px;top:-1px;left:calc(var(--to) - 37px);z-index:1;animation:runIn 1.8s var(--wait) cubic-bezier(.2,.7,.3,1) backwards,stride .36s ease-in-out infinite alternate}.dash>i{height:3px;width:20px;border-radius:2px;background:#ffffffb0;left:calc(var(--to) - 74px);top:22px;animation:whoosh .5s linear infinite}.dash>i:nth-child(2){top:34px;animation-delay:.17s}.dash>i:nth-child(3){top:46px;animation-delay:.33s}
+.face.tiny.hop{animation:stride .5s ease-in-out infinite alternate}@keyframes runIn{from{left:-46px}}@keyframes stride{from{translate:0 3px;rotate:-5deg}to{translate:0 -4px;rotate:5deg}}@keyframes whoosh{from{transform:translateX(12px);opacity:0}40%{opacity:1}to{transform:translateX(-14px);opacity:0}}
+@media(prefers-reduced-motion:reduce){#finFace,#finFace *,.dash *,.face.hop{animation:none!important}#finFace b{transform:rotate(var(--a))}}
+/* settings: on and off sliders */
+.switch{display:flex;gap:16px;align-items:center;justify-content:space-between;padding:14px 0;cursor:pointer;font-weight:400}.switch+.switch,.shown+.switch{border-top:1px solid #dccbd6}.switch b{display:block;font-size:18px}.switch small{font-size:15px}.switch:first-child{padding-top:0}@media(min-width:601px) and (max-width:860px){header{gap:0}header b{font-size:23px}header button{padding:8px 8px;font-size:15px}}
+.switch input{appearance:none;-webkit-appearance:none;flex:none;width:58px;height:34px;margin:0;border-radius:17px;background:#8d7599;position:relative;cursor:pointer;transition:background .15s}.switch input::before{content:"";position:absolute;left:4px;top:4px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .15s}.switch input:checked{background:var(--good)}.switch input:checked::before{transform:translateX(24px)}@media(prefers-reduced-motion:reduce){.switch input,.switch input::before{transition:none}}
+.shown{padding:14px;margin:0 0 14px;background:var(--soft);border-radius:12px}.shown button:not(.go){background:#fff}
+/* training streak */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.streakLine{font-weight:700;margin-top:6px}.streak .top2{display:flex;flex-wrap:wrap;gap:14px 26px;align-items:center;margin-top:8px}.streak .count{display:flex;align-items:center;gap:10px}.streak .count svg{width:58px;height:74px}.streak .count b{font:800 64px/1 "Barlow Condensed","Arial Narrow",sans-serif}.streak .count span{line-height:1.25}
+#streakShelf .got:disabled,#streakShelf .got:disabled *{opacity:1}#streakShelf .got:disabled{cursor:default}.week{display:flex;gap:8px;list-style:none;padding:0;margin:0}.week li{display:grid;justify-items:center;gap:3px;font-size:15px}.week i{width:32px;height:32px;border-radius:50%;border:2px dashed #8d7599;display:grid;place-items:center;font-style:normal;font-weight:800}.week .on i{background:#eaff3d;border:2px solid #24102f}.week .now{font-weight:800}
+.streak .next{display:flex;gap:14px;align-items:center;margin-top:14px}.streak .next img{width:98px;height:70px;object-fit:contain;background:#f2e9ef;border-radius:10px}
+/* finale */
+#finale{position:fixed;inset:0;background:#0b0618;z-index:9}#finale canvas{height:100%}#finale .foot{position:absolute;inset:auto 0 14px;text-align:center;padding:0 16px}#finale button{margin-top:8px}
+@media(max-width:600px){header{gap:0;justify-content:space-between}header b{flex:1 1 calc(100% - 100px);font-size:23px}header [data-go=settings]{order:1}header [data-go]:not([data-go=settings]){order:2}.strip{gap:0 14px;font-size:14px}header button{padding:8px 5px;font-size:15px}.card{padding:16px}.bib{padding:0 0 16px}.in{padding:14px 16px 0}#line{font-size:19px}#clock{top:auto;bottom:12px}#where,#trWhere{max-width:none}}
+/* the track session: effort runs from green through amber to red */
+.zones.eff{background:linear-gradient(90deg,#27b36a 0 38%,#ffb52e 66% 74%,#e5333f 92%)}.names.eff{grid-template-columns:repeat(3,1fr)}.names.eff span:first-child{text-align:left}.names.eff span:last-child{text-align:right}
+#trDist{background:var(--vis)}.pips{display:inline-flex;gap:5px;vertical-align:-1px;margin-left:6px}.pips i{width:20px;height:11px;border-radius:4px;background:#5d4a69}.pips i.on{background:var(--vis)}.pips i.now{box-shadow:0 0 0 2px #fff}
+#trCard,#trEnd{margin-top:14px}#trEnd table{max-width:460px;text-align:left}#trWhere{max-width:46%;line-height:1.25}@media(max-width:600px){#trWhere{max-width:44%;font-size:15px}}
+/* the long run: a lamp that turns green on every beat */
+.go2{display:grid;grid-template-columns:74px 1fr;gap:12px;align-items:center;padding-block:10px}.go2 .beat{margin:0;text-align:left}.lamp{width:70px;height:70px;border-radius:50%;background:#24433a;border:5px solid #120819;box-shadow:0 0 0 3px #8d7ba0}.lamp.on{background:#2bff88;box-shadow:0 0 0 3px #fff,0 0 26px 6px #2bff88}
+#lrDist,#lrFuel{background:var(--vis)}#lrFuel.low{background:#ff9d3c}.tapper #lrRun.lit{background:#2bff88;box-shadow:0 6px 0 #0f9a4c}.tapper #lrDrink:not(.lit){background:#cfc4d4;box-shadow:0 6px 0 #8d7ba0}.tapper #lrDrink.lit{background:#5cc0ff;box-shadow:0 6px 0 #1f78b0;outline:5px solid #fff;outline-offset:-5px}
+/* the threshold session: keep the marker in the green part of the scale */
+.zones.thr{background:linear-gradient(90deg,#3f74c9 0,#7cc3ee 40.6%,#1fa95f 41% 59%,#ffb52e 59.4%,#e5333f 92%)}.names.thr{grid-template-columns:repeat(3,1fr)}.names.thr span:first-child{text-align:left}.names.thr span:last-child{text-align:right}
+#ltPad.wait .foot{opacity:.45}
+/* the 1500m and the two-hour marathon have a narrower green zone. These match MILE.zone and TWO.zone in settings.js. */
+#track.mile .zones.thr{background:linear-gradient(90deg,#3f74c9 0,#7cc3ee 43.6%,#1fa95f 44% 56%,#ffb52e 56.4%,#e5333f 92%)}
+#ltDist,#ltLac{background:var(--vis)}#ltLac.high{background:#ff9d3c}.tapper #ltEase,.tapper #ltPush,.tapper #ltDrink{background:#cfc4d4;box-shadow:0 6px 0 #8d7ba0}.tapper #ltPush.lit,.tapper #ltDrink.lit{background:#eaff3d;box-shadow:0 6px 0 #9db01a;outline:5px solid #fff;outline-offset:-5px}.tapper #ltEase.lit{background:#5cc0ff;box-shadow:0 6px 0 #1f78b0;outline:5px solid #fff;outline-offset:-5px}
+@media(max-width:639px){#trShout{min-height:98px}}
+#routes button[aria-pressed=true]{background:var(--plum);color:#fff}
+</style>
+</head>
+<body>
+<header><b>Word Runner</b>
+<button data-go="home">Run</button><button data-go="shop">Shop</button><button data-go="profile">Profile</button><button data-go="board">Leaderboard</button><button data-go="report">Progress</button><button data-go="settings">Settings</button></header>
+<main>
+<section id="hello" hidden>
+  <div class="pic"><canvas id="helloCv" style="height:300px"></canvas></div>
+  <form class="card" id="nameForm"><h1>Who is running?</h1><p style="margin:10px 0 14px">Answer questions, earn points, train hard and chase a 5k personal best.</p>
+    <label for="name">Your name</label><input type="text" id="name" maxlength="16" required autocomplete="off" placeholder="Lewis">
+    <p id="nameMsg" role="status"></p><div class="row"><button class="go">Next</button><button type="button" id="nameBack" hidden>Cancel</button></div></form>
+  <details class="card" style="margin-top:16px"><summary style="font-weight:700">Played before? Get your runner back</summary><p style="margin:10px 0 12px">Tap your personal link, or type your code here. You can find both on the Settings page of a device you have played on. An old backup message works too.</p><div class="loader"></div></details>
+</section>
+<section id="design" hidden><h1 id="desH" style="margin-bottom:14px"></h1><div class="shop des"><div id="desPic"><div class="pic"><canvas id="desCv" role="img" aria-label="Your runner"></canvas></div></div>
+  <div class="card"><div id="desOpts"></div><p style="margin-bottom:14px">Every runner is just as fast. You can change your look at any time.</p><button class="go" id="desGo" style="width:100%;min-height:54px;font-size:19px"></button></div></div></section>
+<section id="home" hidden>
+  <div class="pic"><canvas id="homeCv" style="height:clamp(230px,40vh,330px)"></canvas></div>
+  <div class="top"><div><div class="row hiRow"><span id="hiFace"></span><h1 id="hi"></h1></div><p id="intro"></p><p id="streakLine" class="streakLine"></p></div><button class="go" id="start"></button></div>
+  <div class="card" id="keepCard" style="margin-bottom:16px" hidden><h2>Keep your progress safe</h2><p id="keepP" style="margin:6px 0 12px"></p><div class="row"><button class="go" id="keepCopy" disabled>Send my backup</button><button id="keepLater">Not now</button></div><textarea id="keepOut" rows="3" readonly aria-label="Your backup" style="margin-top:12px" hidden></textarea><p id="keepMsg" role="status" class="small" style="margin-top:10px;font-weight:700"></p></div>
+  <div class="card" style="margin-bottom:16px;padding-block:14px"><h2 id="setsH">Choose your questions</h2><p class="small" style="margin:4px 0 12px">Your runner, points and races stay the same. Each set remembers its own progress.</p><div class="items" id="sets" role="group" aria-labelledby="setsH"></div></div>
+  <p id="homeMsg" role="status" class="card" style="margin-bottom:16px;font-weight:700" hidden></p>
+  <div class="nums" id="nums"></div>
+  <div class="card" style="margin-top:16px"><h2>Your medals</h2><div id="medals"></div></div>
+  <div class="card homeCab" style="margin-top:16px"><div><h2>Trophy cabinet</h2><p id="homeCab"></p></div><button id="homeCabGo">Open my cabinet</button></div>
+  <div class="row" id="who" style="margin-top:16px"></div>
+</section>
+<section id="quiz" hidden>
+  <div id="lane"><canvas id="laneCv" style="height:86px"></canvas></div>
+  <div class="card bib"><div class="strip"><span id="qn"></span><span id="qt"></span><span id="qp"></span></div>
+    <div class="in"><p id="ask"></p><p id="line" hidden></p><div id="pick"></div><div id="msg" role="status" hidden></div><button class="go" id="next" hidden>Next question</button></div></div>
+</section>
+<section id="sum" hidden><div class="card" style="max-width:760px;margin:auto"><h1 id="sumH"></h1><p id="sumP" style="margin:10px 0 16px"></p><div id="sumWell"></div><div id="sumMiss"></div><div class="row" style="margin-top:18px"><button class="go" id="toShop">Spend points in the shop</button><button id="sumParty" hidden>Watch the celebration</button><button id="sumRace">Go straight to the race</button></div></div></section>
+<section id="shop" hidden><div class="shop"><div id="mirror"><div class="pic"><canvas id="shopCv" style="height:230px"></canvas></div><div class="big" id="pts"></div><p id="guess" style="margin:4px 0 12px"></p><button class="go" id="toRace" style="width:100%;min-height:54px"></button></div><div class="card" id="shopCard"><div id="shopBar"><p id="shopPts"></p><div id="shopTabs" role="tablist" aria-label="Parts of the shop"></div></div><div id="shelves" role="tabpanel"></div></div></div></section>
+<section id="plan" hidden><h1 id="planH" style="margin-bottom:14px"></h1><div class="pic"><canvas id="planCv" role="img" aria-label="The course and today’s weather" style="height:clamp(200px,32vh,280px)"></canvas></div><div class="card" id="sky"></div>
+  <div class="card"><h2>Choose your racing strategy</h2><p class="small" style="margin:4px 0 12px">Think about the weather, the course and the training you have done.</p><div class="items plans" id="plans"></div><p class="how" style="margin-top:16px"><b>In the race:</b> run by going left, right, left, right. <span class="byTouch">Tap the Left button with your left thumb and the Right button with your right thumb.</span><span class="byKey">Press <kbd>←</kbd> then <kbd>→</kbd>, or <kbd>F</kbd> then <kbd>J</kbd>. You can click the two buttons too.</span> The same foot twice does not count. Stay in the green zone to save up to <span id="tapGain"></span> seconds. Go too fast and your runner gets tired, or worse! Every step uses energy, and with none left your steps stop working. <span id="tapFull"></span></p><div class="row" style="margin-top:18px"><button class="go" id="toLine" style="min-height:54px;font-size:19px;flex:1 1 240px"></button><button id="planShop" style="min-height:54px">Back to the shop</button></div></div></section>
+<section id="race" hidden>
+  <div class="pic"><canvas id="cv" role="img" aria-label="Animated 5k race"></canvas><div id="where"></div><div id="clock" class="big"></div></div>
+  <p id="shout"></p>
+  <div id="tapper" class="tapper" tabindex="-1" role="group" aria-label="Running controls: left foot and right foot, one after the other" hidden><div id="gauge" class="gauge" aria-hidden="true"><div class="zones"><b id="needle"></b></div><div class="names"><span>Slow</span><span>Perfect</span><span>Fast</span><span>Too fast</span></div><div class="beat"><span id="tapWord"></span><span id="tapRate" class="tapRate"></span></div></div>
+    <button class="go foot fl" id="footL"><b>Left</b><span class="byKey keys"><kbd>←</kbd> or <kbd>F</kbd></span></button><button class="go foot fr" id="footR"><b>Right</b><span class="byKey keys"><kbd>→</kbd> or <kbd>J</kbd></span></button>
+    <div class="bars"><div><span>Energy <b id="energyN"></b></span><span class="meter"><i id="energy"></i></span></div><div><span>Tiredness</span><span class="meter"><i id="tired"></i></span></div></div></div>
+  <div style="text-align:center;margin-top:12px"><button id="skip">Skip to the finish</button></div>
+  <div class="card" id="result" hidden></div>
+</section>
+<section id="track" hidden>
+  <h1 id="trH" style="margin-bottom:14px"></h1>
+  <div class="pic"><canvas id="trCv" role="img" aria-label="Your runner on a 400m track with a training group in light blue vests"></canvas><div id="trWhere"></div></div>
+  <p id="trShout"></p>
+  <div class="card" id="trCard"></div>
+  <div id="trPad" class="tapper" tabindex="-1" role="group" aria-label="Running controls: left foot and right foot, one after the other" hidden><div class="gauge"><div class="zones eff" aria-hidden="true"><b id="trNeedle"></b></div><div class="names eff" aria-hidden="true"><span>Easy</span><span>Hard</span><span>Maximum</span></div><div class="beat"><span id="trWord" class="tapWord"></span><span id="trRate" class="tapRate"></span></div></div>
+    <button class="go foot fl" id="trL"><b>Left</b><span class="byKey keys"><kbd>←</kbd> or <kbd>F</kbd></span></button><button class="go foot fr" id="trR"><b>Right</b><span class="byKey keys"><kbd>→</kbd> or <kbd>J</kbd></span></button>
+    <div class="bars"><div><span id="trDistN"></span><span class="meter"><i id="trDist"></i></span></div><div><span>Reps<span class="pips" id="trPips" aria-hidden="true"></span></span><br><b id="trGap"></b></div></div></div>
+  <div id="lrPad" class="tapper" tabindex="-1" role="group" aria-label="Running controls: drink on the left and run on the right" hidden><div class="gauge go2"><div class="lamp" id="lrLamp" aria-hidden="true"></div><div class="beat"><span id="lrWord" class="tapWord"></span><span id="lrRate" class="tapRate"></span></div></div>
+    <button class="go foot fl" id="lrDrink"><b>Drink</b><span class="byKey keys"><kbd>←</kbd> or <kbd>F</kbd></span></button><button class="go foot fr" id="lrRun"><b>Run</b><span class="byKey keys"><kbd>→</kbd> or <kbd>J</kbd></span></button>
+    <div class="bars"><div><span id="lrDistN"></span><span class="meter"><i id="lrDist"></i></span></div><div><span>Energy <b id="lrFuelN"></b></span><span class="meter"><i id="lrFuel"></i></span></div></div></div>
+  <div id="ltPad" class="tapper" tabindex="-1" role="group" aria-label="Running controls: ease off on the left and push on the right" hidden><div class="gauge"><div class="zones thr" aria-hidden="true"><b id="ltNeedle"></b></div><div class="names thr" aria-hidden="true"><span id="ltLow">Too easy</span><span id="ltMid">Threshold</span><span id="ltHigh">Too hard</span></div><div class="beat"><span id="ltWord" class="tapWord"></span><span id="ltRate" class="tapRate"></span></div></div>
+    <button class="go foot fl" id="ltEase"><b>Ease off</b><span class="byKey keys"><kbd>←</kbd> or <kbd>F</kbd></span></button><button class="go foot fr" id="ltPush"><b>Push</b><span class="byKey keys"><kbd>→</kbd> or <kbd>J</kbd></span></button><button class="go foot" id="ltDrink"><b>Drink</b><span class="byKey keys"><kbd>↑</kbd> or <kbd>D</kbd></span></button>
+    <div class="bars"><div><span id="ltDistN"></span><span class="meter"><i id="ltDist"></i></span></div><div><span><span id="ltLacL">Lactate</span> <b id="ltLacN"></b></span><span class="meter"><i id="ltLac"></i></span></div></div></div>
+  <div id="bePad" tabindex="-1" role="group" aria-label="Leg controls: hold Q or W for the thighs, and O or P for the knees" hidden><div class="bePair"><button id="beQ" class="beKey"><b>Q</b><small>Right thigh</small></button><button id="beW" class="beKey"><b>W</b><small>Left thigh</small></button></div><div class="bePair"><button id="beO" class="beKey"><b>O</b><small>Right knee</small></button><button id="beP" class="beKey"><b>P</b><small>Left knee</small></button></div></div>
+  <div id="olPad" class="tapper" tabindex="-1" role="group" aria-label="Race controls: ease off, push, move in, move out and kick" hidden><div class="gauge"><div class="zones thr" aria-hidden="true"><b id="olNeedle"></b></div><div class="beat"><span id="olWord" class="tapWord"></span><span id="olRate" class="tapRate"></span></div></div>
+    <button class="go foot" id="olEase"><b>Ease off</b><span class="byKey keys"><kbd>←</kbd></span></button><button class="go foot" id="olPush"><b>Push</b><span class="byKey keys"><kbd>→</kbd></span></button><button class="go foot" id="olIn"><b>Move in</b><span class="byKey keys"><kbd>↑</kbd></span></button><button class="go foot" id="olKick"><b>Kick</b><span class="byKey keys"><kbd>K</kbd></span></button><button class="go foot" id="olOut"><b>Move out</b><span class="byKey keys"><kbd>↓</kbd></span></button>
+    <div class="bars"><div><span id="olDistN"></span><span class="meter"><i id="olDist"></i></span></div><div><span>Energy <b id="olLegsN"></b></span><span class="meter"><i id="olLegs"></i></span></div></div></div>
+  <div style="text-align:center;margin-top:12px"><button id="trStop" hidden>Stop the session</button></div>
+  <div class="card" id="trEnd" hidden></div>
+</section>
+<section id="board" hidden>
+  <h1>Leaderboard</h1><p id="cloud" style="margin:6px 0 14px"></p><button id="toRecs" style="margin-bottom:16px">See the age group world records</button>
+  <div class="two" style="margin-top:0"><div class="card"><h2>Fastest runners</h2><div id="faceRace" hidden></div><label for="course" style="margin-top:10px">Parkrun</label><select id="course"></select><div id="best"></div></div><div class="card"><h2>Latest results</h2><div id="latest"></div></div>
+  <div class="card"><h2>Share with friends</h2><p style="margin:6px 0 12px">This leaderboard updates by itself for everybody. Send your latest run and the standings to your WhatsApp group.</p><button class="go" id="copyMine">Share with friends</button><p id="copyMsg" role="status" class="small" style="margin-top:10px;font-weight:700"></p><textarea id="codeOut" rows="4" readonly aria-label="Your message" hidden></textarea></div>
+  <details class="card"><summary style="font-weight:700">Add results from an old message</summary><form id="codeForm"><label for="codeIn" style="margin-top:6px">Paste the newest message from your group</label><textarea id="codeIn" rows="3" required autocomplete="off" spellcheck="false" placeholder="Paste the whole message here"></textarea><div class="row"><button class="go">Update my leaderboard</button><button type="button" id="codePaste">Paste for me</button></div></form><p id="codeMsg" role="status" class="small" style="margin-top:10px"></p><div class="row" id="friends" style="margin-top:10px"></div></details></div>
+  <h2 id="recs" tabindex="-1">Age group world records</h2><p style="margin-top:6px">The fastest 5k road runs by people aged 40 and over. Chase them all, whatever your own age. <span id="recSum"></span></p>
+  <div class="two"><div class="card"><h2>Women</h2><div id="recW"></div></div><div class="card"><h2>Men</h2><div id="recM"></div></div></div>
+  <p class="small" style="margin-top:12px">These are real, unofficial records from <a href="https://en.wikipedia.org/wiki/List_of_masters_world_records_in_road_running" target="_blank" rel="noopener" style="color:inherit">Wikipedia’s list</a>, checked in December 2026. Beating one here counts in the game only.</p>
+</section>
+<section id="profile" hidden>
+  <div class="pic"><canvas id="proCv" role="img" aria-label="Your runner" style="height:clamp(210px,34vh,290px)"></canvas></div>
+  <div class="row" style="justify-content:space-between;margin-top:16px"><h1 id="proH"></h1><button class="go" id="proLook">Change my look</button></div><p style="margin-top:6px">Update your body shape, hair, age and more at any time.</p><div class="nums" id="proN" style="margin:14px 0 0"></div>
+  <button id="proFit" style="margin-top:12px">See my fitness in detail</button>
+  <div class="card" id="faceCard" style="margin-top:16px"><h2>Your photo</h2>
+    <div id="faceShow" class="faceRow"><div id="facePic"></div><div><p id="faceSay" style="margin-bottom:10px"></p><div class="row"><button class="go" id="faceAdd">Add a photo</button><button id="faceOff" hidden>Remove photo</button></div></div></div>
+    <div id="faceEdit" hidden><p style="margin:4px 0 12px">Drag the photo until your face is in the circle.</p><canvas id="faceCv" width="320" height="320" tabindex="0" role="img" aria-label="Your photo. Use the arrow keys to move it."></canvas><label for="faceZoom" style="margin-top:12px">Zoom</label><input type="range" id="faceZoom" min="1" max="5" step="0.01" value="1"><div class="row" style="margin-top:12px"><button class="go" id="faceUse">Use this photo</button><button id="faceStop">Cancel</button></div></div>
+    <input type="file" id="faceFile" accept="image/*" hidden><p id="faceMsg" role="status" class="small" style="margin-top:10px;font-weight:700"></p><p class="small" style="margin-top:4px">Your photo stays on this device. It is not saved online, and it is not in your backup or results code, so friends never see it on their leaderboards.</p></div>
+  <div class="card streak" id="proStreak" style="margin-top:16px"></div>
+</section>
+<section id="report" hidden>
+  <h1 id="repH"></h1><div class="nums" id="repN" style="margin:14px 0 0"></div>
+  <div id="repTabs" class="tabs" role="tablist" aria-label="Parts of your progress"></div>
+  <div class="two" id="rep-learn" role="tabpanel" aria-labelledby="rtab-learn"><div class="card"><h2>Topics</h2><p class="small" id="topicSet"></p><p id="tens" style="margin-top:6px"></p><p id="learnt" style="font-weight:700;margin-top:6px"></p><span class="meter" style="height:14px;margin:4px 0 14px"><i id="learntBar"></i></span><p class="small">Right on the first try</p><div id="bars"></div></div>
+  <div class="card"><h2>Worth another look</h2><p class="small"><b id="missSet"></b><br>These come back in later rounds until you get them right first time.</p><div id="missed" style="margin-top:10px"></div></div></div>
+  <div class="two" id="rep-races" role="tabpanel" aria-labelledby="rtab-races"><div class="card"><h2>Finish times</h2><p class="small">Every race in order. Lower is faster.</p><div id="chart"></div><p id="read"></p></div>
+  <div class="card"><h2>Best at each parkrun</h2><div id="pbs"></div></div>
+  <div class="card"><h2>Race estimates</h2><div id="proRaces"></div><p class="small" style="margin-top:8px">Real half marathons and marathons have minimum ages, so save those for when you are older.</p></div></div>
+  <div class="two" id="rep-fitness" role="tabpanel" aria-labelledby="rtab-fitness"><div class="card"><h2>VO2 max</h2><p class="small">The most oxygen your body can use, in millilitres per kilogram each minute.</p><div id="proVo2"></div></div>
+  <div class="card"><h2>VO2 max over time</h2><div id="proTrend" style="margin-top:8px"></div></div>
+  <div class="card"><h2>Endurance score</h2><p class="small">How well you keep going over long distances. Long runs raise it most.</p><div id="proEnd"></div></div>
+  <div class="card"><h2>Lactate threshold</h2><p class="small" style="margin-bottom:10px">The fastest pace you could hold for about an hour.</p><div id="proLt"></div></div>
+  <div class="card"><h2>Pace zones</h2><p class="small">Worked out from your threshold pace.</p><div id="proZones"></div></div>
+  <p class="small wideP">These numbers are estimates for your game runner, not health advice. The endurance score is this game’s own scale.</p></div>
+  <div class="two" id="rep-training" role="tabpanel" aria-labelledby="rtab-training"><div class="card"><h2>Your three running systems</h2><div id="proSys"></div></div>
+  <div class="card"><h2>Road to a fast 5k</h2><ol id="proSteps"></ol></div>
+  <div class="card"><h2>Training history</h2><div id="proLog" style="margin-top:6px"></div></div></div>
+  <div class="two" id="rep-awards" role="tabpanel" aria-labelledby="rtab-awards"><div class="card cabinet"><h2>Trophy cabinet</h2><p id="cheer"></p><div id="trophies"></div></div>
+  <div class="card"><h2>Awards</h2><div id="cabinet" style="margin-top:6px"></div></div></div>
+</section>
+<section id="settings" hidden>
+  <h1>Settings</h1><p style="margin:6px 0 14px">These switches are saved on this device.</p>
+  <div class="card"><label class="switch" for="setSound"><span><b>Sound</b><small>Music, the countdown voice and sound effects.</small></span><input type="checkbox" role="switch" id="setSound"></label>
+    <label class="switch" for="setShow"><span><b id="setShowN">Show me on the leaderboard</b><small>Everybody who plays can see your name and times.</small></span><input type="checkbox" role="switch" id="setShow"></label>
+    <label class="switch" for="setPractice"><span><b>Show training practice</b><small>Try the sessions you run yourself, for free.</small></span><input type="checkbox" role="switch" id="setPractice"></label>
+    <div class="shown" id="setPracBox" hidden><p class="small" style="margin-bottom:12px">Practice does not change your fitness or your points.</p><div class="row"><button class="go" id="proBeach">Practise the wobbly beach run</button><button class="go" id="proTrack">Practise the VO2 max session</button><button class="go" id="proLong">Practise the long run</button><button class="go" id="proThresh">Practise the threshold run</button><button class="go" id="proCamp">Practise the Kenya altitude run</button><button class="go" id="proTwo">Practise the two-hour marathon</button><button class="go" id="proMile">Practise the world-class 1500m</button><button class="go" id="proOly">Practise the Olympic 1500m final</button><button class="go" id="proCross">Practise the cross country championships</button></div></div>
+    <label class="switch" for="setPreviews"><span><b>Show celebration previews</b><small>See the award nights and parties before you win them.</small></span><input type="checkbox" role="switch" id="setPreviews"></label>
+    <div class="shown" id="setPrevBox" hidden><p class="small" style="margin-bottom:12px">Watching one here does not win it. Celebrations you have won are always on the Progress page.</p><div class="row" id="previews"></div></div></div>
+  <div class="two"><div class="card" id="moveCard" tabindex="-1"><h2>Save and play anywhere</h2><p class="small" id="saveNote" style="margin:4px 0 12px"></p>
+    <p style="margin:4px 0 10px">Progress saves by itself. Your personal link opens it on any phone, tablet or computer. Send it to yourself and keep it.</p><p id="myCode" style="margin:0 0 12px" hidden>Your code: <b id="myCodeIs" style="font-size:20px;letter-spacing:.04em;white-space:nowrap"></b></p><p class="small" style="margin-bottom:10px">For <b id="saveWho"></b>. Photos stay on this device.</p><textarea id="saveOut" rows="3" readonly aria-label="Your message" hidden></textarea><button class="go" id="saveCopy" disabled>Send my personal link</button><p id="saveMsg" role="status" class="small" style="margin-top:10px"></p>
+    <h3 style="margin-top:18px">Open another runner here</h3><div class="loader" style="margin-top:4px"></div></div>
+  <div class="card"><h2>Reset</h2><p style="margin:6px 0 12px">Clears points, kit, training, results and question history. Your runner’s look stays.</p><div class="row"><button id="resetOne"></button><button id="resetAll">Reset every runner</button></div>
+    <div id="sure" hidden style="margin-top:14px"><p id="sureP" style="font-weight:700;margin-bottom:10px"></p><div class="row"><button id="yes" style="background:var(--bad);color:#fff">Yes, clear it</button><button id="no">Cancel</button></div></div></div></div>
+  <p class="small" style="margin-top:12px">Countdown voice: “Cori”, a computer voice made with Piper from Cori Samuel’s <a href="https://librivox.org" target="_blank" rel="noopener" style="color:inherit">LibriVox</a> readings in the <a href="https://www.openslr.org/109/" target="_blank" rel="noopener" style="color:inherit">Hi-Fi TTS dataset</a> by NVIDIA, used under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" style="color:inherit">CC BY 4.0</a>. The recordings were trimmed and made louder.</p>
+</section>
+</main>
+<div id="finale" role="dialog" aria-label="Lifetime achievement award" hidden><canvas id="finCv"></canvas><div class="foot"><p id="finT"></p><button id="finWear" hidden>Wear it now</button> <button class="go" id="finX">Take a bow</button></div><div id="finFace" hidden></div></div>
+<script src="config.js"></script>
+<script src="questions.js"></script>
+<script src="carol.js"></script>
+<script src="maths.js"></script>
+<script src="maths6.js"></script>
+<script src="general.js"></script>
+<script src="settings.js"></script><script src="board.js"></script>
+<script src="art.js"></script><script src="legends.js"></script>
+<script src="routes.js"></script><script src="party.js"></script><script src="streak.js"></script><script src="songs.js"></script><script src="voice.js"></script><script src="mile.js"></script><script src="two.js"></script><script src="olympic.js"></script><script src="cross.js"></script><script src="beach.js"></script><script src="perfect.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

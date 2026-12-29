@@ -1,0 +1,12 @@
+# A free Supabase project goes to sleep after about a week without use. This asks for the leaderboard three times a week to keep it awake.
+name: Keep the leaderboard awake
+on:
+  schedule:
+    - cron: '17 5 * * 1,3,5'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - run: curl -fsS --retry 3 -o /dev/null -X POST 'https://yxakloakiufifwjyslre.supabase.co/rest/v1/rpc/wr_board' -H 'apikey: sb_publishable_kIGlc-mtugKfBhRma_1MNQ_HvV6SxZM' -H 'content-type: application/json' -d '{}'
