@@ -131,6 +131,7 @@ const openKey = async k => { let got; try { got = await rpc('wr_load', { p_key: 
   S.active = r.id; S.backed = { ...S.backed, [r.id]: r.rounds }; newcomer = false; local(); isOnline(); queue(); go('home'); $('homeMsg').hidden = false; $('homeMsg').textContent = `Welcome back, ${r.name}! ${progressOf(r)}.`; return ''; };
 document.addEventListener('visibilitychange', () => { if (document.hidden) flush(true); else if (Date.now() - pulledAt > 30000) { pull(); if (view === 'board') readBoardOnline(); } });
 addEventListener('online', () => { if (pulled) flush(); });
+addEventListener('hashchange', () => arrive()); // a personal link opened while the game is already on the screen
 setInterval(() => { if (view === 'board' && !document.hidden) readBoardOnline(); }, 30000);
 /* a personal link, or a runner sent over from the old version of the game. The address is tidied at once so a code is not left showing. */
 const arrive = async () => { const h = location.hash; if (!/^#(me|save)=/.test(h)) return; history.replaceState(null, '', location.pathname); 
