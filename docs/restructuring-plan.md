@@ -1,0 +1,174 @@
+# Review and restructuring plan
+
+Written in December 2026, about version 53. Nothing in the game was changed for this review.
+
+## The short version
+
+The game works, it is safe to play, and its online database matches the files here exactly. The trouble is the cost of adding to it. Three things cause most of that cost:
+
+1. **Each challenge is written out by hand in about 30 places.** Miss one and something quietly breaks. Two bugs fixed in version 53 were exactly this: a trophy that could be lost when two devices joined up, and a blank pop-up for the challenge of the day.
+2. **One file, `game.js`, holds nearly everything,** in very long lines.
+3. **Ten of the thirteen running sessions have no test that really plays them.** That includes all three training sessions.
+
+The advice is to improve it in small steps, each one released by itself, and not to rewrite it. Tests come first, because they make the later steps safe.
+
+## What is good and should stay
+
+- No framework, and nothing to install to play. This suits a game made mostly of drawings.
+- The rules of each challenge (`makeSteam`, `makeTube` and so on) are already apart from the drawing and the buttons. That is why simulated players can test them.
+- Prices, clocks and difficulty are in `settings.js`, and the owner has an admin page.
+- Players' saves are checked strictly, and the database lets the public in only through named functions.
+- The tests use saves from 18 old versions, a real database and simulated players.
+- On the eight main pages, an automatic accessibility check found only two moderate problems, both about headings.
+
+## What was found
+
+### Structure
+
+| Finding | Measured |
+|---|---|
+| `game.js` | 567 KB, 2,662 lines, 1,882 functions, in one block |
+| Long lines | 41% of its lines are over 200 characters. The longest is 5,376 |
+| The same file laid out normally | 15,272 lines |
+| Lines that list most of the challenges by hand | about 30, in 5 files |
+| Functions with more than 50 decision points | 46 (over 20 is usually thought hard to follow) |
+| Names that are set and never used | 27 |
+
+- Each challenge repeats the same steps in its own words: pay, count in, show the buttons, run, show the result, give the prize, hold the party. Little of it is copied word for word (about 3%), so an automatic tool will not tidy it. Someone has to pull out the shared steps with care.
+- What a save may hold is described separately in the check for new saves, the joining of two copies, the online summary and the database. They can drift apart.
+- In the database files, `wr_card` is written out in full 9 times and `wr_challenges` 6 times, because each new challenge copies both.
+- The page's styles sit inside `index.html`, and all the files share one folder.
+
+### Speed
+
+| Finding | Measured |
+|---|---|
+| Downloaded before the game starts | 1.1 MB in 34 files, not counting the music recordings |
+| Ready to play, slow 4G and a middling phone | 6.8 seconds the first time, 0.6 seconds after that |
+| Recorded voices | 427 KB, 40% of the download, and not needed to start |
+| Question sets | 285 KB, 27% of the download, for nine sets when a player uses one at a time |
+
+- **Every release makes every player download all of it again,** because one version number covers every file.
+- Once it has arrived the game starts quickly: about a quarter of a second of work on that slower phone. The download is the problem, not the code.
+
+### Tests
+
+There are 74 checks and 3 races in real time. On GitHub they take about two and a half minutes.
+
+A counter was put in every function apart from the question and voice files, and then every test was run. The tests reach **2,261 of 3,263 functions (69%)**.
+
+| Area | Reached | Notes |
+|---|---|---|
+| Rules and drawing of the horse, tube and steam challenges | 97 to 100% | also played in real time |
+| Rules and drawing of the other challenges | 70 to 90% | |
+| `game.js` | 63% | |
+| Admin page | 57% | |
+| Pictures along the training routes | 22% | |
+
+What is missing, most important first:
+
+1. **Playing these for real:** VO2 max, threshold, long run, Kenya camp, two-hour marathon, ultra, both 1500m races, cross country and beach. The tests open most of these with animation off, which ends them at once. For this review, random taps were sent to all thirteen sessions for up to 34 seconds each, and none gave an error. That is a spot check, not a test.
+2. **Pages never opened by a test:** the runner profile, settings, one course's results and one challenge's results.
+3. **Actions never tested:** sending a backup, adding a friend's code, choosing a photo, changing a name from the profile, and clearing a runner.
+4. **Beach run difficulty,** which has no simulated player.
+5. Losing, stopping half way and starting again, for every challenge.
+
+The tests are written in the same dense style as the game, and `history.js` covers everything from saves to the shop. They also use a home-made runner, so a failure on GitHub leaves no picture or recording to look at.
+
+## The plan
+
+Each step is its own release. The rules for all of them:
+
+- The save format, the names of saved things and the online functions do not change.
+- Best times stay fair, so clocks and difficulty do not change.
+- A step either moves code or changes what it does, never both.
+- Every test passes before a release, and the owner says yes to each one.
+
+### Step 1. Finish the safety net (medium)
+
+- Play all thirteen sessions in real time, side by side. Each gets a win, a loss and a stop half way.
+- Test the missing pages and actions above, and add a simulated beach runner.
+- Add one test that goes through every challenge and checks that it appears everywhere it should: prizes, medals, joining copies, checking saves, promotion, database. This catches the version 53 kind of bug straight away.
+- Report how much the tests reach on each push, and do not let it fall.
+
+*Why first: every later step depends on it.*
+
+### Step 2. Make it readable (small)
+
+- Lay out all the code with a standard tool, Prettier. This was tried on `game.js`: the program is identical before and after.
+- Check for mistakes and unused names on every push, with ESLint. Remove the 27 unused names.
+- Move the styles into their own file, and fix the two headings.
+
+*Risk: very low.*
+
+### Step 3. Make it quicker to open (small)
+
+- Fetch the voices after the Run page has appeared, not before. If one has not arrived, the session goes on without it.
+- Give each file its own version, so that a release sends only what changed.
+
+*The first download drops by about 40%. The question sets wait until step 6, because saves and progress look up questions from every set.*
+
+### Step 4. Describe each challenge once (medium)
+
+One entry for each challenge holds its name, price, unlock rule, prize, outfit, saved fields, master level, pictures and how to open it. The 30 hand-kept lines read from it, and are replaced a few at a time.
+
+*This is the most valuable step. Afterwards a new challenge is one entry and its own files.*
+
+### Step 5. Describe a save once (medium)
+
+One table lists every saved field: what is allowed, and how two copies join (keep the best, keep the lowest, add up). Checking and joining both read from it. The old and new versions run side by side on every old save in the tests, and must agree exactly, before the old one is removed.
+
+*Risk: the highest here, because it touches players' progress. That is why it is alone and compared.*
+
+### Step 6. Split up `game.js` (large, in many small releases)
+
+Move to standard JavaScript modules in folders:
+
+```
+src/
+  core/        saves, joining, fitness, levels    (no page, so quick to test)
+  online/      sending and fetching, photos
+  sound/       music, voices, countdown
+  pages/       home, questions, shop, race, board, progress, profile, settings
+  sessions/    the shared steps, and the three training sessions
+  challenges/  one folder each: rules, drawing, words, entry
+  questions/   one file for each set, fetched when wanted
+supabase/      the changes in order, and one file showing how things are now
+tests/
+```
+
+- A small build step (esbuild) joins the modules up for players and names each file by its contents.
+- GitHub publishes the site itself **after the tests pass**. A failing version could then never go live.
+- Phones that are already open look for `game.js?v=` in the page to notice a new version. That has to keep working, and the last release's files have to stay for a while.
+- `core` comes out first, then one page or challenge in each release.
+
+### Step 7. Share the steps of a session (large, one challenge at a time)
+
+One piece of code does the paying, counting in, buttons, stopping, result and prize. Each challenge keeps its own rules, drawing and words. Start with steam, tube and horse, which have the best tests.
+
+### Step 8. Tidy the database files (small)
+
+Keep the change files as history, and add one file with the current version of each function. A test checks that the two agree. Later, let `wr_card` and `wr_challenges` read a list of challenges, so that a new one needs one line.
+
+### Step 9. Tidy the tests (medium, alongside the steps above)
+
+- Move to Playwright's own test runner, which gives a picture and recording of each failure and can run one test easily.
+- Split `history.js` into saves, joining, online, shop, questions and admin.
+- Test `core` directly, without a browser, so that most mistakes show up in seconds.
+
+## What not to do
+
+- **A rewrite, or a framework such as React.** It would risk players' progress, and the drawings would gain nothing.
+- **A full move to TypeScript now.** Checking types through comments in `core` gives most of the benefit for much less change.
+- **Breaking up the drawing code because it is long.** `drawRunner` is long but steady. Split it only when it needs to change.
+
+## A sensible place to pause
+
+Steps 1 to 4 fix most of what slows new features down, and they need no build step. New challenges could be added again after step 4. Steps 5 to 9 can go in between new features.
+
+## How this was measured
+
+- Sizes are after the usual gzip compression, as the site sends them.
+- Loading was measured on the live site in Chromium, set to 1.6 Mbit/s, 150 ms delay and a processor slowed 4 times.
+- Functions reached were counted by adding a counter to a copy of the game. This shows that code ran, not that its result was checked.
+- The database was compared by a fingerprint of each function, live against these files. No player's data was read.
