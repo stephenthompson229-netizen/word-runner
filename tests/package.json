@@ -1,0 +1,6 @@
+{
+  "private": true,
+  "description": "What the tests need. Players never download any of this.",
+  "scripts": { "test": "node run.js" },
+  "dependencies": { "@electric-sql/pglite": "0.6.4" }
+}

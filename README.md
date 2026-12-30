@@ -9,4 +9,8 @@ A running game: answer ten questions, train your runner, then race a 5k against 
 - When a script changes, raise the `?v=` number on every script line in `index.html`, so phones fetch the new version.
 - `.github/workflows/keep-awake.yml` stops the free database going to sleep.
 - `admin.html` is the owner's control room, for discounts, reminders and leaderboards. It is locked with a password that is checked in the database. `supabase/12_admin.sql` says how to make a new set-up link.
-- `tests` checks the game. `node tests/run.js` plays every challenge except the beach run with simulated players, to see how hard it is, and then uses the game in a browser to see that it plays properly. It needs Node and Playwright, takes about a minute, and cannot reach the real leaderboard. How hard each challenge should be is in `tests/hardness.js`. Run it before a change goes live. The top of `tests/run.js` lists the other ways to run it.
+- `tests` checks the game. Run `node tests/run.js` before every change goes live: it takes about three minutes, and ends with "All good" or a list of what is wrong. The first time, run `npm install` inside `tests`. It also needs Node, Git and Playwright. It cannot reach the real leaderboard.
+  - `history.js` makes sure that every player is safe. It opens saves made by playing 18 old versions of the game, moves players between phones through a copy of the online save, and goes from the live version to the new one.
+  - `play.js` uses the game in a browser, and `hardness.js` says how hard each challenge should be.
+  - After a release that changes what is saved, run `node tests/make-saves.js`, so that players from that version are looked after too. Never make the old saves again.
+  - The first lines of `run.js` list the other ways to run it.
