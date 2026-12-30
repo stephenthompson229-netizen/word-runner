@@ -1709,7 +1709,7 @@ const steamView = (e, v, dt, stop) => { const s = e.speed(), hi = Math.max(0, e.
 const steamBrief = (g, r) => {
   const T = STEAM, free = g.fun || r.owedSteam; $('trCv').setAttribute('aria-label', 'Your runner on the green hills of a Welsh valley, beside a red steam engine and its carriages');
   $('trH').textContent = g.practice ? 'Beat the Steam Train practice' : 'Beat the Steam Train'; $('trWhere').textContent = 'Tywyn, Wales'; $('trShout').textContent = 'The driver is ready. When the whistle blows, run!'; $('trPad').hidden = $('trStop').hidden = $('trEnd').hidden = true; $('trCard').hidden = false;
-  $('trCard').innerHTML = `<h2>One button. ${T.miles} miles. One steam train.</h2><p style="margin:6px 0 12px">Run up the valley to Abergynolwyn, turn round, and get back to Tywyn before the train does. It takes about a minute and a half, and it is <b>hard</b>. You will need a few tries to get the feel of it.</p>${chBuilds(r, 'steam', g.practice)}
+  $('trCard').innerHTML = `<h2>One button. ${T.miles} miles. One steam train.</h2><p style="margin:6px 0 12px">Run up the valley to Abergynolwyn, turn round, and get back to Tywyn before the train does. It takes just over a minute, and it is <b>hard</b>. You will need a few tries to get the feel of it.</p>${chBuilds(r, 'steam', g.practice)}
     <div class="keyTip"><h3>Hold down the hills. Let go up them.</h3><p><b>Hold</b> on the bright slopes with the arrows, and you dive down them and speed up.</p><p><b>Let go</b> at the bottom, and all that speed throws you up the next hill and into the air.</p></div>
     <div class="how"><p><b>1. Use the big button,</b> or press anywhere on the picture.<span class="byKey"> Key: hold the space bar.</span> The first few hills tell you what to do.</p>
     <p style="margin-top:10px"><b>2. Land on a downhill slope.</b> In the air, wait until a bright slope is coming up under you, and then hold to drop onto it. A <b>smooth landing</b> makes you faster. Land on an uphill slope and you go <b>thud</b>, and lose some speed.</p><p style="margin-top:10px"><b>Watch the ring.</b> It shows where you are going to land. <b>Green</b> is a good downhill landing. If it is <b>orange</b>, hold to land sooner, or let go to fly further.</p>
@@ -2095,7 +2095,7 @@ const askWear = () => {
   $('wearHead').textContent = `You won ${winsOf(a)}!`;
   $('wearList').innerHTML = a.kit ? PARTS.map(([k]) => `<li>${pieceOf(a, k).name}</li>`).join('') : ''; $('wearList').hidden = !a.kit;
   $('wearMore').textContent = `${more ? `You won kit from ${plural(more, 'other award')} too. ` : ''}It is yours to keep. You can change at any time in the shop, under Prizes.`;
-  $('wearAsk').hidden = false; $('wearAsk').scrollTop = 0; const box = $('wearBox'); box.style.pointerEvents = 'none'; setTimeout(() => box.style.pointerEvents = '', 600); $('wearYes').focus({ preventScroll: true });
+  $('wearAsk').hidden = false; $('wearAsk').scrollTop = 0; const box = $('wearBox'); box.style.pointerEvents = 'none'; setTimeout(() => box.style.pointerEvents = '', 600); box.focus({ preventScroll: true }); /* neither button is chosen to begin with, so a key still held down from the show cannot put the kit on */
 };
 const wearDone = yes => { const { a, id } = offer, r = S.runners[id]; offer = null; $('wearAsk').hidden = true; if (yes && r) { if (a.kit) wearAll(r, a); else r.vest = a.vest.id; save(r); beep([784, 988, 1175]); } finaleOver(); };
 $('wearYes').onclick = () => wearDone(true); $('wearNo').onclick = () => wearDone(false);
