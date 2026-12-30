@@ -617,8 +617,9 @@ const home = () => { $('keepMsg').textContent = ''; keep(); if (me() && me().rou
 };
 $('who').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.r) { S.active = b.dataset.r; local(); go('home'); } else if ('look' in b.dataset) editLook('home'); else if ('move' in b.dataset) { go('settings'); $('moveCard').scrollIntoView(); $('moveCard').focus({ preventScroll: true }); } else { go('hello'); $('name').focus(); } };
 /* the round in progress and the level are put away with the old set and come back with it. A question still on the screen is not counted as learnt. */
-const useSet = (r, k) => { const old = setOf(r); if (!SETS[k] || k === old) return; if (r.cur && !r.cur.done && !r.cur.tried.length) delete r.seen[r.cur.q];
-  const back = (r.side || {})[k] || {}; r.side = { ...r.side, [old]: { cur: r.cur, lvl: r.lvl } }; delete r.side[k]; r.set = k; r.cur = back.cur || null; r.lvl = back.lvl || 0; };
+/* a set that is new to a runner starts part of the way up from the best level they have reached in another set, so good runners do not go back to the beginning */
+const useSet = (r, k) => { const old = setOf(r), best = Math.max(r.lvl || 0, ...Object.values(r.side || {}).map(x => x && x.lvl || 0)); if (!SETS[k] || k === old) return; if (r.cur && !r.cur.done && !r.cur.tried.length) delete r.seen[r.cur.q];
+  const back = (r.side || {})[k] || {}; r.side = { ...r.side, [old]: { cur: r.cur, lvl: r.lvl } }; delete r.side[k]; r.set = k; r.cur = back.cur || null; r.lvl = didIn(r, k) < 20 ? Math.max(back.lvl || 0, Math.min(1.5, best * .6)) : back.lvl || 0; };
 /* ---------- fancy a change? ----------
    After every RULES.ask.changeAfter rounds with one question set, the page after the round suggests three others. Sets the runner has never tried come first, in an order that suits the one they are on. */
 const CHANGE_TO = { en: ['y6m', 'sn', 'es', 'gk'], y6m: ['en', 'sn', 'es', 'gk'], acc: ['geo', 'es', 'sn', 'y9m'], y9m: ['es', 'geo', 'sn', 'acc'], gk: ['sn', 'geo', 'es', 'y9m'], sn: ['geo', 'gk', 'es', 'y6m'], es: ['geo', 'sn', 'gk', 'y9m'], geo: ['es', 'sn', 'y9m', 'gk'] };
@@ -633,16 +634,17 @@ $('start').onclick = () => { const r = me(); if (r.ready) return go('shop'); if 
 /* ---------- a round of questions ----------
    There are ROUND of them, or another number during admin abuse */
 const startRound = r => {
-  /* in a round of ten, four missed questions come back, or up to six when many are waiting. The longest-waiting go first, spread between new ones. Other lengths keep the same share. */
-  const size = roundSize(), tens = [...Array(Math.ceil(size / 10)).keys()].map(i => i * 10), places = [...tens.flatMap(t => [1, 3, 6, 8].map(i => t + i)), ...tens.flatMap(t => [4, 9].map(i => t + i))].filter(i => i < size);
+  /* every round has a hard question at the end, and from the medium level up another in the middle, so everybody gets the chance of the bigger points.
+     in a round of ten, four missed questions come back, or up to six when many are waiting. The longest-waiting go first, spread between new ones. Other lengths keep the same share. */
+  const size = roundSize(), hard = r.lvl < 1 || size < 6 ? [size - 1] : [size - 1, size >> 1], tens = [...Array(Math.ceil(size / 10)).keys()].map(i => i * 10), places = [...tens.flatMap(t => [1, 3, 6, 8].map(i => t + i)), ...tens.flatMap(t => [4, 7].map(i => t + i))].filter(i => i < size && !hard.includes(i));
   const n = r.rounds + 1, slots = {}, due = missedOf(r).filter(id => r.missed[id] <= n).sort((a, b) => r.missed[a] - r.missed[b]), keys = KEYS[setOf(r)];
   due.slice(0, Math.min(places.length, Math.round(size * .6), Math.max(Math.round(size * .4), Math.ceil(due.length / 2)))).forEach((id, i) => slots[places[i]] = id);
-  r.cur = { n: 0, ok: 0, pts: 0, ...(size === ROUND ? {} : { size }), ...(abuseOn() && RULES.abuse.two ? { two: 1 } : {}), topics: shuffle(Array(Math.max(2, Math.ceil(size / keys.length))).fill(keys).flat()), slots, miss: [], q: null }; deal(r); save(r);
+  r.cur = { n: 0, ok: 0, pts: 0, hard, ...(size === ROUND ? {} : { size }), ...(abuseOn() && RULES.abuse.two ? { two: 1 } : {}), topics: shuffle(Array(Math.max(2, Math.ceil(size / keys.length))).fill(keys).flat()), slots, miss: [], q: null }; deal(r); save(r);
 };
 /* seen holds every question asked and missed holds the ones not yet right first time, so seen without missed means learnt.
    Learnt questions never come back until the whole bank is learnt. The order: this topic at the runner's level, any topic at that level, the other levels, then early recaps. */
 const deal = r => {
-  const u = r.cur, ALL = BANK[setOf(r)], lv = Math.min(2, Math.floor(r.lvl)), used = new Set(u.used || []); let id = u.slots[u.n]; if (used.has(id)) id = null;
+  const u = r.cur, ALL = BANK[setOf(r)], lv = (u.hard || []).includes(u.n) ? 2 : Math.min(2, Math.floor(r.lvl)), used = new Set(u.used || []); let id = u.slots[u.n]; if (used.has(id)) id = null;
   if (!id) {
     const fresh = ALL.filter(q => !r.seen[q.id] && !r.missed[q.id] && !used.has(q.id)); let pool = fresh.filter(q => q.lv === lv && q.topic === u.topics[u.n]);
     for (const l of [[0, 1, 2], [1, 2, 0], [2, 1, 0]][lv]) if (!pool.length) pool = fresh.filter(q => q.lv === l);
@@ -656,7 +658,7 @@ const deal = r => {
 };
 const quiz = () => {
   const r = me(), u = r.cur; if (!u) return go('home'); const q = Q[u.q] || (deal(r), Q[r.cur.q]), opts = [q.a, ...q.wrong];
-  $('qn').textContent = `Question ${u.n + 1} of ${sizeOf(u)}`; $('qt').textContent = `${u.recap ? 'Recap: ' : ''}${TOPIC[q.topic].name}, ${LEVELS[q.lv].name.toLowerCase()}`; $('qp').textContent = `${u.pts} points`;
+  $('qn').textContent = `Question ${u.n + 1} of ${sizeOf(u)}`; $('qt').textContent = `${u.recap ? 'Recap: ' : ''}${TOPIC[q.topic].name}, ${LEVELS[q.lv].name.toLowerCase()} (+${LEVELS[q.lv].pts})`; $('qp').textContent = `${u.pts} points`;
   $('ask').innerHTML = rich(q.ask); $('line').hidden = !q.line; $('line').className = q.topic === 'reading' ? 'story' : ''; $('line').innerHTML = q.line ? rich(q.line) : '';
   $('pick').innerHTML = u.order.map((o, i) => { const no = u.tried.includes(o), yes = u.done && o === 0; return `<button data-o="${o}" ${u.done || no ? 'disabled' : ''} class="${yes ? 'yes' : no ? 'no' : ''}"><kbd>${'ABCD'[i]}</kbd><span>${rich(opts[o])}${yes ? ' <b>(correct)</b>' : no ? ' <b>(not this one)</b>' : ''}</span></button>`; }).join('');
   const m = $('msg'); m.hidden = !u.tried.length; $('next').hidden = !u.done; $('next').textContent = u.n >= sizeOf(u) - 1 ? 'Finish the round' : 'Next question';
@@ -669,7 +671,7 @@ const answer = o => {
   const r = me(), u = r.cur; if (!u || u.done || u.tried.includes(o)) return; const q = Q[u.q], first = !u.tried.length, ok = o === 0; u.tried.push(o); r.seen[q.id] = 1;
   if (first) { const dq = r.dq = joinDays(r.dq), dn = dq[today()] = dq[today()] || [0, 0]; dn[1]++; if (ok) dn[0]++; const s = r.st[q.topic] = r.st[q.topic] || [0, 0]; s[1]++;
     if (ok) { s[0]++; u.ok++; u.pts += LEVELS[q.lv].pts; r.pts += LEVELS[q.lv].pts; r.earned += LEVELS[q.lv].pts; r.lvl = Math.min(2.99, r.lvl + .25); delete r.missed[q.id]; }
-    else { r.lvl = Math.max(0, r.lvl - .35); r.missed[q.id] = r.rounds + 2; u.miss.push(q.id); } }
+    else { if (!((u.hard || []).includes(u.n) && r.lvl < 2)) r.lvl = Math.max(0, r.lvl - .35); r.missed[q.id] = r.rounds + 2; u.miss.push(q.id); } }
   if (!first && ok && twoTries(u)) { const p = LEVELS[q.lv].pts; u.pts += p; r.pts += p; r.earned += p; u.second = (u.second || 0) + 1; u.paid2 = 1; }
   if (ok || u.tried.length > 1) u.done = true;
   beep(ok ? [660, 880] : [220, 180], ok ? 'triangle' : 'sine'); save(r); quiz(); if (u.done) $('next').focus({ preventScroll: true });
@@ -1918,7 +1920,7 @@ const packSave = async r => {
 const PLAIN = /^[\w #.,:()-]{0,60}$/;
 const clean = (v, deep = 0) => { if (v === null || typeof v === 'boolean' || Number.isFinite(v)) return v; if (typeof v === 'string' && PLAIN.test(v)) return v; if (!v || typeof v !== 'object' || deep > 7) throw 0;
   if (Array.isArray(v)) { if (v.length > 5000) throw 0; return v.map(x => clean(x, deep + 1)); } return Object.fromEntries(Object.entries(v).map(([k, x]) => { if (!PLAIN.test(k) || ['__proto__', 'constructor', 'prototype'].includes(k)) throw 0; return [k, clean(x, deep + 1)]; })); };
-const goodRound = u => u && typeof u === 'object' && Q[u.q] && ['order', 'tried', 'miss', 'topics'].every(k => Array.isArray(u[k])) && u.slots && typeof u.slots === 'object' && u.order.length === 4 && u.order.every(o => Number.isInteger(o) && o >= 0 && o < 4) && (u.size === undefined || Number.isInteger(u.size) && u.size >= 3 && u.size <= 30) && [undefined, 1].includes(u.two) && (u.second === undefined || Number.isInteger(u.second)) && ['n', 'ok', 'pts'].every(k => Number.isInteger(u[k])) ? u : null;
+const goodRound = u => u && typeof u === 'object' && Q[u.q] && ['order', 'tried', 'miss', 'topics'].every(k => Array.isArray(u[k])) && u.slots && typeof u.slots === 'object' && u.order.length === 4 && u.order.every(o => Number.isInteger(o) && o >= 0 && o < 4) && (u.size === undefined || Number.isInteger(u.size) && u.size >= 3 && u.size <= 30) && [undefined, 1].includes(u.two) && (u.hard === undefined || Array.isArray(u.hard)) && (u.second === undefined || Number.isInteger(u.second)) && ['n', 'ok', 'pts'].every(k => Number.isInteger(u[k])) ? u : null;
 const tidySave = raw => {
   if (!raw || typeof raw !== 'object' || typeof raw.name !== 'string' || !raw.name.trim()) throw 0; const base = newRunner('x'), r = { ...base, ...clean({ ...raw, name: '' }), name: raw.name.trim().slice(0, 16) };
   const kind = v => Array.isArray(v) ? 'list' : typeof v; for (const k of Object.keys(base)) if (base[k] !== null && (r[k] === null || kind(r[k]) !== kind(base[k]))) throw 0;
