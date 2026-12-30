@@ -27,10 +27,10 @@ const LEVELS = [{ id: 'e', name: 'Easy', pts: 10 }, { id: 'm', name: 'Medium', p
    need: steps a minute to stay with the group in each rep. push: the group's speed in each rep, against the runner's own VO2 max pace.
    rise and fall: seconds for effort to climb and to drop. warn: effort has to come down to this after hitting the maximum.
    pace: what the group does during a rep: [its speed, its steps a minute, how much harder it feels], against its usual ones. zone: how near the right rhythm earns full marks. grace: seconds after each change that do not count.
-   even: how close a step has to be to the beat to be smooth. flow: smooth steps in a row to be in flow, and ease: how much easier that feels. share: how much of the score comes from rhythm, smooth steps and breathing.
+   even: how close a step has to be to the beat to be smooth. flow: smooth steps in a row to be in flow, ease: how much easier that feels, and slip: how many of those steps an uneven one costs. share: how much of the score comes from rhythm, smooth steps and breathing.
    breath: seconds to the first breath of a recovery, seconds between breaths, and how close a tap has to be. */
-const TRACK = { reps: 3, metres: 800, secs: [22, 18], rest: 9, jog: 90, need: [185, 193, 205], push: [.98, 1, 1.02], rise: 8.5, fall: 5, warn: .7,
-  pace: { steady: [1, 1, 0], float: [.92, .86, -.3], surge: [1.08, 1.15, .13], kick: [1.12, 1.24, .12] }, zone: .065, grace: .8, even: .17, flow: 12, ease: .06, share: [.6, .2, .2], breath: { first: 1, every: 1.55, near: .24 } };
+const TRACK = { reps: 3, metres: 800, secs: [22, 18], rest: 9, jog: 90, need: [185, 193, 205], push: [.98, 1, 1.02], rise: 9, fall: 5, warn: .7,
+  pace: { steady: [1, 1, 0], float: [.93, .87, -.3], surge: [1.07, 1.13, .13], kick: [1.11, 1.2, .12] }, zone: .085, grace: 1.1, even: .2, flow: 10, ease: .07, slip: 4, share: [.6, .2, .2], breath: { first: 1, every: 1.55, near: .28 } };
 /* the long run the player runs with three clubmates. mins: how long the run is meant to be, and secs: how long it lasts on screen. beat: seconds between green lights.
    A press counts from "early" seconds before the light until "late" seconds after it. gain and lose: how much rhythm a good press wins and a miss costs. wait: the group never gets further ahead than this, in metres.
    sips: the drink sign comes up at "first" seconds, then every "every" seconds, and stays for "stay". These times put it just after a light. breath: seconds after a drink before the lights count again. dry: seconds until a runner who never drinks has no energy left. sip: the energy each drink gives back. drinks: how much of the score comes from drinking on time; the rest is for the green lights. */
@@ -434,6 +434,8 @@ const SALES = { '2026-12-30': { name: 'Holiday sale', all: 20, ultra: 50 }, '202
 
 /* how many questions are in a round. During "admin abuse" (admin.html) it can be another number, from 3 to 30, and two: a right answer on the second try can win its points as well. Both last from one moment in time to another. */
 const ROUND = 10;
+/* a perfect round counts for the trophy cabinet from this many questions */
+const PERFECT_FROM = 8;
 const tidyAbuse = x => { const a = x && typeof x === 'object' ? x : {}, size = Math.round(+a.size), t = n => Number.isFinite(n) ? n : 0; return { on: a.on === true && size >= 3 && size <= 30 && (size !== ROUND || a.two === true) && t(a.to) > t(a.from), size: size >= 3 && size <= 30 ? size : 5, from: t(a.from), to: t(a.to), early: a.early === true, two: a.two === true }; };
 /* the notice on the Run page. The times are in the reader's own time zone. */
 const abuseSay = (a, now) => { const D = n => new Date(n), hour = n => D(n).toLocaleTimeString('en-GB', { hour: 'numeric', minute: '2-digit', hour12: true }).replace(/\s/g, '').toLowerCase().replace(/^0:/, '12:').replace(':00', ''), key = n => D(n).toDateString(), date = n => key(n) === key(now) ? 'today' : key(n) === key(now + 864e5) ? 'tomorrow' : D(n).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }), big = s => s[0].toUpperCase() + s.slice(1);
