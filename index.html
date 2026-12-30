@@ -220,6 +220,7 @@ details{border-top:1px solid #dccbd6;padding:10px 0}summary{cursor:pointer;min-h
 <section id="design" hidden><h1 id="desH" style="margin-bottom:14px"></h1><div class="shop des"><div id="desPic"><div class="pic"><canvas id="desCv" role="img" aria-label="Your runner"></canvas></div></div>
   <div class="card"><div id="desOpts"></div><p style="margin-bottom:14px">Every runner is just as fast. You can change your look at any time.</p><button class="go" id="desGo" style="width:100%;min-height:54px;font-size:19px"></button></div></div></section>
 <section id="home" hidden>
+  <div class="card" id="ownerNote" style="margin-bottom:16px" hidden><h2 id="ownerNoteH"></h2><p id="ownerNoteP" style="margin:6px 0 12px;white-space:pre-line"></p><button id="ownerNoteNo">Got it</button></div>
   <div class="card" id="photoAsk" style="margin-bottom:16px" hidden><h2 id="photoAskH"></h2><p id="photoAskSay" style="margin:6px 0 8px"></p><p class="small" style="margin-bottom:12px">Everybody who opens the game can see your photo, unless you choose to keep it on this device. You win the points either way. If you are under 18, ask a parent first.</p><div class="row"><button class="go" id="photoAskGo">Add a photo</button><button id="photoAskNo">Not now</button></div></div>
   <div class="pic"><canvas id="homeCv" style="height:clamp(230px,40vh,330px)"></canvas></div>
   <div class="top"><div><div class="row hiRow"><span id="hiFace"></span><h1 id="hi"></h1></div><p id="intro"></p><p id="streakLine" class="streakLine"></p></div><button class="go" id="start"></button></div>
@@ -278,14 +279,16 @@ details{border-top:1px solid #dccbd6;padding:10px 0}summary{cursor:pointer;min-h
   <h1>Leaderboard</h1><p id="cloud" style="margin:6px 0 14px"></p><div class="card dayBox" id="dayCard" tabindex="-1"><h2>Daily quiz race</h2><p class="small">Most questions right first time. A new race starts every day at midnight.</p><div id="dayTabs" role="tablist" aria-label="Which days"></div><p id="dayMe"></p><div id="dayList" role="tabpanel"></div><div class="row"><button class="go" id="dayGo"></button><button id="dayShare"></button></div><p id="dayNew" class="small">Already playing? Open the game the way you usually do, and your answers will count.</p><p id="dayMsg" role="status" class="small" style="font-weight:700"></p><textarea id="dayOut" rows="6" readonly aria-label="Your message" hidden></textarea></div>
   <button id="toRecs" style="margin-bottom:16px">See the age group world records</button>
   <div class="card" id="picAsk" style="margin-bottom:16px" hidden><h2>Show your photo?</h2><div class="faceRow" style="margin-top:8px"><span id="picAskFace"></span><p id="picAskP"></p></div><div class="row" id="picAskRow" style="margin-top:12px"><button class="go" id="picYes">Show my photo</button><button id="picNo">No thanks</button></div><p id="picAskMsg" role="status" class="small" style="margin-top:10px;font-weight:700"></p></div>
-  <div class="two" style="margin-top:0"><div class="card"><h2>Fastest runners</h2><p class="small" style="margin-top:4px">Tap a name to see their trophies, or a parkrun to see every result there.</p><div id="faceRace" hidden></div><label for="course" style="margin-top:10px">Parkrun</label><select id="course"></select><button id="courseOpen" style="margin-top:10px" hidden></button><div id="best"></div></div><div class="card"><h2>Latest results</h2><div id="latest"></div></div>
-  <div class="card"><h2>Challenges</h2><p class="small" style="margin:4px 0 8px">Tap one to see who has finished it and how they did.</p><div id="chalList"></div></div>
-  <div class="card"><h2>Questions answered</h2><p class="small" style="margin:4px 0 8px">Right first time means no second goes.</p><div id="quizAll"></div></div>
+  <div class="two" style="margin-top:0"><div class="card" data-part="fast"><h2>Fastest runners</h2><p class="small" style="margin-top:4px">Tap a name to see their trophies, or a parkrun to see every result there.</p><div id="faceRace" hidden></div><label for="course" style="margin-top:10px">Parkrun</label><select id="course"></select><button id="courseOpen" style="margin-top:10px" hidden></button><div id="best"></div></div><div class="card" data-part="latest"><h2>Latest results</h2><div id="latest"></div></div>
+  <div class="card" data-part="chal"><h2>Challenges</h2><p class="small" style="margin:4px 0 8px">Tap one to see who has finished it and how they did.</p><div id="chalList"></div></div>
+  <div class="card" data-part="quiz"><h2>Questions answered</h2><p class="small" style="margin:4px 0 8px">Right first time means no second goes.</p><div id="quizAll"></div></div>
   <div class="card"><h2>Share with friends</h2><p style="margin:6px 0 12px">This leaderboard updates by itself for everybody. Send your latest run and the standings to your WhatsApp group.</p><button class="go" id="copyMine">Share with friends</button><p id="copyMsg" role="status" class="small" style="margin-top:10px;font-weight:700"></p><textarea id="codeOut" rows="4" readonly aria-label="Your message" hidden></textarea></div>
   <details class="card"><summary style="font-weight:700">Add results from an old message</summary><form id="codeForm"><label for="codeIn" style="margin-top:6px">Paste the newest message from your group</label><textarea id="codeIn" rows="3" required autocomplete="off" spellcheck="false" placeholder="Paste the whole message here"></textarea><div class="row"><button class="go">Update my leaderboard</button><button type="button" id="codePaste">Paste for me</button></div></form><p id="codeMsg" role="status" class="small" style="margin-top:10px"></p><div class="row" id="friends" style="margin-top:10px"></div></details></div>
+  <div data-part="recs">
   <h2 id="recs" tabindex="-1">Age group world records</h2><p style="margin-top:6px">The fastest 5k road runs by people aged 40 and over. Chase them all, whatever your own age. <span id="recSum"></span></p>
   <div class="two"><div class="card"><h2>Women</h2><div id="recW"></div></div><div class="card"><h2>Men</h2><div id="recM"></div></div></div>
   <p class="small" style="margin-top:12px">These are real, unofficial records from <a href="https://en.wikipedia.org/wiki/List_of_masters_world_records_in_road_running" target="_blank" rel="noopener" style="color:inherit">Wikipedia’s list</a>, checked in December 2026. Beating one here counts in the game only.</p>
+  </div>
 </section>
 <section id="profile" hidden>
   <div class="pic"><canvas id="proCv" role="img" aria-label="Your runner" style="height:clamp(210px,34vh,290px)"></canvas></div>
@@ -356,15 +359,15 @@ details{border-top:1px solid #dccbd6;padding:10px 0}summary{cursor:pointer;min-h
 </section>
 </main>
 <div id="finale" role="dialog" aria-label="Lifetime achievement award" hidden><canvas id="finCv"></canvas><div class="foot"><p id="finT"></p><div id="finTry" hidden></div><button id="finWear" hidden>Wear it now</button> <button class="go" id="finX">Take a bow</button></div><div id="finFace" hidden></div></div>
-<script src="config.js?v=25"></script>
-<script src="questions.js?v=25"></script>
-<script src="carol.js?v=25"></script>
-<script src="maths.js?v=25"></script>
-<script src="maths6.js?v=25"></script>
-<script src="general.js?v=25"></script><script src="science.js?v=25"></script><script src="spanish.js?v=25"></script><script src="geology.js?v=27"></script>
-<script src="settings.js?v=25"></script><script src="board.js?v=25"></script>
-<script src="art.js?v=25"></script><script src="legends.js?v=25"></script>
-<script src="routes.js?v=25"></script><script src="party.js?v=25"></script><script src="streak.js?v=25"></script><script src="songs.js?v=25"></script><script src="voice.js?v=25"></script><script src="mile.js?v=25"></script><script src="two.js?v=25"></script><script src="olympic.js?v=25"></script><script src="cross.js?v=25"></script><script src="beach.js?v=25"></script><script src="jake.js?v=25"></script><script src="ultra.js?v=25"></script><script src="perfect.js?v=25"></script>
-<script src="game.js?v=25"></script>
+<script src="config.js?v=28"></script>
+<script src="questions.js?v=28"></script>
+<script src="carol.js?v=28"></script>
+<script src="maths.js?v=28"></script>
+<script src="maths6.js?v=28"></script>
+<script src="general.js?v=28"></script><script src="science.js?v=28"></script><script src="spanish.js?v=28"></script><script src="geology.js?v=28"></script>
+<script src="settings.js?v=28"></script><script src="board.js?v=28"></script>
+<script src="art.js?v=28"></script><script src="legends.js?v=28"></script>
+<script src="routes.js?v=28"></script><script src="party.js?v=28"></script><script src="streak.js?v=28"></script><script src="songs.js?v=28"></script><script src="voice.js?v=28"></script><script src="mile.js?v=28"></script><script src="two.js?v=28"></script><script src="olympic.js?v=28"></script><script src="cross.js?v=28"></script><script src="beach.js?v=28"></script><script src="jake.js?v=28"></script><script src="ultra.js?v=28"></script><script src="perfect.js?v=28"></script>
+<script src="game.js?v=28"></script>
 </body>
 </html>

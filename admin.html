@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Word Runner control room</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; connect-src https://yxakloakiufifwjyslre.supabase.co; form-action 'none'; base-uri 'none'">
+<meta name="theme-color" content="#2b1238">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Barlow+Condensed:wght@600;800&display=swap">
+<style>
+:root{color-scheme:light;--track:#c4381d;--plum:#2b1238;--vis:#eaff3d;--ink:#24102f;--soft:#f3e9ee;--good:#0b7045;--bad:#b3123f;--line:#dccbd6}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;color:var(--ink);font:17px/1.5 "Atkinson Hyperlegible",Verdana,sans-serif;background:var(--soft)}
+h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.1;margin:0}h1{font-size:30px}h2{font-size:27px}h3{font-size:22px}
+p{margin:0}.small{font-size:15px;color:#5b4766}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:10px;min-height:46px;padding:8px 18px;font-weight:700;background:var(--soft);color:var(--ink)}
+button:disabled{opacity:.5;cursor:default}.go{background:var(--vis)}
+:focus-visible{outline:3px solid var(--track);outline-offset:2px}
+header{display:flex;align-items:center;gap:10px;justify-content:space-between;background:var(--plum);color:#fff;padding:10px 16px}header h1{font-size:26px}header button{background:#ffffff26;color:#fff;white-space:nowrap}
+main{max-width:760px;margin:auto;padding:16px 14px 130px}
+.card{background:#fff;border-radius:16px;padding:18px;margin-bottom:16px}
+label{font-weight:700;display:block}
+input[type=text],input[type=password],input[type=date],select,textarea{width:100%;border:2px solid #8d7599;border-radius:9px;min-height:48px;padding:8px 12px;background:#fff;font-size:18px;margin:6px 0 14px}textarea{resize:vertical}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;position:sticky;top:0;z-index:3;background:var(--soft);padding:10px 0}.tabs button{padding:6px 4px;background:#fff;font-size:16px}.tabs [aria-selected=true]{background:var(--plum);color:#fff}
+.days{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 12px}.days button{flex:none;border:3px solid transparent;line-height:1.2;padding:8px 14px}.days [aria-pressed=true]{background:#fff;border-color:var(--track)}.days small{display:block;font-weight:400}
+.ch{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:4px 12px;align-items:center;border-top:1px solid var(--line);padding:10px 0}.ch select{margin:0;font-size:16px}.ch b{line-height:1.25;display:block}.ch s{color:#5b4766}
+.sale{display:inline-block;background:#d0121f;color:#fff;font-weight:800;border-radius:8px;padding:1px 8px;font-size:15px}
+.see{background:var(--soft);border-left:5px solid var(--track);border-radius:8px;padding:12px 14px;margin-top:14px}
+.sw{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;border-top:1px solid var(--line);padding:12px 0;cursor:pointer}.sw small{display:block;font-weight:400;color:#5b4766}
+.sw input{appearance:none;width:56px;height:32px;border-radius:16px;background:#8d7599;position:relative;margin:0;cursor:pointer}.sw input::after{content:"";position:absolute;left:4px;top:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}.sw input:checked{background:var(--good)}.sw input:checked::after{left:28px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+#bar{position:fixed;left:0;right:0;bottom:0;background:var(--plum);color:#fff;padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:flex;gap:12px;align-items:center;justify-content:space-between;z-index:4}#bar button{flex:none}
+.err{color:var(--bad);font-weight:700;margin-top:10px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><h1>Word Runner control room</h1><button id="out" hidden>Sign out</button></header>
+<main>
+<section id="wait" class="card"><p role="status" id="waitP">Opening…</p></section>
+<section id="door" class="card" hidden>
+  <h2 id="doorH"></h2><p id="doorP" style="margin:6px 0 14px"></p>
+  <form id="doorForm">
+    <input type="text" name="username" value="Word Runner owner" autocomplete="username" hidden>
+    <label for="pass" id="passL">Password</label><input type="password" id="pass" required maxlength="72">
+    <div id="againBox" hidden><label for="again">Type it again</label><input type="password" id="again" maxlength="72" autocomplete="new-password"></div>
+    <label class="sw" for="peek" style="border:0;padding-top:0">Show what I type<input type="checkbox" role="switch" id="peek"></label>
+    <button class="go" id="doorGo"></button>
+  </form>
+  <p id="doorMsg" class="err" role="alert"></p>
+</section>
+<div id="room" hidden>
+  <div class="tabs" role="tablist" aria-label="Settings"><button role="tab" id="t-chal" aria-controls="p-chal">Challenges</button><button role="tab" id="t-ask" aria-controls="p-ask">Reminders</button><button role="tab" id="t-board" aria-controls="p-board">Leaderboards</button></div>
+  <div id="p-chal" role="tabpanel" aria-labelledby="t-chal">
+    <div class="card"><h2>Which day?</h2><p class="small" style="margin:4px 0 8px">A plan for one day beats the plan for every other day.</p><div class="days" id="days"></div><label for="pickDay">Another date</label><input type="date" id="pickDay" style="margin-bottom:0"></div>
+    <div class="card"><h2 id="planH"></h2><p class="small" id="planP" style="margin:4px 0 14px"></p>
+      <div id="planNo"><button class="go" id="planAdd">Make a plan for this day</button></div>
+      <div id="planYes"><label for="star">Challenge of the day</label><select id="star"></select>
+        <label for="all">Discount on every challenge</label><select id="all"></select>
+        <label for="saleName">Name of the sale, if you want one</label><input type="text" id="saleName" maxlength="40" placeholder="Holiday sale" autocomplete="off">
+        <h3 style="margin:6px 0 2px">Each challenge</h3><p class="small" style="margin-bottom:8px">Choose a different discount for any of them.</p><div id="chs"></div>
+        <div class="see"><b>What players will see</b><p id="see"></p></div>
+        <button id="planCut" style="margin-top:14px">Remove the plan for this day</button></div></div>
+  </div>
+  <div id="p-ask" role="tabpanel" aria-labelledby="t-ask" hidden>
+    <div class="card"><h2>Your own message</h2><p class="small" style="margin:4px 0 6px">Shows at the top of everybody’s Run page until they close it.</p>
+      <label class="sw" for="noteOn"><span>Show my message</span><input type="checkbox" role="switch" id="noteOn"></label>
+      <label for="noteHead">Heading</label><input type="text" id="noteHead" maxlength="60" placeholder="Quiz night tonight!" autocomplete="off"><label for="noteText">Message</label><textarea id="noteText" rows="3" maxlength="240"></textarea><label for="noteUntil">Last day to show it (leave empty for no end)</label><input type="date" id="noteUntil" style="margin-bottom:0"></div>
+    <div class="card"><h2>Reminders in the game</h2><p class="small" style="margin:4px 0 6px">These show inside the game. It cannot send messages to phones.</p>
+      <label class="sw" for="promo"><span>Challenge of the day<small>On the Run page and after the daily streak</small></span><input type="checkbox" role="switch" id="promo"></label>
+      <label class="sw" for="streak"><span>Training streak<small>“Play today to make it 4!” on the Run page</small></span><input type="checkbox" role="switch" id="streak"></label>
+      <label class="sw" for="photo"><span>Add your photo<small>Only for players who do not have one</small></span><input type="checkbox" role="switch" id="photo"></label>
+      <div id="photoMore"><label for="photoEach">How often to ask</label><select id="photoEach"></select><label for="photoPts">Points for adding a photo</label><select id="photoPts"></select></div>
+      <label class="sw" for="change"><span>Fancy a change?<small>Suggests other question sets</small></span><input type="checkbox" role="switch" id="change"></label>
+      <div id="changeMore"><label for="changeAfter">When to suggest it</label><select id="changeAfter" style="margin-bottom:0"></select></div></div>
+  </div>
+  <div id="p-board" role="tabpanel" aria-labelledby="t-board" hidden>
+    <div class="card"><h2>Daily quiz race</h2>
+      <label class="sw" for="race"><span>Run the daily quiz race</span><input type="checkbox" role="switch" id="race"></label>
+      <div id="raceMore"><label class="sw" for="raceHome"><span>Show it on the Run page too<small>And after each round of questions</small></span><input type="checkbox" role="switch" id="raceHome"></label>
+      <label for="open">Which results show first</label><select id="open" style="margin-bottom:0"></select></div></div>
+    <div class="card"><h2>What is on the Leaderboard page</h2><div id="parts"></div></div>
+    <div class="card"><h2>Who is on the leaderboards</h2><p class="small" style="margin:4px 0 6px">Turn somebody off to take their name, times and photo off everybody else’s leaderboards. They can still play and keep everything.</p><div id="people"></div></div>
+  </div>
+</div>
+</main>
+<div id="bar" hidden><span id="barP" role="status"></span><button class="go" id="save">Save</button></div>
+<script src="config.js?v=28"></script><script src="settings.js?v=28"></script><script src="admin.js?v=28"></script>
+</body>
+</html>

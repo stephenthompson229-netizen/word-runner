@@ -425,4 +425,5 @@ const STREAK = { points: 10, gifts: [
 const shortTime = n => n % 1 ? `${Math.floor(n)}:30` : String(n), minutes = n => n % 1 ? shortTime(n) : `${n} minutes`;
 /* SALE DAYS. How many percent off each challenge on a date: 'beach', 'ultra', 'cross', 'camp', 'two', 'mile' or 'oly', and all: for every other one. The biggest discount is the challenge of the day for everybody, and first in the shop.
    name: the heading of the sale, if it has one. Discounts show as a red label. The day changes at midnight on the player's own device. */
+/* This is only used if the online settings from admin.html cannot be read. */
 const SALES = { '2026-12-30': { name: 'Holiday sale', all: 20, ultra: 50 }, '2026-12-31': { cross: 50 } };
