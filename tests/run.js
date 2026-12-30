@@ -1,5 +1,5 @@
-/* The tests for the game. Needs Node and Playwright (npm install -g playwright, or set NODE_PATH to where it is).
-     cd tests && npm install           once, to fetch the database that the tests use
+/* The tests for the game. GitHub runs them on every push: see .github/workflows/tests.yml.
+     cd tests && npm install           once, to fetch what the tests use
      node tests/run.js                 everything except the races in real time
      node tests/run.js history         only is every player safe. Part of a name picks some: history "two phones"
      node tests/run.js hardness        only how hard it is

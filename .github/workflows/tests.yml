@@ -1,0 +1,44 @@
+# Runs every test on GitHub's computers each time anything is pushed, on any branch.
+# A release is a push to main, which goes live by itself. So push to a branch first, wait for "All tests passed", and then move the same commit to main.
+name: Tests
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+jobs:
+  test:
+    name: ${{ matrix.part }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [history, play, hardness, real]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # the tests play old versions of the game, and compare this one with main
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm ci
+        working-directory: tests
+      - run: npx playwright install --with-deps chromium-headless-shell
+        working-directory: tests
+      - run: node tests/run.js ${{ matrix.part }}
+  passed:
+    name: All tests passed
+    needs: test
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          RESULT: ${{ needs.test.result }}
+        run: |
+          echo "The tests: $RESULT"
+          test "$RESULT" = success
