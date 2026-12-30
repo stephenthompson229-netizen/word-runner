@@ -42,11 +42,11 @@ const CLUB = { name: 'Cambridge Harriers', place: 'Sutcliffe Park track', vest: 
 const TRAIN_MAX = 14, TRAIN_COST = 50, BLOCK_WEEKS = 3;
 /* elite blocks: once all three kinds of training reach TRAIN_MAX, each can go on to this many. Every elite block takes the same number of seconds off a 5k. */
 const ELITE = { max: 18, saves: 5 };
-/* the altitude camp in Kenya, open to anyone who has broken 18 minutes (GOAL). It can be finished once, and takes "saves" seconds off a 5k for good.
+/* the altitude camp in Kenya, open to anyone who has broken 18 minutes (GOAL). What it does for the runner is in BUILD.
    km: how long the run is meant to be, and secs: how long it lasts on screen. zone, press and start work as in THRESH. tire: how much the runner slows down each second without a push. easy: seconds at the start before anyone can be dropped. drop: metres behind the leaders when the runner is left behind.
    moves: [starts at, ends at, how much harder it feels, what it is]. A surge is the leaders speeding up, so the runner has to push.
    drink: the first sign comes at a random time between the two "first" seconds, then each one a random "gap" after the last. stay: seconds to press Drink before the runner has to stop. */
-const CAMP = { cost: 350, saves: 20, km: 10, secs: 56, zone: [42, 58], press: 5, tire: 4.6, start: 30, easy: 3, drop: 25,
+const CAMP = { cost: 350, km: 10, secs: 56, zone: [42, 58], press: 5, tire: 4.6, start: 30, easy: 3, drop: 25,
   moves: [[6, 11, 24, 'up'], [14.5, 19, -22, 'surge'], [22.5, 28, 26, 'up'], [31, 35.5, -24, 'down'], [39, 43.5, 24, 'up'], [47, 54, -22, 'surge']],
   drink: { first: [5, 11], gap: [7, 15], stay: 4 } };
 /* what finishing the altitude camp wins: a badge, and an outfit in the colours of the flag of Kenya. The badge and the party are drawn in party.js. */
@@ -65,7 +65,7 @@ const LEADERS = [
 /* the world-class 1500m in Oregon, only for elite runners: everyone who has finished all TRAIN_MAX blocks of each kind of training. It works like CAMP but is harder.
    points: the most a perfect run wins. Racing again only wins the difference over your best. pace: the finishing time on the clock. still: the score given when animations are turned off.
    kick: the sign comes at random times. stay: seconds to press Kick. miss: metres the stars gain. share: how much of the score comes from kicks. moves: 'wind' is a headwind, 'tail' a tailwind and 'surge' the stars speeding up. */
-const MILE = { cost: 350, saves: 20, points: 300, secs: 60, pace: 210, still: .75, board: 'EUGENE, OREGON', zone: [44, 56], press: 5, tire: 6.2, start: 30, easy: 3, drop: 15,
+const MILE = { cost: 350, points: 300, secs: 60, pace: 210, still: .75, board: 'EUGENE, OREGON', zone: [44, 56], press: 5, tire: 6.2, start: 30, easy: 3, drop: 15,
   moves: [[8, 11.5, -20, 'tail'], [16, 20, 22, 'wind'], [24, 28, -24, 'surge'], [32, 36, 26, 'wind'], [40, 44, -24, 'tail'], [48, 52, 26, 'wind'], [54.5, 60, -26, 'surge']],
   kick: { first: [5, 9], gap: [6, 11], stay: 2.5, miss: 7, share: .3 } };
 const MILE_PRIZE = { n: 'mile', name: 'World-class 1500m badge', outfit: 'Track star', vest: { id: 'ami', name: 'Track star vest', c: '#14224f', d: '#ff5a3c', e: '#ffffff', style: 'mile' },
@@ -112,7 +112,7 @@ const CROSS_FIELD = [
    medals: points for bronze, silver and gold. Racing again only wins the difference over your best. speed: metres a second on the screen. clock: race seconds for each second on the screen. zone: the green part of the dial, as in MILE. press and tire: what one tap adds, and what is lost each second.
    legs: how fast the energy goes each second. tuck: sheltered behind somebody. wind: in front or out wide. fast: too fast, for each step past the green. sprint: flat out. need: taps a minute for a flat-out sprint, and top: how much faster that is than the pack.
    rivals: how strong their finish is, [weakest, strongest], and how far from the line they kick, [latest, earliest]. bell: when the Kick button opens. */
-const OLY = { cost: 350, saves: 20, medals: [150, 250, 400], metres: 1500, speed: 20, clock: 2.83, zone: [44, 56], press: 5, tire: 5, start: 40, bell: 1100, lanes: 4,
+const OLY = { cost: 350, medals: [150, 250, 400], metres: 1500, speed: 20, clock: 2.83, zone: [44, 56], press: 5, tire: 5, start: 40, bell: 1100, lanes: 4,
   legs: { tuck: .0028, wind: .0085, fast: .0034, slow: -.002, sprint: .05 }, need: 265, top: .235, rivals: { power: [.05, .115], kick: [170, 310] } };
 const OLY_MEDALS = [null, { name: 'Gold', c: '#ffd75a', d: '#a8730a' }, { name: 'Silver', c: '#eef2f7', d: '#7d8794' }, { name: 'Bronze', c: '#e9a56b', d: '#8a4a1c' }];
 const OLY_PRIZE = { n: 'oly', name: 'Olympic 1500m medal', outfit: 'London final', vest: { id: 'aol', name: 'London final vest', c: '#13235e', d: '#e0313f', e: '#ffffff', style: 'final' },
@@ -128,7 +128,7 @@ const OLY_MORE = [
    from: the team's finishing time at the start, which is the real 2:00:25 of 2017. goal: it has to end under this. gain: seconds saved by a perfect run. lose: seconds added by never being in place. Being in place about 65% of the time, with every swap made, is just enough.
    shifts: km is which part of the marathon it covers, two laps of 2.4 km each. hard: how much faster the runner drifts back. moves: [starts at, ends at, what]. secs: how long a shift lasts on screen, and rest: the break after it. easy: seconds at the start of a shift that do not count.
    swap: when: the two signals in each shift come at random between these times. stay: seconds to press Swap. miss: seconds the team loses. hole: how much of the gap in the shield it fills. places: names for the six places, in the order of TWO_SLOTS in two.js. */
-const TWO = { cost: 350, saves: 20, km: 42.2, from: 7225, goal: 7200, gain: 47, lose: 8, secs: 18, rest: 4, easy: 1.8, zone: [44, 56], press: 5, tire: 5.4, start: 34,
+const TWO = { cost: 350, km: 42.2, from: 7225, goal: 7200, gain: 47, lose: 8, secs: 18, rest: 4, easy: 1.8, zone: [44, 56], press: 5, tire: 5.4, start: 34,
   shifts: [{ km: [0, 4.8], hard: 1, moves: [[4, 7.5, 'bend'], [11, 14.5, 'gust']] }, { km: [19.2, 24], hard: 1.08, moves: [[3, 6, 'slow'], [8.5, 12, 'bend'], [14, 17, 'gust']] }, { km: [37.4, 42.2], hard: 1.16, moves: [[2.8, 6, 'bend'], [8, 11, 'gust'], [13, 17.5, 'fast']] }],
   swap: { when: [[3.5, 7.5], [11, 14.8]], stay: 2.5, miss: 3, hole: .25 }, places: ['at the point of the triangle', 'on the inside of the second row', 'on the outside of the second row', 'on the inside of the back row', 'in the middle of the back row', 'on the outside of the back row'] };
 const TWO_PACER = { id: 'pace2', c: '#17131f', d: '#2bff88', style: 'side' };
@@ -201,7 +201,7 @@ const AWARDS = [
     kit: { short: { id: 'k15', name: 'Dragon scale shorts', c: '#0b6b3c', d: '#8dffb8', e: '#ffc928', style: 'dragon' }, sock: { id: 'x15', name: 'Fire-breather socks', c: '#e0301e', d: '#ffc928', e: '#ff7a1a', style: 'fire' }, hat: { id: 'h15', name: 'Dragon hat', c: '#12a35b', style: 'dragon' }, glass: { id: 'g15', name: 'Flame shades', c: '#ff5a1f', style: 'flame' } } },
   { t: 14 * 60, n: 14, name: 'Living legend award', medal: ['legend', '#fff0a0', '#a8740a'], sky: ['#14062b', '#b5700a'], outfit: 'Golden legend', vest: { id: 'a14', name: 'Golden vest and cape', c: '#ffcf33', d: '#7a1fd0', e: '#ffffff', style: 'legend' },
     kit: { short: { id: 'k14', name: 'Royal gold shorts', c: '#ffcf33', d: '#7a1fd0', e: '#ffffff', style: 'legend' }, sock: { id: 'x14', name: 'Winged socks', c: '#ffffff', d: '#ffcf33', e: '#7a1fd0', style: 'legend' }, hat: { id: 'h14', name: 'Champion’s crown', c: '#ffcf33', style: 'crown' }, glass: { id: 'g14', name: 'Diamond shades', c: '#8df3ff', style: 'diamond' } } },
-  /* the stretch awards. With every block, every challenge, the best kit and a star pacer, the fastest time there can be is about 11:40. Their art is in legends.js. */
+  /* the stretch awards. With every block, every challenge, the best kit and a star pacer, the fastest time there can be is about 11:20. Their art is in legends.js. */
   { t: 810, n: 13.5, name: 'Fastest on land award', medal: ['topaz', '#ffd27a', '#b5620a'], sky: ['#2a0f08', '#d9731a'], outfit: 'Cheetah', vest: { id: 'a135', name: 'Cheetah vest', c: '#f2a93b', d: '#17131f', e: '#b56a14', style: 'cheetah' },
     kit: { short: { id: 'k135', name: 'Cheetah shorts', c: '#f2a93b', d: '#17131f', e: '#b56a14', style: 'cheetah' }, sock: { id: 'x135', name: 'Cheetah socks', c: '#ffe3a0', d: '#17131f', e: '#d98a1c', style: 'cheetah' }, hat: { id: 'h135', name: 'Cheetah cap', c: '#f2a93b', style: 'cheetah' }, glass: { id: 'g135', name: 'Cat-eye shades', c: '#17131f', style: 'cheetah' } } },
   { t: 780, n: 13, name: 'Shark speed award', medal: ['aquamarine', '#a8f4ff', '#0a5f8c'], sky: ['#021326', '#0f6fa8'], outfit: 'Shark', vest: { id: 'a13', name: 'Shark vest and fin', c: '#1583c4', d: '#8fe6ff', e: '#ffffff', style: 'shark' },
@@ -303,11 +303,22 @@ const PACER_LOOKS = { pacer: PACER_LOOK,
   starkejelcha: starLook('Kejelcha', { c: '#12a150', d: '#ffd21f', style: 'band' }, { c: '#d3202f', d: '#ffd21f', style: 'side' }, { style: 'short', hair: '#151015', skin: '#5c3a28', skinD: '#452a1c', shoe: '#ff7a1a' }),
   starkipchoge: starLook('Kipchoge', { c: '#c8202f', d: '#17131f', style: 'band' }, { c: '#17131f', d: '#0b7a3b', style: 'side' }, { style: 'fade', hair: '#151015', skin: '#5c3a28', skinD: '#452a1c', h: 'mid', shoe: '#ff4f8b' }),
   starsawe: starLook('Sawe', { c: '#17131f', d: '#c8202f', style: 'band' }, { c: '#c8202f', d: '#17131f', style: 'side' }, { style: 'fade', hair: '#151015', skin: '#4f3122', skinD: '#3a2318', shoe: '#ffffff' }) };
-/* the ultra marathon with Jake Barraclough: 100 km from Tokyo to Mount Fuji, open after `blocks` long run blocks. How it works (makeUltra) and the drawing are in ultra.js. It can be won once, and takes "saves" seconds off a 5k for good. base: points added to the endurance score.
+/* WHAT EACH CHALLENGE BUILDS. hard: how hard it is, from 1 to 5. The rest is how the gain is shared out between VO2 max, the threshold, and the aerobic base and endurance, and adds up to 1.
+   Every step of hard is worth BUILD.step of the runner's fitness, which is about half a percent off their 5k time. So a harder challenge gives more, and the seconds get smaller as the runner gets faster. base: endurance score points for each step that goes to the base.
+   The gain comes once, the first time the challenge is finished. The beach run gives a quarter of its gain for each shell. The sums are in game.js (lift). */
+const BUILD = { step: .006, base: 85, of: {
+  beach: { hard: 1, vo2: .2, lt: .2, base: .6, why: 'Soft sand makes every stride work harder.' },
+  ultra: { hard: 3, vo2: 0, lt: .1, base: .9, why: 'Hours of steady running build a huge aerobic base.' },
+  cross: { hard: 3, vo2: .4, lt: .4, base: .2, why: 'Mud, sand and surges push your lungs and your legs.' },
+  camp: { hard: 4, vo2: .6, lt: .2, base: .2, why: 'Thin mountain air teaches your body to carry more oxygen.' },
+  two: { hard: 4, vo2: 0, lt: .4, base: .6, why: 'Holding a fast, even pace for hours lifts your threshold and endurance.' },
+  mile: { hard: 4, vo2: .8, lt: .2, base: 0, why: 'Flat-out track racing is the best way to raise your VO2 max.' },
+  oly: { hard: 5, vo2: .7, lt: .2, base: .1, why: 'The toughest race of all sharpens everything, VO2 max most.' } } };
+/* the ultra marathon with Jake Barraclough: 100 km from Tokyo to Mount Fuji, open after `blocks` long run blocks. How it works (makeUltra) and the drawing are in ultra.js.
    secs: how long it lasts on screen at an even pace. clock: race seconds for each second on the screen. zone, press, tire and start work as in THRESH. walk: seconds of walking after going too hard.
    last: how many seconds energy, water and salt last from full, and how long the toilet meter takes to fill. low: when a button starts to flash. drink: what a drink adds. tablet: what a salt tablet adds. full: eating with more energy than this gives a tummy ache, for `ache` seconds.
    foods: taken in turn from Jake's bag. need: how full the toilet meter has to be for a stop. stops: seconds for a planned stop and for an urgent one. flat: seconds with something empty before the run is over. sun: the hot part of the day, in km. hills: [from km, to km, how much harder it feels]. A minus is downhill. */
-const ULTRA = { cost: 250, saves: 15, base: 200, blocks: 8, km: 100, secs: 96, clock: 337.5, zone: [40, 60], press: 5, tire: 2.6, start: 50, easy: 3, walk: 4,
+const ULTRA = { cost: 250, blocks: 8, km: 100, secs: 96, clock: 337.5, zone: [40, 60], press: 5, tire: 2.6, start: 50, easy: 3, walk: 4,
   last: { energy: 32, water: 26, salt: 44, loo: 62 }, low: .32, drink: { water: .4, loo: .1 }, tablet: .5, full: .78, ache: 4, need: .35, stops: [2.4, 4.6], flat: 4.5, sun: [38, 62],
   foods: [{ name: 'Rice ball', energy: .42, does: 'lots of energy' }, { name: 'Banana', energy: .32, does: 'good energy' }, { name: 'Gel', energy: .28, water: -.08, does: 'quick, but makes you thirsty' }, { name: 'Miso soup', energy: .2, salt: .25, water: .1, does: 'energy, salt and water' }],
   hills: [[14, 18, 18], [27, 31, -16], [55, 63, 20], [68, 72, -20], [80, 85, 22], [91, 95, -14]], shout: ['RUN HARDER,', 'NOT SMARTER!'], scran: ['SCRAN TO', 'JAPAN!'], says: 'Run harder, not smarter!' };

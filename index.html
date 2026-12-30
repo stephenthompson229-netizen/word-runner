@@ -111,6 +111,10 @@ sup{font-size:.76em;line-height:0;vertical-align:.5em}#sets{grid-template-column
 #ulPad{grid-template:"g g g g" "l l r r" "w w f f" "s s t t" "b b b b"/1fr 1fr 1fr 1fr}#ulEase{grid-area:l}#ulPush{grid-area:r}#ulWater{grid-area:w}#ulFood{grid-area:f}#ulSalt{grid-area:s}#ulLoo{grid-area:t}#ulPad .foot{min-height:68px;background:#cfc4d4;box-shadow:0 6px 0 #8d7ba0}#ulPad .ulCare{min-height:62px;padding:6px 12px;grid-template:"n k" "m m"/auto 1fr;place-content:stretch;align-items:center;justify-items:stretch;gap:5px 8px;background:#fff;box-shadow:0 6px 0 #b9a8c4}#ulPad .ulCare b{font-size:25px;text-align:left}#ulPad .ulCare .keys{grid-area:k;text-align:right;font-size:14px}#ulPad .ulCare .meter{grid-area:m;height:13px;border-radius:7px;background:#ddd0e2;margin:0}#ulPad .ulCare .meter i{border-radius:7px}
 #ulPad .zones.thr{background:linear-gradient(90deg,#7cc3ee 0 40%,#27b36a 40% 60%,#ffb52e 60% 74%,#e5333f 74%)}#ulNeedle{position:absolute;top:-5px;width:8px;height:28px;margin-left:-4px;border-radius:4px;background:#fff;box-shadow:0 0 0 2px var(--ink)}#ulWaterN{background:#2f8dff}#ulFoodN{background:#f08a1c}#ulSaltN{background:#8a5fd0}#ulLooN{background:#12a150}#ulPad .ulCare .low{background:#e5333f}#ulPad .ulCare.due{background:#ffe27a;box-shadow:0 6px 0 #c99a1c;outline:4px solid #e5333f;outline-offset:-4px}#ulPad #ulPush.lit{background:#eaff3d;box-shadow:0 6px 0 #9db01a;outline:5px solid #fff;outline-offset:-5px}#ulPad #ulEase.lit{background:#5cc0ff;box-shadow:0 6px 0 #1f78b0;outline:5px solid #fff;outline-offset:-5px}#ulPad .foot.down{transform:translateY(5px);box-shadow:none}#ulPad.wait .foot{opacity:.55}#ulDist{background:var(--vis)}#ulTired{background:#ff6b6b}
 @media(max-width:639px) and (max-height:700px){#ulPad .foot{min-height:58px}#ulPad .ulCare{min-height:54px;padding:4px 12px}}@media(max-width:639px){#track.ultra #trCv{height:min(29svh,380px)}#ulPad .names{display:none}}@media(min-width:640px){#ulPad{grid-template:"l g g g g r" "l w w f f r" "l s s t t r" "l b b b b r"/minmax(130px,1.5fr) 1fr 1fr 1fr 1fr minmax(130px,1.5fr)}#ulPad .foot{margin-bottom:6px}}
+/* what a challenge builds, and the challenge of the day */
+.builds{border:2px solid var(--soft);border-radius:12px;padding:12px 14px;margin:0 0 12px}.builds ul{list-style:none;margin:8px 0 10px;padding:0;display:grid;gap:7px}.builds li{display:flex;justify-content:space-between;align-items:center;gap:10px}.builds li.hard{border-top:1px solid #e6dbe2;padding-top:8px}.dots{display:flex;gap:4px;flex:none}.dots i{width:16px;height:10px;border-radius:5px;background:#ddd0e2}.dots i.on{background:var(--good)}.hard .dots i.on{background:#c4381d}.builds p{font-size:15px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.card.promo{padding:0;overflow:hidden;margin-bottom:16px}.promoPic{position:relative;max-height:210px;overflow:hidden}.promoPic img{display:block;width:100%!important;max-width:none!important;border-radius:0!important;height:210px!important;object-fit:cover}.promoPic span{position:absolute;left:12px;top:12px;background:var(--vis);color:var(--ink);font-weight:700;border-radius:8px;padding:5px 10px}.promoIn{padding:14px 16px 16px;display:grid;gap:8px}.promoIn .row{margin-top:4px}
+#finTry{display:grid;grid-template-columns:48px 1fr auto;gap:10px;align-items:center;max-width:460px;margin:8px auto 2px;padding:8px 10px;background:#fff;color:var(--ink);border-radius:12px;text-align:left}#finTry[hidden]{display:none}#finTry img,#finTry svg{width:48px;height:48px;display:block}#finTry p{margin:0;line-height:1.2}#finTry small{display:block;font-size:12px;white-space:nowrap}#finTry button{margin:0;padding:8px 12px;font-size:15px}
 /* key names show on computers, finger instructions on phones and tablets */
 .byKey{display:none}@media(hover:hover) and (pointer:fine){.byKey{display:revert}.byTouch{display:none}}
 @media(max-width:639px){#cv,#trCv{height:min(40svh,440px)}}
@@ -218,6 +222,7 @@ details{border-top:1px solid #dccbd6;padding:10px 0}summary{cursor:pointer;min-h
 <section id="home" hidden>
   <div class="pic"><canvas id="homeCv" style="height:clamp(230px,40vh,330px)"></canvas></div>
   <div class="top"><div><div class="row hiRow"><span id="hiFace"></span><h1 id="hi"></h1></div><p id="intro"></p><p id="streakLine" class="streakLine"></p></div><button class="go" id="start"></button></div>
+  <div class="card promo" id="promo" hidden></div>
   <div class="card" id="keepCard" style="margin-bottom:16px" hidden><h2>Keep your progress safe</h2><p id="keepP" style="margin:6px 0 12px"></p><div class="row"><button class="go" id="keepCopy" disabled>Send my backup</button><button id="keepLater">Not now</button></div><textarea id="keepOut" rows="3" readonly aria-label="Your backup" style="margin-top:12px" hidden></textarea><p id="keepMsg" role="status" class="small" style="margin-top:10px;font-weight:700"></p></div>
   <div class="card" style="margin-bottom:16px;padding-block:14px"><h2 id="setsH">Choose your questions</h2><p class="small" style="margin:4px 0 12px">Your runner, points and races stay the same. Each set remembers its own progress.</p><div class="items" id="sets" role="group" aria-labelledby="setsH"></div></div>
   <p id="homeMsg" role="status" class="card" style="margin-bottom:16px;font-weight:700" hidden></p>
@@ -347,16 +352,16 @@ details{border-top:1px solid #dccbd6;padding:10px 0}summary{cursor:pointer;min-h
   <p class="small" style="margin-top:12px">Countdown voice: “Cori”, a computer voice made with Piper from Cori Samuel’s <a href="https://librivox.org" target="_blank" rel="noopener" style="color:inherit">LibriVox</a> readings in the <a href="https://www.openslr.org/109/" target="_blank" rel="noopener" style="color:inherit">Hi-Fi TTS dataset</a> by NVIDIA, used under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" style="color:inherit">CC BY 4.0</a>. The recordings were trimmed and made louder.</p>
 </section>
 </main>
-<div id="finale" role="dialog" aria-label="Lifetime achievement award" hidden><canvas id="finCv"></canvas><div class="foot"><p id="finT"></p><button id="finWear" hidden>Wear it now</button> <button class="go" id="finX">Take a bow</button></div><div id="finFace" hidden></div></div>
-<script src="config.js?v=12"></script>
-<script src="questions.js?v=12"></script>
-<script src="carol.js?v=12"></script>
-<script src="maths.js?v=12"></script>
-<script src="maths6.js?v=12"></script>
-<script src="general.js?v=12"></script>
-<script src="settings.js?v=12"></script><script src="board.js?v=12"></script>
-<script src="art.js?v=12"></script><script src="legends.js?v=12"></script>
-<script src="routes.js?v=12"></script><script src="party.js?v=12"></script><script src="streak.js?v=12"></script><script src="songs.js?v=12"></script><script src="voice.js?v=12"></script><script src="mile.js?v=12"></script><script src="two.js?v=12"></script><script src="olympic.js?v=12"></script><script src="cross.js?v=12"></script><script src="beach.js?v=12"></script><script src="jake.js?v=12"></script><script src="ultra.js?v=12"></script><script src="perfect.js?v=12"></script>
-<script src="game.js?v=12"></script>
+<div id="finale" role="dialog" aria-label="Lifetime achievement award" hidden><canvas id="finCv"></canvas><div class="foot"><p id="finT"></p><div id="finTry" hidden></div><button id="finWear" hidden>Wear it now</button> <button class="go" id="finX">Take a bow</button></div><div id="finFace" hidden></div></div>
+<script src="config.js?v=13"></script>
+<script src="questions.js?v=13"></script>
+<script src="carol.js?v=13"></script>
+<script src="maths.js?v=13"></script>
+<script src="maths6.js?v=13"></script>
+<script src="general.js?v=13"></script>
+<script src="settings.js?v=13"></script><script src="board.js?v=13"></script>
+<script src="art.js?v=13"></script><script src="legends.js?v=13"></script>
+<script src="routes.js?v=13"></script><script src="party.js?v=13"></script><script src="streak.js?v=13"></script><script src="songs.js?v=13"></script><script src="voice.js?v=13"></script><script src="mile.js?v=13"></script><script src="two.js?v=13"></script><script src="olympic.js?v=13"></script><script src="cross.js?v=13"></script><script src="beach.js?v=13"></script><script src="jake.js?v=13"></script><script src="ultra.js?v=13"></script><script src="perfect.js?v=13"></script>
+<script src="game.js?v=13"></script>
 </body>
 </html>
