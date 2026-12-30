@@ -84,7 +84,10 @@ Each step is its own release. The rules for all of them:
 - A step either moves code or changes what it does, never both.
 - Every test passes before a release, and the owner says yes to each one.
 
-### Step 1. Finish the safety net (medium)
+### Step 1. Finish the safety net (medium): done, waiting to be released
+
+The tests now reach 86% of the functions, up from 69%. The beach run is guarded with one very steady simulated player, because the others fall over far sooner than real people do. The admin page (57%) and the recorded sounds are still the least tested parts.
+
 
 - Play all thirteen sessions in real time, side by side. Each gets a win, a loss and a stop half way.
 - Test the missing pages and actions above, and add a simulated beach runner.

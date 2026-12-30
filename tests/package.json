@@ -1,6 +1,13 @@
 {
   "private": true,
   "description": "What the tests need. Players never download any of this.",
-  "scripts": { "test": "node run.js" },
-  "dependencies": { "@electric-sql/pglite": "0.6.4", "playwright": "1.63.0" }
+  "scripts": {
+    "test": "node run.js"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "0.6.4",
+    "acorn": "8.19.2",
+    "acorn-walk": "8.3.5",
+    "playwright": "1.63.0"
+  }
 }

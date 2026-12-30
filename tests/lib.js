@@ -1,5 +1,6 @@
 /* What the tests share: a small web server for the game, a browser page with no way out to the internet, and a runner to play with.
    Nothing here can reach the real leaderboard. The page stops every request that is not for this server. A few slip past that as a page closes, so the browser itself also has no way out: it sends everything else to a door in this file that is always shut. */
+const coverage = require('./coverage.js');
 const http = require('http'), fs = require('fs'), path = require('path'), { execFileSync } = require('child_process'), { chromium } = require('playwright');
 const ROOT = path.join(__dirname, '..'), KINDS = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.mp3': 'audio/mpeg' };
 /* every phone in the tests has the same clock, on a day after every challenge has opened, so that the tests do not change with the calendar */
@@ -16,22 +17,66 @@ const makeSite = async ({ ref = null, db = null } = {}) => { const site = { ref,
   const web = http.createServer((q, a) => { const f = decodeURIComponent(q.url.split('?')[0]).slice(1) || 'index.html', send = (code, kind, body) => { a.writeHead(code, { 'content-type': kind, 'cache-control': 'no-store' }); a.end(body); };
     if (f.startsWith('rest/v1/rpc/')) { let b = ''; q.on('data', x => b += x).on('end', async () => { const name = f.slice(12); if (!site.db || site.down) return send(503, 'application/json', '{}'); const [code, back] = await site.db.call(name, JSON.parse(b || '{}')); site.calls.push([name, code, back]); send(code, 'application/json', JSON.stringify(back)); }); return; }
     if (f === 'config.js') return send(200, 'text/javascript', `const CLOUD = { url: 'http://127.0.0.1:${web.address().port}', key: 'test' };`);
-    let body = fileOf(f, site.ref); if (body && f.endsWith('.html')) body = String(body).replace(/https:\/\/\w+\.supabase\.co/g, site.url.slice(0, -1)); /* admin.html says which online save it may talk to */ body ? send(200, KINDS[path.extname(f)] || 'application/octet-stream', body) : send(404, 'text/plain', ''); });
+    let body = fileOf(f, site.ref); if (body && !site.ref) body = coverage.count(f, body); if (body && f.endsWith('.html')) body = String(body).replace(/https:\/\/\w+\.supabase\.co/g, site.url.slice(0, -1)); /* admin.html says which online save it may talk to */ body ? send(200, KINDS[path.extname(f)] || 'application/octet-stream', body) : send(404, 'text/plain', ''); });
   await new Promise(ok => web.listen(0, '127.0.0.1', ok)); site.url = `http://127.0.0.1:${web.address().port}/`; site.close = () => { web.closeAllConnections(); web.close(); }; return site; };
+
+/* Runs inside the page, for `fast`. Each picture is drawn 1/60 of a second after the last one on the page's own clock, however long it really took. So a race of 90 seconds is drawn in full, and in the same way on a slow computer and a quick one. */
+const quickClock = () => {
+  const real = { now: performance.now.bind(performance), frame: window.requestAnimationFrame.bind(window) };
+  let now = 0;
+  let id = 0;
+  let waiting = new Map();
+  let drawing = new Map();
+  let turning = false;
+  performance.now = () => now;
+  /* the game works out every picture, but the paint only goes on one in ten, because painting is nearly all of the time */
+  let count = 0;
+  const pen = CanvasRenderingContext2D.prototype;
+  for (const k of ['fill', 'stroke', 'fillRect', 'strokeRect', 'clearRect', 'fillText', 'strokeText', 'drawImage']) {
+    const paint = pen[k];
+    pen[k] = function (...a) {
+      if (count % 10 === 0) return paint.apply(this, a);
+    };
+  }
+  const draw = () => {
+    count++;
+    now += 1000 / 60;
+    drawing = waiting;
+    waiting = new Map();
+    /* a picture can be cancelled by the one before it */
+    for (const [, f] of drawing) f(now);
+    drawing.clear();
+  };
+  /* as many as fit in 40 milliseconds, and then the browser has a turn */
+  const turn = () => {
+    for (const end = real.now() + 40; waiting.size && real.now() < end; ) draw();
+    turning = waiting.size > 0;
+    if (turning) real.frame(turn);
+  };
+  window.requestAnimationFrame = f => {
+    if (!turning) real.frame(turn);
+    turning = true;
+    waiting.set(++id, f);
+    return id;
+  };
+  window.cancelAnimationFrame = n => [waiting, drawing].forEach(l => l.delete(n));
+};
 
 /* start() gives { open, site, stop }. site() gives a site of its own, and open() gives a new phone with the game open on it.
    live: animate as in a real game. Without it the page asks for reduced motion, and every challenge finishes at once as a win.
+   fast: the same as live, but time goes by as fast as this computer can draw it.
    at: the date and time it is on that phone, if it matters. save: what is already saved on the phone. hash: the end of the address, such as a personal link. */
 const start = async () => {
   const main = await makeSite(), sites = [main]; let shut = 0;
   const door = http.createServer((q, a) => { shut++; a.writeHead(403); a.end(); }).on('connect', (q, s) => { shut++; s.on('error', () => {}); s.end('HTTP/1.1 403 Forbidden\r\n\r\n'); }); await new Promise(ok => door.listen(0, '127.0.0.1', ok));
   const browser = await chromium.launch({ proxy: { server: `http://127.0.0.1:${door.address().port}`, bypass: '127.0.0.1' }, ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}) });
-  const open = async ({ w = 390, h = 800, live = false, site = main, save = '', hash = '', page = '', at = '' } = {}) => {
-    const ctx = await browser.newContext({ viewport: { width: w, height: h }, reducedMotion: live ? 'no-preference' : 'reduce', timezoneId: 'Europe/London' });
+  const open = async ({ w = 390, h = 800, live = false, site = main, save = '', hash = '', page = '', at = '', fast = false } = {}) => {
+    const ctx = await browser.newContext({ viewport: { width: w, height: h }, reducedMotion: live || fast ? 'no-preference' : 'reduce', timezoneId: 'Europe/London' });
     await ctx.route('**/*', r => r.request().url().startsWith(site.url) ? r.continue() : r.abort());
     await ctx.addInitScript(off => { const D = Date; window.ahead = 0; /* a test can move this on, in milliseconds */ window.Date = class extends D { constructor(...a) { a.length ? super(...a) : super(D.now() + off + ahead); } static now() { return D.now() + off + ahead; } }; }, at ? Date.parse(at) - Date.now() : AHEAD);
+    if (fast) await ctx.addInitScript(quickClock);
     if (save) await ctx.addInitScript(s => { try { if (!sessionStorage.getItem('put')) { sessionStorage.setItem('put', 1); localStorage.setItem('word-runner-save', s); } } catch {} }, save);
-    const p = await ctx.newPage(); p.setDefaultTimeout(9000); p.errors = []; p.on('pageerror', e => p.errors.push(e.message)); await p.goto(site.url + page + hash);
+    const p = await ctx.newPage(); p.setDefaultTimeout(9000); p.errors = []; coverage.listen(p); p.on('pageerror', e => p.errors.push(e.message)); await p.goto(site.url + page + hash);
     /* a runner with this many blocks of each kind of training ([long, threshold, VO2 max], or one number), who has finished every challenge unless `more` says otherwise */
     p.runner = (blocks, more = {}) => p.evaluate(([b, more]) => { const S = WR.S(), r = WR.newRunner('Tester'), [long, lt, vo2] = Array.isArray(b) ? b : [b, b, b]; r.pts = 1e5; r.train = { long, lt, vo2, camp: 1, two: 1, ultra: 1, horse: 1, tube: 1, steam: 1, mile: 1, oly: 1, cross: 1 };
       Object.assign(r, { olyTop: 1, crossTop: 1, horseTop: 1, mileTop: 250, twoTop: 7190, beachTop: 10000, tier: SHOES.length - 1, streak: { n: 1, best: 1, last: WR.today() }, old: [0, 0], races: [{ id: 'race1', c: COURSES[0].id, t: 657, at: Date.now() - 1e6 }] }); const { train, ...rest } = more; Object.assign(r, rest); Object.assign(r.train, train); S.runners = { [r.id]: r }; S.active = r.id; WR.go('home'); }, [blocks, more]);

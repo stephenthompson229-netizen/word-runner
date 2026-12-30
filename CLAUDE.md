@@ -6,4 +6,6 @@ Real players have weeks of progress in this game. Anything pushed to `main` goes
 - If a test fails, find out why. Do not loosen a test, remake `tests/saves.json` or run `freeze` just to make it pass.
 - When a script changes, raise the `?v=` number on every script line in `index.html` and `admin.html`.
 - New things that are saved, won or bought need a test in `tests/history.js`.
+- A new challenge goes in the lists in `tests/pages.js`, `tests/sessions.js` and `tests/hardness.js`. The first one then finds every place in the game that it is missing from.
+- The tests must reach the share of functions in `tests/coverage.js`. Raise that number when it goes up. Do not lower it.
 - The repository is public: no personal details in code, tests or commit messages.

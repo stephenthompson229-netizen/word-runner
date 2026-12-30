@@ -43,4 +43,4 @@ const real = {
     await p.evaluate(() => { const g = WR.session(), e = g.e; let last = 0; const f = () => { if (g.over || e.end) return; requestAnimationFrame(f); if (e.t < .1 || e.t - last < .2) return; let c = 0; while (e.cols[c + 1] && e.cols[c + 1].a < e.me.d + 20) c++; const w = e.cols[c].line; if (w !== e.line) { e.move(Math.sign(w - e.line)); last = e.t; } else if (e.legs > .8) e.go(); }; f(); });
     await p.waitForSelector('#trEnd:not([hidden])', { timeout: 150000 }); assert.match(await p.words('#trEnd'), /You beat|horses won/); return p; } };
 const jobs = (game, list) => Object.entries(list).map(([name, f]) => async () => { const t = Date.now(); let bad = '', p; try { p = await f(game); if (p) { if (p.errors.length) bad = 'the page had an error: ' + p.errors[0]; await p.done(); } } catch (e) { bad = String(e.message).split('\n').filter(l => l.trim()).slice(0, 12).join(' '); } console.log(`${bad ? 'FAIL' : 'ok  '} ${name} (${((Date.now() - t) / 1000).toFixed(1)}s)${bad ? '\n     ' + bad : ''}`); return bad && `${name}: ${bad}`; });
-module.exports = { checks, real, jobs };
+module.exports = { checks, real, jobs, shows };

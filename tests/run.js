@@ -1,23 +1,73 @@
 /* The tests for the game. GitHub runs them on every push: see .github/workflows/tests.yml.
      cd tests && npm install           once, to fetch what the tests use
-     node tests/run.js                 everything except the races in real time
-     node tests/run.js history         only is every player safe. Part of a name picks some: history "two phones"
-     node tests/run.js hardness        only how hard it is
-     node tests/run.js hardness steam,tube
-     node tests/run.js play            only does it play
-     node tests/run.js real            three races in real time, which take about two minutes
+     node tests/run.js                 the quick ones: history, hardness, play and pages
      node tests/run.js all             everything
-     node tests/run.js freeze          writes tests/frozen.json again, after a change on purpose. See tests/frozen.js
+   Or one kind at a time, and part of a name to pick some of them:
+     node tests/run.js history         is every player safe?           history "two phones"
+     node tests/run.js hardness        how hard is it?                 hardness steam,tube
+     node tests/run.js play            does it play?
+     node tests/run.js pages           does every page work, and is every challenge on it?
+     node tests/run.js sessions        can every session be won, lost and stopped? About four minutes.
+     node tests/run.js sessions-lost   a quarter of those: first, lost, master or training
+     node tests/run.js real            three races at their real speed. About two minutes.
+   And after a change on purpose to an id, an order or a clock:
+     node tests/run.js freeze          writes tests/frozen.json again. See tests/frozen.js
    It ends with an error if anything is wrong. */
-const { start, pool } = require('./lib.js'), hard = require('./hardness.js'), play = require('./play.js'), safe = require('./history.js'), frozen = require('./frozen.js');
-(async () => { const what = process.argv[2] || 'both', part = process.argv[3], only = what === 'hardness' && part && part.split(','), t = Date.now(), bad = [];
-  if (!['both', 'history', 'hardness', 'play', 'real', 'all', 'freeze'].includes(what) || only && only.some(k => !hard.kinds.includes(k))) { console.log(`Use: node tests/run.js [history | hardness [${hard.kinds.join()}] | play | real | all | freeze]`); process.exit(2); }
-  const game = await start(), many = Math.max(1, Math.min(4, require('os').cpus().length));
+const { start, pool } = require('./lib.js');
+const hard = require('./hardness.js');
+const play = require('./play.js');
+const pages = require('./pages.js');
+const sessions = require('./sessions.js');
+const safe = require('./history.js');
+const frozen = require('./frozen.js');
+
+const PARTS = Object.fromEntries(Object.entries(sessions.parts).map(([k, list]) => [`sessions-${k}`, list]));
+const CHECKS = { history: safe.checks, play: play.checks, pages: pages.checks, ...PARTS, real: play.real };
+const GROUPS = {
+  quick: ['history', 'hardness', 'play', 'pages'],
+  sessions: Object.keys(PARTS),
+  all: ['history', 'hardness', 'play', 'pages', ...Object.keys(PARTS), 'real'],
+};
+
+const [what = 'quick', part = ''] = process.argv.slice(2);
+const kinds = GROUPS[what] || [what];
+if (what !== 'freeze' && !kinds.every(k => k in CHECKS || k === 'hardness')) {
+  console.log(`Use: node tests/run.js [${[...Object.keys(GROUPS), 'hardness', ...Object.keys(CHECKS), 'freeze'].join(' | ')}] [part of a name]`);
+  process.exit(2);
+}
+
+const hardness = async (game, many) => {
+  const only = part ? part.split(',') : null;
+  const list = await pool(hard.jobs(game, only), many);
+  console.log('How often simulated players win');
+  hard.table(list);
+  return list.length ? hard.judge(list) : [`there is no challenge called "${part}". There are ${hard.kinds.join()}`];
+};
+const checks = async (game, kind, many) => {
+  if (kind === 'history' && !safe.live) console.log('SKIPPED: going from the live version to this one, because this copy has no main branch to compare with');
+  const list = Object.fromEntries(Object.entries(CHECKS[kind]).filter(([name]) => name.includes(part)));
+  return (await pool(play.jobs(game, list), many)).filter(Boolean);
+};
+
+(async () => {
+  const began = Date.now();
+  const bad = [];
+  const game = await start();
+  const many = Math.max(1, Math.min(4, require('os').cpus().length));
   try {
-    if (what === 'freeze') { await frozen.freeze(game); return; }
-    if (['both', 'history', 'all'].includes(what)) { console.log('Is every player safe'); if (!safe.live) console.log('SKIPPED: going from the live version to this one, because this copy has no main branch to compare with'); const list = Object.fromEntries(Object.entries(safe.checks).filter(([n]) => !part || n.includes(part))); if (!Object.keys(list).length) bad.push(`no history check is called "${part}"`); bad.push(...(await pool(play.jobs(game, list), many)).filter(Boolean)); }
-    if (['both', 'hardness', 'all'].includes(what)) { const list = await pool(hard.jobs(game, only), many); console.log('How often simulated players win'); hard.table(list); bad.push(...hard.judge(list)); console.log('Not covered: the beach run, because no simulated player can run on it well enough yet.\n'); }
-    if (['both', 'play', 'all'].includes(what)) bad.push(...(await pool(play.jobs(game, play.checks), many)).filter(Boolean));
-    if (['real', 'all'].includes(what)) bad.push(...(await pool(play.jobs(game, play.real), 3)).filter(Boolean));
-  } finally { await game.stop(); }
-  console.log(bad.length ? `\n${bad.length} wrong:\n- ${bad.join('\n- ')}` : `\nAll good, in ${Math.round((Date.now() - t) / 1000)} seconds.`); process.exitCode = bad.length ? 1 : 0; })().catch(e => { console.error(e); process.exit(1); });
+    if (what === 'freeze') return await frozen.freeze(game);
+    if (part && !kinds.some(k => k === 'hardness' || Object.keys(CHECKS[k]).some(name => name.includes(part)))) bad.push(`no check has "${part}" in its name`);
+    for (const kind of kinds) {
+      console.log(`\n${kind}`);
+      /* the real races are timed, so they need some room */
+      bad.push(...(kind === 'hardness' ? await hardness(game, many) : await checks(game, kind, kind === 'real' ? 3 : many)));
+    }
+  } finally {
+    await game.stop();
+  }
+  console.log(bad.length ? `\n${bad.length} wrong:\n- ${bad.join('\n- ')}` : `\nAll good, in ${Math.round((Date.now() - began) / 1000)} seconds.`);
+  process.exitCode = bad.length ? 1 : 0;
+})().catch(e => {
+  console.error(e);
+  process.exit(1);
+});

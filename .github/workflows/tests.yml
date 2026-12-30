@@ -17,7 +17,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [history, play, hardness, real]
+        part: [history, play, pages, hardness, sessions-first, sessions-lost, sessions-master, sessions-training, real]
     steps:
       - uses: actions/checkout@v7
         with:
@@ -31,14 +31,43 @@ jobs:
       - run: npx playwright install --with-deps chromium-headless-shell
         working-directory: tests
       - run: node tests/run.js ${{ matrix.part }}
+        env:
+          # which functions are used is counted here, but not in the two that need the game at its full speed
+          COVER: ${{ matrix.part != 'hardness' && matrix.part != 'real' && 'cover' || '' }}
+      - uses: actions/upload-artifact@v7
+        if: matrix.part != 'hardness' && matrix.part != 'real'
+        with:
+          name: cover-${{ matrix.part }}
+          path: cover
+          retention-days: 3
+  coverage:
+    name: how much is tested
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm ci
+        working-directory: tests
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: cover-*
+          path: cover
+      - run: node tests/coverage.js cover
   passed:
     name: All tests passed
-    needs: test
+    needs: [test, coverage]
     if: always()
     runs-on: ubuntu-latest
     steps:
       - env:
-          RESULT: ${{ needs.test.result }}
+          TESTS: ${{ needs.test.result }}
+          COVERAGE: ${{ needs.coverage.result }}
         run: |
-          echo "The tests: $RESULT"
-          test "$RESULT" = success
+          echo "The tests: $TESTS. How much is tested: $COVERAGE"
+          test "$TESTS" = success && test "$COVERAGE" = success
