@@ -11,7 +11,7 @@ const MASTER_RULES = {
   mile: [() => MILE, { pass: .7, zone: [45, 55], tire: 7.2, drop: 10, kick: { gap: [5, 8], stay: 1.8 } }],
   two: [() => TWO, { goal: 7180, gain: 61, lose: 12, zone: [45, 55], tire: 6, swap: { stay: 1.9, miss: 4 } }],
   ultra: [() => ULTRA, { pass: .8, zone: [44.5, 55.5], tire: 4.2, flat: 2.6, last: { energy: 22, water: 18, salt: 30, loo: 44 } }],
-  horse: [() => HORSE, { horses: HORSE.horses.map(([n, a, b, pace, vet, c]) => [n, a, b, pace + .012, vet - .6, c]) }],
+  horse: [() => HORSE, { horses: HORSE.horses.map(([n, a, b, pace, vet, c]) => [n, a, b, pace + .015, vet - .3, c]) }],
   tube: [() => TUBE, { train: [4.2, 26.5, 33] }],
   steam: [() => STEAM, { home: 71 }],
   oly: [() => OLY, { first: true, rivals: { power: [.055, .12] } }],
