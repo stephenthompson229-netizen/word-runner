@@ -13,7 +13,7 @@ const MASTER_RULES = {
   ultra: [() => ULTRA, { pass: .8, zone: [44.5, 55.5], tire: 4.2, flat: 2.6, last: { energy: 22, water: 18, salt: 30, loo: 44 } }],
   horse: [() => HORSE, { horses: HORSE.horses.map(([n, a, b, pace, vet, c]) => [n, a, b, pace + .012, vet - .6, c]) }],
   tube: [() => TUBE, { train: [4.2, 26.5, 33] }],
-  steam: [() => STEAM, { home: 72 }],
+  steam: [() => STEAM, { home: 71 }],
   oly: [() => OLY, { first: true, rivals: { power: [.055, .12] } }],
   cross: [() => CROSS, { first: true, gain: .32, kick: { rivals: [.105, .2] } }],
   beach: [() => BEACH, { need: 75, shells: [[75, 'Master trophy', '#ffd75a', '#a8730a']], body: { help: 300, gravity: 6.9, fade: 180 } }]
