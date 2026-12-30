@@ -52,14 +52,15 @@ const CAMP = { cost: 350, saves: 20, km: 10, secs: 56, zone: [42, 58], press: 5,
 /* what finishing the altitude camp wins: a badge, and an outfit in the colours of the flag of Kenya. The badge and the party are drawn in party.js. */
 const CAMP_PRIZE = { n: 'kenya', name: 'Altitude champion badge', outfit: 'Kenya celebration', vest: { id: 'ake', name: 'Kenya flag vest and cape', c: '#17131f', d: '#c8202f', e: '#0b7a3b', style: 'kenya' },
   kit: { short: { id: 'kke', name: 'Kenya flag shorts', c: '#17131f', d: '#c8202f', e: '#0b7a3b', style: 'kenya' }, sock: { id: 'xke', name: 'Kenya flag socks', c: '#0b7a3b', d: '#c8202f', e: '#17131f', style: 'kenya' }, hat: { id: 'hke', name: 'Kenya flag cap', c: '#0b7a3b', style: 'kenya' }, glass: { id: 'gke', name: 'Party shades', c: '#c8202f', style: 'kenya' } } };
-/* the runners at the altitude camp: the last three men to hold the marathon world record, and the runners who were second at the 2025 and 2026 London Marathons.
+/* the runners at the altitude camp: the last three men to hold the marathon world record, the runners who were second at the 2025 and 2026 London Marathons, and Jake Barraclough, a British runner who films his training in Japan.
    Checked on 29 December 2026 with World Athletics, Wikipedia and race reports. dx: metres in front of the player's runner. A minus is behind. */
 const LEADERS = [
   { name: 'Sabastian Sawe', tag: 'Sawe', from: 'Kenya', time: '1:59:30', did: 'World record, London, April 2026', dx: 18, y: 354, vest: { id: 'ke1', c: '#c8202f', d: '#17131f', style: 'band' } },
   { name: 'Yomif Kejelcha', tag: 'Kejelcha', from: 'Ethiopia', time: '1:59:41', did: 'Second in London, April 2026', dx: 12, y: 342, vest: { id: 'et1', c: '#12a150', d: '#ffd21f', style: 'band' } },
   { name: 'Kelvin Kiptum', tag: 'Kiptum', from: 'Kenya', time: '2:00:35', did: 'World record, Chicago, October 2023', dx: 6, y: 350, vest: { id: 'ke2', c: '#17131f', d: '#c8202f', style: 'band' } },
   { name: 'Eliud Kipchoge', tag: 'Kipchoge', from: 'Kenya', time: '2:01:09', did: 'World record, Berlin, September 2022', dx: -7, y: 344, vest: { id: 'ke3', c: '#ffffff', d: '#c8202f', style: 'band' } },
-  { name: 'Jacob Kiplimo', tag: 'Kiplimo', from: 'Uganda', time: '2:03:37', did: 'Second in London, April 2025', dx: -13, y: 356, vest: { id: 'ug1', c: '#ffd21f', d: '#17131f', style: 'band' } }
+  { name: 'Jacob Kiplimo', tag: 'Kiplimo', from: 'Uganda', time: '2:03:37', did: 'Second in London, April 2025', dx: -13, y: 356, vest: { id: 'ug1', c: '#ffd21f', d: '#17131f', style: 'band' } },
+  { name: 'Jake Barraclough', tag: 'Barraclough', from: 'Great Britain', time: '2:14:55', did: 'Tokyo, March 2025. Known online as Ran to Japan', dx: 25, y: 346, vest: { id: 'gb1', c: '#8fe04a', d: '#1f5fd6', e: '#1fb8a6', style: 'slant' }, more: 'jake' }
 ];
 /* the world-class 1500m in Oregon, only for elite runners: everyone who has finished all TRAIN_MAX blocks of each kind of training. It works like CAMP but is harder.
    points: the most a perfect run wins. Racing again only wins the difference over your best. pace: the finishing time on the clock. still: the score given when animations are turned off.
@@ -276,6 +277,7 @@ const FUEL = [
   /* the pacer also halves the time lost to a race plan that does not suit the day: see helps */
   { id: 'pacer', kind: 'pacer', name: 'Stephen Thompson', cost: 20, saves: 15, helps: .5, note: 'A super-fast pacer. Follow his flag and he keeps you on pace.' },
   /* the star pacers, from the challenges. Their looks are in PACER_LOOKS. helps: how much of a race plan's lost time and luck is left. Checked on 29 December 2026. */
+  { id: 'starbarraclough', kind: 'pacer', name: 'Jake Barraclough', cost: 40, saves: 19, helps: .48, from: 'Great Britain', note: 'Known online as Ran to Japan. He left Yorkshire to train in Tokyo, and ran the marathon there in 2:14:55 in 2025.' },
   { id: 'starhocker', kind: 'pacer', name: 'Cole Hocker', cost: 60, saves: 22, helps: .45, from: 'United States', note: 'Olympic 1500m champion in Paris, 2024. Famous for his fast finish.' },
   { id: 'staringebrigtsen', kind: 'pacer', name: 'Jakob Ingebrigtsen', cost: 75, saves: 25, helps: .4, from: 'Norway', note: 'Olympic 1500m champion in Tokyo, 2021. He loves to lead from the front.' },
   { id: 'starkerr', kind: 'pacer', name: 'Josh Kerr', cost: 90, saves: 28, helps: .35, from: 'Great Britain', note: 'Mile world record holder, with 3:42.66 in London in July 2026.' },
@@ -291,7 +293,10 @@ const PACER_LOOK = { vest: { id: 'pacer', c: '#17131f', d: '#eaff3d', style: 'sa
 const starLook = (tag, vest, shorts, more) => ({ vest: { id: 'p' + tag, ...vest }, shorts: { id: 'q' + tag, ...shorts }, tier: 5, shoe: '#eaff3d', fit: 1, g: 'm', age: 'adult', h: 'tall', shape: 'slim', beard: 'none', hips: 'slim', bust: 'small', bare: true, flag: tag, ...more });
 /* what people know them for: Josh Kerr's gold shield sunglasses, Jakob Ingebrigtsen's one-piece race suit, and the short hair and moustache Cole Hocker has now */
 const KERR_LOOK = { glasses: { style: 'sport', c: '#e0a91c' }, bare: true }, HOCKER_LOOK = { beard: 'tache', bare: true };
+/* Jake Barraclough: short ginger hair, fuller on top, and a bright green and blue vest. No logos. */
+const JAKE_LOOK = { style: 'quiff', hair: '#c4602a', skin: '#f7d5c0', skinD: '#d6a78e', beard: 'none', h: 'tall', bare: true }, JAKE_VEST = { c: '#8fe04a', d: '#1f5fd6', e: '#1fb8a6', style: 'slant' };
 const PACER_LOOKS = { pacer: PACER_LOOK,
+  starbarraclough: starLook('Barraclough', JAKE_VEST, { c: '#1d4fb8', d: '#8fe04a', style: 'side' }, { ...JAKE_LOOK, shoe: '#eaff3d' }),
   starhocker: starLook('Hocker', { c: '#1b2f6b', d: '#d3202f', style: 'band' }, { c: '#1b2f6b', d: '#d3202f', style: 'side' }, { style: 'short', hair: '#4a3020', skin: '#efc3a2', skinD: '#c8997a', h: 'mid', ...HOCKER_LOOK }),
   staringebrigtsen: starLook('Ingebrigtsen', { c: '#d3202f', d: '#ffffff', style: 'band' }, { c: '#d3202f', d: '#1b2f6b', style: 'side' }, { style: 'short', hair: '#b98d55', skin: '#f3ccb0', skinD: '#cda287', shoe: '#5fc8ff' }),
   starkerr: starLook('Kerr', { c: '#16285f', d: '#ffffff', style: 'band' }, { c: '#16285f', d: '#d3202f', style: 'side' }, { style: 'short', hair: '#6b4527', skin: '#f0c4a4', skinD: '#c99a7c', ...KERR_LOOK }),

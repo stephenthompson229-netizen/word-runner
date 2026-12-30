@@ -48,8 +48,8 @@ const drawParty = (cv, t, name, look, stars, beat, won) => {
   drawRunner(c, mid, dj, big * .92, b * Math.PI, stars[4][1], b % 8 < 5 ? 'run' : 'win'); [-1, 1].forEach(d => { const x = mid + d * 92; box(c, x - 26, dj - 74, 52, 88, '#24102f', 6); [[-50, 13], [-14, 19]].forEach(([y, r]) => { disc(c, x, dj + y, r * thump, '#5d5668'); disc(c, x, dj + y, r * .5 * thump, '#ffd23d'); }); }); box(c, mid - 62, dj - 32, 124, 46, FLAG.k, 6); c.save(); c.beginPath(); c.roundRect(mid - 58, dj - 20, 116, 32, 4); c.clip(); flagStripes(c, mid - 58, dj - 20, 116, 32); c.restore(); [-1, 1].forEach(d => { disc(c, mid + d * 32, dj - 34, 22, '#5d5668', 5); disc(c, mid + d * 32 + Math.cos(t * 6) * 9, dj - 34 + Math.sin(t * 6) * 2, 4, '#fff', 1.4); }); tag(mid, dj - 152 * big * .92, stars[4][0]);
   /* notes floating up from the speakers */
   for (let i = 0; i < 6; i++) { const k = (t / 3 + i / 6) % 1, x = mid + (i & 1 ? 1 : -1) * (100 + k * 60 + Math.sin(t * 2 + i) * 10), y = dj - 70 - k * 120; c.globalAlpha = 1 - k; disc(c, x, y, 5, GO[i % 4], 4); limb(c, [x + 4, y], [x + 4, y - 17], 2, GO[i % 4]); limb(c, [x + 4, y - 17], [x + 11, y - 12], 2.4, GO[i % 4]); c.globalAlpha = 1; }
-  /* the other four, then the player in front */
-  [[-.6, -46, 0], [.6, -46, 1], [-1, 0, 2], [1, 0, 3]].forEach(([a, y, i]) => { const x = mid + a * wide, yy = fl + y; tag(x, dance(x, yy, big * (y ? .95 : 1.05), i, stars[i][1], part) - 152 * big * (y ? .95 : 1.05), stars[i][0]); });
+  /* the others, furthest away first, then the player in front */
+  [[-.68, -66, 0], [.6, -46, 1], [-1, -10, 2], [1, 0, 3], [-.44, 26, 5]].forEach(([a, y, i]) => { const x = mid + a * wide, yy = fl + y; tag(x, dance(x, yy, big * (y ? .95 : 1.05), i, stars[i][1], part) - (i > 4 ? 166 : 152) * big * (y ? .95 : 1.05), stars[i][0]); });
   dance(mid, fl + 22, big * 1.18, 4, { ...look, fit: 1 }, part);
   /* the badge drops in and hangs beside the player */
   if (won) { const fall = Math.max(0, 1 - t / .9); drawBadge(c, mid + Math.min(wide * .5, 120), fl - 4 - fall * fall * h, 30, calm ? 1 : Math.cos(t * 1.6)); }
