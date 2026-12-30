@@ -518,14 +518,17 @@ const dateNow = () => new Date(today() * 864e5).toISOString().slice(0, 10);
 const setRules = raw => { rulesRaw = raw; let x = null; try { x = JSON.parse(raw); } catch {} RULES = tidyRules(x); const b = RULES.board; $('dayCard').hidden = !b.race; $('homeDay').hidden = $('sumDay').hidden = !b.race || !b.raceHome; document.querySelectorAll('[data-part]').forEach(el => el.hidden = b.off.includes(el.dataset.part)); $('toRecs').hidden = b.off.includes('recs'); $('streakLine').hidden = !RULES.ask.streak; };
 const readRules = async () => { if (!cloudOn || Date.now() - rulesAt < 60000) return; rulesAt = Date.now(); try { const got = await rpc('wr_settings'), raw = JSON.stringify(isObj(got) ? got : null); if (raw === rulesRaw) return; setRules(raw); try { localStorage.setItem(RULES_KEY, raw); } catch {}
     if (view === 'home' && me()) home(); if (view === 'board' && !dayPicked) { dayTabs.open = RULES.board.open; dayDraw(); } if (view === 'shop' && shopTabs.open === 'goals') shop(); } catch { rulesAt = 0; } };
-/* "admin abuse": for a time the owner picks, new rounds can have a different number of questions, and second tries can win points. A round that has already started keeps its own rules, in cur.size and cur.two.
+/* "admin abuse": for a time the owner picks, new rounds can have a different number of questions, and second tries can win points. A round that has already started keeps its own length, in cur.size. Second tries work straight away, even in a round that has already started, and until the end of one that started in time (cur.two).
    Second tries only win points. The quiz race, the topics and the trophies still count answers that are right first time.
    The words are in settings.js, so that admin.html shows the same ones. */
-const abuseOn = () => { const a = RULES.abuse, t = Date.now(); return a.on && t >= a.from && t < a.to; }, roundSize = () => abuseOn() ? RULES.abuse.size : ROUND, sizeOf = u => u && u.size || ROUND;
+const abuseOn = () => { const a = RULES.abuse, t = Date.now(); return a.on && t >= a.from && t < a.to; }, roundSize = () => abuseOn() ? RULES.abuse.size : ROUND, sizeOf = u => u && u.size || ROUND, twoTries = u => !!u.two || abuseOn() && RULES.abuse.two;
 const sized = text => text.replace(/\b10\b/, roundSize());
 let abuseWas = '';
 const abuseCard = () => { const a = RULES.abuse, t = Date.now(), on = abuseOn(), soon = a.on && a.early && t < a.from && a.from - t < 864e5, el = $('abuse'); abuseWas = String(on); el.hidden = !on && !soon; if (el.hidden) return; const w = abuseSay(a, t); $('abuseH').textContent = w.head; $('abuseWhat').textContent = w.what; $('abuseWhen').textContent = w.when; $('abuseLeft').textContent = w.left; };
-setInterval(() => { if (document.hidden || view !== 'home' || !me()) return; if (String(abuseOn()) !== abuseWas) home(); else abuseCard(); readRules(); }, 5000);
+setInterval(() => { if (document.hidden || !me()) return; readRules(); if (view !== 'home') return; if (String(abuseOn()) !== abuseWas) home(); else abuseCard(); }, 5000);
+/* a phone can keep the game open for days, so the Run page checks whether there is a newer one and loads it. Everything is saved already, and it only tries once for each version. */
+const MY_V = ((document.querySelector('script[src^="game.js"]') || {}).src || '').split('v=')[1] || ''; let freshAt = Date.now();
+const freshen = async () => { if (!cloudOn || !MY_V || Date.now() - freshAt < 3e5) return; freshAt = Date.now(); try { const a = await fetch(location.pathname, { cache: 'no-store' }), v = a.ok && ((await a.text()).match(/game\.js\?v=(\d+)/) || [])[1]; if (!v || +v <= +MY_V || sessionStorage.getItem('word-runner-v') === v) return; if (view !== 'home' || !$('finale').hidden || document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { freshAt = 0; return; } sessionStorage.setItem('word-runner-v', v); await flush(); location.reload(); } catch {} };
 /* a message from the owner, at the top of the Run page. Closing it hides it until the words change. */
 const noteCard = () => { const n = RULES.note, id = n.head + '|' + n.text, el = $('ownerNote'); el.hidden = !n.on || !(n.head || n.text) || !!n.until && dateNow() > n.until || noteShut === id || S.noteShut === id; if (el.hidden) return; $('ownerNoteH').hidden = !n.head; $('ownerNoteH').textContent = n.head; $('ownerNoteP').textContent = n.text; $('ownerNoteNo').onclick = () => { noteShut = S.noteShut = id; local(); el.hidden = true; $('start').focus({ preventScroll: true }); }; };
 const opened = () => { const [d, n] = S.opens || []; S.opens = [today(), d === today() ? n + 1 : 1]; askShut = ''; local(); };
@@ -533,7 +536,7 @@ const photoAsk = () => { const r = me(), el = $('photoAsk'); if (!r) return; con
   el.hidden = !RULES.ask.photo || !(S.opens && S.opens[0] === today() && S.opens[1] % RULES.ask.photoEach === 0) || askShut === r.id || !sure || !!faceOf(r.id); if (el.hidden) return;
   $('photoAskH').textContent = r.photoPts ? 'Add your photo' : `Add your photo and win ${RULES.ask.photoPts} points!`; $('photoAskSay').textContent = `${r.name}, see your own face on the leaderboard, on your profile and in your award celebrations. It makes racing your family and friends much more fun!`; };
 $('photoAskGo').onclick = () => { go('profile'); $('faceCard').scrollIntoView({ block: 'center' }); $('faceAdd').click(); }; $('photoAskNo').onclick = () => { askShut = S.active; $('photoAsk').hidden = true; $('start').focus({ preventScroll: true }); };
-document.addEventListener('visibilitychange', () => { if (document.hidden) awayAt = Date.now(); else if (awayAt && Date.now() - awayAt > 6e5) { opened(); if (view === 'home') photoAsk(); } if (!document.hidden) readRules(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) awayAt = Date.now(); else if (awayAt && Date.now() - awayAt > 6e5) { opened(); if (view === 'home') photoAsk(); } if (!document.hidden) { readRules(); if (view === 'home') freshen(); } });
 const cropDone = () => { if (crop) URL.revokeObjectURL(crop.url); crop = null; $('faceFile').value = ''; };
 /* x and y are the middle of the circle, in the photo's own pixels. The circle always stays inside the photo. */
 const cropDraw = () => { if (!crop) return; const { img, w, h } = crop, side = Math.min(w, h) / crop.zoom, half = side / 2; crop.x = Math.max(half, Math.min(w - half, crop.x)); crop.y = Math.max(half, Math.min(h - half, crop.y)); const c = $('faceCv').getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, FACE, FACE); c.imageSmoothingQuality = 'high'; c.drawImage(img, crop.x - half, crop.y - half, side, side, 0, 0, FACE, FACE); };
@@ -604,7 +607,7 @@ const home = () => { $('keepMsg').textContent = ''; keep(); if (me() && me().rou
   $('start').textContent = r.ready ? 'Get race ready' : r.cur ? `Carry on with question ${r.cur.n + 1}` : `Start round ${r.rounds + 1}`;
   $('nums').innerHTML = [[b ? mmss(b.t) : 'None yet', '5k personal best'], [r.pts, 'points to spend'], [blk(sessions(r)), 'training blocks'], [stage(r), 'fitness']].map(([a, l]) => `<div><span class="big">${a}</span>${l}</div>`).join('');
   $('sets').innerHTML = Object.entries(SETS).map(([k, s]) => { const on = k === setOf(r), u = on ? r.cur : r.side && r.side[k] && r.side[k].cur; return `<button data-set="${k}" aria-pressed="${on}"><b>${s.name}</b><small>${s.about}</small><small>${u ? `Stopped at question ${u.n + 1}` : on ? 'In use' : 'Tap to switch'}</small></button>`; }).join('');
-  abuseCard(); photoAsk(); noteCard(); dayCard(r); readDays(); promoCard(r); readRules();
+  abuseCard(); photoAsk(); noteCard(); dayCard(r); readDays(); promoCard(r); readRules(); freshen();
   const next = nextAward(r);
   $('homeCab').innerHTML = `<b>${r.tens || 0}</b> perfect ${r.tens === 1 ? 'round' : 'rounds'} and <b>${topRounds(r)}</b> of 9 or 10 out of 10`;
   $('medals').innerHTML = `${medalsShow(r)}<p>${!next ? 'You have won every medal. What a runner!' : `Next medal: break ${minutes(next.n)}.${b ? ` That is ${mmss(b.t - next.t + 1)} faster than your best.` : ''}`}</p>`;
@@ -649,7 +652,7 @@ const deal = r => {
     if (!pool.length) { const n = lapsOf(r); r.lapped = { ...n, [setOf(r)]: (n[setOf(r)] || 0) + 1 }; r.seen = Object.fromEntries([...Object.keys(r.seen).filter(k => Q[k] && Q[k].set !== setOf(r)), ...used].map(k => [k, 1])); r.laps = (r.laps || 0) + 1; pool = ALL.filter(q => !used.has(q.id)); }
     id = pickOne(pool).id;
   }
-  r.seen[id] = 1; u.used = [...used, id]; u.q = id; u.recap = !!r.missed[id]; u.order = shuffle([0, 1, 2, 3]); u.tried = []; u.done = false;
+  r.seen[id] = 1; u.used = [...used, id]; u.q = id; u.recap = !!r.missed[id]; u.order = shuffle([0, 1, 2, 3]); u.tried = []; u.done = false; delete u.paid2;
 };
 const quiz = () => {
   const r = me(), u = r.cur; if (!u) return go('home'); const q = Q[u.q] || (deal(r), Q[r.cur.q]), opts = [q.a, ...q.wrong];
@@ -658,7 +661,7 @@ const quiz = () => {
   $('pick').innerHTML = u.order.map((o, i) => { const no = u.tried.includes(o), yes = u.done && o === 0; return `<button data-o="${o}" ${u.done || no ? 'disabled' : ''} class="${yes ? 'yes' : no ? 'no' : ''}"><kbd>${'ABCD'[i]}</kbd><span>${rich(opts[o])}${yes ? ' <b>(correct)</b>' : no ? ' <b>(not this one)</b>' : ''}</span></button>`; }).join('');
   const m = $('msg'); m.hidden = !u.tried.length; $('next').hidden = !u.done; $('next').textContent = u.n >= sizeOf(u) - 1 ? 'Finish the round' : 'Next question';
   if (u.tried.length) { const first = u.tried[0] === 0, right = u.tried.includes(0); m.className = first ? 'good' : 'bad';
-    m.innerHTML = !u.done ? '<b>Not quite.</b>Have one more try. ' + (u.two ? 'Get it right and you still win the points!' : 'It will not score, but it helps you learn.') : `<b>${first ? `Correct! +${LEVELS[q.lv].pts} points` : right ? `That’s it, on the second try${u.two ? `! +${LEVELS[q.lv].pts} points` : '.'}` : 'The right answer is marked in green.'}</b>${rich(q.why)}${first ? (u.recap ? ' You missed this one before, and now you have learnt it.' : '') : ' This one will come back in a later round.'}`; }
+    m.innerHTML = !u.done ? '<b>Not quite.</b>Have one more try. ' + (twoTries(u) ? 'Get it right and you still win the points!' : 'It will not score, but it helps you learn.') : `<b>${first ? `Correct! +${LEVELS[q.lv].pts} points` : right ? `That’s it, on the second try${u.paid2 ? `! +${LEVELS[q.lv].pts} points` : '.'}` : 'The right answer is marked in green.'}</b>${rich(q.why)}${first ? (u.recap ? ' You missed this one before, and now you have learnt it.' : '') : ' This one will come back in a later round.'}`; }
   lane(r);
 };
 const lane = r => animate(t => { const { c, w } = fit($('laneCv'), 86); box(c, 0, 0, w, 86, '#8f2411'); const size = sizeOf(r.cur || last); for (let i = 0; i <= size; i++) { const x = 40 + (w - 90) * i / size; box(c, x, 0, 3, 86, i < r.cur?.n + (r.cur?.done ? 1 : 0) ? '#eaff3d' : '#ffffff66'); } const at = (r.cur ? r.cur.n + (r.cur.done ? 1 : 0) : size) / size; drawRunner(c, 40 + (w - 90) * at, 80, .62, t * 9, look(r)); });
@@ -667,7 +670,7 @@ const answer = o => {
   if (first) { const dq = r.dq = joinDays(r.dq), dn = dq[today()] = dq[today()] || [0, 0]; dn[1]++; if (ok) dn[0]++; const s = r.st[q.topic] = r.st[q.topic] || [0, 0]; s[1]++;
     if (ok) { s[0]++; u.ok++; u.pts += LEVELS[q.lv].pts; r.pts += LEVELS[q.lv].pts; r.earned += LEVELS[q.lv].pts; r.lvl = Math.min(2.99, r.lvl + .25); delete r.missed[q.id]; }
     else { r.lvl = Math.max(0, r.lvl - .35); r.missed[q.id] = r.rounds + 2; u.miss.push(q.id); } }
-  if (!first && ok && u.two) { const p = LEVELS[q.lv].pts; u.pts += p; r.pts += p; r.earned += p; u.second = (u.second || 0) + 1; }
+  if (!first && ok && twoTries(u)) { const p = LEVELS[q.lv].pts; u.pts += p; r.pts += p; r.earned += p; u.second = (u.second || 0) + 1; u.paid2 = 1; }
   if (ok || u.tried.length > 1) u.done = true;
   beep(ok ? [660, 880] : [220, 180], ok ? 'triangle' : 'sine'); save(r); quiz(); if (u.done) $('next').focus({ preventScroll: true });
 };
