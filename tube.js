@@ -24,9 +24,9 @@ const makeTube = (dice = Math.random) => {
     if (e.duck > -.12) return ''; e.duck = T.duck; return 'dodge'; };
   const step = dt => {
     e.t += dt; e.puff = Math.max(0, e.puff - dt); e.duck = Math.max(-1, e.duck - dt); e.trip = Math.max(0, e.trip - dt); while (taps.length && e.t - taps[0] > .9) taps.shift();
-    const c = taps.length / Math.min(.9, Math.max(.3, e.t)) * 60; e.cad += (c - e.cad) * Math.min(1, dt * 7); const w = T.way[tuWay(e.d)], q = Math.min(1.15, e.cad / T.need);
+    const c = taps.length / Math.min(.9, Math.max(.3, e.t)) * 60; e.cad += (c - e.cad) * Math.min(1, dt * 7); const w = T.way[tuWay(e.d)], q = Math.min(1.03, e.cad / T.need);
     let v = (T.slow + (1 - T.slow) * q) * w[4] * (1 + e.flow); if (w[1] === 'wrong') v -= T.drag; if (e.trip > 0) v = Math.min(v, T.bump[0]) * (w[1] === 'wrong' ? 0 : 1); e.v += (v - e.v) * Math.min(1, dt * (e.trip > 0 ? 14 : 5)); const from = w[0]; e.d += e.v * T.speed * dt; if (w[1] === 'wrong' && e.d < from) e.d = from;
-    const n = e.next(); if (n) { const far = n.x - e.d; if (n.need === 'dodge' && far < 26 && e.duck > 0) { good(n); e.count.dodge++; e.news.push('dodged'); } else if (far < (n.need === 'jump' ? -40 : n.need === 'card' ? -8 : 24)) { n.done = 1; n.ok = false; n.at = e.t; e.trip = T.bump[1]; e.flow = 0; e.run = 0; if (n.need === 'jump') { /* slid past the door: turn round and try again */ n.done = 0; e.d = n.x - 60; e.v = 0; e.news.push('past'); } else { e.count.bumps++; e.news.push(n.kind === 'gate' ? 'gate' : 'bump'); } } }
+    const n = e.next(); if (n) { const far = n.x - e.d; if (n.need === 'dodge' && far < 26 && e.duck > 0) { good(n); e.count.dodge++; e.news.push('dodged'); } else if (far < (n.need === 'jump' ? -40 : n.need === 'card' ? -8 : 24)) { n.done = 1; n.ok = false; n.at = e.t; e.trip = T.bump[1]; e.flow *= T.keep; e.run = 0; if (n.need === 'jump') { /* slid past the door: turn round and try again */ n.done = 0; e.d = n.x - 60; e.v = 0; e.news.push('past'); } else { e.count.bumps++; e.news.push(n.kind === 'gate' ? 'gate' : 'bump'); } } }
     for (const [i, name] of [[0, 'off'], [1, 'in'], [2, 'shut']]) if (e.t >= T.train[i] && e.t - dt < T.train[i]) e.news.push(name); if (e.t >= T.train[2]) e.end = 'gone';
   };
   e.step = dt => { while (dt > 1e-6 && !e.end) { const k = Math.min(dt, 1 / 60); step(k); dt -= k; } };
