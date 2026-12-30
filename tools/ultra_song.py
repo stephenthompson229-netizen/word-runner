@@ -1,4 +1,4 @@
-# Makes ultra.mp3, the ultra marathon song. Needs numpy, scipy, libfluidsynth, libflite and the TimGM6mb sound bank. Then: ffmpeg -i game.wav -b:a 112k ultra.mp3
+# Makes ultra.mp3, the ultra marathon song. Needs numpy, scipy, ffmpeg, libfluidsynth, libflite and the TimGM6mb sound bank. Then: ffmpeg -i game.wav -b:a 112k ultra.mp3
 import numpy as np, ctypes as C, wave, sys
 from scipy.signal import butter, sosfilt, fftconvolve, resample_poly
 from say import say
@@ -96,36 +96,43 @@ for b,l,m,v in lead:
 rise=np.zeros((N,2))
 for b in (14,30,42):
     n=int(2*BAR*SR); u=np.arange(n)/n; w=rng.normal(size=n); put(rise,b*BAR,(filt(w,'high',2500)*u**3+filt(w,'band',[400,2500])*u**4*.6),.10)
-# ---- the words. Each voice is held on a note of the chord, so together they chant in harmony
-def voice(vo,text,midi,secs,sd=5):
-    f='/tmp/v.wav'
-    def r(st): 
-        say(vo,text,f,st,hz(midi),sd); w=wave.open(f); x=np.frombuffer(w.readframes(w.getnframes()),np.int16)/32768.; sr=w.getframerate(); on=np.where(np.abs(x)>.02)[0]; return x[max(0,on[0]-60):on[-1]+500],sr
-    x,sr=r(1.0); x,sr=r(np.clip(secs/(len(x)/sr),.72,1.5)); g=np.gcd(SR,sr); x=resample_poly(x,SR//g,sr//g); x=filt(x,'high',110); x=x+filt(x,'high',2200)*.7
-    e=np.sqrt(fftconvolve(x*x,np.ones(882)/882,'same').clip(0)+1e-6); x=x/(e**.55+.03); return x/np.abs(x).max()
-def chant(out,beat,text,secs,root,minor,big=True):
-    third=3 if minor else 4; R=root
-    while R<47: R+=12
-    parts=[('awb',R-12+7 if R-12+7>=43 else R,0,-.15,1.0),('rms',R-12,.012,.2,.75),('slt',R+third,.018,-.5,.8)]
-    if big: parts+=[('slt',R+7,.026,.55,.7),('awb',R,.03,.7,.5),('rms',R-12+third,.02,-.7,.5)]
-    for vo,m,dl,pn,g in parts: put(out,beat*BEAT+dl,voice(vo,text,m,secs),.34*g,pn)
+# ---- the words. One clear voice for each line, spoken naturally, with quiet copies of the same recording higher and lower so that it sounds like a crowd but every sound still lands together
+import subprocess
+def voice(vo,text,stretch):
+    f='/tmp/v.wav'; say(vo,text,f,stretch,{'rms':118,'slt':196}[vo],{'rms':24,'slt':30}[vo]); outs=[]
+    for cents in (0,5,-4,12):
+        g='/tmp/v%d.wav'%cents; subprocess.run(['ffmpeg','-v','error','-y','-i',f,'-af','aresample=44100:resampler=swr,rubberband=pitch=%f:formant=preserved'%(2**(cents/12)) if cents else 'aresample=44100','-ac','1',g],check=True)
+        w=wave.open(g); x=np.frombuffer(w.readframes(w.getnframes()),np.int16)/32768.; outs.append(x)
+    n=min(map(len,outs)); base=outs[0]; on=np.where(np.abs(base)>.02)[0]; i,j=max(0,on[0]-400),min(n,on[-1]+3000); res=[]
+    for x in outs:
+        x=filt(x[i:j],'high',130); x=x+filt(x,'band',[1800,5200],1)*1.1; e=np.sqrt(fftconvolve(x*x,np.ones(1764)/1764,'same').clip(0)+1e-7); x=x/(e**.42+.02); res.append(x/np.sqrt((x**2).mean()))
+    return res
+SAID=[]
+def chant(out,beat,text,vo,stretch=1.12,crowd=.30):
+    v=voice(vo,text,stretch); t=beat*BEAT; put(out,t,v[0],.1); SAID.append((round(t,2),round(len(v[0])/SR,2),text))
+    for x,g,pn in ((v[1],crowd,-.6),(v[2],crowd,.6),(v[3],crowd*.6,0)): put(out,t,x,.1*g,pn)
 def words(top):
-    out=np.zeros((N,2)); c=lambda b:CH[b]; B=BEAT
+    out=np.zeros((N,2)); SAID.clear()
     for k in (0,16):
-        for b,t,l in ((9,'Isaac is a great runner!',3.2),(10,'Lewis runs fast!',2.4),(11,'Three generations, at the park run!',5.0),(13,'With grandad Tony!',2.8),(14,'And dad, Stephen!',2.8)): chant(out,4*(b+k),t,l*B,*c(b+k),big=k==0)
+        for b,t,vo in ((8,'Isaac is a great runner!','rms'),(10,'Lewis runs fast!','slt'),(12,'Three generations, at the park run!','rms'),(14,'With Grandad Tony, and Dad Stephen!','slt')): chant(out,4*(b+k)+.5,t,vo,1.15,.22)
     for k in (16,32,44):
-        for b,t,l in ((1,top,3.0),(3,'Bring in the medals!',2.8),(5,'Having all the fun!',2.8)): chant(out,4*(k+b)+(0 if k!=44 else 0),t,l*B,*c(k+b))
-    for b in (40,41,42,43): chant(out,4*b+2,'Hey!',.7*B,*c(b))
+        for b,t in ((1,top),(3,'Bring in the medals!'),(5,'Having all the fun!')): chant(out,4*(k+b)+.5,t,'rms',1.15,.42)
     return out
 def room(x,secs,g,lo=250):
     n=int(secs*SR); u=np.arange(n)/SR; ir=np.stack([rng.normal(size=n),rng.normal(size=n)],1)*np.exp(-u*6.9/secs)[:,None]; ir=filt(filt(ir,'high',lo),'low',6500); ir/=np.sqrt((ir**2).sum(0)); return np.stack([fftconvolve(x[:,i],ir[:,i])[:len(x)] for i in (0,1)],1)*g
 rms=lambda x:np.sqrt((x[np.abs(x).max(1)>1e-4]**2).mean()+1e-12)
 lvl=lambda x,t:x*(t/rms(x)); D2=duck[:,None]
-music=lvl(kick,.105)+lvl(bass,.092)*D2+lvl(pad,.070)*D2+lvl(strn,.062)*D2+lvl(kto,.075)+lvl(shm,.08)+lvl(brs,.085)*(.4+.6*D2)+lvl(pno,.055)*D2+lvl(flt,.05)+lvl(syn,.085)*(.35+.65*D2)+lvl(tko,.062)+lvl(filt(drm,'high',160),.115)+rise*1.2
-music+=room(filt(kto+brs*.5+syn*2+flt,'high',300),1.6,.05)*1.0+room(tko,1.1,.10)
+low=lvl(kick,.105)+lvl(bass,.092)*D2
+tunes=lvl(kto,.075)+lvl(shm,.08)+lvl(brs,.085)*(.4+.6*D2)+lvl(pno,.055)*D2+lvl(flt,.05)+lvl(syn,.085)*(.35+.65*D2)
+bed=lvl(pad,.070)*D2+lvl(strn,.062)*D2+lvl(tko,.062)+lvl(filt(drm,'high',160),.115)+rise*1.2
+tunes+=room(filt(kto+brs*.5+syn*2+flt,'high',300),1.6,.05); bed+=room(tko,1.1,.10)
 for name,top in (('game','The family is on top!'),):
-    v=words(top); v=lvl(filt(v,'high',140),.26); v+=room(v,1.3,.16)
-    e=np.sqrt(fftconvolve((v**2).sum(1),np.ones(4410)/4410,'same').clip(0)); du=1-.55*np.clip(e/.12,0,1); mid=filt(music,'band',[350,4500],1); mix=music-mid*(1-du)[:,None]*.9+v
+    v=words(top)*1.75; dry=(v**2).sum(1); v+=room(v,.7,.05)
+    gate=np.zeros(N)
+    for t,l,_ in SAID: gate[int((t-.10)*SR):int((t+l+.05)*SR)]=1
+    k=int(.12*SR); gate=np.convolve(gate,np.hanning(k)/np.hanning(k).sum(),'same') if False else fftconvolve(gate,np.hanning(k)/np.hanning(k).sum(),'same').clip(0,1); G=gate[:,None]
+    b2=bed*(1-.45*G); b2-=filt(b2,'band',[400,5000],1)*.55*G; t2=tunes*(1-.80*G); music=low*(1-.12*G)+b2+t2; mix=music+v
+    act=dry>np.percentile(dry[gate>.9],35); act&=gate>.9; bd=lambda q,l,h:10*np.log10((sosfilt(butter(3,[l,h],'band',fs=SR,output='sos'),q,axis=0)[act]**2).mean()); print('words over music while speaking:',' '.join('%d-%d:%+.0f'%(l,h,bd(v,l,h)-bd(music,l,h)) for l,h in ((300,700),(700,1500),(1500,3000),(3000,5000)))); print(SAID)
     mix=filt(mix,'high',28); mix=mix+filt(mix,'high',5000,1)*.35; mix*=.82/np.percentile(np.abs(mix),99.7); mix=np.tanh(mix*1.05)
     end=int((BARS*BAR+2.5)*SR); mix=mix[:end]; mix[-SR:]*=np.linspace(1,0,SR)[:,None]; w=wave.open(name+'.wav','wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.clip(mix/np.abs(mix).max()*.93,-1,1)*32767).astype('<i2').tobytes()); w.close()
-    print(name,len(mix)/SR,'peak rms',rms(mix)); [(o:=wave.open(name+'_words.wav','wb')),o.setnchannels(2),o.setsampwidth(2),o.setframerate(SR),o.writeframes((np.clip(v[:end]/np.abs(v).max()*.9,-1,1)*32767).astype('<i2').tobytes()),o.close()]; bd=lambda q:10*np.log10((sosfilt(butter(3,[500,4000],'band',fs=SR,output='sos'),q[int(9*BAR*SR):int(15*BAR*SR)],axis=0)**2).mean()); print('words over music, 500-4000Hz: %.1f dB'%(bd(v)-bd(music-mid*(1-du)[:,None]*.9)))
+    print(name,len(mix)/SR,'peak rms',rms(mix))
