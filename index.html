@@ -94,7 +94,7 @@ sup{font-size:.76em;line-height:0;vertical-align:.5em}#sets{grid-template-column
 #shout,#trShout{text-align:center;font-size:19px;min-height:2.9em;padding:10px;background:var(--plum);border-radius:0 0 16px 16px;margin-top:-14px;padding-top:24px}
 .tapper{max-width:760px;margin:10px auto 0;display:grid;gap:8px}
 .gauge{background:var(--plum);border-radius:12px;padding:10px 12px 6px}.zones{position:relative;height:18px;border-radius:9px;background:linear-gradient(90deg,#8d7ba0 0 35.2%,#27b36a 35.2% 55.6%,#ffb52e 55.6% 68.5%,#e5333f 68.5%)}
-#needle,#trNeedle,#ltNeedle,#olNeedle{position:absolute;top:-5px;width:8px;height:28px;margin-left:-4px;border-radius:4px;background:#fff;box-shadow:0 0 0 2px var(--ink)}
+#needle,#trNeedle,#trBeat,#ltNeedle,#olNeedle{position:absolute;top:-5px;width:8px;height:28px;margin-left:-4px;border-radius:4px;background:#fff;box-shadow:0 0 0 2px var(--ink)}
 .names{display:grid;grid-template-columns:35.2% 20.4% 12.9% 31.5%;font-size:14px;text-align:center;margin-top:5px;white-space:nowrap}
 .tapper .foot{min-height:104px;border-radius:18px;display:grid;place-content:center;justify-items:center;gap:6px;line-height:1.1;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;box-shadow:0 6px 0 #a9ba1c}.tapper .foot b{font:800 34px/1 "Barlow Condensed","Arial Narrow",sans-serif}
 .tapper .foot .keys{font-size:15px;font-weight:400}.tapper .foot kbd,.how kbd{display:inline-block;min-width:30px;padding:6px 8px;border-radius:7px;background:#fff;color:var(--ink);box-shadow:0 2px 0 #8d7ba0;font-family:inherit;font-size:17px;font-weight:700;line-height:1;text-align:center}
@@ -191,6 +191,11 @@ details{border-top:1px solid #dccbd6;padding:10px 0}summary{cursor:pointer;min-h
 @media(max-width:600px){header{gap:0;justify-content:space-between}header b{flex:1 1 calc(100% - 100px);font-size:23px}header [data-go=settings]{order:1}header [data-go]:not([data-go=settings]){order:2}.strip{gap:0 14px;font-size:14px}header button{padding:8px 5px;font-size:15px}.card{padding:16px}.bib{padding:0 0 16px}.in{padding:14px 16px 0}#line{font-size:19px}#clock{top:auto;bottom:12px}#where,#trWhere{max-width:none}}
 /* the track session: effort runs from green through amber to red */
 .zones.eff{background:linear-gradient(90deg,#27b36a 0 38%,#ffb52e 66% 74%,#e5333f 92%)}.names.eff{grid-template-columns:repeat(3,1fr)}.names.eff span:first-child{text-align:left}.names.eff span:last-child{text-align:right}
+.zones.rhy{background:linear-gradient(90deg,#3f74c9,#8d7ba0 50%,#e5333f)}#trZone{position:absolute;top:-3px;bottom:-3px;border-radius:8px;background:#1fa95f;box-shadow:0 0 0 2px #fff;transition:left .35s,width .35s}#trZone.in{background:#2bff88}#trZone.off{opacity:.35}
+.effRow{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center;font-size:14px;margin-top:6px}.effRow .zones{height:12px}.effRow .zones b{height:22px}
+#trPad .foot.dim{background:#c3cc62;box-shadow:0 6px 0 #8a9330}#trPad .foot.lit{background:#f6ff8a;box-shadow:0 6px 0 #a9ba1c;outline:6px solid #fff;outline-offset:-6px}#trPad .foot.air{background:#5cc0ff;box-shadow:0 6px 0 #1f78b0}#trPad .foot.down{transform:translateY(5px);box-shadow:none}
+@media(max-width:639px) and (max-height:700px){#trPad .foot{min-height:78px}}
+.skills{margin:10px 0 0;padding-left:22px}.skills li{margin-bottom:6px}
 #trDist{background:var(--vis)}.pips{display:inline-flex;gap:5px;vertical-align:-1px;margin-left:6px}.pips i{width:20px;height:11px;border-radius:4px;background:#5d4a69}.pips i.on{background:var(--vis)}.pips i.now{box-shadow:0 0 0 2px #fff}
 #trCard,#trEnd{margin-top:14px}#trEnd table{max-width:460px;text-align:left}#trWhere{max-width:46%;line-height:1.25}@media(max-width:600px){#trWhere{max-width:44%;font-size:15px}}
 /* the long run: a lamp that turns green on every beat */
@@ -259,7 +264,7 @@ details{border-top:1px solid #dccbd6;padding:10px 0}summary{cursor:pointer;min-h
   <div class="pic"><canvas id="trCv" role="img" aria-label="Your runner on a 400m track with a training group in light blue vests"></canvas><div id="trWhere"></div></div>
   <p id="trShout"></p>
   <div class="card" id="trCard"></div>
-  <div id="trPad" class="tapper" tabindex="-1" role="group" aria-label="Running controls: left foot and right foot, one after the other" hidden><div class="gauge"><div class="zones eff" aria-hidden="true"><b id="trNeedle"></b></div><div class="names eff" aria-hidden="true"><span>Easy</span><span>Hard</span><span>Maximum</span></div><div class="beat"><span id="trWord" class="tapWord"></span><span id="trRate" class="tapRate"></span></div></div>
+  <div id="trPad" class="tapper" tabindex="-1" role="group" aria-label="Running controls: left foot and right foot, one after the other" hidden><div class="gauge"><div class="zones rhy" aria-hidden="true"><i id="trZone"></i><b id="trBeat"></b></div><div class="names eff" aria-hidden="true"><span>Slower feet</span><span>Rhythm</span><span>Quicker feet</span></div><div class="beat"><span id="trWord" class="tapWord"></span><span id="trRate" class="tapRate"></span></div><div class="effRow" aria-hidden="true"><span>Effort</span><div class="zones eff"><b id="trNeedle"></b></div></div></div>
     <button class="go foot fl" id="trL"><b>Left</b><span class="byKey keys"><kbd>←</kbd> or <kbd>F</kbd></span></button><button class="go foot fr" id="trR"><b>Right</b><span class="byKey keys"><kbd>→</kbd> or <kbd>J</kbd></span></button>
     <div class="bars"><div><span id="trDistN"></span><span class="meter"><i id="trDist"></i></span></div><div><span>Reps<span class="pips" id="trPips" aria-hidden="true"></span></span><br><b id="trGap"></b></div></div></div>
   <div id="lrPad" class="tapper" tabindex="-1" role="group" aria-label="Running controls: drink on the left and run on the right" hidden><div class="gauge go2"><div class="lamp" id="lrLamp" aria-hidden="true"></div><div class="beat"><span id="lrWord" class="tapWord"></span><span id="lrRate" class="tapRate"></span></div></div>
@@ -361,15 +366,15 @@ details{border-top:1px solid #dccbd6;padding:10px 0}summary{cursor:pointer;min-h
 </section>
 </main>
 <div id="finale" role="dialog" aria-label="Lifetime achievement award" hidden><canvas id="finCv"></canvas><div class="foot"><p id="finT"></p><div id="finTry" hidden></div><button id="finWear" hidden>Wear it now</button> <button class="go" id="finX">Take a bow</button></div><div id="finFace" hidden></div></div>
-<script src="config.js?v=32"></script>
-<script src="questions.js?v=32"></script>
-<script src="carol.js?v=32"></script>
-<script src="maths.js?v=32"></script>
-<script src="maths6.js?v=32"></script>
-<script src="general.js?v=32"></script><script src="science.js?v=32"></script><script src="spanish.js?v=32"></script><script src="geology.js?v=32"></script>
-<script src="settings.js?v=32"></script><script src="board.js?v=32"></script>
-<script src="art.js?v=32"></script><script src="legends.js?v=32"></script>
-<script src="routes.js?v=32"></script><script src="party.js?v=32"></script><script src="streak.js?v=32"></script><script src="songs.js?v=32"></script><script src="voice.js?v=32"></script><script src="mile.js?v=32"></script><script src="two.js?v=32"></script><script src="olympic.js?v=32"></script><script src="cross.js?v=32"></script><script src="beach.js?v=32"></script><script src="jake.js?v=32"></script><script src="ultra.js?v=32"></script><script src="perfect.js?v=32"></script>
-<script src="game.js?v=32"></script>
+<script src="config.js?v=33"></script>
+<script src="questions.js?v=33"></script>
+<script src="carol.js?v=33"></script>
+<script src="maths.js?v=33"></script>
+<script src="maths6.js?v=33"></script>
+<script src="general.js?v=33"></script><script src="science.js?v=33"></script><script src="spanish.js?v=33"></script><script src="geology.js?v=33"></script>
+<script src="settings.js?v=33"></script><script src="board.js?v=33"></script>
+<script src="art.js?v=33"></script><script src="legends.js?v=33"></script>
+<script src="routes.js?v=33"></script><script src="party.js?v=33"></script><script src="streak.js?v=33"></script><script src="songs.js?v=33"></script><script src="voice.js?v=33"></script><script src="mile.js?v=33"></script><script src="two.js?v=33"></script><script src="olympic.js?v=33"></script><script src="cross.js?v=33"></script><script src="beach.js?v=33"></script><script src="jake.js?v=33"></script><script src="ultra.js?v=33"></script><script src="perfect.js?v=33"></script>
+<script src="game.js?v=33"></script>
 </body>
 </html>

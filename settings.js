@@ -25,8 +25,12 @@ const LEVELS = [{ id: 'e', name: 'Easy', pts: 10 }, { id: 'm', name: 'Medium', p
    sys is the runner's system; doing says what the block is made of, using the runner's own paces. */
 /* the VO2 max session the player runs on the track. secs: how long one rep lasts on screen, for a new runner and for a fully trained one. rest: the recovery on screen, shown as jog seconds.
    need: steps a minute to stay with the group in each rep. push: the group's speed in each rep, against the runner's own VO2 max pace.
-   rise and fall: seconds for effort to climb and to drop. warn: effort has to come down to this after hitting the maximum. */
-const TRACK = { reps: 3, metres: 800, secs: [22, 18], rest: 9, jog: 90, need: [185, 193, 205], push: [.98, 1, 1.02], rise: 9, fall: 5, warn: .7 };
+   rise and fall: seconds for effort to climb and to drop. warn: effort has to come down to this after hitting the maximum.
+   pace: what the group does during a rep: [its speed, its steps a minute, how much harder it feels], against its usual ones. zone: how near the right rhythm earns full marks. grace: seconds after each change that do not count.
+   even: how close a step has to be to the beat to be smooth. flow: smooth steps in a row to be in flow, and ease: how much easier that feels. share: how much of the score comes from rhythm, smooth steps and breathing.
+   breath: seconds to the first breath of a recovery, seconds between breaths, and how close a tap has to be. */
+const TRACK = { reps: 3, metres: 800, secs: [22, 18], rest: 9, jog: 90, need: [185, 193, 205], push: [.98, 1, 1.02], rise: 8.5, fall: 5, warn: .7,
+  pace: { steady: [1, 1, 0], float: [.92, .86, -.3], surge: [1.08, 1.15, .13], kick: [1.12, 1.24, .12] }, zone: .065, grace: .8, even: .17, flow: 12, ease: .06, share: [.6, .2, .2], breath: { first: 1, every: 1.55, near: .24 } };
 /* the long run the player runs with three clubmates. mins: how long the run is meant to be, and secs: how long it lasts on screen. beat: seconds between green lights.
    A press counts from "early" seconds before the light until "late" seconds after it. gain and lose: how much rhythm a good press wins and a miss costs. wait: the group never gets further ahead than this, in metres.
    sips: the drink sign comes up at "first" seconds, then every "every" seconds, and stays for "stay". These times put it just after a light. breath: seconds after a drink before the lights count again. dry: seconds until a runner who never drinks has no energy left. sip: the energy each drink gives back. drinks: how much of the score comes from drinking on time; the rest is for the green lights. */
