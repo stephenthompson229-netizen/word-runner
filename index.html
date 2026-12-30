@@ -220,6 +220,7 @@ details{border-top:1px solid #dccbd6;padding:10px 0}summary{cursor:pointer;min-h
 <section id="design" hidden><h1 id="desH" style="margin-bottom:14px"></h1><div class="shop des"><div id="desPic"><div class="pic"><canvas id="desCv" role="img" aria-label="Your runner"></canvas></div></div>
   <div class="card"><div id="desOpts"></div><p style="margin-bottom:14px">Every runner is just as fast. You can change your look at any time.</p><button class="go" id="desGo" style="width:100%;min-height:54px;font-size:19px"></button></div></div></section>
 <section id="home" hidden>
+  <div class="card" id="photoAsk" style="margin-bottom:16px" hidden><h2 id="photoAskH"></h2><p id="photoAskSay" style="margin:6px 0 8px"></p><p class="small" style="margin-bottom:12px">Everybody who opens the game can see your photo, unless you choose to keep it on this device. You win the points either way. If you are under 18, ask a parent first.</p><div class="row"><button class="go" id="photoAskGo">Add a photo</button><button id="photoAskNo">Not now</button></div></div>
   <div class="pic"><canvas id="homeCv" style="height:clamp(230px,40vh,330px)"></canvas></div>
   <div class="top"><div><div class="row hiRow"><span id="hiFace"></span><h1 id="hi"></h1></div><p id="intro"></p><p id="streakLine" class="streakLine"></p></div><button class="go" id="start"></button></div>
   <div class="card dayBox" id="homeDay"></div>
@@ -293,7 +294,7 @@ details{border-top:1px solid #dccbd6;padding:10px 0}summary{cursor:pointer;min-h
   <div class="card" id="faceCard" style="margin-top:16px"><h2>Your photo</h2>
     <div id="faceShow" class="faceRow"><div id="facePic"></div><div><p id="faceSay" style="margin-bottom:10px"></p><div class="row"><button class="go" id="faceAdd">Add a photo</button><button id="faceOff" hidden>Remove photo</button></div></div></div>
     <div id="faceEdit" hidden><p style="margin:4px 0 12px">Drag the photo until your face is in the circle.</p><canvas id="faceCv" width="320" height="320" tabindex="0" role="img" aria-label="Your photo. Use the arrow keys to move it."></canvas><label for="faceZoom" style="margin-top:12px">Zoom</label><input type="range" id="faceZoom" min="1" max="5" step="0.01" value="1"><div class="row" style="margin-top:12px"><button class="go" id="faceUse">Use this photo</button><button id="faceStop">Cancel</button></div></div>
-    <input type="file" id="faceFile" accept="image/*" hidden><p id="faceMsg" role="status" class="small" style="margin-top:10px;font-weight:700"></p><label class="switch" for="faceShare" id="faceShareRow" hidden><span><b>Show my photo to everyone</b><small>Anyone who opens the website can see it. If you are under 18, ask a parent first.</small></span><input type="checkbox" role="switch" id="faceShare"></label><p class="small" id="faceNote" style="margin-top:8px"></p></div>
+    <input type="file" id="faceFile" accept="image/*" hidden><p id="faceWon" role="status" style="margin-top:10px;font-weight:700;color:var(--good)"></p><p id="faceMsg" role="status" class="small" style="margin-top:10px;font-weight:700"></p><label class="switch" for="faceShare" id="faceShareRow" hidden><span><b>Show my photo to everyone</b><small>Anyone who opens the website can see it. If you are under 18, ask a parent first.</small></span><input type="checkbox" role="switch" id="faceShare"></label><p class="small" id="faceNote" style="margin-top:8px"></p></div>
   <div class="card streak" id="proStreak" style="margin-top:16px"></div>
 </section>
 <section id="person" hidden>
@@ -355,15 +356,15 @@ details{border-top:1px solid #dccbd6;padding:10px 0}summary{cursor:pointer;min-h
 </section>
 </main>
 <div id="finale" role="dialog" aria-label="Lifetime achievement award" hidden><canvas id="finCv"></canvas><div class="foot"><p id="finT"></p><div id="finTry" hidden></div><button id="finWear" hidden>Wear it now</button> <button class="go" id="finX">Take a bow</button></div><div id="finFace" hidden></div></div>
-<script src="config.js?v=19"></script>
-<script src="questions.js?v=19"></script>
-<script src="carol.js?v=19"></script>
-<script src="maths.js?v=19"></script>
-<script src="maths6.js?v=19"></script>
-<script src="general.js?v=19"></script><script src="science.js?v=19"></script><script src="spanish.js?v=19"></script>
-<script src="settings.js?v=19"></script><script src="board.js?v=19"></script>
-<script src="art.js?v=19"></script><script src="legends.js?v=19"></script>
-<script src="routes.js?v=19"></script><script src="party.js?v=19"></script><script src="streak.js?v=19"></script><script src="songs.js?v=19"></script><script src="voice.js?v=19"></script><script src="mile.js?v=19"></script><script src="two.js?v=19"></script><script src="olympic.js?v=19"></script><script src="cross.js?v=19"></script><script src="beach.js?v=19"></script><script src="jake.js?v=19"></script><script src="ultra.js?v=19"></script><script src="perfect.js?v=19"></script>
-<script src="game.js?v=19"></script>
+<script src="config.js?v=20"></script>
+<script src="questions.js?v=20"></script>
+<script src="carol.js?v=20"></script>
+<script src="maths.js?v=20"></script>
+<script src="maths6.js?v=20"></script>
+<script src="general.js?v=20"></script><script src="science.js?v=20"></script><script src="spanish.js?v=20"></script>
+<script src="settings.js?v=20"></script><script src="board.js?v=20"></script>
+<script src="art.js?v=20"></script><script src="legends.js?v=20"></script>
+<script src="routes.js?v=20"></script><script src="party.js?v=20"></script><script src="streak.js?v=20"></script><script src="songs.js?v=20"></script><script src="voice.js?v=20"></script><script src="mile.js?v=20"></script><script src="two.js?v=20"></script><script src="olympic.js?v=20"></script><script src="cross.js?v=20"></script><script src="beach.js?v=20"></script><script src="jake.js?v=20"></script><script src="ultra.js?v=20"></script><script src="perfect.js?v=20"></script>
+<script src="game.js?v=20"></script>
 </body>
 </html>
