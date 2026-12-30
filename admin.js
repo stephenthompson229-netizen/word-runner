@@ -16,7 +16,7 @@ const say = (d, long) => new Date(d + 'T12:00').toLocaleDateString('en-GB', long
 const blank = () => ({ name: '', all: 0, off: {}, star: '' }), obj = x => x && typeof x === 'object' && !Array.isArray(x) ? x : {};
 /* fills in whatever a saved copy does not have, and keeps anything this page does not know about */
 const full = a => { a = { ...obj(a) }; const days = {}; for (const [d, p] of Object.entries(obj(a.days))) days[d] = { ...blank(), ...obj(p), off: { ...obj(obj(p).off) } };
-  return { ...a, v: 1, days, every: { ...blank(), ...obj(a.every), off: { ...obj(obj(a.every).off) } }, ask: { photo: true, photoEach: 2, photoPts: 50, change: true, changeAfter: 5, streak: true, promo: true, ...obj(a.ask) }, note: { on: false, head: '', text: '', until: '', ...obj(a.note) }, board: { race: true, raceHome: true, open: '0', off: [], ...obj(a.board) }, hide: Array.isArray(a.hide) ? a.hide : [] }; };
+  return { ...a, v: 1, days, every: { ...blank(), ...obj(a.every), off: { ...obj(obj(a.every).off) } }, ask: { photo: true, photoEach: 2, photoPts: 50, change: true, changeAfter: 5, streak: true, promo: true, ...obj(a.ask) }, note: { on: false, head: '', text: '', until: '', ...obj(a.note) }, board: { race: true, raceHome: true, open: '0', off: [], ...obj(a.board) }, abuse: { on: false, size: 5, two: false, from: 0, to: 0, early: false, ...obj(a.abuse) }, hide: Array.isArray(a.hide) ? a.hide : [] }; };
 const dirty = () => D && JSON.stringify(D) !== was;
 const show = id => ['wait', 'door', 'room'].forEach(x => $(x).hidden = x !== id);
 
@@ -35,7 +35,7 @@ const load = async () => { show('wait'); $('waitP').textContent = 'Opening…'; 
 
 /* ---------- saving ---------- */
 const bar = msg => { const d = dirty(); $('bar').hidden = !d && !msg; $('save').hidden = !d; $('barP').textContent = msg || 'You have changes to save'; };
-$('save').onclick = async () => { if (busy || !D) return; busy = true; $('save').disabled = true; bar('Saving…'); const tidy = JSON.parse(JSON.stringify(D)); for (const d of Object.keys(tidy.days)) if (d < iso(-30)) delete tidy.days[d];
+$('save').onclick = async () => { if (busy || !D) return; if (D.abuse.on && JSON.stringify(D.abuse) !== JSON.stringify(JSON.parse(was).abuse) && abuseBad()) { tab('abuse'); return bar('Admin abuse: ' + abuseBad()); } busy = true; $('save').disabled = true; bar('Saving…'); const tidy = JSON.parse(JSON.stringify(D)); for (const d of Object.keys(tidy.days)) if (d < iso(-30)) delete tidy.days[d];
   let msg = 'Could not save just now. Check your connection and try again.'; try { const got = await rpc('wr_admin_save', { p_token: token, p_ver: ver, p_data: tidy });
     if (got.ok) { ver = got.ver; D.days = Object.fromEntries(Object.entries(D.days).filter(([d]) => d in tidy.days)); was = JSON.stringify(tidy); msg = 'Saved! Players get it the next time they open the game or come back to it.'; }
     else if (got.error === 'changed') msg = 'These settings were changed somewhere else. Reload this page to see them, then make your change again.'; else if (got.error === 'out') { busy = false; $('save').disabled = false; keepToken(''); return door('You have been signed out, so your last change was not saved.'); } else msg = 'That could not be saved.'; } catch {}
@@ -43,8 +43,8 @@ $('save').onclick = async () => { if (busy || !D) return; busy = true; $('save')
 addEventListener('beforeunload', e => { if (dirty()) e.preventDefault(); });
 
 /* ---------- the tabs ---------- */
-const TABS = ['chal', 'ask', 'board'], tab = k => TABS.forEach(x => { const on = x === k; $('t-' + x).setAttribute('aria-selected', on); $('t-' + x).tabIndex = on ? 0 : -1; $('p-' + x).hidden = !on; });
-TABS.forEach((k, i) => { $('t-' + k).onclick = () => { tab(k); scrollTo(0, 0); }; $('t-' + k).onkeydown = e => { const n = { ArrowRight: 1, ArrowLeft: 2 }[e.key]; if (n) { const x = TABS[(i + n) % 3]; tab(x); $('t-' + x).focus(); } }; });
+const TABS = ['chal', 'ask', 'board', 'abuse'], tab = k => TABS.forEach(x => { const on = x === k; $('t-' + x).setAttribute('aria-selected', on); $('t-' + x).tabIndex = on ? 0 : -1; $('p-' + x).hidden = !on; });
+TABS.forEach((k, i) => { $('t-' + k).onclick = () => { tab(k); scrollTo(0, 0); }; $('t-' + k).onkeydown = e => { const n = { ArrowRight: 1, ArrowLeft: 3 }[e.key]; if (n) { const x = TABS[(i + n) % 4]; tab(x); $('t-' + x).focus(); } }; });
 
 /* ---------- challenges ---------- */
 const plan = () => day === 'every' ? D.every : D.days[day], offOf = (p, k) => p.off[k] ?? p.all, price = (p, k, T) => Math.ceil(T.cost * (100 - offOf(p, k)) / 100);
@@ -75,7 +75,16 @@ const toggle = (id, name, sub, on, set) => { const b = el('input', { type: 'chec
 const flip = (list, x, on) => on ? list.filter(y => y !== x) : [...new Set([...list, x])];
 const drawLists = () => { $('parts').replaceChildren(...PARTS.map(([k, t]) => toggle('part-' + k, t, '', !D.board.off.includes(k), on => { D.board.off = flip(D.board.off, k, on); })));
   $('people').replaceChildren(...(people.length ? people.map(([id, name, hid, at]) => toggle('who-' + id, name, hid ? 'Chose to stay off the leaderboards' : `Last played ${new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}`, !D.hide.includes(id), on => { D.hide = flip(D.hide, id, on); })) : [el('p', { textContent: 'Nobody has played yet.' })])); };
-const draw = () => { drawDays(); drawPlan(); LINKS.forEach(f => f()); drawLists(); bar(); };
+
+/* ---------- admin abuse ---------- */
+const at = n => { if (!n) return ''; const d = new Date(n), z = x => String(x).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`; }, HOUR = 36e5;
+const startFor = ms => { const a = D.abuse, now = Math.floor(Date.now() / 6e4) * 6e4; a.from = now; a.to = ms ? now + ms : new Date(new Date().setHours(24, 0, 0, 0)).getTime(); };
+const abuseBad = () => { const a = D.abuse; return !a.on ? '' : a.size === ROUND && !a.two ? 'Nothing is different yet. Change the number of questions or turn on two tries.' : !a.from || !a.to ? 'Choose when it starts and ends.' : a.to <= a.from ? 'It has to end after it starts.' : a.to <= Date.now() ? 'That time has already passed. Choose a new one, or turn admin abuse off.' : ''; };
+const drawAbuse = () => { const a = D.abuse, bad = abuseBad(); $('abOn').checked = a.on; $('abMore').hidden = !a.on; fill($('abSize'), Array.from({ length: 28 }, (_, i) => i + 3).map(n => [n, `${n} questions${n === ROUND ? ', as usual' : ''}`]), a.size); $('abFrom').value = at(a.from); $('abTo').value = at(a.to); $('abEarly').checked = a.early; $('abTwo').checked = a.two; $('abErr').textContent = bad; $('abSee').hidden = !!bad; if (a.on && !bad) { const w = abuseSay(a, Math.max(Date.now(), a.from)); $('abH').textContent = w.head; $('abWhat').textContent = w.what; $('abWhen').textContent = w.when; } };
+$('abQuick').append(...[['30 minutes', HOUR / 2], ['1 hour', HOUR], ['3 hours', 3 * HOUR], ['The rest of today', 0]].map(([t, ms]) => el('button', { type: 'button', textContent: t, onclick: () => { startFor(ms); draw(); } })));
+$('abOn').onchange = () => { const a = D.abuse; a.on = $('abOn').checked; if (a.on && a.to <= Date.now()) startFor(HOUR); draw(); }; $('abSize').onchange = () => { D.abuse.size = +$('abSize').value; draw(); }; $('abTwo').onchange = () => { D.abuse.two = $('abTwo').checked; draw(); }; $('abEarly').onchange = () => { D.abuse.early = $('abEarly').checked; draw(); };
+for (const [id, k] of [['abFrom', 'from'], ['abTo', 'to']]) $(id).onchange = () => { D.abuse[k] = $(id).value ? new Date($(id).value).getTime() : 0; draw(); };
+const draw = () => { drawDays(); drawPlan(); LINKS.forEach(f => f()); drawLists(); drawAbuse(); bar(); };
 
 const start = () => { const m = location.hash.match(/^#setup=([\w-]{8,80})$/); if (m) { code = m[1]; history.replaceState(null, '', location.pathname); return door(); } token ? load() : door(); };
 addEventListener('hashchange', start); start();

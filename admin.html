@@ -20,12 +20,12 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;border-radius:10px;min-height:46px;padding:8px 18px;font-weight:700;background:var(--soft);color:var(--ink)}
 button:disabled{opacity:.5;cursor:default}.go{background:var(--vis)}
 :focus-visible{outline:3px solid var(--track);outline-offset:2px}
-header{display:flex;align-items:center;gap:10px;justify-content:space-between;background:var(--plum);color:#fff;padding:10px 16px}header h1{font-size:26px}header button{background:#ffffff26;color:#fff;white-space:nowrap}
+header{display:flex;align-items:center;gap:10px;justify-content:space-between;background:var(--plum);color:#fff;padding:10px 16px}header h1{font-size:26px}header button{background:#ffffff26;color:#fff;white-space:nowrap;flex:none}
 main{max-width:760px;margin:auto;padding:16px 14px 130px}
 .card{background:#fff;border-radius:16px;padding:18px;margin-bottom:16px}
 label{font-weight:700;display:block}
-input[type=text],input[type=password],input[type=date],select,textarea{width:100%;border:2px solid #8d7599;border-radius:9px;min-height:48px;padding:8px 12px;background:#fff;font-size:18px;margin:6px 0 14px}textarea{resize:vertical}
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;position:sticky;top:0;z-index:3;background:var(--soft);padding:10px 0}.tabs button{padding:6px 4px;background:#fff;font-size:16px}.tabs [aria-selected=true]{background:var(--plum);color:#fff}
+input[type=text],input[type=password],input[type=date],input[type=datetime-local],select,textarea{width:100%;border:2px solid #8d7599;border-radius:9px;min-height:48px;padding:8px 12px;background:#fff;font-size:18px;margin:6px 0 14px}textarea{resize:vertical}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;position:sticky;top:0;z-index:3;background:var(--soft);padding:10px 0}.tabs button{padding:6px 4px;background:#fff;font-size:16px}.tabs [aria-selected=true]{background:var(--plum);color:#fff}
 .days{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 12px}.days button{flex:none;border:3px solid transparent;line-height:1.2;padding:8px 14px}.days [aria-pressed=true]{background:#fff;border-color:var(--track)}.days small{display:block;font-weight:400}
 .ch{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:4px 12px;align-items:center;border-top:1px solid var(--line);padding:10px 0}.ch select{margin:0;font-size:16px}.ch b{line-height:1.25;display:block}.ch s{color:#5b4766}
 .sale{display:inline-block;background:#d0121f;color:#fff;font-weight:800;border-radius:8px;padding:1px 8px;font-size:15px}
@@ -35,6 +35,8 @@ input[type=text],input[type=password],input[type=date],select,textarea{width:100
 .row{display:flex;gap:10px;flex-wrap:wrap}
 #bar{position:fixed;left:0;right:0;bottom:0;background:var(--plum);color:#fff;padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:flex;gap:12px;align-items:center;justify-content:space-between;z-index:4}#bar button{flex:none}
 .err{color:var(--bad);font-weight:700;margin-top:10px}
+@media(max-width:560px){.tabs{grid-template-columns:repeat(2,1fr)}.tabs button{min-height:42px}}
+.abuse{background:var(--vis);border:5px solid var(--plum);border-radius:14px;padding:12px 14px;font-weight:700;margin-top:8px}.abuse h3{font-size:28px;text-transform:uppercase}.abuse p{margin-top:4px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -54,7 +56,7 @@ input[type=text],input[type=password],input[type=date],select,textarea{width:100
   <p id="doorMsg" class="err" role="alert"></p>
 </section>
 <div id="room" hidden>
-  <div class="tabs" role="tablist" aria-label="Settings"><button role="tab" id="t-chal" aria-controls="p-chal">Challenges</button><button role="tab" id="t-ask" aria-controls="p-ask">Reminders</button><button role="tab" id="t-board" aria-controls="p-board">Leaderboards</button></div>
+  <div class="tabs" role="tablist" aria-label="Settings"><button role="tab" id="t-chal" aria-controls="p-chal">Challenges</button><button role="tab" id="t-ask" aria-controls="p-ask">Reminders</button><button role="tab" id="t-board" aria-controls="p-board">Leaderboards</button><button role="tab" id="t-abuse" aria-controls="p-abuse">Admin abuse</button></div>
   <div id="p-chal" role="tabpanel" aria-labelledby="t-chal">
     <div class="card"><h2>Which day?</h2><p class="small" style="margin:4px 0 8px">A plan for one day beats the plan for every other day.</p><div class="days" id="days"></div><label for="pickDay">Another date</label><input type="date" id="pickDay" style="margin-bottom:0"></div>
     <div class="card"><h2 id="planH"></h2><p class="small" id="planP" style="margin:4px 0 14px"></p>
@@ -86,9 +88,20 @@ input[type=text],input[type=password],input[type=date],select,textarea{width:100
     <div class="card"><h2>What is on the Leaderboard page</h2><div id="parts"></div></div>
     <div class="card"><h2>Who is on the leaderboards</h2><p class="small" style="margin:4px 0 6px">Turn somebody off to take their name, times and photo off everybody else’s leaderboards. They can still play and keep everything.</p><div id="people"></div></div>
   </div>
+  <div id="p-abuse" role="tabpanel" aria-labelledby="t-abuse" hidden>
+    <div class="card"><h2>Admin abuse</h2><p class="small" style="margin:4px 0 6px">Changes the rules of a round, for a time you choose. It starts and stops by itself.</p>
+      <label class="sw" for="abOn"><span>Admin abuse</span><input type="checkbox" role="switch" id="abOn"></label>
+      <div id="abMore"><label for="abSize">Questions in a round (usually 10)</label><select id="abSize"></select>
+        <label class="sw" for="abTwo" style="margin-bottom:12px"><span>Two tries at every question<small>Right on the second try still wins the points</small></span><input type="checkbox" role="switch" id="abTwo"></label>
+        <p style="font-weight:700">Start now, for</p><div class="row" id="abQuick" style="margin:6px 0 14px"></div>
+        <label for="abFrom">Starts</label><input type="datetime-local" id="abFrom"><label for="abTo">Ends</label><input type="datetime-local" id="abTo">
+        <label class="sw" for="abEarly"><span>Tell players before it starts<small>From 24 hours before</small></span><input type="checkbox" role="switch" id="abEarly"></label>
+        <p class="err" id="abErr" role="alert"></p><div id="abSee"><p style="font-weight:700">What players will see on the Run page</p><div class="abuse"><h3 id="abH"></h3><p id="abWhat"></p><p id="abWhen"></p></div></div>
+        <p class="small" style="margin-top:12px">A round somebody has already started keeps its own rules. Second tries win points, but the quiz race, progress and trophies still count answers that are right first time. Perfect rounds of fewer than 10 do not count for the trophy cabinet.</p></div></div>
+  </div>
 </div>
 </main>
 <div id="bar" hidden><span id="barP" role="status"></span><button class="go" id="save">Save</button></div>
-<script src="config.js?v=28"></script><script src="settings.js?v=28"></script><script src="admin.js?v=28"></script>
+<script src="config.js?v=29"></script><script src="settings.js?v=29"></script><script src="admin.js?v=29"></script>
 </body>
 </html>
