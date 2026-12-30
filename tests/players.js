@@ -12,25 +12,37 @@
 window.PLAYERS = (() => {
   const SKILL = {
     beginner: {
-      lag: 0.32, jit: 0.11, lapse: 0.12, taps: 330,
+      lag: 0.32,
+      jit: 0.11,
+      lapse: 0.12,
+      taps: 330,
       horse: { lag: 0.45, jit: 0.14, lapse: 0.16, ahead: 0.8, surge: 0.35 },
       steam: { lag: 0.36, jit: 0.12, lapse: 0.14, hills: 0.2 },
       tube: { lag: 0.55, jit: 0.16, lapse: 0.12, sprint: 300, away: 0.45 },
     },
     average: {
-      lag: 0.24, jit: 0.07, lapse: 0.06, taps: 390,
+      lag: 0.24,
+      jit: 0.07,
+      lapse: 0.06,
+      taps: 390,
       horse: { lag: 0.33, jit: 0.09, lapse: 0.08, ahead: 1.1, surge: 0.6 },
       steam: { lag: 0.29, jit: 0.08, lapse: 0.07, hills: 0.45 },
       tube: { lag: 0.42, jit: 0.1, lapse: 0.06, sprint: 350, away: 0.35 },
     },
     good: {
-      lag: 0.17, jit: 0.045, lapse: 0.03, taps: 435,
+      lag: 0.17,
+      jit: 0.045,
+      lapse: 0.03,
+      taps: 435,
       horse: { lag: 0.25, jit: 0.06, lapse: 0.04, ahead: 1.5, surge: 0.85 },
       steam: { lag: 0.23, jit: 0.055, lapse: 0.035, hills: 0.7 },
       tube: { lag: 0.32, jit: 0.07, lapse: 0.025, sprint: 390, away: 0.26 },
     },
     expert: {
-      lag: 0.1, jit: 0.025, lapse: 0.01, taps: 480,
+      lag: 0.1,
+      jit: 0.025,
+      lapse: 0.01,
+      taps: 480,
       horse: { lag: 0.2, jit: 0.035, lapse: 0.012, ahead: 2, surge: 1 },
       steam: { lag: 0.18, jit: 0.03, lapse: 0.01, hills: 0.9 },
       tube: { lag: 0.25, jit: 0.045, lapse: 0.008, sprint: 460, away: 0.18 },
@@ -93,7 +105,11 @@ window.PLAYERS = (() => {
   /* HOW EACH ONE THINKS. Given the engine and a skill, each gives a function to call 60 times a second with the time so far.
      It looks at the engine and presses things on it. On the screen, the engine it is given has the real buttons in place of those presses. */
   const greenAnd = act => (e, q) => {
-    const z = steer(q, () => 50, w => e.press(w));
+    const z = steer(
+      q,
+      () => 50,
+      w => e.press(w),
+    );
     const s = answer(q);
     return t => {
       z(t, e.x);
@@ -105,7 +121,12 @@ window.PLAYERS = (() => {
     mile: greenAnd('kick'),
     two: (e, q) => {
       const s = answer(q);
-      const fresh = () => steer(q, () => 50, w => e.press(w));
+      const fresh = () =>
+        steer(
+          q,
+          () => 50,
+          w => e.press(w),
+        );
       let z = fresh();
       let shift = e.shift;
       return t => {
@@ -118,7 +139,11 @@ window.PLAYERS = (() => {
       };
     },
     ultra: (e, q) => {
-      const z = steer(q, () => 50, w => e.press(w));
+      const z = steer(
+        q,
+        () => 50,
+        w => e.press(w),
+      );
       let act = 0;
       let what = '';
       return t => {
@@ -144,7 +169,8 @@ window.PLAYERS = (() => {
         if (!e.kicked) {
           z(t, e.x);
           if (e.me.d > 820 && e.me.want < 2 && rnd() < 0.05) e.steer(1);
-          if (OLY.metres - e.me.d < Math.min(300, e.energy * 22 * OLY.speed) && e.box < 1 && rnd() < 0.02 / q.lag) e.kick();
+          if (OLY.metres - e.me.d < Math.min(300, e.energy * 22 * OLY.speed) && e.box < 1 && rnd() < 0.02 / q.lag)
+            e.kick();
         } else {
           if (t >= next) {
             e.tap(foot);
@@ -156,7 +182,11 @@ window.PLAYERS = (() => {
       };
     },
     cross: (e, q) => {
-      const z = steer(q, () => 50, w => e.press(w));
+      const z = steer(
+        q,
+        () => 50,
+        w => e.press(w),
+      );
       let next = 0;
       let jump = null;
       let err = 0;
@@ -198,12 +228,20 @@ window.PLAYERS = (() => {
           if (g.b < d || (g.a < d - 4 && g.a === g.b)) continue;
           const last = Math.min(K - 1, Math.floor((g.b - d + 16) / U));
           for (let k = Math.max(0, Math.floor((g.a - d - 16) / U)); k <= last; k++)
-            C[k][g.line] += g.kind === 'bog' || g.kind === 'water' ? 0.28 : g.kind === 'black' ? -0.5 * (1.15 - e.legs) : g.kind === 'yellow' ? 0 : 1.6;
+            C[k][g.line] +=
+              g.kind === 'bog' || g.kind === 'water'
+                ? 0.28
+                : g.kind === 'black'
+                  ? -0.5 * (1.15 - e.legs)
+                  : g.kind === 'yellow'
+                    ? 0
+                    : 1.6;
         }
         for (const h of e.horses) {
           const gap = d - h.d;
           if (!e.off || h.wait) continue;
-          if (gap > 0 && gap < 350 && h.v > e.me.v) for (let k = Math.max(0, Math.floor((gap - 160) / U)); k < K; k++) C[k][h.line] += 0.35;
+          if (gap > 0 && gap < 350 && h.v > e.me.v)
+            for (let k = Math.max(0, Math.floor((gap - 160) / U)); k < K; k++) C[k][h.line] += 0.35;
           else if (gap <= 0 && gap > -260 && h.v < e.me.v) for (let k = 0; k < K; k++) C[k][h.line] += 0.06;
         }
         return C;
@@ -374,7 +412,11 @@ window.PLAYERS = (() => {
       };
     },
     lt: (e, q) => {
-      const z = steer(q, () => 50, w => e.press(w));
+      const z = steer(
+        q,
+        () => 50,
+        w => e.press(w),
+      );
       return t => z(t, e.x);
     },
   };
@@ -431,7 +473,10 @@ window.PLAYERS = (() => {
   };
 
   /* ON THE SCREEN: what each press is, as a button on the page */
-  const button = (id, type) => document.getElementById(id).dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 1 }));
+  const button = (id, type) =>
+    document
+      .getElementById(id)
+      .dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 1 }));
   const click = id => {
     button(id, 'pointerdown');
     button(id, 'pointerup');
@@ -447,10 +492,21 @@ window.PLAYERS = (() => {
     mile: { ...lt, kick: () => click('ltDrink') },
     two: { ...lt, swap: () => click('ltDrink') },
     cross: { ...lt, jump: () => click('ltDrink'), tap: () => click('ltPush') },
-    ultra: { press: pushOrEase('ulPush', 'ulEase'), care: w => click({ water: 'ulWater', food: 'ulFood', salt: 'ulSalt', loo: 'ulLoo' }[w]) },
-    oly: { press: pushOrEase('olPush', 'olEase'), steer: pushOrEase('olOut', 'olIn'), kick: () => click('olKick'), tap: f => click(f === 'L' ? 'olEase' : 'olPush') },
+    ultra: {
+      press: pushOrEase('ulPush', 'ulEase'),
+      care: w => click({ water: 'ulWater', food: 'ulFood', salt: 'ulSalt', loo: 'ulLoo' }[w]),
+    },
+    oly: {
+      press: pushOrEase('olPush', 'olEase'),
+      steer: pushOrEase('olOut', 'olIn'),
+      kick: () => click('olKick'),
+      tap: f => click(f === 'L' ? 'olEase' : 'olPush'),
+    },
     horse: { move: pushOrEase('hoDown', 'hoUp'), go: () => click('hoGo') },
-    tube: { tap: () => click((thumb = !thumb) ? 'tuL' : 'tuR'), act: w => click(w === 'dodge' ? 'tuDodge' : 'tuShout') },
+    tube: {
+      tap: () => click((thumb = !thumb) ? 'tuL' : 'tuR'),
+      act: w => click(w === 'dodge' ? 'tuDodge' : 'tuShout'),
+    },
     steam: { hold: on => button('stHold', on ? 'pointerdown' : 'pointerup') },
     beach: { key: (k, on) => button({ Q: 'beQ', W: 'beW', O: 'beO', P: 'beP' }[k], on ? 'pointerdown' : 'pointerup') },
   };

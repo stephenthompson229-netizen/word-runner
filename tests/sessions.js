@@ -53,7 +53,14 @@ const phone = async (game, blocks, more) => {
   return p;
 };
 /* everything that is saved about one session */
-const saved = (p, k, paid) => p.evaluate(([k, paid]) => { const r = WR.S().runners[WR.S().active]; return { won: !!r.train[k], blocks: r.train[k], paid: !!r[paid], points: r.pts }; }, [k, paid]);
+const saved = (p, k, paid) =>
+  p.evaluate(
+    ([k, paid]) => {
+      const r = WR.S().runners[WR.S().active];
+      return { won: !!r.train[k], blocks: r.train[k], paid: !!r[paid], points: r.pts };
+    },
+    [k, paid],
+  );
 
 const winning = k => async game => {
   const { paid, fresh } = CHALLENGES[k];
@@ -111,7 +118,11 @@ const losing = k => async game => {
 /* the master levels are meant to be hard, so this does not ask for a win. It asks that the page and the save agree. */
 const mastering = k => async game => {
   const p = await phone(game, 22);
-  const read = () => p.evaluate(k => { const r = WR.S().runners[WR.S().active]; return [!!r.train[k + '2'], !!(r.owed2 || {})[k], r.pts]; }, k);
+  const read = () =>
+    p.evaluate(k => {
+      const r = WR.S().runners[WR.S().active];
+      return [!!r.train[k + '2'], !!(r.owed2 || {})[k], r.pts];
+    }, k);
   const [, , before] = await read();
   await p.evaluate(k => WR.openMaster(k), k);
   await p.begin(k, 'expert');
@@ -156,7 +167,8 @@ const trainingBadly = k => async game => {
   await p.toTheEnd();
   const after = await saved(p, k, PAID[k]);
   assert.equal(after.points, stopped.points, 'it is not paid for twice');
-  if (k !== 'vo2') assert.ok(after.blocks - before.blocks < 0.7, `doing nothing earned ${after.blocks - before.blocks} blocks`);
+  if (k !== 'vo2')
+    assert.ok(after.blocks - before.blocks < 0.7, `doing nothing earned ${after.blocks - before.blocks} blocks`);
   assert.ok(after.blocks > before.blocks, 'finishing always earns something');
   return p;
 };
@@ -238,7 +250,10 @@ const raceAt = async (game, steps) => {
       requestAnimationFrame(run);
     };
     window.heard = [];
-    new MutationObserver(() => heard.push(document.getElementById('shout').textContent)).observe(document.getElementById('shout'), { childList: true, characterData: true, subtree: true });
+    new MutationObserver(() => heard.push(document.getElementById('shout').textContent)).observe(
+      document.getElementById('shout'),
+      { childList: true, characterData: true, subtree: true },
+    );
     WR.S().runners[WR.S().active].ready = true;
     WR.go('plan');
     WR.runRace();
@@ -272,14 +287,35 @@ const kinds = Object.keys(CHALLENGES);
 module.exports = {
   kinds,
   parts: {
-    first: { ...each(kinds, k => `${k}: an expert can win it, and it is paid for once`, winning), 'beach: steady steps win shells': beachRun },
-    lost: { ...each(kinds, k => `${k}: it can be lost, tried again and stopped`, losing), 'beach: stopping keeps the distance': beachStop },
-    master: { ...each(kinds, k => `${k}, master level: it can be played to the end`, mastering), 'beach, master level: it can be played to the end': beachMaster },
+    first: {
+      ...each(kinds, k => `${k}: an expert can win it, and it is paid for once`, winning),
+      'beach: steady steps win shells': beachRun,
+    },
+    lost: {
+      ...each(kinds, k => `${k}: it can be lost, tried again and stopped`, losing),
+      'beach: stopping keeps the distance': beachStop,
+    },
+    master: {
+      ...each(kinds, k => `${k}, master level: it can be played to the end`, mastering),
+      'beach, master level: it can be played to the end': beachMaster,
+    },
     training: {
       'the 5k race: a good rhythm wins seconds, no steps change nothing, and far too many cost seconds': racing,
-      ...each(['vo2', 'long', 'lt'], k => `${k} training: doing it well earns a whole block`, k => trainingWell(k, 12)),
-      ...each(['vo2', 'long', 'lt'], k => `${k} training, master level: doing it well earns a whole block`, k => trainingWell(k, 19)),
-      ...each(['vo2', 'long', 'lt'], k => `${k} training: it can be stopped, and doing it badly earns less`, trainingBadly),
+      ...each(
+        ['vo2', 'long', 'lt'],
+        k => `${k} training: doing it well earns a whole block`,
+        k => trainingWell(k, 12),
+      ),
+      ...each(
+        ['vo2', 'long', 'lt'],
+        k => `${k} training, master level: doing it well earns a whole block`,
+        k => trainingWell(k, 19),
+      ),
+      ...each(
+        ['vo2', 'long', 'lt'],
+        k => `${k} training: it can be stopped, and doing it badly earns less`,
+        trainingBadly,
+      ),
     },
   },
 };

@@ -3,7 +3,9 @@
    Based on the style and topics of the sample papers from Eltham College, Colfe's and St Dunstan's College. The questions are original, and each numerical answer was checked by calculation.
    Topic names here must be different from the ones in the other question files. */
 const MATHS6 = {
-scalc: { name: 'Calculation and place value', rows: `
+  scalc: {
+    name: 'Calculation and place value',
+    rows: `
 e|What is 6,478 + 2,745?|9,223|9,123|8,223|9,213|Add in columns and remember to carry: 8 + 5 = 13, so write 3 and carry 1.
 e|What is 4,205 − 368?|3,837|3,937|4,163|3,847|Subtract in columns, exchanging when you need to. Check by adding: 3,837 + 368 = 4,205.
 e|What is 67 × 8?|536|486|546|528|60 × 8 = 480 and 7 × 8 = 56, and 480 + 56 = 536.
@@ -40,8 +42,11 @@ h|Divide 2,025 by the sum of its digits. What do you get?|225|25|205|2,250|2 + 0
 h|What do all the prime numbers between 10 and 20 add up to?|60|41|75|49|11 + 13 + 17 + 19 = 60. 15 is not prime because it is 3 × 5.
 h|Two numbers multiply to make 96 and add to make 20. What is the difference between them?|4|2|8|10|Try factor pairs of 96. 8 × 12 = 96 and 8 + 12 = 20, so the difference is 4.
 h|Find a quick way to work this out. // 25 × 17 × 4|1,700|1,070|425|17,000|Change the order: 25 × 4 = 100, and 100 × 17 = 1,700.
-`},
-sfrac: { name: 'Fractions, decimals and percentages', rows: `
+`,
+  },
+  sfrac: {
+    name: 'Fractions, decimals and percentages',
+    rows: `
 e|Write 3/5 as a decimal.|0.6|0.35|3.5|0.53|3/5 is the same as 6/10, which is 0.6.
 e|What is 25% of 140?|35|25|70|14|25% is a quarter, and 140 ÷ 4 = 35.
 e|Write 0.7 as a percentage.|70%|7%|0.7%|700%|Multiply by 100: 0.7 is 70 out of 100.
@@ -78,8 +83,11 @@ h|Work this out. // 1/2 + 1/4 + 1/8 + 1/16|15/16|4/30|7/8|1|In sixteenths this i
 h|Two equal squares are joined to make a rectangle. 3/4 of one square and 2/5 of the other are shaded. What fraction of the rectangle is shaded?|23/40|23/20|5/9|5/20|Add to get 23/20 of a square. The rectangle is two squares, so halve it.
 h|3/8 of a number is 27. What is 2/3 of the same number?|48|72|18|54|1/8 is 9, so the number is 72. Then 2/3 of 72 is 48.
 h|Which fraction is more than 3/4 but less than 4/5?|7/9|5/7|2/3|9/11|7/9 is about 0.78, which is between 0.75 and 0.8. 9/11 is about 0.82.
-`},
-salg: { name: 'Sequences and missing numbers', rows: `
+`,
+  },
+  salg: {
+    name: 'Sequences and missing numbers',
+    rows: `
 e|What comes next? // 9, 14, 19, 24, …|29|28|30|34|The numbers go up by 5 each time.
 e|What comes next? // 112, 101, 90, 79, …|68|69|78|67|The numbers go down by 11 each time.
 e|Solve x + 9 = 23.|x = 14|x = 32|x = 16|x = 13|Take 9 away from both sides.
@@ -116,8 +124,11 @@ h|The rule is ‘multiply by 3, then subtract 4’. The first number is 5. What 
 h|Solve 20 − 3x = 35.|x = −5|x = 5|x = 15|x = −15|Take away 20 to get −3x = 15, so x = −5. Check: 20 + 15 = 35.
 h|Pattern 1 has 6 tiles, and each pattern has 4 more tiles than the last. Which pattern has 202 tiles?|50|200|51|49|The rule is 4 × pattern number + 2. So take away 2 and divide by 4: 200 ÷ 4 = 50.
 h|a is double b, and b is three times c. If a = 42, what is c?|7|21|14|6|b is half of 42, which is 21. Then c is 21 ÷ 3 = 7.
-`},
-srat: { name: 'Money, time and measures', rows: `
+`,
+  },
+  srat: {
+    name: 'Money, time and measures',
+    rows: `
 e|How many minutes are there in 3 1/2 hours?|210|350|180|230|3 × 60 = 180, and half an hour is 30 more.
 e|4 notebooks cost £6. How much does one cost?|£1.50|£2.00|£1.25|£24.00|£6 ÷ 4 = £1.50.
 e|You spend £13.65. How much change do you get from £20?|£6.35|£7.35|£6.45|£7.45|Count up: 35p makes £14, then £6 more makes £20.
@@ -154,8 +165,11 @@ h|Mia walks 3 km in 40 minutes. What is her speed in km per hour?|4.5|4|5|2|She 
 h|A class of 36 has boys and girls in the ratio 4 : 5. Then 4 more girls join. What is the new ratio of boys to girls?|2 : 3|4 : 9|1 : 2|4 : 5|There were 16 boys and 20 girls. Now it is 16 : 24, which is 2 : 3.
 h|Finn has £45 and saves £12.50 each week. How many weeks until he can buy a £200 bike?|13|12|16|4|He needs £155 more. 12 weeks gives only £150, so he needs 13.
 h|3 pens and 2 rulers cost £2.10. 1 pen and 2 rulers cost £1.30. How much does a pen cost?|£0.40|£0.80|£0.45|£0.70|The difference is 2 pens, which cost 80p, so one pen is 40p.
-`},
-sgeo: { name: 'Angles, area and coordinates', rows: `
+`,
+  },
+  sgeo: {
+    name: 'Angles, area and coordinates',
+    rows: `
 e|Two angles of a triangle are 48° and 67°. What is the third?|65°|115°|75°|55°|The angles in a triangle add up to 180°, and 180 − 48 − 67 = 65.
 e|What is the area of a rectangle that is 9 cm by 7 cm?|63 cm²|32 cm²|16 cm²|56 cm²|Area = length × width. The perimeter is 32 cm.
 e|What is the perimeter of a regular hexagon with sides of 6 cm?|36 cm|30 cm|12 cm|48 cm|A regular hexagon has 6 equal sides, and 6 × 6 = 36.
@@ -192,8 +206,11 @@ h|The angles of a triangle are in the ratio 2 : 3 : 4. What is the largest angle
 h|A wire makes a square with 9 cm sides. It is bent into a rectangle that is 5 cm wide. How long is the rectangle?|13 cm|18 cm|9 cm|16 cm|The wire is 36 cm long. Half of that is 18 cm, and 18 − 5 = 13.
 h|A cube is painted, then cut into 8 equal small cubes. How many faces of the small cubes have no paint?|24|0|48|12|There are 8 × 6 = 48 faces, and each small cube has 3 painted ones.
 h|One angle of a triangle is 30°. Of the other two, one is twice the size of the other. What is the largest angle?|100°|50°|120°|60°|The other two add up to 150°, which is 3 equal parts of 50°.
-`},
-sdata: { name: 'Charts, averages and chance', rows: `
+`,
+  },
+  sdata: {
+    name: 'Charts, averages and chance',
+    rows: `
 e|What is the mean of 4, 8 and 6?|6|8|18|9|Add them to get 18, then divide by 3.
 e|A pie chart shows 48 pupils. A quarter of it is for packed lunches. How many pupils is that?|12|24|4|16|A quarter of 48 is 12.
 e|What is the range of 3, 9, 12 and 5?|9|12|7|2|Range = largest − smallest = 12 − 3.
@@ -230,8 +247,11 @@ h|The probability of picking a red sweet is 2/5. There are 12 red sweets. How ma
 h|4 girls have a mean height of 150 cm. 6 boys have a mean height of 145 cm. What is the mean height of all 10?|147 cm|147.5 cm|148 cm|146 cm|The total is 600 + 870 = 1,470 cm, and 1,470 ÷ 10 = 147. There are more boys, so it is nearer 145.
 h|A bag has 3 red and 7 blue counters. How many red counters must be added to make the probability of red 1/2?|4|2|7|5|You need as many red as blue, so 7 of each.
 h|You pick two of the cards 1, 2, 3 and 4 to make a two-digit number. What is the probability that it is a multiple of 3?|1/3|1/4|1/2|1/6|There are 12 numbers, and 12, 21, 24 and 42 are multiples of 3.
-`},
-spuz: { name: 'Puzzles and problem solving', rows: `
+`,
+  },
+  spuz: {
+    name: 'Puzzles and problem solving',
+    rows: `
 e|What is the largest even number you can make with the digits 3, 6 and 7, using each once?|736|763|673|376|It has to end in 6, so put the 7 first and then the 3.
 e|There are 17 children in a queue. Ali has as many children in front of him as behind him. How many are in front?|8|9|7|16|Leave Ali out to get 16, then halve it.
 e|A farmer has 5 dogs and 3 geese. How many legs do they have altogether?|26|32|16|22|5 × 4 = 20 and 3 × 2 = 6.
@@ -268,5 +288,6 @@ h|Dad is 37. In 5 years he will be three times as old as Leo. How old is Leo now
 h|It takes 12 minutes to saw a log into 5 pieces. At the same speed, how long does it take to saw one into 10 pieces?|27 minutes|24 minutes|30 minutes|20 minutes|5 pieces need 4 cuts, so each cut takes 3 minutes. 10 pieces need 9 cuts.
 h|What is the smallest number above 2 that leaves remainder 2 when divided by 3, 4 or 5?|62|60|32|122|Take the lowest common multiple of 3, 4 and 5, which is 60, and add 2.
 h|How many three-digit numbers have digits that add up to 3?|6|3|5|10|They are 102, 111, 120, 201, 210 and 300.
-`}
+`,
+  },
 };

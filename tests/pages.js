@@ -19,7 +19,9 @@ const shut = async p => {
 const catchCopies = p =>
   p.evaluate(() => {
     window.copied = '';
-    Object.defineProperty(navigator, 'clipboard', { value: { writeText: async t => void (window.copied = t), readText: async () => window.copied } });
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: async t => void (window.copied = t), readText: async () => window.copied },
+    });
   });
 /* a photo, made in the page and chosen as a file from the phone */
 const choosePhoto = async (p, colour) => {
@@ -32,7 +34,11 @@ const choosePhoto = async (p, colour) => {
     x.fillRect(0, 0, 300, 500);
     return v.toDataURL('image/png');
   }, colour);
-  await p.setInputFiles('#faceFile', { name: 'me.png', mimeType: 'image/png', buffer: Buffer.from(url.split(',')[1], 'base64') });
+  await p.setInputFiles('#faceFile', {
+    name: 'me.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(url.split(',')[1], 'base64'),
+  });
 };
 /* gives the runner a name, which also saves them online */
 const saveAs = async (p, name) => {
@@ -60,7 +66,10 @@ const online = async game => {
         await p.done();
       }
       const refused = site.calls.filter(c => c[1] !== 200);
-      assert.deepEqual(refused.map(c => [c[0], c[2]]), []);
+      assert.deepEqual(
+        refused.map(c => [c[0], c[2]]),
+        [],
+      );
       await db.close();
     },
   };
@@ -160,7 +169,16 @@ const pages = {
   'practice is free, and changes nothing': async game => {
     const p = await game.open();
     /* somebody new, who has not unlocked or finished anything */
-    await p.runner(0, { pts: 0, beachTop: undefined, olyTop: undefined, crossTop: undefined, horseTop: undefined, mileTop: undefined, twoTop: undefined, train: { ...NOTHING } });
+    await p.runner(0, {
+      pts: 0,
+      beachTop: undefined,
+      olyTop: undefined,
+      crossTop: undefined,
+      horseTop: undefined,
+      mileTop: undefined,
+      twoTop: undefined,
+      train: { ...NOTHING },
+    });
     const was = await mine(p);
     const kinds = [];
     await p.evaluate(() => (WR.S().show = { practice: true }));
@@ -175,7 +193,11 @@ const pages = {
       if (kinds.at(-1) !== 'beach') await p.waitForSelector('#trEnd:not([hidden])');
       await shut(p);
     }
-    assert.deepEqual(kinds.sort(), [...TEN, 'vo2', 'long', 'lt'].sort(), 'there is a practice button for every session');
+    assert.deepEqual(
+      kinds.sort(),
+      [...TEN, 'vo2', 'long', 'lt'].sort(),
+      'there is a practice button for every session',
+    );
     const now = await mine(p);
     for (const k of Object.keys(now)) if (k !== 'rev') assert.deepEqual(now[k], was[k], `practice changed "${k}"`);
     return p;
@@ -224,7 +246,10 @@ const pages = {
     const code = races =>
       p.evaluate(races => {
         const r = WR.newRunner('Friend');
-        Object.assign(r, { id: 'rfriend1234', races: races.map((t, i) => ({ id: 'frace' + i, c: COURSES[0].id, t, at: Date.now() - 1e7 + i })) });
+        Object.assign(r, {
+          id: 'rfriend1234',
+          races: races.map((t, i) => ({ id: 'frace' + i, c: COURSES[0].id, t, at: Date.now() - 1e7 + i })),
+        });
         return WR.makeCode(r);
       }, races);
     const paste = async text => {
@@ -249,7 +274,12 @@ const pages = {
   'a reset asks first, and clears one runner or all of them': async game => {
     const p = await game.open();
     await p.runner(18, { body: { g: 'f', skin: '#a8714a' } });
-    const names = () => p.evaluate(() => Object.values(WR.S().runners).map(r => [r.name, r.races.length]).sort());
+    const names = () =>
+      p.evaluate(() =>
+        Object.values(WR.S().runners)
+          .map(r => [r.name, r.races.length])
+          .sort(),
+      );
     await p.evaluate(() => {
       const r = WR.newRunner('Sister');
       r.races = [{ id: 'race9', c: COURSES[0].id, t: 1500, at: Date.now() }];
@@ -263,7 +293,14 @@ const pages = {
     assert.deepEqual(await mine(p), was);
     await p.click('#resetOne');
     await p.click('#yes');
-    assert.deepEqual(await names(), [['Sister', 1], ['Tester', 0]], 'nobody else is touched');
+    assert.deepEqual(
+      await names(),
+      [
+        ['Sister', 1],
+        ['Tester', 0],
+      ],
+      'nobody else is touched',
+    );
     const now = await mine(p);
     assert.notEqual(now.id, was.id, 'old copies cannot come back');
     assert.equal(now.pts, 0);
@@ -282,7 +319,10 @@ const pages = {
     const a = await net.phone();
     const course = await a.evaluate(() => COURSES[0].id);
     const now = await a.evaluate(() => Date.now());
-    await a.runner(18, { rounds: 3, races: [1500, 1300, 1400].map((t, i) => ({ id: 'race' + i, c: course, t, at: now - 1e7 + i * 1e6 })) });
+    await a.runner(18, {
+      rounds: 3,
+      races: [1500, 1300, 1400].map((t, i) => ({ id: 'race' + i, c: course, t, at: now - 1e7 + i * 1e6 })),
+    });
     await saveAs(a, 'Zebedee');
     const b = await net.phone();
     await b.runner(5, { races: [] });
@@ -290,7 +330,10 @@ const pages = {
     await b.selectOption('#course', course);
     await b.click('#courseOpen');
     await b.waitForFunction(() => /Every result/.test(document.getElementById('courseMsg').textContent));
-    const times = async () => (await b.$$eval('#courseAll tr', l => l.map(x => x.innerText))).filter(x => x.includes('Zebedee')).map(x => x.match(/\d\d:\d\d/)[0]);
+    const times = async () =>
+      (await b.$$eval('#courseAll tr', l => l.map(x => x.innerText)))
+        .filter(x => x.includes('Zebedee'))
+        .map(x => x.match(/\d\d:\d\d/)[0]);
     assert.deepEqual(await times(), ['21:40', '23:20', '25:00']);
     await b.click('#courseNew');
     assert.deepEqual(await times(), ['23:20', '21:40', '25:00']);
@@ -308,8 +351,27 @@ const pages = {
 const TEN = ['steam', 'tube', 'horse', 'oly', 'cross', 'two', 'mile', 'ultra', 'camp', 'beach'];
 const NOTHING = Object.fromEntries(TEN.filter(k => k !== 'beach').map(k => [k, 0]));
 /* somebody who has won everything there is to win */
-const BESTS = { campTop: 97, twoTop: 7190, mileTop: 240, olyTop: 1, olyBest: 20950, crossTop: 1, crossBest: 1360, beachTop: 10000, ultraBest: 34000, horseBest: 7800, horseTop: 1, tubeBest: 747, steamBest: 5000 };
-const MASTERS = Object.fromEntries(TEN.flatMap(k => [[k + '2', 1], [k + '2s', k === 'beach' ? 7600 : 77]]));
+const BESTS = {
+  campTop: 97,
+  twoTop: 7190,
+  mileTop: 240,
+  olyTop: 1,
+  olyBest: 20950,
+  crossTop: 1,
+  crossBest: 1360,
+  beachTop: 10000,
+  ultraBest: 34000,
+  horseBest: 7800,
+  horseTop: 1,
+  tubeBest: 747,
+  steamBest: 5000,
+};
+const MASTERS = Object.fromEntries(
+  TEN.flatMap(k => [
+    [k + '2', 1],
+    [k + '2s', k === 'beach' ? 7600 : 77],
+  ]),
+);
 const WON = [...TEN.filter(k => k !== 'beach'), ...TEN.map(k => k + '2')];
 
 /* how the leaderboards show those, first for the challenge and then for its master level */
@@ -333,25 +395,49 @@ const everywhere = {
     const options = await p.$$eval('#chalPick option', l => l.map(o => o.value));
     assert.deepEqual(options.sort(), [...TEN].sort());
     /* the owner's page */
-    const list = String(fileOf('admin.js')).match(/const CH = \[(.*)\];/)[1];
+    const list = String(fileOf('admin.js')).match(/const CH = \[([\s\S]*?)\n  \];/)[1];
     for (const k of TEN) assert.ok(list.includes(`['${k}', `), `${k} is not on the owner's page`);
     return p;
   },
   'the shop has every challenge, with its master level and its outfits': async game => {
-    for (const [blocks, more] of [[24, { ...BESTS, train: MASTERS }], [0, { pts: 0, train: NOTHING, beachTop: undefined, olyTop: undefined, crossTop: undefined, horseTop: undefined, mileTop: undefined, twoTop: undefined }]]) {
+    for (const [blocks, more] of [
+      [24, { ...BESTS, train: MASTERS }],
+      [
+        0,
+        {
+          pts: 0,
+          train: NOTHING,
+          beachTop: undefined,
+          olyTop: undefined,
+          crossTop: undefined,
+          horseTop: undefined,
+          mileTop: undefined,
+          twoTop: undefined,
+        },
+      ],
+    ]) {
       const p = await game.open();
       await p.runner(blocks, more);
       await p.page('shop', '#tab-goals');
       for (const k of TEN) {
         assert.equal(await p.locator('#ch-' + k).count(), 1, `${k} is not under Challenges`);
         assert.equal(await p.locator(`#shelves [data-k=jump][data-id=${k}]`).count(), 1, `${k} is not in the trophies`);
-        if (blocks) assert.equal(await p.locator(`#shelves [data-k=master][data-id=${k}]`).count(), 1, `${k} has no master level`);
+        if (blocks)
+          assert.equal(
+            await p.locator(`#shelves [data-k=master][data-id=${k}]`).count(),
+            1,
+            `${k} has no master level`,
+          );
       }
       assert.doesNotMatch(await p.words('#shelves'), /undefined|NaN/);
       if (blocks) assert.match(await p.words('#shelves'), /10 of 10 first trophies, and 10 of 10 master trophies/);
       await p.page('shop', '#tab-prizes');
       const prizes = (await p.words('#shelves')).toLowerCase();
-      const outfits = await p.evaluate(() => [STEAM_PRIZE, TUBE_PRIZE, HORSE_PRIZE, OLY_PRIZE, CROSS_PRIZE, TWO_PRIZE, MILE_PRIZE, ULTRA_PRIZE, CAMP_PRIZE].map(a => a.outfit).concat(Object.values(MASTER_CH).map(m => m.out[0])));
+      const outfits = await p.evaluate(() =>
+        [STEAM_PRIZE, TUBE_PRIZE, HORSE_PRIZE, OLY_PRIZE, CROSS_PRIZE, TWO_PRIZE, MILE_PRIZE, ULTRA_PRIZE, CAMP_PRIZE]
+          .map(a => a.outfit)
+          .concat(Object.values(MASTER_CH).map(m => m.out[0])),
+      );
       assert.equal(outfits.length, 19);
       for (const o of outfits) assert.ok(prizes.includes(o.toLowerCase()), `the ${o} outfit is not under Prizes`);
       assert.deepEqual(p.errors, []);
@@ -371,7 +457,10 @@ const everywhere = {
   },
   /* the bug that nearly lost a trophy: one was missing from the list that is used when two copies are joined */
   ...Object.fromEntries(
-    [['further on', 5], ['further behind', -1]].map(([name, more]) => [
+    [
+      ['further on', 5],
+      ['further behind', -1],
+    ].map(([name, more]) => [
       `joining two copies keeps every trophy and best, when the one without them is ${name}`,
       async game => {
         const p = await game.open();
@@ -392,7 +481,8 @@ const everywhere = {
         await q.waitForFunction(() => /loaded/.test(document.getElementById('homeMsg').textContent));
         const now = await mine(q);
         for (const k of WON) assert.equal(now.train[k], 1, `the ${k} trophy is lost`);
-        for (const k of TEN) assert.equal(now.train[k + '2s'], MASTERS[k + '2s'], `the best score in ${k} at master level is lost`);
+        for (const k of TEN)
+          assert.equal(now.train[k + '2s'], MASTERS[k + '2s'], `the best score in ${k} at master level is lost`);
         for (const k of Object.keys(BESTS)) assert.equal(now[k], BESTS[k], `${k} is lost`);
         await p.done();
         return q;
@@ -407,15 +497,26 @@ const everywhere = {
     const b = await net.phone();
     await b.runner(0, { races: [], train: NOTHING, beachTop: undefined });
     await go(b, 'board');
-    for (const k of TEN) assert.equal(await b.locator(`#chalList [data-h=${k}]`).count(), 1, `${k} is not on the leaderboards`);
+    for (const k of TEN)
+      assert.equal(await b.locator(`#chalList [data-h=${k}]`).count(), 1, `${k} is not on the leaderboards`);
     await b.locator('#chalList [data-h=steam]').click();
     for (const k of TEN) {
       await b.selectOption('#chalPick', k);
-      await b.waitForFunction(() => /Finished[\s\S]*Zebedee/.test(document.getElementById('chalAll').innerText), null, { timeout: 5000 }).catch(() => assert.fail(`nobody can see who has finished ${k}`));
+      await b
+        .waitForFunction(() => /Finished[\s\S]*Zebedee/.test(document.getElementById('chalAll').innerText), null, {
+          timeout: 5000,
+        })
+        .catch(() => assert.fail(`nobody can see who has finished ${k}`));
       const table = await b.words('#chalAll');
       const [first, second] = SCORES[k];
-      assert.ok(table.endsWith(`Finished Place Runner Score 1 Zebedee ${first}`), `the best score in ${k} is not shown: ${table}`);
-      assert.ok(table.includes(`Place Runner Score 1 Zebedee ${second} Finished`), `the best score in ${k} at master level is not shown: ${table}`);
+      assert.ok(
+        table.endsWith(`Finished Place Runner Score 1 Zebedee ${first}`),
+        `the best score in ${k} is not shown: ${table}`,
+      );
+      assert.ok(
+        table.includes(`Place Runner Score 1 Zebedee ${second} Finished`),
+        `the best score in ${k} at master level is not shown: ${table}`,
+      );
       assert.doesNotMatch(table, /undefined|NaN/);
     }
     /* and on that person's own page */

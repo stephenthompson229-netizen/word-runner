@@ -4,7 +4,9 @@
    Most words are asked in both directions, and the reason under the answer shows the word in a sentence. ____ is a gap. All the texts and sentences were written for the game.
    Topic names here must be different from the ones in the other question files. */
 const FRENCH = {
-frrel: { name: 'People and relationships', rows: `
+  frrel: {
+    name: 'People and relationships',
+    rows: `
 m|What does “s’entendre bien avec” mean?|to get on well with|to get married|to share|to feel|“Je m’entends bien avec mes parents” means “I get on well with my parents”.
 h|How do you say “to get on well with” in French?|s’entendre bien avec|se marier|partager|faire confiance à|“Je m’entends bien avec mes parents” means “I get on well with my parents”.
 m|What does “se disputer” mean?|to argue|to share|to get on well with|to meet|“Nous nous disputons rarement” means “We rarely argue”.
@@ -53,8 +55,11 @@ e|What does “têtu” mean?|stubborn|sensitive|jealous|single|“Je suis aussi
 m|How do you say “stubborn” in French?|têtu|égoïste|compréhensif|fier|“Je suis aussi têtue que ma mère” means “I am as stubborn as my mother”.
 m|What does “compréhensif” mean?|understanding|selfish|stubborn|sensitive|“Mes profs sont compréhensifs” means “My teachers are understanding”.
 h|How do you say “understanding” in French?|compréhensif|égoïste|célibataire|fier|“Mes profs sont compréhensifs” means “My teachers are understanding”.
-`},
-frlife: { name: 'Healthy living and lifestyle', rows: `
+`,
+  },
+  frlife: {
+    name: 'Healthy living and lifestyle',
+    rows: `
 e|What does “éviter” mean?|to avoid|to relax|to run|to stop doing|“Il faut éviter le stress” means “You must avoid stress”.
 m|How do you say “to avoid” in French?|éviter|essayer de|dormir|améliorer|“Il faut éviter le stress” means “You must avoid stress”.
 m|What does “se détendre” mean?|to relax|to suffer|to try to|to avoid|“Je me détends en lisant” means “I relax by reading”.
@@ -105,8 +110,11 @@ e|What does “fort” mean?|strong|depressed|ill|tired|“Il est plus fort que 
 m|How do you say “strong” in French?|fort|faible|équilibré|sain|“Il est plus fort que moi” means “He is stronger than me”.
 e|What does “déprimé” mean?|depressed|balanced|weak|tired|“Il était déprimé après l’accident” means “He was depressed after the accident”.
 m|How do you say “depressed” in French?|déprimé|sain|équilibré|faible|“Il était déprimé après l’accident” means “He was depressed after the accident”.
-`},
-frwork: { name: 'School, work and ambitions', rows: `
+`,
+  },
+  frwork: {
+    name: 'School, work and ambitions',
+    rows: `
 e|What does “réussir un examen” mean?|to pass an exam|to teach|to fail|to earn money|“J’ai réussi tous mes examens” means “I passed all my exams”.
 h|How do you say “to pass an exam” in French?|réussir un examen|apprendre|devenir|gagner de l’argent|“J’ai réussi tous mes examens” means “I passed all my exams”.
 e|What does “passer un examen” mean?|to sit an exam|to become|to pass an exam|to earn money|“Je vais passer mes examens en juin” means “I am going to sit my exams in June”.
@@ -157,8 +165,11 @@ e|What does “injuste” mean?|unfair|demanding|rewarding|boring|“Cette règl
 m|How do you say “unfair” in French?|injuste|enrichissant|obligatoire|ennuyeux|“Cette règle est injuste” means “This rule is unfair”.
 m|What does “paresseux” mean?|lazy|demanding|compulsory|boring|“Je suis un peu paresseuse” means “I am a bit lazy”.
 m|How do you say “lazy” in French?|paresseux|injuste|obligatoire|ennuyeux|“Je suis un peu paresseuse” means “I am a bit lazy”.
-`},
-frfree: { name: 'Free time, festivals and celebrations', rows: `
+`,
+  },
+  frfree: {
+    name: 'Free time, festivals and celebrations',
+    rows: `
 e|What does “fêter” mean?|to celebrate|to train|to attend, to be at|to take place|“On fête Noël en famille” means “We celebrate Christmas as a family”.
 m|How do you say “to celebrate” in French?|fêter|s’amuser|offrir|faire partie de|“On fête Noël en famille” means “We celebrate Christmas as a family”.
 e|What does “s’amuser” mean?|to have fun|to attend, to be at|to give as a present|to be part of|“Je me suis bien amusé” means “I had a lot of fun”.
@@ -205,8 +216,11 @@ m|What does “la Saint-Sylvestre” mean?|New Year’s Eve|Christmas Eve|Easter
 h|How do you say “New Year’s Eve” in French?|la Saint-Sylvestre|la veille de Noël|Pâques|le jour férié|“On danse à la Saint-Sylvestre” means “We dance on New Year’s Eve”.
 m|What does “l’anniversaire” mean?|birthday|Christmas Eve|New Year’s Eve|bank holiday|“C’est mon anniversaire demain” means “It is my birthday tomorrow”.
 h|How do you say “birthday” in French?|l’anniversaire|la veille de Noël|le jour férié|Pâques|“C’est mon anniversaire demain” means “It is my birthday tomorrow”.
-`},
-frmedia: { name: 'Celebrity, media and technology', rows: `
+`,
+  },
+  frmedia: {
+    name: 'Celebrity, media and technology',
+    rows: `
 m|What does “télécharger” mean?|to download|to dream|to send|to record|“J’ai téléchargé une appli” means “I downloaded an app”.
 h|How do you say “to download” in French?|télécharger|protéger|enregistrer|envoyer|“J’ai téléchargé une appli” means “I downloaded an app”.
 e|What does “suivre” mean?|to follow|to send|to dream|to protect|“Elle suit plusieurs influenceurs” means “She follows several influencers”.
@@ -255,8 +269,11 @@ e|What does “inquiet” mean?|worried|free of charge|famous|safe, sure|“Ses 
 m|How do you say “worried” in French?|inquiet|sûr|fiable|gratuit|“Ses parents sont inquiets” means “His parents are worried”.
 e|What does “sûr” mean?|safe, sure|worried|free of charge|famous|“Internet n’est pas toujours sûr” means “The internet is not always safe”.
 m|How do you say “safe” in French?|sûr|doué|inquiet|fiable|“Internet n’est pas toujours sûr” means “The internet is not always safe”.
-`},
-frtrav: { name: 'Travel and tourism', rows: `
+`,
+  },
+  frtrav: {
+    name: 'Travel and tourism',
+    rows: `
 e|What does “louer” mean?|to rent, to hire|to get into, to get on|to drive|to get lost|“On va louer une voiture” means “We are going to hire a car”.
 m|How do you say “to rent” in French?|louer|conduire|rester|monter dans|“On va louer une voiture” means “We are going to hire a car”.
 m|What does “découvrir” mean?|to discover|to go for a walk|to drive|to get lost|“J’aime découvrir de nouvelles cultures” means “I like discovering new cultures”.
@@ -307,8 +324,11 @@ m|What does “ensoleillé” mean?|sunny|noisy|full|slow|“C’était une jour
 h|How do you say “sunny” in French?|ensoleillé|propre|étranger|lent|“C’était une journée ensoleillée” means “It was a sunny day”.
 e|What does “plein” mean?|full|foreign|sunny|dirty|“L’hôtel est plein” means “The hotel is full”.
 m|How do you say “full” in French?|plein|étranger|sale|ensoleillé|“L’hôtel est plein” means “The hotel is full”.
-`},
-frenv: { name: 'The environment and where you live', rows: `
+`,
+  },
+  frenv: {
+    name: 'The environment and where you live',
+    rows: `
 m|What does “gaspiller” mean?|to waste|to switch off|to fight against|to increase|“On gaspille trop d’eau” means “We waste too much water”.
 m|How do you say “to waste” in French?|gaspiller|sauver|éteindre|lutter contre|“On gaspille trop d’eau” means “We waste too much water”.
 e|What does “éteindre” mean?|to switch off|to reduce|to waste|to fight against|“J’éteins toujours la lumière” means “I always switch off the light”.
@@ -357,8 +377,11 @@ m|What does “la banlieue” mean?|suburbs|public transport|countryside|traffic
 h|How do you say “suburbs” in French?|la banlieue|les transports en commun|la circulation|la campagne|“Ils habitent en banlieue” means “They live in the suburbs”.
 m|What does “l’immeuble” mean?|block of flats|noise|traffic|neighbourhood, area|“Je vis dans un immeuble moderne” means “I live in a modern block of flats”.
 h|How do you say “block of flats” in French?|l’immeuble|le quartier|la circulation|les transports en commun|“Je vis dans un immeuble moderne” means “I live in a modern block of flats”.
-`},
-frlink: { name: 'Little words that win marks', rows: `
+`,
+  },
+  frlink: {
+    name: 'Little words that win marks',
+    rows: `
 m|What does “cependant” mean?|however|whereas, while|since, as|so, therefore|“C’est cher. Cependant, j’aime y aller” means “It is expensive. However, I like going there”.
 m|How do you say “however” in French?|cependant|puisque|malgré|sauf|“C’est cher. Cependant, j’aime y aller” means “It is expensive. However, I like going there”.
 e|What does “donc” mean?|so, therefore|however|according to|despite, in spite of|“Il pleuvait, donc je suis resté à la maison” means “It was raining, so I stayed at home”.
@@ -421,8 +444,11 @@ e|What does “partout” mean?|everywhere|always, still|almost, nearly|often|�
 m|How do you say “everywhere” in French?|partout|ailleurs|rarement|surtout|“Je t’ai cherché partout” means “I looked for you everywhere”.
 e|What does “ailleurs” mean?|elsewhere, somewhere else|often|especially, above all|everywhere|“J’aimerais vivre ailleurs” means “I would like to live somewhere else”.
 m|How do you say “elsewhere” in French?|ailleurs|déjà|rarement|toujours|“J’aimerais vivre ailleurs” means “I would like to live somewhere else”.
-`},
-frpres: { name: 'Present and perfect tenses', rows: `
+`,
+  },
+  frpres: {
+    name: 'Present and perfect tenses',
+    rows: `
 m|Fill the gap. // Mes parents ____ dans un hôpital. (travailler)|travaillent|travaille|travaillons|travaillez|“Mes parents” means they, so the ending is -ent. You do not hear it.
 m|Fill the gap. // Nous ____ toujours nos devoirs ensemble. (finir)|finissons|finons|finisson|finissez|Verbs like finir add -iss- before the plural endings.
 m|Fill the gap. // Il ____ son bus tous les matins. (attendre)|attend|attends|attende|attendt|With il or elle, -re verbs have no ending at all in the present.
@@ -459,8 +485,11 @@ h|Which sentence means “She had to work”?|Elle a dû travailler.|Elle a pu t
 h|Which sentence means “We couldn’t come”?|Nous n’avons pas pu venir.|Nous n’avons pas dû venir.|Nous ne sommes pas pu venir.|Nous ne pouvons pas venir.|Pouvoir takes avoir, even when the next verb is venir.
 e|What does “j’ai mangé” mean?|I ate|I am eating|I will eat|I was eating|The perfect tense covers both “I ate” and “I have eaten”.
 m|Where does “pas” go? // Je n’ai ____ fini ____.|Je n’ai pas fini|Je n’ai fini pas|Je ne pas ai fini|Je n’ai pas finir|In the perfect tense, ne and pas go round avoir or être.
-`},
-frtens: { name: 'Imperfect, future and conditional', rows: `
+`,
+  },
+  frtens: {
+    name: 'Imperfect, future and conditional',
+    rows: `
 m|Fill the gap. // Quand j’étais petit, je ____ au foot. (jouer)|jouais|jouait|ai joué|jouerais|Use the imperfect for what you used to do. The je ending is -ais.
 m|Fill the gap. // Il ____ beau et les oiseaux chantaient. (faire)|faisait|fait|a fait|ferait|Use the imperfect to describe the scene and the weather in the past.
 m|Fill the gap. // Nous ____ à la campagne à cette époque. (habiter)|habitions|habitons|habiterons|habiteions|The nous ending in the imperfect is -ions.
@@ -495,8 +524,11 @@ h|Put this in the future. // Je suis fatigué.|Je serai fatigué.|Je serais fati
 h|Put this in the imperfect. // Ils ont une piscine.|Ils avaient une piscine.|Ils auront une piscine.|Ils ont eu une piscine.|Ils avait une piscine.|The ils ending is -aient.
 h|Which tense is the verb? // Nous mangerions moins de viande.|conditional|future|imperfect|present|Manger- plus -ions: we would eat less meat.
 h|Which tense is the verb? // Nous mangions moins de viande.|imperfect|conditional|future|perfect|Mange- plus -ions: we used to eat less meat.
-`},
-frpron: { name: 'Pronouns and negatives', rows: `
+`,
+  },
+  frpron: {
+    name: 'Pronouns and negatives',
+    rows: `
 m|Replace the underlined words. // Je mange _la pomme_.|Je la mange.|Je le mange.|Je mange la.|Je lui mange.|A direct object pronoun goes before the verb.
 m|Replace the underlined words. // Je vois _mes amis_.|Je les vois.|Je leur vois.|Je vois les.|Je leurs vois.|Voir takes a direct object, so use les.
 h|Replace the underlined words. // Je parle _à mes amis_.|Je leur parle.|Je les parle.|Je leurs parle.|J’y parle.|Parler à somebody needs an indirect pronoun: lui or leur.
@@ -530,8 +562,11 @@ m|Which is correct? // “I don’t have a car.”|Je n’ai pas de voiture.|Je 
 h|What does “nous nous écrivons” mean?|We write to each other|We are writing it down|We wrote to them|We write a lot|A plural reflexive verb can mean “each other”.
 h|What does “ils se sont vus” mean?|They saw each other|They have seen it|They were seen|They saw them|Se here means each other.
 h|Which question means “Who did you meet?”|Tu as rencontré qui ?|Qui t’a rencontré ?|Tu as rencontré quoi ?|Que rencontres-tu ?|Qui t’a rencontré ? means “Who met you?”
-`},
-fragree: { name: 'Articles, adjectives and agreement', rows: `
+`,
+  },
+  fragree: {
+    name: 'Articles, adjectives and agreement',
+    rows: `
 e|Fill the gap. // J’ai deux ____. (animal)|animaux|animals|animales|animauxs|Nouns ending in -al usually change to -aux in the plural.
 m|What is the feminine of “heureux”?|heureuse|heureuxe|heureusse|heureue|Adjectives ending in -x change to -se.
 m|What is the feminine of “sportif”?|sportive|sportife|sportiffe|sporteuse|Adjectives ending in -f change to -ve.
@@ -568,8 +603,11 @@ h|Which of these words is masculine?|problème|plage|nage|page|Problème looks f
 h|Which of these words is feminine?|mer|père|hiver|désert|La mer means the sea.
 m|How do you make an adverb from “lent”?|lentement|lentment|lentemant|lentamente|Take the feminine, lente, and add -ment.
 h|How do you make an adverb from “vrai”?|vraiment|vraiement|vraisement|vraiant|Adjectives that end in a vowel just add -ment.
-`},
-frhigh: { name: 'Higher tier structures', rows: `
+`,
+  },
+  frhigh: {
+    name: 'Higher tier structures',
+    rows: `
 m|What does “je viens de manger” mean?|I have just eaten|I come to eat|I am about to eat|I came from eating out|Venir de plus an infinitive means to have just done something.
 h|How do you say “She has just left”?|Elle vient de partir.|Elle a juste parti.|Elle est venue de partir.|Elle vient partir.|Use the present of venir, then de, then the infinitive.
 h|What does “je suis en train de lire” mean?|I am in the middle of reading|I am reading on the train|I have just read|I am going to read|Être en train de means to be busy doing something right now. There is no train!
@@ -604,8 +642,11 @@ m|What does “j’ai envie de dormir” mean?|I feel like sleeping|I am jealous
 h|What does “j’ai l’impression que” mean?|I have the feeling that|I am impressed that|I have to press on|I admit that|It is a good way to start an opinion.
 h|What does “de plus en plus de gens” mean?|more and more people|fewer and fewer people|most people|too many people|De moins en moins means less and less.
 h|What does “il faut que” introduce?|something that must happen|something that has failed|something that is false|something in the past|Il faut plus an infinitive is simpler: il faut agir means we must act.
-`},
-frtoen: { name: 'Translating into English', rows: `
+`,
+  },
+  frtoen: {
+    name: 'Translating into English',
+    rows: `
 m|Choose the best translation. // J’ai seize ans.|I am sixteen|I have sixteen years left|I was sixteen|I have been here sixteen years|French has an age. English is an age.
 m|Choose the best translation. // Il fait froid dehors.|It is cold outside|He is cold outside|It makes cold outside|He was cold outdoors|Faire is used for the weather.
 m|Choose the best translation. // Ça me plaît beaucoup.|I like it a lot|It pleases a lot of people|Please give me a lot|I liked it a lot|Plaire works the other way round: that pleases me.
@@ -634,8 +675,11 @@ m|Choose the best translation. // Je me suis bien amusée.|I had a good time|I f
 h|Choose the best translation. // Elle a l’air fatiguée.|She looks tired|She has tired hair|She is out of breath|She needs some air|Avoir l’air means to look, or to seem.
 h|Choose the best translation. // On ferait mieux de partir.|We had better leave|We did better by leaving|We would like to leave|They would leave later|Faire mieux de in the conditional means had better.
 h|Choose the best translation. // Dès mon arrivée, j’ai appelé ma mère.|As soon as I arrived, I called my mother|Before I arrived, I called my mother|Two hours after I arrived, I called my mother|My mother called me when I arrived|Dès means from, or as soon as.
-`},
-frtofr: { name: 'Translating into French', rows: `
+`,
+  },
+  frtofr: {
+    name: 'Translating into French',
+    rows: `
 m|Choose the correct French. // “I am hungry.”|J’ai faim.|Je suis faim.|Je fais faim.|J’ai une faim.|Hunger, thirst, heat, cold, fear and age all use avoir.
 m|Choose the correct French. // “She is right.”|Elle a raison.|Elle est raison.|Elle est droite.|Elle fait raison.|Avoir raison means to be right, and avoir tort means to be wrong.
 m|Choose the correct French. // “I am going to visit my cousins.”|Je vais rendre visite à mes cousins.|Je vais visiter à mes cousins.|Je vais visité mes cousins.|Je suis allé visiter mes cousins.|Visiter is for places. Rendre visite à is for people.
@@ -666,8 +710,11 @@ h|Choose the correct French. // “She got up early.”|Elle s’est levée tôt
 h|Choose the correct French. // “Nobody understands me.”|Personne ne me comprend.|Personne me comprend pas.|Ne personne me comprend.|Je ne comprends personne.|Personne ne comes first. The last one means “I don’t understand anybody”.
 h|Choose the correct French. // “I will have to work harder.” (use: aller, devoir)|Je vais devoir travailler plus dur.|Je vais dois travailler plus dur.|Je vais devoir travaille plus dur.|Je suis devoir travailler plus dur.|After vais, both verbs stay in the infinitive.
 h|Choose the correct French. // “Before going to university, I would like to travel.”|Avant d’aller à l’université, j’aimerais voyager.|Avant allant à l’université, j’aimerais voyager.|Avant que aller à l’université, j’aimerai voyager.|Avant d’aller à l’université, je voyageais.|Avant de plus an infinitive, and then the conditional.
-`},
-frread: { name: 'Reading: what is it really saying?', rows: `
+`,
+  },
+  frread: {
+    name: 'Reading: what is it really saying?',
+    rows: `
 m|How does Léa get to school now? // Avant, Léa allait au lycée en voiture avec son père. Depuis septembre, elle prend le bus, mais elle voudrait y aller à vélo.|by bus|by car|by bike|on foot|Avant is the past, depuis septembre is now, and voudrait is only a wish.
 m|What would Léa like to do? // Avant, Léa allait au lycée en voiture avec son père. Depuis septembre, elle prend le bus, mais elle voudrait y aller à vélo.|cycle to school|drive to school|get a lift from her father|take the bus with her father|Voudrait is the conditional: she would like.
 h|What does Karim think of his job? // Karim travaille dans un restaurant. Le salaire n’est pas terrible et il rentre tard, mais pour rien au monde il ne changerait de métier.|He would not swap it for anything|He thinks the pay is great|He wants to change jobs|He gets home early|Pour rien au monde means not for anything in the world. Pas terrible means not very good.
@@ -692,8 +739,11 @@ m|What is included in the price? // Hôtel près de la plage. Petit déjeuner co
 h|What is Samir’s problem? // Samir gagne bien sa vie, mais il ne voit presque jamais ses enfants. « À quoi bon ? » se demande-t-il souvent.|He has no time for his family|He does not earn enough|He wants more children|He has lost his job|À quoi bon ? means what is the point?
 h|What does the sign ask you to do? // Merci de ne pas nourrir les animaux.|not feed the animals|thank the animals|photograph the animals|feed the animals quietly|Merci de plus an infinitive is a polite way of giving an order.
 h|Why was the match cancelled? // Le match n’aura pas lieu ce soir. Ce n’est pas la neige qui pose problème : la plupart des joueurs sont malades.|Most of the players are ill|It is snowing|The ground is full|The referee is late|Ce n’est pas la neige rules out the weather.
-`},
-frfaux: { name: 'False friends and word detective', rows: `
+`,
+  },
+  frfaux: {
+    name: 'False friends and word detective',
+    rows: `
 m|False friend! What does “la journée” mean?|day|journey|journal|journalist|A journey is le voyage, or le trajet.
 m|False friend! What does “rester” mean?|to stay|to rest|to restore|to restart|To rest is se reposer.
 h|False friend! What does “assister à” mean?|to attend|to assist|to insist|to sit down|To help is aider.
@@ -729,8 +779,11 @@ h|Fill the gap. // Je l’ai vu trois ____. (three times)|fois|temps|heures|épo
 h|Fill the gap. // Il n’a ni frère ni sœur. Il est enfant ____.|unique|seul|solitaire|même|Un enfant unique means an only child. Seul on its own means alone.
 m|What does “la rentrée” mean?|going back to school in September|the school entrance|the end of term|rent|It is a big event in France, and a favourite in reading texts.
 m|What does “le lycée” mean?|sixth form or upper secondary school|primary school|university|lesson|French pupils go to le collège from 11 to 15, and then to le lycée.
-`},
-frplus: { name: 'Going for grade 9', rows: `
+`,
+  },
+  frplus: {
+    name: 'Going for grade 9',
+    rows: `
 h|Which phrase best introduces a balanced argument?|D’un côté … de l’autre côté …|Il était une fois …|Je voudrais bien savoir …|À bientôt …|On the one hand … on the other hand … D’une part … d’autre part … is even smarter.
 h|What does “ce qui m’inquiète, c’est…” mean?|what worries me is…|who is worrying me is…|it does not worry me that…|the person I worry about is…|Ce qui at the start gives your opinion real style. It is above the exam list, but you can use it.
 h|Fill the gap. // ____ me plaît, c’est l’ambiance. (what)|Ce qui|Ce que|Qui|Quoi|Ce qui is the subject of plaît. Ce que is the object: ce que j’aime, c’est…
@@ -761,5 +814,6 @@ h|Which question would start a 150-word essay well? // Topic: les réseaux socia
 h|Choose the best ending. // Pour conclure, …|je dirais que les avantages sont plus nombreux que les inconvénients.|je dirai que les avantages est plus nombreux.|je disais que les avantages sont plus que nombreux.|je dirais que les avantages soient nombreux plus.|Je dirais is the conditional, and sont agrees with les avantages.
 h|What does “avoir du mal à” mean?|to find it hard to|to be bad at being|to have a pain in|to wish somebody harm|J’ai du mal à me lever means I find it hard to get up.
 h|What does “il se peut que” mean?|it is possible that|he can do it|it is certain that|he is powerful|It is followed by the subjunctive: il se peut qu’il vienne.
-`}
+`,
+  },
 };

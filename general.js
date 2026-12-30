@@ -3,7 +3,9 @@
    Recent events were checked in December 2026. Anything that can change is tied to a date in the question, so that it stays true.
    Topic names here must be different from the ones in the other question files. */
 const GENERAL = {
-guk: { name: 'UK news and politics', rows: `
+  guk: {
+    name: 'UK news and politics',
+    rows: `
 e|Who became UK Prime Minister in July 2026?|Andy Burnham|Wes Streeting|Angela Rayner|Rachel Reeves|He took over from Keir Starmer on 20 July 2026, after winning a by-election and the Labour leadership.
 e|Which party won the UK general election in July 2024?|Labour|The Conservatives|The Liberal Democrats|Reform UK|Labour won a large majority, ending 14 years of Conservative-led government.
 e|In which year was King Charles III crowned?|2023|2021|2022|2024|The coronation was on 6 May 2023. He had become King in September 2022.
@@ -50,8 +52,11 @@ h|The plan to phase out smoking covers people born on or after 1 January of whic
 h|Which seat did Nigel Farage win at the 2024 general election?|Clacton|Boston and Skegness|Great Yarmouth|Thanet South|It was his eighth attempt to become an MP.
 h|Who was Chancellor during the mini-budget of September 2022?|Kwasi Kwarteng|Jeremy Hunt|Nadhim Zahawi|Philip Hammond|He was sacked after 38 days, and most of his measures were reversed.
 h|How many members does the Senedd have after the election of 2026?|96|60|72|129|It went up from 60. The Scottish Parliament has 129.
-`},
-gworld: { name: 'World affairs', rows: `
+`,
+  },
+  gworld: {
+    name: 'World affairs',
+    rows: `
 e|Who won the US presidential election of November 2024?|Donald Trump|Kamala Harris|Joe Biden|Ron DeSantis|He became the second US president to win two terms that were not back to back.
 e|Which country did Russia launch a full-scale invasion of in February 2022?|Ukraine|Georgia|Moldova|Estonia|Russia had already seized Crimea in 2014.
 e|Who was elected President of Ukraine in 2019?|Volodymyr Zelenskyy|Petro Poroshenko|Vitali Klitschko|Viktor Yanukovych|He was a comedian and actor who had played a president on television.
@@ -98,8 +103,11 @@ h|Which country was the 2025 Nobel Peace Prize winner, María Corina Machado, fr
 h|Which US city's Francis Scott Key Bridge collapsed in March 2024 after a ship hit it?|Baltimore|Boston|San Francisco|Philadelphia|Key wrote the words of the US national anthem.
 h|Which country began using the euro in January 2023?|Croatia|Czechia|Sweden|Denmark|It joined the passport-free Schengen area on the same day.
 h|Ursula von der Leyen became head of which body in 2019?|The European Commission|NATO|The World Bank|The European Central Bank|She was given a second five-year term in 2024.
-`},
-gsport: { name: 'Sport', rows: `
+`,
+  },
+  gsport: {
+    name: 'Sport',
+    rows: `
 e|Which country won the men's football World Cup in 2026?|Spain|Argentina|France|England|They beat Argentina 1–0 after extra time in New Jersey.
 e|Which club won the Premier League in the 2025–26 season?|Arsenal|Manchester City|Liverpool|Chelsea|It was their first league title since 2004.
 e|In which sport did Luke Littler become world champion as a teenager?|Darts|Snooker|Table tennis|Bowls|He won his first world title in January 2025.
@@ -146,8 +154,11 @@ h|Which horse won the Grand National in 2024 and again in 2026?|I Am Maximus|Tig
 h|Who won the women's singles at Wimbledon in 2026?|Linda Nosková|Iga Świątek|Aryna Sabalenka|Coco Gauff|She beat Karolína Muchová in an all-Czech final.
 h|Which team won American football's Super Bowl in February 2026?|Seattle Seahawks|Kansas City Chiefs|Philadelphia Eagles|New England Patriots|Bad Bunny performed at half-time.
 h|Which country did Scotland beat at the 2026 World Cup, their first win there since 1990?|Haiti|Morocco|Brazil|Ghana|They won 1–0 but did not get past the group stage.
-`},
-gscreen: { name: 'Film and television', rows: `
+`,
+  },
+  gscreen: {
+    name: 'Film and television',
+    rows: `
 e|Who presented The Traitors on BBC One when it began in 2022?|Claudia Winkleman|Tess Daly|Davina McCall|Holly Willoughby|She became known for her knitwear and her dramatic announcements.
 e|Who played Barbie in the 2023 film?|Margot Robbie|Emma Stone|Florence Pugh|Scarlett Johansson|Ryan Gosling played Ken.
 e|In which film does the 2025 hit song Golden appear?|KPop Demon Hunters|Moana 2|Wicked: For Good|Zootropolis 2|It became the first K-pop song to win an Oscar.
@@ -194,8 +205,11 @@ h|Which kind of three-wheeled vehicle did Del Boy drive in Only Fools and Horses
 h|What was the name of Blackadder's servant?|Baldrick|Percy|Melchett|George|Tony Robinson played him, and he always had a cunning plan.
 h|Which 2024 Netflix series was written by and starred Richard Gadd?|Baby Reindeer|Supacell|Eric|One Day|It began as a one-man show at the Edinburgh Fringe.
 h|Which actor played Alan Bates in the ITV drama about the Post Office?|Toby Jones|Jim Broadbent|Timothy Spall|Mark Rylance|The real Alan Bates was knighted in 2024.
-`},
-gmusic: { name: 'Music', rows: `
+`,
+  },
+  gmusic: {
+    name: 'Music',
+    rows: `
 e|Which band's reunion tour sold out stadiums across the UK in 2025?|Oasis|Blur|Pulp|Take That|Liam and Noel Gallagher had not played together since 2009.
 e|What was Taylor Swift's record-breaking tour of 2023 and 2024 called?|The Eras Tour|The Reputation Tour|The Red Tour|The Lover Tour|It was the first tour to take more than a billion dollars.
 e|Who was the drummer in the Beatles?|Ringo Starr|George Harrison|Pete Townshend|Keith Moon|His real name is Richard Starkey.
@@ -242,8 +256,11 @@ h|What was Stormzy's first album, which reached number one in 2017?|Gang Signs &
 h|Which country won Eurovision in 2025?|Austria|Switzerland|Israel|Sweden|JJ won with Wasted Love, so Vienna hosted the next contest.
 h|Which singer won four Brit Awards in 2026, including Artist of the Year?|Olivia Dean|Lola Young|Charli XCX|PinkPantheress|The ceremony was in Manchester, the first time it had left London.
 h|What did Adele call her 2021 album?|30|25|27|33|She names albums after her age at the time when she began writing them.
-`},
-garts: { name: 'Books, art and theatre', rows: `
+`,
+  },
+  garts: {
+    name: 'Books, art and theatre',
+    rows: `
 e|Who wrote Nineteen Eighty-Four and Animal Farm?|George Orwell|Aldous Huxley|H. G. Wells|Graham Greene|His real name was Eric Blair.
 e|Who wrote Pride and Prejudice?|Jane Austen|Charlotte Brontë|George Eliot|Mary Shelley|It was published in 1813, and her name was not on the cover.
 e|Who wrote The Thursday Murder Club?|Richard Osman|Anthony Horowitz|Ian Rankin|Val McDermid|It is about four retired friends who solve murders.
@@ -290,8 +307,11 @@ h|In which village does Miss Marple live?|St Mary Mead|Midsomer Norton|Ambridge|
 h|How many sonnets by Shakespeare were published in 1609?|154|37|100|200|The most famous begins with a question about a summer's day.
 h|Who painted The Fighting Temeraire?|J. M. W. Turner|John Constable|William Hogarth|Joshua Reynolds|It shows an old warship being towed away to be broken up. It is in the National Gallery.
 h|In which Yorkshire city was David Hockney born?|Bradford|Leeds|York|Hull|He is known for paintings of swimming pools in California and of the Yorkshire Wolds.
-`},
-gsci: { name: 'Science and nature', rows: `
+`,
+  },
+  gsci: {
+    name: 'Science and nature',
+    rows: `
 e|Which is the largest planet in the solar system?|Jupiter|Saturn|Neptune|Uranus|All the other planets would fit inside it.
 e|Which planet is closest to the Sun?|Mercury|Venus|Mars|Earth|Venus is hotter, though, because its thick atmosphere traps heat.
 e|What is the chemical symbol for gold?|Au|Ag|Go|Gd|It comes from the Latin word aurum. Ag is silver.
@@ -338,8 +358,11 @@ h|Which scientist's X-ray photograph helped to reveal the shape of DNA?|Rosalind
 h|Which conifer loses its needles in winter?|The larch|The Scots pine|The yew|The Norway spruce|Its needles turn golden in autumn before they drop.
 h|Which particle was discovered at CERN in 2012?|The Higgs boson|The electron|The neutron|The neutrino|It helps to explain why other particles have mass.
 h|When was a total solar eclipse last seen from the UK mainland?|1999|1984|2006|2015|It crossed Cornwall and Devon on 11 August 1999. The next is not until 2090.
-`},
-gtech: { name: 'Technology and business', rows: `
+`,
+  },
+  gtech: {
+    name: 'Technology and business',
+    rows: `
 e|Which company launched ChatGPT?|OpenAI|Google|Microsoft|Meta|It was released in November 2022 and quickly had millions of users.
 e|What did Elon Musk rename Twitter in 2023?|X|Threads|Orbit|Grok|He had bought the company in 2022 for about 44 billion dollars.
 e|What is the name of the company that owns Facebook and Instagram?|Meta|Alphabet|ByteDance|Snap|It changed its name from Facebook in 2021. It also owns WhatsApp.
@@ -386,8 +409,11 @@ h|What does IPO mean when a company joins the stock market?|Initial public offer
 h|In which town did the Co-op movement begin in 1844?|Rochdale|Bolton|Burnley|Halifax|A group known as the Rochdale Pioneers opened a small shop there.
 h|What is the basic unit of information in a quantum computer called?|A qubit|A quark|A quantum byte|A quid|Unlike an ordinary bit, it can be a mix of 0 and 1 at the same time.
 h|Who started Microsoft with Bill Gates in 1975?|Paul Allen|Steve Ballmer|Larry Ellison|Steve Wozniak|Wozniak started Apple with Steve Jobs a year later.
-`},
-ghist: { name: 'History', rows: `
+`,
+  },
+  ghist: {
+    name: 'History',
+    rows: `
 e|In which year was the Battle of Hastings?|1066|1215|1415|1588|William of Normandy defeated King Harold and became King of England.
 e|How many wives did Henry VIII have?|6|4|5|8|Divorced, beheaded, died, divorced, beheaded, survived.
 e|In which year did the Second World War end?|1945|1918|1939|1950|It ended in Europe in May and in the Pacific in September.
@@ -434,8 +460,11 @@ h|Which UK Prime Minister took the country into the European Economic Community 
 h|What was the 1819 massacre at a protest in Manchester called?|Peterloo|Tonypandy|Culloden|Amritsar|Cavalry charged a crowd who were calling for more people to have the vote.
 h|Which king gave up the throne in 1936 to marry Wallis Simpson?|Edward VIII|George V|George VI|Edward VII|His brother became King George VI, the father of Elizabeth II.
 h|Which explorer led the second team to reach the South Pole, in January 1912?|Robert Falcon Scott|Ernest Shackleton|Roald Amundsen|Edmund Hillary|Amundsen had got there about five weeks earlier. Scott and his team died on the way back.
-`},
-gplace: { name: 'Geography and travel', rows: `
+`,
+  },
+  gplace: {
+    name: 'Geography and travel',
+    rows: `
 e|What is the longest river in the UK?|The Severn|The Thames|The Trent|The Tay|It is about 220 miles long and starts in Wales.
 e|What is the highest mountain in the UK?|Ben Nevis|Snowdon|Scafell Pike|Ben Macdui|It is 1,345 metres high and stands near Fort William.
 e|What is the capital of Australia?|Canberra|Sydney|Melbourne|Perth|It was built as a compromise between Sydney and Melbourne.
@@ -482,8 +511,11 @@ h|Which city was the capital of Brazil before Brasília?|Rio de Janeiro|São Pau
 h|What is the landlocked country completely surrounded by South Africa?|Lesotho|Eswatini|Botswana|Zimbabwe|Eswatini also has a border with Mozambique.
 h|In which English county is the village of Chipping Campden?|Gloucestershire|Oxfordshire|Wiltshire|Somerset|It is at one end of the Cotswold Way, which runs to Bath.
 h|Which is the largest island in the Mediterranean?|Sicily|Sardinia|Cyprus|Crete|It is home to Mount Etna, one of the world's most active volcanoes.
-`},
-glife: { name: 'Food, language and everyday life', rows: `
+`,
+  },
+  glife: {
+    name: 'Food, language and everyday life',
+    rows: `
 e|Which pulse is hummus made from?|Chickpeas|Lentils|Kidney beans|Peas|They are mixed with tahini, lemon and garlic.
 e|What is the main ingredient of guacamole?|Avocado|Cucumber|Green pepper|Spinach|It comes from Mexico and was made by the Aztecs.
 e|What is tofu made from?|Soya beans|Rice|Wheat|Coconut|Soya milk is set and pressed, a little like cheese.
@@ -530,5 +562,6 @@ h|What does the 'Michelin' behind restaurant stars make?|Tyres|Cutlery|Ovens|Win
 h|Which vegetable is used to make sauerkraut?|Cabbage|Turnip|Beetroot|Cucumber|It is finely sliced and left to ferment. Kimchi, from Korea, is made in a similar way.
 h|What is the word for a phrase that reads the same backwards, such as 'nurses run'?|A palindrome|An anagram|An oxymoron|An acronym|An anagram uses the same letters in a different order, such as listen and silent.
 h|Which sign of the zodiac covers most of August?|Leo|Virgo|Cancer|Libra|Leo runs from about 23 July to 22 August.
-`}
+`,
+  },
 };

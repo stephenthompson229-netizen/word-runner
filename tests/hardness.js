@@ -63,11 +63,13 @@ const judge = list => {
     if (share > hi) bad.push(`${name} is too easy: ${want}`);
     const who = playersOf(k);
     who.slice(1).forEach((w, i) => {
-      if (won[w] < won[who[i]] - SLACK) bad.push(`${name}: the ${w} player wins less often than the ${who[i]} one, so skill is not paying off`);
+      if (won[w] < won[who[i]] - SLACK)
+        bad.push(`${name}: the ${w} player wins less often than the ${who[i]} one, so skill is not paying off`);
     });
     if (won.expert < 10) bad.push(`${name} may be impossible: an expert wins only ${won.expert}%`);
     const first = level === 'master' && list.find(x => x.k === k && x.level === 'normal');
-    for (const w of first ? who : []) if (won[w] > first.won[w] + SLACK) bad.push(`${name} is easier than the first level for the ${w} player`);
+    for (const w of first ? who : [])
+      if (won[w] > first.won[w] + SLACK) bad.push(`${name} is easier than the first level for the ${w} player`);
   }
   return bad;
 };
@@ -78,7 +80,10 @@ const table = list =>
       list.map(({ k, level, won }) => {
         const [why, lo, hi] = WANT[k][level];
         const shares = Object.fromEntries(WHO.map(w => [w, w in won ? won[w] + '%' : '']));
-        return [`${NAMES[k]}${level === 'master' ? ', master' : ''}`, { ...shares, 'we want': `${lo} to ${hi}%`, why: why === 'aim' ? 'chosen' : 'as it is today' }];
+        return [
+          `${NAMES[k]}${level === 'master' ? ', master' : ''}`,
+          { ...shares, 'we want': `${lo} to ${hi}%`, why: why === 'aim' ? 'chosen' : 'as it is today' },
+        ];
       }),
     ),
   );

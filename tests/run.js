@@ -32,7 +32,9 @@ const GROUPS = {
 const [what = 'quick', part = ''] = process.argv.slice(2);
 const kinds = GROUPS[what] || [what];
 if (what !== 'freeze' && !kinds.every(k => k in CHECKS || k === 'hardness')) {
-  console.log(`Use: node tests/run.js [${[...Object.keys(GROUPS), 'hardness', ...Object.keys(CHECKS), 'freeze'].join(' | ')}] [part of a name]`);
+  console.log(
+    `Use: node tests/run.js [${[...Object.keys(GROUPS), 'hardness', ...Object.keys(CHECKS), 'freeze'].join(' | ')}] [part of a name]`,
+  );
   process.exit(2);
 }
 
@@ -44,7 +46,10 @@ const hardness = async (game, many) => {
   return list.length ? hard.judge(list) : [`there is no challenge called "${part}". There are ${hard.kinds.join()}`];
 };
 const checks = async (game, kind, many) => {
-  if (kind === 'history' && !safe.live) console.log('SKIPPED: going from the live version to this one, because this copy has no main branch to compare with');
+  if (kind === 'history' && !safe.live)
+    console.log(
+      'SKIPPED: going from the live version to this one, because this copy has no main branch to compare with',
+    );
   const list = Object.fromEntries(Object.entries(CHECKS[kind]).filter(([name]) => name.includes(part)));
   return (await pool(play.jobs(game, list), many)).filter(Boolean);
 };
@@ -56,16 +61,23 @@ const checks = async (game, kind, many) => {
   const many = Math.max(1, Math.min(4, require('os').cpus().length));
   try {
     if (what === 'freeze') return await frozen.freeze(game);
-    if (part && !kinds.some(k => k === 'hardness' || Object.keys(CHECKS[k]).some(name => name.includes(part)))) bad.push(`no check has "${part}" in its name`);
+    if (part && !kinds.some(k => k === 'hardness' || Object.keys(CHECKS[k]).some(name => name.includes(part))))
+      bad.push(`no check has "${part}" in its name`);
     for (const kind of kinds) {
       console.log(`\n${kind}`);
       /* the real races are timed, so they need some room */
-      bad.push(...(kind === 'hardness' ? await hardness(game, many) : await checks(game, kind, kind === 'real' ? 3 : many)));
+      bad.push(
+        ...(kind === 'hardness' ? await hardness(game, many) : await checks(game, kind, kind === 'real' ? 3 : many)),
+      );
     }
   } finally {
     await game.stop();
   }
-  console.log(bad.length ? `\n${bad.length} wrong:\n- ${bad.join('\n- ')}` : `\nAll good, in ${Math.round((Date.now() - began) / 1000)} seconds.`);
+  console.log(
+    bad.length
+      ? `\n${bad.length} wrong:\n- ${bad.join('\n- ')}`
+      : `\nAll good, in ${Math.round((Date.now() - began) / 1000)} seconds.`,
+  );
   process.exitCode = bad.length ? 1 : 0;
 })().catch(e => {
   console.error(e);

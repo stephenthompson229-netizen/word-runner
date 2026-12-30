@@ -1,0 +1,12 @@
+# written by programs
+tests/saves.json
+tests/frozen.json
+tests/package-lock.json
+# recordings
+voice.js
+jake.js
+tubevoice.js
+# the page itself: its layout is part of how it looks, so it is changed by hand
+index.html
+admin.html
+*.md

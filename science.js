@@ -3,7 +3,9 @@
    Recent events were checked in December 2026. Anything that can change is tied to a date in the question, so that it stays true.
    Topic names here must be different from the ones in the other question files. */
 const SCIENCE = {
-nspace: { name: 'Space missions', rows: `
+  nspace: {
+    name: 'Space missions',
+    rows: `
 e|In which year did astronauts fly around the Moon on Artemis II?|2026|2022|2023|2025|It launched on 1 April 2026 and splashed down on 10 April.
 e|How many astronauts flew on Artemis II?|4|2|3|7|They were Reid Wiseman, Victor Glover, Christina Koch and Jeremy Hansen.
 h|Artemis II astronaut Jeremy Hansen comes from which country?|Canada|Australia|The UK|Germany|He was the first person from outside the United States to travel to the Moon.
@@ -54,8 +56,11 @@ e|What was the name of the first dog to orbit the Earth, in 1957?|Laika|Belka|Re
 m|Who was the first British person in space?|Helen Sharman|Tim Peake|Rosemary Coogan|Michael Foale|She flew to the Mir space station in 1991.
 m|What was the first satellite put into orbit?|Sputnik 1|Explorer 1|Telstar|Hubble|The Soviet Union launched it in 1957.
 h|Who was the first woman in space, in 1963?|Valentina Tereshkova|Sally Ride|Mae Jemison|Christina Koch|She orbited the Earth 48 times.
-`},
-nuniv: { name: 'Stars, planets and telescopes', rows: `
+`,
+  },
+  nuniv: {
+    name: 'Stars, planets and telescopes',
+    rows: `
 e|What kind of light does the James Webb Space Telescope mainly see?|Infrared|Ultraviolet|X-rays|Radio waves|Infrared light passes through dust and shows very distant galaxies.
 h|How many gold-coated segments make up the main mirror of the James Webb Space Telescope?|18|6|12|50|Each one is a hexagon, so they fit together like a honeycomb.
 h|How far from Earth is the James Webb Space Telescope?|1.5 million km|500 km|36,000 km|50 million km|That is about four times as far away as the Moon.
@@ -104,8 +109,11 @@ m|The Artemis II crew saw something rare as they passed behind the Moon in April
 m|In 2022, the James Webb telescope took a famous picture of towers of gas and dust. What are they called?|The Pillars of Creation|The Towers of Titan|The Gates of Heaven|The Fingers of Orion|They are in the Eagle Nebula, and new stars are forming inside them.
 h|A space rock called 2025 MN45 set a record. How long does it take to spin round once?|Less than 2 minutes|About 2 hours|About 2 days|About 2 weeks|The Rubin Observatory found it. It must be made of solid rock, or it would fly apart.
 m|What did ESA publish in December 2026, using half of its data from the Gaia spacecraft?|A huge new star map|A weather forecast|A recipe book|A list of new moons|Gaia watched the sky for about 11 years.
-`},
-nanim: { name: 'Amazing animals', rows: `
+`,
+  },
+  nanim: {
+    name: 'Amazing animals',
+    rows: `
 m|Veronika, an Austrian cow, amazed scientists in January 2026. What did she do?|Used a stick to scratch herself|Learned to count up to twenty|Opened a gate to free the herd|Painted a picture with her tongue|It was the first time a cow had been shown to use a tool in different ways.
 m|A study in 2024 suggested that wild elephants in Kenya do what?|Call each other by name|Paint with mud|Count to ten|Hold funerals for lions|They seem to make a particular rumble for each elephant.
 m|In 2024, scientists described how a wild orangutan called Rakus did what?|Treated a wound with a healing plant|Built a bridge across a wide river|Made fire by rubbing sticks together|Raised a kitten as if it were his own|He chewed the leaves and pressed them onto a cut on his face.
@@ -156,8 +164,11 @@ e|How many legs does a spider have?|8|6|10|12|Insects have six.
 h|Which shark can live for hundreds of years?|The Greenland shark|The hammerhead|The basking shark|The tiger shark|It grows very slowly in icy water.
 h|Which mantis shrimp skill has inspired engineers?|A very fast punch|A loud song|A sticky tongue|A bright light|It strikes so quickly that the water around it boils for an instant.
 m|Hvaldimir, who died off Norway in 2024, was a famous animal. What was he?|A tame whale that wore a harness|A parrot that could sing opera|A dog that crossed the Atlantic|A bear that joined an army|People wondered if the friendly beluga had been trained in Russia as a spy.
-`},
-nwild: { name: 'Wildlife and conservation', rows: `
+`,
+  },
+  nwild: {
+    name: 'Wildlife and conservation',
+    rows: `
 e|Which large animals were released into woods in Kent in 2022, the first wild ones in Britain for thousands of years?|Bison|Bears|Elk|Wolves|They knock over trees and make clearings, which helps other wildlife.
 m|Why are beavers often called ecosystem engineers?|Their dams create new wetlands|They dig coal|They plant trees|They build nests for birds|The ponds help fish, insects and birds, and can slow down floods.
 h|In which county did England's first officially approved release of beavers into the wild take place, in March 2025?|Dorset|Essex|Norfolk|Durham|The National Trust released them at Studland.
@@ -207,8 +218,11 @@ m|How many tigers did India count in its 2022 survey?|About 3,700|About 370|Abou
 h|Which antelope went from Critically Endangered to Near Threatened in 2023?|The saiga|The impala|The kudu|The gazelle|It has a very odd, bulging nose. Most of them live in Kazakhstan.
 m|In 2021, China said that which animal was no longer endangered in the wild?|The giant panda|The Siberian tiger|The golden monkey|The river dolphin|There are now more than 1,800 in the wild.
 m|What do leaky dams, made of logs across a stream, help to do?|Reduce flooding|Make electricity|Catch fish|Clean boats|They slow the water down, just as beaver dams do.
-`},
-ndino: { name: 'Dinosaurs, fossils and early humans', rows: `
+`,
+  },
+  ndino: {
+    name: 'Dinosaurs, fossils and early humans',
+    rows: `
 m|What was the new species Spinosaurus mirabilis, named in February 2026, famous for?|A tall curved crest on its head|Two long tails with spikes|Wings that were ten metres wide|A hard shell like a tortoise's|It was found in the Sahara Desert in Niger.
 m|In 2025, scientists showed that small fossils once thought to be young T. rexes were really what?|A smaller species, Nanotyrannus|Baby Triceratops with no horns|Giant birds called Titanis|Fakes made out of plaster|One of them was fully grown at about 20 years old.
 m|A study in 2023 suggested that T. rex had what?|Lips covering its teeth|A trunk like an elephant's|Bright blue feathers|Hooves on its back feet|Its teeth were probably hidden when its mouth was closed.
@@ -257,8 +271,11 @@ m|How many horns did a Triceratops have on its face?|3|1|2|5|Its name means thre
 m|About how long ago did the dinosaurs die out?|66 million years|6 million years|660 million years|600,000 years|Only birds survived.
 h|What did a study of bat genomes and fossils in 2026 say about when bats appeared?|About 65 million years ago|About 1 million years ago|About 300 million years ago|About 10,000 years ago|That is soon after the dinosaurs died out, and it was probably in Europe.
 m|A 2024 report described Yana, a very well-preserved baby what?|Mammoth|Dinosaur|Rhinoceros|Seal|She was found in thawing ground in Siberia, and was over 50,000 years old.
-`},
-nmed: { name: 'Medicine and health', rows: `
+`,
+  },
+  nmed: {
+    name: 'Medicine and health',
+    rows: `
 m|Which kind of vaccine won its inventors a Nobel Prize in 2023?|mRNA vaccines|Nasal vaccines|Sugar vaccines|DNA vaccines|Katalin Karikó and Drew Weissman's work made two of the main COVID vaccines possible.
 m|What does an mRNA vaccine do?|Teaches cells to make a harmless piece of a virus|Puts a live but sleepy virus into your blood|Kills all the bacteria hiding in your body|Makes your blood too thick for a virus|The immune system learns to recognise that piece.
 m|In 2021, the World Health Organization recommended the first vaccine for children against which disease?|Malaria|The common cold|Asthma|Diabetes|It is spread by mosquitoes, and kills hundreds of thousands of people a year.
@@ -306,8 +323,11 @@ h|Who discovered X-rays in 1895?|Wilhelm Röntgen|Isaac Newton|Albert Einstein|J
 m|Which part of the body did a 2024 trial of new drugs, called orexin agonists, aim to help?|The brain, to control sleepiness|The skin, to stop sunburn|The hair, to stop it falling out|The knees, to stop them aching|They treat narcolepsy, which makes people fall asleep suddenly.
 m|What does an MRI scanner use to see inside the body?|Magnets and radio waves|Strong beams of X-rays|Very high sounds|Bright red lasers|That is why metal is not allowed in the room.
 m|A large study in 2025 found big health benefits at how many steps a day?|7,000|700|17,000|30,000|The famous 10,000 target came from a Japanese advert in the 1960s.
-`},
-nbody: { name: 'The human body', rows: `
+`,
+  },
+  nbody: {
+    name: 'The human body',
+    rows: `
 h|The first truly complete human genome was published in which year?|2022|1953|1990|2010|The famous version from 2003 had gaps in about 8% of it.
 h|Which chromosome was fully read for the first time in 2023?|The Y chromosome|The X chromosome|Chromosome 1|Chromosome 21|It is full of repeats, which make it very hard to read.
 h|About how many genes does a human have?|20,000|200|2 million|100|That is fewer than a tomato or a grain of wheat.
@@ -349,8 +369,11 @@ h|In 2025, scientists reported that what had been building up in human brains si
 m|What is the body's normal temperature?|About 37°C|About 30°C|About 42°C|About 25°C|A fever is a sign that the body is fighting an infection.
 m|Which part of the ear helps you to balance?|The inner ear|The ear lobe|The eardrum|The outer ear|Liquid moving in tiny loops tells the brain which way is up.
 h|In 2021, two scientists won a Nobel Prize for work on touch. Which vegetable did one of them use to find the body's heat sensor?|Chilli pepper|Carrot|Onion|Potato|A chemical in it, capsaicin, makes your mouth feel as if it is burning.
-`},
-ntech: { name: 'Technology and inventions', rows: `
+`,
+  },
+  ntech: {
+    name: 'Technology and inventions',
+    rows: `
 m|Neuralink put its first chip into a person in January 2024. Where?|In the brain|In the hand|In the ear|In the heart|The patient, Noland Arbaugh, can move a computer cursor by thinking.
 h|AlphaFold, which helped to win the 2024 chemistry Nobel Prize, predicts the shape of what?|Proteins|Clouds|Galaxies|Snowflakes|Demis Hassabis and John Jumper of Google DeepMind shared the prize.
 m|Geoffrey Hinton shared the 2024 physics Nobel Prize. What is he often called?|The godfather of AI|The father of the internet|The king of robots|The mother of maths|He now warns that the technology could be dangerous.
@@ -394,8 +417,11 @@ m|What does a heat pump do?|Moves heat from outside into a home|Burns gas slowly
 h|El Capitan became the world's fastest supercomputer in 2024. Which country is it in?|United States|South Korea|Japan|Germany|It can do more than a billion billion sums every second.
 h|In 2024, AlphaFold's makers won a Nobel Prize. Which British scientist, once a child chess star, was one of them?|Demis Hassabis|Tim Berners-Lee|Brian Cox|Stephen Hawking|He started the company DeepMind in London.
 h|A giant leap for clean power came in April 2025, when Spain first ran for a weekday on what alone?|Renewable energy|Batteries|Gas|Nuclear fusion|Wind, solar and water power met all the demand for a time.
-`},
-nphys: { name: 'Physics and chemistry', rows: `
+`,
+  },
+  nphys: {
+    name: 'Physics and chemistry',
+    rows: `
 m|What did CERN scientists carry in the back of a lorry for the first time in March 2026?|Antimatter|Plutonium|A black hole|Liquid gold|Magnets kept the particles from touching the sides, as they would vanish on contact.
 m|An experiment at CERN in 2023 showed that antimatter does what when it is dropped?|Falls down|Floats up|Stays still|Turns to water|Some people had wondered if it might fall upwards.
 m|In 2025, scientists at the Large Hadron Collider turned a tiny amount of lead into what?|Gold|Silver|Diamond|Oil|It lasted for only a tiny fraction of a second.
@@ -445,8 +471,11 @@ m|What do all acids do to blue litmus paper?|Turn it red|Turn it green|Burn it|M
 h|In 2024, CERN confirmed one of the rarest particle decays ever seen. About how often does it happen?|Once in 10 billion|Once in 10|Once in 1,000|Every time|Particles called kaons decay in this way. Rare events could show us new physics.
 h|What did CERN discover in March 2026 that is like a heavy cousin of the proton?|A particle with two charm quarks|A particle made of light|A particle as big as a pea|A particle with no mass|It is about four times as heavy as a proton.
 m|What does the Large Hadron Collider do?|Smashes tiny particles together|Turns sea water into fuel|Takes photos of black holes|Makes the world's best magnets|It is in a tunnel 27 kilometres long, under France and Switzerland.
-`},
-nearth: { name: 'Earth, weather and climate', rows: `
+`,
+  },
+  nearth: {
+    name: 'Earth, weather and climate',
+    rows: `
 m|What did scientists say about the El Niño that developed in 2026?|It was the strongest on record|It was the first one ever seen|It cooled the whole planet|It lasted for only one day|It pushed temperatures up and changed rainfall around the world.
 m|What is El Niño?|A warming of the Pacific Ocean|A volcano in Peru|A cold wind from the Arctic|A kind of tornado|It comes back every few years. Its cool opposite is called La Niña.
 m|November 2026 was the first month on record to be more than how much warmer than before the industrial age?|2°C|0.5°C|5°C|10°C|It was the warmest November ever measured.
@@ -494,8 +523,11 @@ m|What do we call the boundary regions where most earthquakes happen?|Plate boun
 h|What did an ice core drilled in Antarctica in 2025 contain?|Air more than a million years old|Eggs from a feathered dinosaur|Wood from an explorer's ship|Salt that had come from Mars|The bubbles show what the climate was like long ago.
 h|In January 2026, a store of what was opened at Concordia Station in Antarctica?|Ice from the world's glaciers|Seeds from the world's crops|Books from the world's libraries|Frozen food for explorers|Scientists want to save samples before the glaciers melt.
 m|What was record-breaking about Storm Éowyn in January 2025?|It brought Ireland's strongest wind|It lasted for a month|It had no rain|It was the first storm with a name|A gust reached 184 km/h in County Galway.
-`},
-nplant: { name: 'Plants, fungi and oceans', rows: `
+`,
+  },
+  nplant: {
+    name: 'Plants, fungi and oceans',
+    rows: `
 m|In 2022, scientists found that a huge seagrass meadow in Australia was really what?|One single plant|A painted carpet|A type of coral|A million species|It had spread over about 180 kilometres by copying itself.
 m|A new giant species was recognised at Kew Gardens in 2022, after 177 years there. What was it?|A water lily|A cactus|A daffodil|A fern|It comes from Bolivia, and its leaves can be three metres wide.
 m|Kew's top ten new species list in January 2026 included a zombie fungus. What does it attack?|Spiders|Snakes|Mice|Bees|It grows out through the spider's trapdoor to spread its spores.
@@ -545,5 +577,6 @@ m|What is the UK's largest native fish, a gentle giant that eats plankton?|The b
 h|Eugenia venteri, a tree from Papua New Guinea, was named in 2025. What does its fruit taste of?|Banana and guava|Fish and chips|Mint and lemon|Coffee and cream|It was in Kew's list of ten favourite discoveries of the year.
 h|Which plant named in 2025 has stems that look like a crowd of caterpillars?|An orchid|A cactus|A daisy|A nettle|It was found in Indonesia.
 m|In January 2024, scientists mapped the world's largest known deep-sea coral reef. Off which country?|The United States|Iceland|Italy|Egypt|It covers an area about three times the size of Yellowstone National Park.
-`}
+`,
+  },
 };

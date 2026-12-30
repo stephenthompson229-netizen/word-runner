@@ -3,7 +3,9 @@
    Words inside curly quotation marks “ ” are Dickens's own and were checked against the full text of the book.
    Topic names here must be different from the ones in questions.js. */
 const CAROL = {
-cplot: { name: 'Plot and structure', rows: `
+  cplot: {
+    name: 'Plot and structure',
+    rows: `
 e|What are the five chapters of the novella called?|Staves|Acts|Verses|Cantos|A stave is a set of lines that music is written on, which fits a story called a carol.
 e|Which character is dead before the story begins?|Jacob Marley|Bob Cratchit|Mr Fezziwig|Old Joe|The first line tells us “Marley was dead: to begin with”.
 e|How long has Marley been dead when the story opens?|Seven years|One year|Three years|Twenty years|He died seven years earlier, on Christmas Eve.
@@ -49,8 +51,11 @@ m|What does Scrooge ask before he looks closely at the gravestone?|Whether the f
 h|How does Scrooge's meeting with the charity collector in Stave Five mirror Stave One?|He gives freely to a man he once sent away|He gives the same answer in a kinder voice|He hides from a man he used to welcome|He asks for money instead of being asked|Meeting the same man again lets readers measure exactly how far Scrooge has changed.
 h|Why might Dickens show Belle's happy home after the broken engagement?|To let Scrooge see the life he gave up|To prove that Belle married for money|To suggest that she still loves Scrooge|To explain why Scrooge dislikes children|Scrooge imagines a daughter who might have called him father, and his sight grows dim.
 h|Why does it matter that Marley says Scrooge has “a chance and hope”?|It makes the story about choice, not fixed fate|It proves that the spirits will always forgive|It tells readers exactly how the book will end|It shows that Marley has already been set free|The line sets up the whole plot: the visits are an opportunity, and Scrooge has to take it.
-`},
-cpeople: { name: 'Characters', rows: `
+`,
+  },
+  cpeople: {
+    name: 'Characters',
+    rows: `
 e|Who is Bob Cratchit?|Scrooge's clerk|Scrooge's nephew|Scrooge's old schoolmaster|Scrooge's business partner|He copies letters in a cold little room at the counting-house.
 e|Who is Fred?|Scrooge's nephew|Scrooge's brother|Scrooge's clerk|Scrooge's landlord|He is the son of Scrooge's sister, Fan.
 e|Who is Fan?|Scrooge's younger sister|Scrooge's former fiancée|Bob Cratchit's wife|Fred's wife|She comes to fetch the lonely boy home from school.
@@ -96,8 +101,11 @@ m|How does Bob sound when he says that Tiny Tim is growing strong?|Shaky, as if 
 h|How does knowing about Fan change the way we see Fred?|Scrooge has been rejecting his dead sister's son|Scrooge has been paying for Fred's education|Fred has been hiding who his mother really was|Fred has been visiting only to ask for money|Fan “had a large heart”, and Fred has inherited it. This makes Scrooge's coldness to him sadder.
 h|What does Scrooge's excitement over Ali Baba and Robin Crusoe reveal?|He once had a rich imagination and strong feelings|He was a lazy pupil who avoided his schoolwork|He had many friends who shared his books with him|He has always wanted to leave London and travel|The books were company for a lonely boy, and the memory brings his feelings back.
 h|What is the key difference between Marley's regret and Scrooge's?|Marley's comes too late to change anything|Marley's is only about the money that he lost|Scrooge's fades as soon as the spirits have gone|Scrooge's is caused by Marley's own mistakes|Marley can only watch and suffer. Scrooge is still alive, so he can act on what he feels.
-`},
-cquotes: { name: 'Key quotations', rows: `
+`,
+  },
+  cquotes: {
+    name: 'Key quotations',
+    rows: `
 e|Who says this? // “What right have you to be merry?”|Scrooge|Marley|Bob Cratchit|Mr Fezziwig|He says it to Fred, just before he dismisses Christmas as “Humbug”, which means nonsense or trickery.
 e|Who says this? // “God bless Us, Every One!”|Tiny Tim|Fred|Bob Cratchit|Scrooge|The poorest and weakest character blesses everyone, and his words also end the book.
 e|Who says this? // “I wear the chain I forged in life”|Marley's Ghost|The Ghost of Christmas Past|Scrooge|Old Joe|He made his own punishment through his greed.
@@ -143,8 +151,11 @@ m|Which words describe Mrs Fezziwig?|“one vast substantial smile”|“a wicke
 h|Which quotation best supports the idea that Marley chose his own punishment?|“of my own free will I wore it”|“I cannot rest, I cannot stay”|“My time is nearly gone”|“weary journeys lie before me”|The words “free will” make it clear that his chain comes from his own choices.
 h|What is the gentleman suggesting about Christmas here? // “Want is keenly felt, and Abundance rejoices”|The gap between rich and poor is easiest to feel|The poor are happier than the rich at this time|Everyone has the same amount of food and money|The rich feel more worried than they usually do|Putting “Want” beside “Abundance” shows two very different Christmases in the same city.
 h|What does “penance” mean here? // “That is no light part of my penance”|Suffering that makes up for wrong|Money that is owed to a partner|A journey that has no purpose|A promise that cannot be kept|It is a religious word, and it suggests that Marley is paying for the way he lived.
-`},
-cthemes: { name: 'Themes', rows: `
+`,
+  },
+  cthemes: {
+    name: 'Themes',
+    rows: `
 e|Which theme is shown by Scrooge's change from miser to generous friend?|Redemption|Revenge|Ambition|Forbidden love|Redemption means being saved from wrongdoing and made good.
 e|Which characters show the theme of family love most clearly?|The Cratchits|The businessmen|The charity collectors|Old Joe and the charwoman|They have little money, but they care for one another.
 e|What does the book suggest about money?|It cannot make you happy by itself|It should never be given away|It always makes people evil|It is the best sign of a good person|Scrooge is rich and miserable, while the Cratchits are poor and loving.
@@ -190,8 +201,11 @@ m|What does the laughter at Fred's house suggest about happiness?|It spreads fro
 h|How do Fred and Scrooge judge the worth of Christmas differently?|Fred counts kindness, while Scrooge counts money|Fred counts presents, while Scrooge counts guests|Fred thinks of the past, while Scrooge plans ahead|Fred cares about custom, while Scrooge cares about faith|Fred says that it never put “gold or silver” in his pocket, yet it has done him good.
 h|What is the difference between remorse and redemption in the book?|Remorse is feeling sorry, and redemption is being changed|Remorse is being forgiven, and redemption is being blamed|Remorse belongs to the poor, and redemption to the rich|Remorse is a punishment, and redemption is a payment|Marley feels remorse but is trapped. Scrooge goes further, because he changes how he lives.
 h|What is suggested by Belle's noisy, crowded home not being “very large or handsome”?|Comfort comes from people, not from possessions|Belle is ashamed that she did not marry Scrooge|Poor families cannot enjoy a peaceful evening|Children should be kept quiet by their parents|The room is still “full of comfort”, unlike Scrooge's large, empty rooms.
-`},
-cmethods: { name: 'Dickens’s methods', rows: `
+`,
+  },
+  cmethods: {
+    name: 'Dickens’s methods',
+    rows: `
 e|Which technique is used here? // “solitary as an oyster”|Simile|Metaphor|Personification|Onomatopoeia|It compares two things using as.
 e|Which technique is used here? // “Hard and sharp as flint”|Simile|Pun|Rhetorical question|Oxymoron|Scrooge is compared to a hard stone using as.
 e|Which technique is used here? // “squeezing, wrenching, grasping, scraping, clutching”|Listing|Rhyme|Flashback|Understatement|The long list of grabbing words piles up to show his greed.
@@ -237,8 +251,11 @@ m|What does the long list of food around the Ghost of Christmas Present suggest?
 h|What does the rusty scabbard with no sword suggest about the Ghost of Christmas Present?|It stands for peace and goodwill|It has lost a battle with Scrooge|It is too weak to protect the poor|It plans to punish the wealthy|A scabbard is a sword's cover. This one is empty and unused, so the spirit has no need of weapons.
 h|What is the effect of “The cold within him froze his old features”?|It suggests that his coldness comes from inside|It suggests that winter has made him unkind|It suggests that he is ill and needs our help|It suggests that his office is badly heated|Dickens turns a feeling into weather, so Scrooge's own nature chills his face and his office.
 h|What is the effect of the capital letters in “Want” and “Abundance”?|They turn ideas into powerful figures|They show that the gentleman is shouting|They mark the names of two charities|They make the speech sound less serious|This prepares us for Stave Three, where Want appears as a real, suffering child.
-`},
-ccontext: { name: 'Context and exam skills', rows: `
+`,
+  },
+  ccontext: {
+    name: 'Context and exam skills',
+    rows: `
 e|In which year was A Christmas Carol first published?|1843|1743|1901|1943|It came out in December 1843, early in Queen Victoria's reign.
 e|Which monarch was on the throne when the book was written?|Queen Victoria|Elizabeth I|King George III|King Edward VII|Victoria had been queen since 1837.
 e|What was a workhouse?|A place where very poor people lived and worked in harsh conditions|A factory where skilled people earned high wages|A boarding school where the children of rich families learned a trade|An office where clerks copied letters|Conditions were made harsh on purpose so that people would stay away.
@@ -284,5 +301,6 @@ m|A question asks about Scrooge's attitude to money. Which scene would help most
 h|Which pair of moments would best support an essay on remorse?|Marley wringing his hands, and Scrooge weeping at his past|Fred laughing with his guests, and Fezziwig starting a dance|Old Joe pricing the goods, and the businessmen eating lunch|The grocers serving customers, and the Cratchits making gravy|Both moments show someone in pain over how life was lived, and comparing them gives you more to say.
 h|Which sentence makes the strongest point about consequences?|Dickens uses Marley's chain to show that selfish choices trap the chooser.|Marley has a chain, which is long, and he drags it around with him all the time.|There are many consequences in the book, and they are all very important.|Marley's Ghost visits Scrooge first, and then three more spirits come after him.|It names a method, explains an idea and answers the question in one clear sentence.
 h|A question asks how the ghosts pass on Dickens's message. Which plan is best?|Explain what each ghost teaches and how it is described|Retell every visit in the order in which it happens|Describe the clothes of one ghost in as much detail as you can|List facts about Dickens's life and add a quotation at the end|This plan covers the whole book, and it links methods to ideas instead of retelling the story.
-`}
+`,
+  },
 };

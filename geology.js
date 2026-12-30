@@ -2,7 +2,9 @@
    Laid out exactly like questions.js:  level | question | right answer | wrong | wrong | wrong | why
    Sizes, hardness values and named examples are the ones in the syllabus. Topic names here must be different from the ones in the other question files. */
 const GEOLOGY = {
-geomin: { name: 'Minerals', rows: `
+  geomin: {
+    name: 'Minerals',
+    rows: `
 e|What is a mineral?|A natural solid with its own chemical make-up|Any stone found on a beach|A mixture of several different rocks|A fossil that has turned to stone|Rocks are made of minerals. Granite, for example, is a mixture of quartz, feldspar and mica.
 e|What does the Mohs scale measure?|Hardness|Density|Colour|Age|It runs from 1, which is talc, to 10, which is diamond.
 e|Which mineral is the hardest on the Mohs scale?|Diamond|Quartz|Topaz|Calcite|Diamond is 10. Quartz is 7.
@@ -45,8 +47,11 @@ h|Which two minerals act as natural cement in sandstone?|Quartz and calcite|Oliv
 h|Which mineral is pale, breaks along two cleavages at about 90°, and is common in granite?|Feldspar|Galena|Olivine|Haematite|It is often pink or white, and has a hardness of 6.
 m|Which green mineral is common in peridotite?|Olivine|Calcite|Halite|Gypsum|Its name comes from its olive green colour.
 m|Which mineral tastes salty?|Halite|Quartz|Calcite|Galena|Never taste samples in class, though. Some minerals, such as galena, are poisonous.
-`},
-geoign: { name: 'Igneous rocks and volcanoes', rows: `
+`,
+  },
+  geoign: {
+    name: 'Igneous rocks and volcanoes',
+    rows: `
 e|How do igneous rocks form?|Molten rock cools and sets hard|Sand is squashed together|Rocks are changed by heat without melting|Sea creatures pile up on the sea bed|Igneous comes from the Latin word for fire.
 e|What is molten rock called while it is still under the ground?|Magma|Lava|Ash|Mantle|It is called lava once it reaches the surface.
 e|What decides the size of the crystals in an igneous rock?|How fast it cooled|How old it is|How deep the sea was|How hard it rained|Slow cooling gives crystals more time to grow.
@@ -90,8 +95,11 @@ h|What is obsidian?|Volcanic glass|A black limestone|A type of slate|Burnt sands
 m|What is volcanic ash made of?|Tiny pieces of rock and glass|Burnt wood and other plants|Soot from burning gas|Fine salt from sea water|It is sharp and heavy, and very different from ash in a fireplace.
 m|What is a caldera?|A huge hollow left when a volcano collapses|A small vent on a volcano's side|A river of mud|A lake of lava that never cools|The ground falls in when the magma chamber empties.
 h|Order these by crystal size, largest first.|Granite, medium-grained rock, basalt|Basalt, medium-grained rock, granite|Basalt, granite, medium-grained rock|Medium-grained rock, granite, basalt|Granite cooled the most slowly, so it has the largest crystals.
-`},
-geosed: { name: 'Sedimentary rocks', rows: `
+`,
+  },
+  geosed: {
+    name: 'Sedimentary rocks',
+    rows: `
 e|How do most sedimentary rocks form?|Layers of sediment are squashed and cemented|Magma cools slowly under the ground|Older rocks are changed by heat and pressure|Lava sets quickly when it reaches the sea|Compaction squashes the grains together, and minerals then cement them.
 e|What is weathering?|Rock breaking down where it is|Rock being carried away|Sediment being dropped|Rock being melted|Erosion is different, because it moves the pieces.
 e|What is erosion?|Wearing rock away and moving it|Rock breaking down without moving|Sediment turning into rock|Lava cooling|Rivers, waves, wind and ice all do it.
@@ -136,8 +144,11 @@ h|Which list matches a river delta?|Sandstone, shale and coal|Halite and gypsum|
 h|In a graphic log, what does the width of each bed usually show?|Grain size|Age|Colour|Porosity|The height shows how thick the bed is.
 e|What are the flat layers in sedimentary rock called?|Beds|Joints|Veins|Folds|The surfaces between them are called bedding planes.
 m|What is lamination?|Very thin layers, less than 1 cm thick|Layers more than 1 metre thick|Layers that have been folded|Cracks filled with minerals|Shale often shows it.
-`},
-geofos: { name: 'Fossils and life on Earth', rows: `
+`,
+  },
+  geofos: {
+    name: 'Fossils and life on Earth',
+    rows: `
 e|What is a fossil?|Remains or traces of ancient life in rock|Any very old rock|A crystal shaped like an animal|The bones of an animal that died last year|They include shells, bones, leaves, footprints and burrows.
 e|In which type of rock are most fossils found?|Sedimentary|Igneous|Metamorphic|Volcanic|Heat and pressure destroy most fossils in the other types.
 e|What is a trace fossil?|A sign of life, such as a footprint|A fossil that is hard to see|A bone that has broken|A fossil drawn on paper|Burrows and fossil droppings count as well.
@@ -180,8 +191,11 @@ h|Which mass extinction was the worst of all?|The one at the end of the Permian|
 m|What is a mould fossil?|The hollow shape left when a shell dissolves|The original shell, kept unchanged in rock|Minerals that have filled a hollow shape|A thin film of carbon left by a leaf|If minerals fill the hollow, the copy is called a cast.
 m|Finding a marine fossil on top of a mountain tells you what?|The rock formed under the sea and was lifted up|The sea was once as deep as the mountain is high|A flood carried the fossil up the mountain|The fossil is younger than the mountain|There are sea fossils near the top of Mount Everest.
 h|Fossils in a limestone are broken into tiny pieces. What does this suggest?|Waves or currents had a lot of energy|The water was completely still|The animals were very old|The rock was melted|Whole, unbroken fossils suggest quiet water.
-`},
-geomet: { name: 'Metamorphic rocks and structures', rows: `
+`,
+  },
+  geomet: {
+    name: 'Metamorphic rocks and structures',
+    rows: `
 e|How do metamorphic rocks form?|Rock is changed by heat or pressure without melting|Rock melts completely, and then cools into crystals|Rock is broken up, carried away and cemented|Rock dissolves in the sea and is left as it dries|If it melted, the new rock would be igneous.
 m|What happens to the minerals during metamorphism?|They recrystallise|They wash away|They melt completely|They turn into fossils|New crystals grow while the rock is still solid.
 e|Which metamorphic rock is made from limestone?|Marble|Slate|Schist|Metaquartzite|It still fizzes with acid, because it is still made of calcite.
@@ -224,8 +238,11 @@ h|What is the correct order of events for an angular unconformity?|Deposit, tilt
 h|Where did James Hutton see a famous unconformity in 1788?|Siccar Point|Stonehenge|Ben Nevis|Lyme Regis|It is on the coast of south-east Scotland.
 m|Which is the most important rule for safe fieldwork at the coast?|Check the tide times|Climb the cliff for a better view|Work alone|Stand under overhangs|You should also wear a helmet near cliffs, and tell somebody where you are.
 m|Which safety item should you wear when hammering rock?|Goggles|Sunglasses|Ear muffs|A scarf|Splinters of rock can fly into your eyes. Only hammer where you are allowed to.
-`},
-geoplate: { name: 'Plate tectonics', rows: `
+`,
+  },
+  geoplate: {
+    name: 'Plate tectonics',
+    rows: `
 e|What are the three main layers of the Earth, from the outside in?|Crust, mantle, core|Mantle, crust, core|Core, crust, mantle|Crust, core, mantle|These are based on what each layer is made of.
 e|Which is the thinnest layer of the Earth?|The crust|The mantle|The outer core|The inner core|If the Earth were an apple, the crust would be about as thick as its skin.
 m|What is the core of the Earth mostly made of?|Iron and nickel|Granite|Lead and gold|Peridotite|Iron meteorites give us a clue about this.
@@ -274,8 +291,11 @@ h|A plate moves 5 cm a year. How far does it move in 1 million years?|50 km|5 km
 m|What do most of the world's earthquakes and volcanoes line up with?|Plate boundaries|The Equator|Large rivers|Country borders|The Ring of Fire runs around the Pacific.
 h|Two places on opposite sides of a ridge are 200 km apart, and that sea floor took 5 million years to form. What is the full spreading rate?|4 cm a year|0.4 cm a year|40 cm a year|10 cm a year|200 km is 20,000,000 cm. Divide by 5,000,000 years to get 4 cm a year.
 m|What are abyssal plains?|Very flat areas of deep ocean floor|High flat land on continents|The tops of ocean ridges|Beaches made of mud|Fine sediment has slowly buried the bumps.
-`},
-geotime: { name: 'The rock cycle and deep time', rows: `
+`,
+  },
+  geotime: {
+    name: 'The rock cycle and deep time',
+    rows: `
 e|What does the rock cycle show?|How rocks change from one type to another|How water moves between sea, air and land|How old each type of rock is|How deep each type of rock is found|It has no beginning and no end.
 e|Which process turns an igneous rock into sediment?|Weathering and erosion|Melting|Heat and pressure|Crystallising|The sediment can then become a sedimentary rock.
 e|What must happen to a metamorphic rock before it can become igneous?|It must melt|It must be weathered|It must be folded|It must be buried in sand|The magma then has to cool and crystallise.
@@ -319,8 +339,11 @@ h|When did the Cambrian period begin, with an explosion of new animals?|About 54
 m|If the Earth's history were one day, when would modern humans appear?|In the last few seconds|At midday|At 6 in the morning|At 10 at night|People have been here for only about 300,000 years.
 h|What does Ma mean after a number, such as 320 Ma?|Million years ago|Thousand years ago|Billion years ago|Metres above sea level|Ga means billion years ago.
 m|Which English geologist drew the first geological map of a whole country, in 1815?|William Smith|Charles Darwin|Mary Anning|James Hutton|He noticed that layers of rock could be matched by their fossils.
-`},
-geoclim: { name: 'Past climates and sea level', rows: `
+`,
+  },
+  geoclim: {
+    name: 'Past climates and sea level',
+    rows: `
 m|What is an icehouse Earth?|A time with large ice sheets|A time with no ice at all|A house made of ice|A time with many volcanoes|We are in one now, because there are ice sheets on Greenland and Antarctica.
 m|What is a greenhouse Earth?|A time when it was warm, with little or no ice|A time with ice sheets at both poles|A time without any plants|A time without an atmosphere|The Cretaceous period was one.
 h|Tillite is found near the Equator today. What is the best explanation?|The land was once near a pole, or ice reached much further|Glaciers often form at sea level in hot, wet countries|Large rivers carried the boulders there from the poles|Volcanoes near the Equator threw out clay and boulders|It is evidence both for climate change and for moving continents.
@@ -355,8 +378,11 @@ m|How do coal seams show that a place was once warm and wet?|They formed in swam
 m|Which rock would show that a place was once hot and dry?|Rock salt|Coal|Tillite|Coral limestone|Desert sandstone is another good clue.
 m|What do scratches on bedrock show, when they were made by stones in ice?|The direction in which a glacier moved|The direction in which a desert wind blew|The direction in which a river flowed|The direction in which a fault slipped|They are called striations.
 h|A graph shows carbon dioxide at 280 ppm in 1800 and 420 ppm in 2022. What was the percentage rise?|50%|14%|33%|140%|The rise is 140, and 140 ÷ 280 = 0.5, which is 50%.
-`},
-geoplan: { name: 'Planets, Moon and meteorites', rows: `
+`,
+  },
+  geoplan: {
+    name: 'Planets, Moon and meteorites',
+    rows: `
 e|Which rocky planet has moving tectonic plates today?|Earth|Mars|Venus|Mercury|It may be the only planet that has them.
 m|Why did Mars cool faster than the Earth?|It is smaller|It is closer to the Sun|It has more water|It has more moons|Small objects lose their heat more quickly.
 m|What are the dark patches on the Moon called?|Maria|Craters|Rilles|Poles|Maria is the Latin word for seas, but they are really plains of basalt.
@@ -386,8 +412,11 @@ m|What is a caldera on Mars like, compared with one on Earth?|Similar, but often
 m|Which missions brought rocks back from the Moon with astronauts?|Apollo|Voyager|Curiosity|Hubble|They brought back 382 kg of rock and dust between 1969 and 1972.
 h|Meteor Crater in Arizona is 1.2 km wide. What made it?|An iron meteorite about 50 m across|A stony meteorite about 5 km across|A volcano that blew itself apart|A cave in limestone that fell in|It happened about 50,000 years ago.
 m|Which of these would you NOT find on the Moon?|Limestone with fossils|Basalt|Impact craters|Dust|Limestone needs water and life.
-`},
-geohaz: { name: 'Earthquakes, volcanoes and landslides', rows: `
+`,
+  },
+  geohaz: {
+    name: 'Earthquakes, volcanoes and landslides',
+    rows: `
 e|What is the focus of an earthquake?|The point underground where it starts|The town with the most damage|The point on the surface above it|The end of the fault|The point on the surface directly above it is the epicentre.
 e|What is the epicentre of an earthquake?|The point on the surface above the focus|The point underground where it starts|The centre of the Earth|The machine that records it|Shaking is usually strongest near it.
 e|Which instrument records earthquake waves?|Seismometer|Barometer|Tiltmeter|Clinometer|The record that it makes is called a seismogram.
@@ -426,8 +455,11 @@ m|Which was one of the best predicted eruptions, in 1991?|Pinatubo|Vesuvius|Moun
 h|How many seismometers do you need, at least, to find an epicentre?|3|1|2|10|Draw a circle around each one. The epicentre is where the three circles meet.
 h|P waves reach a station 30 seconds before S waves. At another they arrive 60 seconds before. Which is nearer the earthquake?|The one with the 30-second gap|The one with the 60-second gap|They are the same distance|You cannot tell|The gap gets longer as the waves travel further.
 m|Are there earthquakes in Britain?|Yes, but most are small|No, never|Yes, one large one every year|Only in Scotland|There are hundreds each year, but only about 20 to 30 are felt by people.
-`},
-geores: { name: 'Resources and engineering', rows: `
+`,
+  },
+  geores: {
+    name: 'Resources and engineering',
+    rows: `
 m|What is a geological resource?|A useful material that occurs naturally|Only the part that makes a profit|A machine used in a mine|Any rock in a museum|A reserve is the part that is worth taking out now.
 m|What is a geological reserve?|The part of a resource that is worth extracting now|The total amount of a material in the Earth's crust|An area where mining is not allowed by law|The rock that is thrown away after mining|Reserves can grow if prices go up or technology improves.
 h|What might turn a resource into a reserve?|A higher price for it|A lower price for it|Heavy rain|A new name|It then becomes worth the cost of digging it up.
@@ -473,8 +505,11 @@ m|What is a quarry?|A place where rock is dug from the surface|A deep tunnel for
 m|Which rock is best for building a sea wall?|Granite|Chalk|Shale|Rock salt|Its interlocking crystals make it strong and hard to wear away.
 m|Why is slate good for roofs?|It splits into thin sheets and is waterproof|It is full of holes, so it is very light|It is soft, so it can be bent into shape|It reacts with rain and seals itself|Much of it came from quarries in North Wales.
 h|An ore is 2% copper. How much copper is in 500 tonnes of it?|10 tonnes|1 tonne|100 tonnes|250 tonnes|2% of 500 is 10.
-`},
-geoskill: { name: 'Fieldwork, maps and maths', rows: `
+`,
+  },
+  geoskill: {
+    name: 'Fieldwork, maps and maths',
+    rows: `
 e|What is a hand lens used for?|Looking closely at grains and crystals|Measuring the dip and strike of beds|Finding the density of a mineral|Testing the hardness of a rock|Hold it close to your eye, and then bring the rock towards you.
 m|What does a geological map show?|Which rocks are at the surface|Only the height of the land|The weather|The deepest mines|Each colour stands for a rock type or age.
 m|What is a cross-section?|A side view through the rocks|A view from directly above|A photograph of a fossil|A list of minerals|It shows what the layers do under the ground.
@@ -505,8 +540,11 @@ m|How far apart are samples taken in a systematic sample along a line?|At equal 
 m|Why should you draw a scale on a field sketch or photograph?|To show the real size of what you saw|To make it look pretty|To show which way is north|To show the date|A coin, a hammer or a person is often used.
 m|What does GIS stand for?|Geographic information system|Geological iron survey|Global ice sheet|Ground inspection service|It lets you put different layers of map data on top of each other.
 m|How can you make a timing in the jelly lava test more reliable?|Repeat it and take a mean|Do it once, very carefully|Change the slope each time|Use a different jelly each time|Repeating also helps you to spot odd results.
-`},
-geogen: { name: 'Geology of Britain and the world', rows: `
+`,
+  },
+  geogen: {
+    name: 'Geology of Britain and the world',
+    rows: `
 e|What are the White Cliffs of Dover made of?|Chalk|Limestone with corals|White sandstone|Rock salt|The chalk formed in the Cretaceous period, from the remains of tiny algae.
 e|Where is the Giant's Causeway?|Northern Ireland|Cornwall|The Isle of Wight|Norfolk|It has about 40,000 columns of basalt.
 m|What is the coast of Dorset and East Devon known as?|The Jurassic Coast|The Granite Coast|The Fossil Shore|The Chalk Path|It shows about 185 million years of history.
@@ -542,8 +580,11 @@ m|What is a geode?|A hollow rock lined with crystals|A rounded pebble from a des
 m|Which is the most common mineral in the Earth's crust?|Feldspar|Gold|Calcite|Halite|It makes up about half of the crust. Quartz is the next best known.
 m|Which two elements make up about three quarters of the Earth's crust?|Oxygen and silicon|Iron and nickel|Carbon and hydrogen|Gold and lead|Minerals made with them are called silicates.
 m|What is the deepest hole that people have ever drilled?|About 12 km|About 1 km|About 100 km|About 6,000 km|The Kola borehole in Russia did not even get through the crust.
-`},
-geoenv: { name: 'Exam skills: reading the rocks', rows: `
+`,
+  },
+  geoenv: {
+    name: 'Exam skills: reading the rocks',
+    rows: `
 e|What does the texture of a sedimentary rock mean?|The size, shape and sorting of its grains|The colour and taste of its minerals|The age and thickness of its beds|The place where it was found|Say all three when you are asked to describe a texture.
 m|You are asked to describe a rock's texture for 3 marks. Which answer is best?|Medium-grained, well rounded and well sorted|Pale brown, heavy and very old|Made of calcite, and it fizzes with acid|Found in thick beds near the sea|Size, shape and sorting are worth a mark each.
 m|Grains in a sandstone are 1 mm across. A graphic log has columns for fine, medium and coarse. Which one is it?|Medium-grained|Coarse-grained|Fine-grained|Glassy|On a log, medium is from 1/16 mm to 2 mm. The data sheet splits sand up further.
@@ -609,8 +650,11 @@ m|How many good cleavage directions does feldspar have?|Two|One|Three|None|Quart
 h|Quartz and feldspar can both be white. Which difference helps you most?|Feldspar has cleavage, but quartz does not|Quartz fizzes in acid, but feldspar does not|Feldspar is metallic, but quartz is glassy|Quartz is scratched by steel, but feldspar is not|Look for flat faces that flash in the light. They belong to feldspar.
 m|Which mineral has a hardness of 4 on the Mohs scale?|Fluorite|Apatite|Gypsum|Topaz|It comes between calcite at 3 and apatite at 5.
 m|Which mineral has a hardness of 9 on the Mohs scale?|Corundum|Topaz|Diamond|Quartz|Rubies and sapphires are types of corundum.
-` },
-geoset: { name: 'Where rocks form: rivers to reefs', rows: `
+`,
+  },
+  geoset: {
+    name: 'Where rocks form: rivers to reefs',
+    rows: `
 m|What does fluvial mean?|To do with rivers|To do with wind|To do with ice|To do with the sea|Aeolian means wind, and marine means the sea.
 m|Where does an alluvial fan form?|Where a steep stream reaches flat land|Where a river flows into the sea|Where a river bends across a plain|Where a glacier melts into a lake|The water slows down suddenly and drops its load.
 m|Why do mountain streams drop their load on an alluvial fan?|The water suddenly slows down|The water suddenly speeds up|The water becomes salty|The water freezes at night|Slower water has less energy to carry sediment.
@@ -669,5 +713,6 @@ h|In a barred basin, what happens to the water as it evaporates?|It becomes salt
 h|In a playa lake, where would you find the halite?|In the centre, where the last water dried up|At the edge, where the first water dried up|Under the calcite, at the very bottom|On the hills all around the lake|Calcite forms first around the outside, then gypsum, then halite.
 h|You find red cross-bedded sandstone, mud cracks and halite. Which place fits all three?|A hot desert with a playa lake|A warm, shallow sea with a reef|A cold land covered by an ice sheet|A swampy delta by a warm sea|Dunes make the sandstone, and the lake leaves the mud and salt.
 h|Which three clues together point to a river?|Cross bedding, pebbles at the base, and plant roots|Ooliths, corals, and pieces of broken shell|Halite, gypsum, and cracks in dried mud|Mixed clay and boulders, on top of scratched rock|Always look for more than one clue.
-` }
+`,
+  },
 };

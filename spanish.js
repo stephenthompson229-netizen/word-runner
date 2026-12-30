@@ -3,7 +3,9 @@
    Most words are asked in both directions, and the reason under the answer shows the word in a sentence. ____ is a gap.
    Topic names here must be different from the ones in the other question files. */
 const SPANISH = {
-esyou: { name: 'My family and me', rows: `
+  esyou: {
+    name: 'My family and me',
+    rows: `
 e|What does “el hermano” mean?|brother|cousin|grandfather|parents|“Mi hermano tiene diez años” means “My brother is ten years old”.
 m|How do you say “brother” in Spanish?|el hermano|la madre|la tía|el hijo único|“Mi hermano tiene diez años” means “My brother is ten years old”.
 e|What does “la tía” mean?|aunt|only child|brother|cousin|“Mi tía vive en Leeds” means “My aunt lives in Leeds”.
@@ -54,8 +56,11 @@ h|What does “se parece a su padre” mean?|He looks like his dad|He is waiting
 m|How do you say “I live in the north of England”?|Vivo en el norte de Inglaterra|Vive en el norte de Inglaterra|Vivo en el sur de Inglaterra|Voy al norte de Inglaterra|“Vivo” is I live. “Vive” is he or she lives.
 h|Which sentence means “She is more patient than me”?|Es más paciente que yo|Es menos paciente que yo|Es tan paciente como yo|Es la más paciente|“Más… que” means more than. “Tan… como” means as … as.
 h|What does “nos peleamos” mean?|We argue|We hug|We meet up|We help each other|It comes from “pelearse”, to argue or fight.
-`},
-esschool: { name: 'School life', rows: `
+`,
+  },
+  esschool: {
+    name: 'School life',
+    rows: `
 e|What does “las ciencias” mean?|science|PE|history|languages|“Me encantan las ciencias” means “I love science”.
 m|How do you say “science” in Spanish?|las ciencias|la informática|la educación física|la historia|“Me encantan las ciencias” means “I love science”.
 e|What does “los idiomas” mean?|languages|history|art|science|“Estudio dos idiomas” means “I study two languages”.
@@ -116,8 +121,11 @@ h|What does “suspender” mean at school?|To fail|To pass|To be sent home|To h
 h|How do you say “I revise for my exams”?|Repaso para mis exámenes|Reviso a mis exámenes|Paso mis exámenes|Repito mis exámenes|“Repasar” is to revise.
 e|Your teacher says “Abrid los libros”. What should you do?|Open your books|Close your books|Hand in your books|Put your books away|“Cerrad” means close.
 m|Your teacher says “Levantad la mano”. What should you do?|Put your hand up|Stand up|Sit down|Wash your hands|“Levantaos” means stand up.
-`},
-esfree: { name: 'Free time and sport', rows: `
+`,
+  },
+  esfree: {
+    name: 'Free time and sport',
+    rows: `
 e|What does “nadar” mean?|to swim|to dance|to read|to sing|“Me gusta nadar en el mar” means “I like swimming in the sea”.
 m|How do you say “to swim” in Spanish?|nadar|leer|cantar|descansar|“Me gusta nadar en el mar” means “I like swimming in the sea”.
 e|What does “bailar” mean?|to dance|to rest|to run|to swim|“No sé bailar” means “I cannot dance”.
@@ -180,8 +188,11 @@ h|What does “solía jugar al baloncesto” mean?|I used to play basketball|I a
 h|What does “ganamos dos a uno” mean?|We won 2–1|We lost 2–1|We drew|We scored 21|“Ganar” is to win, “perder” is to lose and “empatar” is to draw.
 h|What does “quedamos a las seis” mean?|We are meeting at six|We are staying for six days|We left at six|We are closing at six|“Quedar” means to arrange to meet.
 e|What does “me aburre” mean?|It bores me|It scares me|It makes me laugh|It tires me|“Me aburre el golf” means “Golf bores me”.
-`},
-esfood: { name: 'Food and eating out', rows: `
+`,
+  },
+  esfood: {
+    name: 'Food and eating out',
+    rows: `
 e|What does “el pan” mean?|bread|eggs|water|chicken|“Compro pan todos los días” means “I buy bread every day”.
 m|How do you say “bread” in Spanish?|el pan|los huevos|la leche|el arroz|“Compro pan todos los días” means “I buy bread every day”.
 e|What does “la leche” mean?|milk|water|cheese|bread|“Bebo leche por la mañana” means “I drink milk in the morning”.
@@ -249,8 +260,11 @@ e|What does “una ración de patatas” mean?|A portion of potatoes|A bag of ri
 h|How do you say “There isn't a spoon”?|No hay cuchara|No es cuchara|No tiene cuchara hay|No está una cuchara|“Hay” means there is or there are, and “no hay” means there isn't.
 m|What does “está rico” mean when you talk about food?|It is delicious|It is expensive|It is ready|It is burnt|“Rico” also means rich, as in having money.
 h|Which meal is “la merienda”?|An afternoon snack|Breakfast|Lunch|A midnight feast|Dinner in Spain is late, often after nine, so people have a snack at about five or six.
-`},
-estown: { name: 'In town and shopping', rows: `
+`,
+  },
+  estown: {
+    name: 'In town and shopping',
+    rows: `
 e|What does “la tienda” mean?|shop|bridge|street|church|“La tienda está cerrada” means “The shop is closed”.
 m|How do you say “shop” in Spanish?|la tienda|el mercado|el puente|la calle|“La tienda está cerrada” means “The shop is closed”.
 e|What does “el mercado” mean?|market|bridge|the post office|street|“Hay un mercado los sábados” means “There is a market on Saturdays”.
@@ -318,8 +332,11 @@ h|What does “las rebajas” mean in a shop window?|Sales|New arrivals|Closed|O
 e|What does a sign that says “Empuje” on a door mean?|Push|Pull|Closed|Exit|“Tire” means pull, so be careful!
 h|How do you say “There is a lot to do”?|Hay mucho que hacer|Es mucho hacer|Está mucho para hago|Tiene mucho hacer que|“No hay nada que hacer” means there is nothing to do.
 h|What does “lo malo es que hay mucho ruido” mean?|The bad thing is that there is a lot of noise|The bad thing is that there is a lot of traffic|The good thing is that it is quiet|The worst road is very noisy|“Lo bueno” is the good thing, and “lo malo” is the bad thing.
-`},
-eshols: { name: 'Holidays, travel and weather', rows: `
+`,
+  },
+  eshols: {
+    name: 'Holidays, travel and weather',
+    rows: `
 e|What does “el avión” mean?|plane|bicycle|car|coach (a kind of bus)|“Viajo en avión” means “I travel by plane”.
 m|How do you say “plane” in Spanish?|el avión|el barco|el tren|el autocar|“Viajo en avión” means “I travel by plane”.
 e|What does “el barco” mean?|boat|bicycle|train|coach (a kind of bus)|“Vamos en barco” means “We go by boat”.
@@ -385,8 +402,11 @@ m|What does “tomar el sol” mean?|To sunbathe|To drink outside|To get sunburn
 h|How do you say “I have a reservation”?|Tengo una reserva|Soy una reserva|Hago reservado|Estoy reserva|You can add “a nombre de…”, in the name of…
 h|What does “si tuviera dinero, viajaría” mean?|If I had money, I would travel|When I have money, I travel|I have money, so I will travel|If I travel, I will need money|A very impressive phrase to use in an exam.
 e|What does “de vacaciones” mean?|On holiday|At work|On the way|At home|“Estoy de vacaciones” means “I am on holiday”.
-`},
-eshome: { name: 'Home and daily routine', rows: `
+`,
+  },
+  eshome: {
+    name: 'Home and daily routine',
+    rows: `
 e|What does “la cocina” mean?|kitchen|bedroom|bathroom|garden|“Mi madre está en la cocina” means “My mum is in the kitchen”.
 m|How do you say “kitchen” in Spanish?|la cocina|el jardín|el cuarto de baño|el garaje|“Mi madre está en la cocina” means “My mum is in the kitchen”.
 e|What does “el dormitorio” mean?|bedroom|garden|living room|kitchen|“Mi dormitorio es pequeño” means “My bedroom is small”.
@@ -451,8 +471,11 @@ h|What does “acabo de comer” mean?|I have just eaten|I am about to eat|I sto
 e|What does “hay tres dormitorios” mean?|There are three bedrooms|I want three bedrooms|It is the third bedroom|I have three beds|“Hay” means there is or there are.
 h|What does “me peino” mean?|I comb my hair|I brush my teeth|I wash my face|I have a shave|“El pelo” is hair.
 h|How do you say “Before going to bed, I read”?|Antes de acostarme, leo|Después de acostarme, leo|Antes me acuesto leo|Antes de me acuesto, leo|After “antes de” use the infinitive.
-`},
-esnum: { name: 'Numbers, dates and time', rows: `
+`,
+  },
+  esnum: {
+    name: 'Numbers, dates and time',
+    rows: `
 e|What does “once” mean?|eleven|twelve|fifteen|thirteen|“Tengo once años” means “I am eleven years old”.
 m|How do you say “eleven” in Spanish?|once|quince|trece|doce|“Tengo once años” means “I am eleven years old”.
 e|What does “doce” mean?|twelve|thirteen|fifteen|sixteen|“Son las doce” means “It is twelve o'clock”.
@@ -521,8 +544,11 @@ h|How do you say “My birthday is on the fifth of May”?|Mi cumpleaños es el 
 m|Which season is “el otoño”?|Autumn|Spring|Winter|Summer|The others are “la primavera”, “el invierno” and “el verano”.
 h|What does “hace dos años” mean?|Two years ago|In two years|For the second year|Two years old|“Hace una semana” means a week ago.
 h|What does “pasado mañana” mean?|The day after tomorrow|Yesterday morning|Last week|This morning|“Anteayer” is the day before yesterday.
-`},
-esbody: { name: 'Body, health and clothes', rows: `
+`,
+  },
+  esbody: {
+    name: 'Body, health and clothes',
+    rows: `
 e|What does “la cabeza” mean?|head|arm|back (part of the body)|leg|“Me duele la cabeza” means “My head hurts”.
 m|How do you say “head” in Spanish?|la cabeza|el pie|la pierna|la espalda|“Me duele la cabeza” means “My head hurts”.
 e|What does “el brazo” mean?|arm|leg|head|back (part of the body)|“Me he roto el brazo” means “I have broken my arm”.
@@ -590,8 +616,11 @@ h|What does “una camiseta de rayas” mean?|A striped T-shirt|A red T-shirt|A 
 h|How do you say “the white shoes”?|los zapatos blancos|los blancos zapatos|los zapatos blanco|las zapatos blancas|The colour comes after the noun and agrees with it.
 h|What does “estar en forma” mean?|To be fit|To fill in a form|To be on time|To be in a queue|“Corro para estar en forma” means “I run to keep fit”.
 h|What does “me he torcido el tobillo” mean?|I have twisted my ankle|I have broken my toe|I have cut my knee|I have hurt my elbow|“Torcer” means to twist.
-`},
-esverb: { name: 'Verbs and grammar', rows: `
+`,
+  },
+  esverb: {
+    name: 'Verbs and grammar',
+    rows: `
 e|Which word fills the gap? // Yo ____ inglés.|hablo|habla|hablas|hablan|For “yo”, -ar verbs end in -o.
 e|Which word fills the gap? // Nosotros ____ en Bristol.|vivimos|vivo|viven|vivís|For “nosotros”, -ir verbs end in -imos.
 m|Which word fills the gap? // Ellos ____ paella los domingos.|comen|come|comemos|coméis|For “ellos”, -er verbs end in -en.
@@ -633,8 +662,11 @@ h|Which word fills the gap? // Mañana ____ al cine con Marta.|iré|fui|iba|ido|
 m|Which question word means “why”?|¿Por qué?|¿Quién?|¿Cuál?|¿Cuándo?|Written as one word with no accent, “porque” means because.
 m|Which question word means “who”?|¿Quién?|¿Cuál?|¿Cómo?|¿Dónde?|“¿Quién es?” means “Who is it?”
 m|Which question word means “how many”?|¿Cuántos?|¿Cuándo?|¿Cuál?|¿Cómo?|“¿Cuándo?” means when.
-`},
-estalk: { name: 'Useful everyday phrases', rows: `
+`,
+  },
+  estalk: {
+    name: 'Useful everyday phrases',
+    rows: `
 e|What does “de nada” mean?|you're welcome|pleased to meet you|good night|welcome|—Gracias. —De nada. In English: “Thank you.” “You're welcome.”
 m|How do you say “you're welcome” in Spanish?|de nada|mucho gusto|hasta luego|lo siento|—Gracias. —De nada. In English: “Thank you.” “You're welcome.”
 e|What does “lo siento” mean?|I'm sorry|please|good night|welcome|“Lo siento, llego tarde” means “I'm sorry, I'm late”.
@@ -712,8 +744,11 @@ h|What does “tienes razón” mean?|You are right|You are late|You are lucky|Y
 h|How do you say “In my opinion”?|En mi opinión|A mi opinión|Por opinión mía es|En mío opinión|“Pienso que” and “creo que” are other good ways to start.
 h|What does “vale la pena” mean?|It is worth it|It is a shame|It hurts|It is too expensive|“Vale la pena visitar Granada” means “Granada is worth visiting”.
 h|What does “por supuesto” mean?|Of course|I suppose|On purpose|By accident|“¡Claro!” means the same thing.
-`},
-esread: { name: 'Conversations and tricky words', rows: `
+`,
+  },
+  esread: {
+    name: 'Conversations and tricky words',
+    rows: `
 e|What is a good answer? // —¿Qué tal?|Muy bien, gracias|Tengo trece años|Me llamo Lucas|Son las dos|“¿Qué tal?” means “How are things?”
 e|What is a good answer? // —¿De dónde eres?|Soy de Inglaterra|Estoy en casa|Voy al colegio|Soy inteligente|It asks where you are from.
 h|What is a good answer? // —¿Qué hiciste el fin de semana?|Jugué al fútbol|Voy a jugar al fútbol|Juego al fútbol ahora|Me gusta el fútbol|“Hiciste” is in the past, so the answer should be too.
@@ -749,5 +784,6 @@ h|Tricky word: what does “actualmente” mean?|at the moment|actually|exactly|
 m|Tricky word: what does “el pie” mean?|foot|cake|pie|pea|It is said like “pee-eh”.
 h|Tricky word: what does “asistir a” mean?|to attend|to assist|to insist|to sit down|To help somebody is “ayudar”.
 h|Tricky word: what does “recordar” mean?|to remember|to record|to order again|to report|To record is “grabar”.
-`}
+`,
+  },
 };

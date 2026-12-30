@@ -3,7 +3,9 @@
    Covers the key stage 3 programme of study and typical Year 9 Higher topics. The questions are original, and each numerical answer was checked by calculation.
    Topic names here must be different from the ones in questions.js and carol.js. */
 const MATHS = {
-mnum: { name: 'Number and powers', rows: `
+  mnum: {
+    name: 'Number and powers',
+    rows: `
 e|Write 84 as a product of its prime factors.|2² × 3 × 7|2 × 6 × 7|4 × 3 × 7|2² × 21|Every factor must be prime. 4, 6 and 21 are not prime, so they have to be split further.
 e|What is the highest common factor of 36 and 60?|12|6|18|180|36 = 2² × 3² and 60 = 2² × 3 × 5. They share 2² × 3 = 12.
 e|What is the lowest common multiple of 12 and 18?|36|6|72|216|Multiples of 18 are 18, 36, … and 36 is the first that 12 also divides into.
@@ -40,8 +42,11 @@ h|Write 6/√3 without a root on the bottom.|2√3|3√2|6√3|√2|Multiply top
 h|Which of these numbers is irrational?|√8|√49|0.333…|22/7|√8 = 2√2, which never ends or repeats. √49 = 7, 0.333… = 1/3, and 22/7 is already a fraction.
 h|Write 2²⁰ + 2²⁰ as a single power of 2.|2²¹|2⁴⁰|2²²|2²⁰⁰|Two lots of 2²⁰ is 2 × 2²⁰ = 2²¹. You add powers only when you multiply.
 h|Work this out in standard form. // (6 × 10⁻³) ÷ (1.5 × 10⁴)|4 × 10⁻⁷|4 × 10¹|4 × 10⁻¹|9 × 10⁻⁷|6 ÷ 1.5 = 4, and 10⁻³ ÷ 10⁴ = 10⁻⁷ because −3 − 4 = −7.
-`},
-malg: { name: 'Algebra', rows: `
+`,
+  },
+  malg: {
+    name: 'Algebra',
+    rows: `
 e|Simplify 5a + 3b − 2a + b.|3a + 4b|7a + 4b|3a + 2b|7ab|Collect like terms: 5a − 2a = 3a, and 3b + b = 4b.
 e|Expand 4(2x − 3).|8x − 12|8x − 3|6x − 7|8x + 12|Multiply both terms in the bracket by 4.
 e|Factorise 6x + 9.|3(2x + 3)|3(2x + 9)|6(x + 3)|9(x + 1)|The highest common factor of 6 and 9 is 3. Check by expanding: 3 × 2x + 3 × 3.
@@ -78,8 +83,11 @@ h|x + 1/x = 3. What is x² + 1/x²?|7|9|11|6|Square both sides: x² + 2 + 1/x² 
 h|Write 1/x + 1/y as a single fraction.|(x + y)/(xy)|2/(x + y)|1/(x + y)|2/(xy)|Use xy as the common denominator: y/xy + x/xy.
 h|What is the smallest value that x² + 6x + 10 can take?|1|10|−3|4|x² + 6x + 10 = (x + 3)² + 1. A square is never negative, so the smallest value is 1.
 h|The sum of any three consecutive even numbers always divides exactly by which number?|6|4|5|12|If the middle number is 2n, the sum is (2n − 2) + 2n + (2n + 2) = 6n.
-`},
-mseq: { name: 'Sequences and graphs', rows: `
+`,
+  },
+  mseq: {
+    name: 'Sequences and graphs',
+    rows: `
 e|What comes next? // 5, 8, 11, 14, …|17|16|18|20|The sequence goes up by 3 each time.
 e|What is the nth term? // 4, 7, 10, 13, …|3n + 1|n + 3|4n|3n + 4|It goes up in 3s, so start with 3n. The first term is 4, which is 3 × 1 + 1.
 e|What is the gradient of the line y = 4x − 3?|4|−3|3|1|In y = mx + c, the gradient is m, the number multiplying x.
@@ -116,8 +124,11 @@ h|In a geometric sequence the 2nd term is 6 and the 5th term is 162. What is the
 h|Where does the graph of y = x² − x − 6 cross the x-axis?|x = −2 and x = 3|x = 2 and x = −3|x = −1 and x = 6|x = 1 and x = −6|Factorise to (x + 2)(x − 3) = 0.
 h|A row of 1 square takes 4 matchsticks, 2 joined squares take 7 and 3 take 10. How many squares can you make with 61 matchsticks?|20|15|21|19|n squares need 3n + 1 matchsticks. Solving 3n + 1 = 61 gives n = 20.
 h|What is the area of the triangle made by the line 3x + 4y = 24 and the two axes?|24|48|12|14|The line crosses the axes at (8, 0) and (0, 6), so the area is 8 × 6 ÷ 2 = 24.
-`},
-mrat: { name: 'Ratio, percentages and rates', rows: `
+`,
+  },
+  mrat: {
+    name: 'Ratio, percentages and rates',
+    rows: `
 e|Write 18 : 24 in its simplest form.|3 : 4|9 : 12|4 : 3|6 : 8|Divide both parts by their highest common factor, 6.
 e|£60 is shared in the ratio 2 : 3. How much is the larger share?|£36|£24|£40|£30|There are 5 parts worth £12 each, and 3 × £12 = £36.
 e|What is 15% of 80?|12|15|8|20|10% is 8 and 5% is 4, so 15% is 12.
@@ -154,8 +165,11 @@ h|A car worth £10,000 loses 20% of its value each year. What is it worth after 
 h|Amy is 3 times as old as Ben. In 10 years she will be twice as old as him. How old is Ben now?|10|5|20|15|If Ben is b, then 3b + 10 = 2(b + 10). This gives b = 10.
 h|A train 120 m long travels at 20 m/s. How long does it take to pass completely through a 280 m tunnel?|20 seconds|14 seconds|6 seconds|8 seconds|The front must travel 280 + 120 = 400 m before the back is out.
 h|x : y = 3 : 4 and x + 2y = 55. What is y?|20|15|25|5|Let x = 3k and y = 4k. Then 11k = 55, so k = 5 and y = 20.
-`},
-mgeo: { name: 'Shape, angles and Pythagoras', rows: `
+`,
+  },
+  mgeo: {
+    name: 'Shape, angles and Pythagoras',
+    rows: `
 e|Two angles of a triangle are 35° and 75°. What is the third?|70°|110°|80°|60°|The angles add up to 180°, and 180 − 35 − 75 = 70.
 e|The two shorter sides of a right-angled triangle are 6 cm and 8 cm. How long is the longest side?|10 cm|14 cm|100 cm|12 cm|By Pythagoras, 6² + 8² = 36 + 64 = 100, and √100 = 10.
 e|A triangle has a base of 10 cm and a height of 7 cm. What is its area?|35 cm²|70 cm²|17 cm²|24 cm²|Area = 1/2 × base × height = 1/2 × 10 × 7.
@@ -192,8 +206,11 @@ h|A right-angled triangle has an angle of 30° and a hypotenuse of 12 cm. How lo
 h|A square has an area of 50 cm². How long is its diagonal?|10 cm|25 cm|20 cm|5 cm|If the side is s, then s² = 50. The diagonal squared is s² + s² = 100.
 h|A triangle has sides of 13 cm, 13 cm and 10 cm. What is its area?|60 cm²|65 cm²|130 cm²|30 cm²|Split it in half to make two right-angled triangles with sides 5, 12 and 13. The height is 12 cm.
 h|How many diagonals does a 10-sided polygon have?|35|70|45|20|Each corner joins to 7 others by a diagonal. 10 × 7 counts each one twice, so halve it.
-`},
-mpro: { name: 'Probability and statistics', rows: `
+`,
+  },
+  mpro: {
+    name: 'Probability and statistics',
+    rows: `
 e|You roll a fair six-sided dice. What is the probability of a prime number?|1/2|1/3|2/3|5/6|The primes are 2, 3 and 5, so it is 3 out of 6. Remember that 1 is not prime.
 e|The probability of rain is 0.35. What is the probability that it does not rain?|0.65|0.75|0.35|0.55|The probabilities add up to 1, and 1 − 0.35 = 0.65.
 e|What is the mean of these numbers? // 4, 7, 9, 12|8|7|32|9|The total is 32, and 32 ÷ 4 = 8.
@@ -230,8 +247,11 @@ h|A bag has 3 red and 2 green sweets. You take two at random. What is the probab
 h|Five positive whole numbers have a mean of 6, a median of 7 and a single mode of 8. What is the largest the smallest number could be?|3|1|2|4|The top three must be 7, 8 and 8. The total is 30, so the other two add to 7 and must be different: 3 and 4.
 h|How many three-digit codes can you make from the digits 1, 2, 3, 4 and 5 if no digit is repeated?|60|125|15|10|There are 5 choices, then 4, then 3: 5 × 4 × 3 = 60.
 h|You roll a fair dice twice. What is the probability that the second score is higher than the first?|5/12|1/2|1/3|7/12|The scores match 6 times out of 36. The other 30 split equally, so it is 15/36.
-`},
-mcha: { name: 'Challenge problems', rows: `
+`,
+  },
+  mcha: {
+    name: 'Challenge problems',
+    rows: `
 e|What is the smallest three-digit number whose digits add up to 20?|299|389|398|488|Keep the first digit as small as you can. The other two add up to 18 at most, so it must be 2.
 e|Work this out. // 1 − 2 + 3 − 4 + … − 98 + 99|50|−50|99|0|Pair them up: (1 − 2), (3 − 4) and so on give 49 lots of −1. Then −49 + 99 = 50.
 e|How many prime numbers are less than 30?|10|9|11|12|They are 2, 3, 5, 7, 11, 13, 17, 19, 23 and 29.
@@ -268,5 +288,6 @@ h|Three numbers are added in pairs. The totals are 11, 14 and 17. What is the la
 h|How many three-digit numbers have only odd digits?|125|60|450|500|Each digit can be 1, 3, 5, 7 or 9, so there are 5 × 5 × 5.
 h|What is the remainder when 2¹⁰⁰ is divided by 5?|1|2|3|4|The remainders repeat 2, 4, 3, 1. Since 100 is a multiple of 4, the remainder is 1.
 h|A right-angled triangle has a perimeter of 30 cm and a hypotenuse of 13 cm. What is its area?|30 cm²|60 cm²|32.5 cm²|65 cm²|The other sides add to 17 and their squares add to 169. So 2ab = 289 − 169 = 120, and the area is ab/2 = 30.
-`}
+`,
+  },
 };

@@ -1,24 +1,91 @@
 /* What the tests share: a small web server for the game, a browser page with no way out to the internet, and a runner to play with.
    Nothing here can reach the real leaderboard. The page stops every request that is not for this server. A few slip past that as a page closes, so the browser itself also has no way out: it sends everything else to a door in this file that is always shut. */
 const coverage = require('./coverage.js');
-const http = require('http'), fs = require('fs'), path = require('path'), { execFileSync } = require('child_process'), { chromium } = require('playwright');
-const ROOT = path.join(__dirname, '..'), KINDS = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.mp3': 'audio/mpeg' };
+const http = require('http'),
+  fs = require('fs'),
+  path = require('path'),
+  { execFileSync } = require('child_process'),
+  { chromium } = require('playwright');
+const ROOT = path.join(__dirname, '..'),
+  KINDS = {
+    '.html': 'text/html',
+    '.js': 'text/javascript',
+    '.json': 'application/json',
+    '.png': 'image/png',
+    '.mp3': 'audio/mpeg',
+  };
 /* every phone in the tests has the same clock, on a day after every challenge has opened, so that the tests do not change with the calendar */
 const AHEAD = Date.parse('2027-12-02T12:00Z') - Date.now();
 const git = (...a) => execFileSync('git', ['-C', ROOT, ...a], { maxBuffer: 1e8, stdio: ['ignore', 'pipe', 'ignore'] });
 /* the version that players have now: the newest `main` that this computer knows about, or null */
-const liveRef = () => { for (const r of ['origin/main', 'main']) try { return git('rev-parse', '--verify', r + '^{commit}').toString().trim(); } catch {} return null; };
+const liveRef = () => {
+  for (const r of ['origin/main', 'main'])
+    try {
+      return git('rev-parse', '--verify', r + '^{commit}')
+        .toString()
+        .trim();
+    } catch {}
+  return null;
+};
 /* a file of the game, as it is now, or as it was in an old version (ref) */
-const kept = new Map(), fileOf = (f, ref) => { if (!ref) { const p = path.join(ROOT, path.normalize('/' + f)); return p.startsWith(ROOT + path.sep) && fs.existsSync(p) && fs.statSync(p).isFile() ? fs.readFileSync(p) : null; } const k = ref + f; if (!kept.has(k)) try { kept.set(k, git('show', `${ref}:${f}`)); } catch { kept.set(k, null); } return kept.get(k); };
+const kept = new Map(),
+  fileOf = (f, ref) => {
+    if (!ref) {
+      const p = path.join(ROOT, path.normalize('/' + f));
+      return p.startsWith(ROOT + path.sep) && fs.existsSync(p) && fs.statSync(p).isFile() ? fs.readFileSync(p) : null;
+    }
+    const k = ref + f;
+    if (!kept.has(k))
+      try {
+        kept.set(k, git('show', `${ref}:${f}`));
+      } catch {
+        kept.set(k, null);
+      }
+    return kept.get(k);
+  };
 
 /* a web site with the game on it. ref: an old version to show, which can be changed while it is open, like a new release. db: an online save from db.js. down: the online save cannot be reached.
    config.js is always replaced, so the address of the real online save is not even in the page. */
-const makeSite = async ({ ref = null, db = null } = {}) => { const site = { ref, db, down: false, calls: [] };
-  const web = http.createServer((q, a) => { const f = decodeURIComponent(q.url.split('?')[0]).slice(1) || 'index.html', send = (code, kind, body) => { a.writeHead(code, { 'content-type': kind, 'cache-control': 'no-store' }); a.end(body); };
-    if (f.startsWith('rest/v1/rpc/')) { let b = ''; q.on('data', x => b += x).on('end', async () => { const name = f.slice(12); if (!site.db || site.down) return send(503, 'application/json', '{}'); const [code, back] = await site.db.call(name, JSON.parse(b || '{}')); site.calls.push([name, code, back]); send(code, 'application/json', JSON.stringify(back)); }); return; }
-    if (f === 'config.js') return send(200, 'text/javascript', `const CLOUD = { url: 'http://127.0.0.1:${web.address().port}', key: 'test' };`);
-    let body = fileOf(f, site.ref); if (body && !site.ref) body = coverage.count(f, body); if (body && f.endsWith('.html')) body = String(body).replace(/https:\/\/\w+\.supabase\.co/g, site.url.slice(0, -1)); /* admin.html says which online save it may talk to */ body ? send(200, KINDS[path.extname(f)] || 'application/octet-stream', body) : send(404, 'text/plain', ''); });
-  await new Promise(ok => web.listen(0, '127.0.0.1', ok)); site.url = `http://127.0.0.1:${web.address().port}/`; site.close = () => { web.closeAllConnections(); web.close(); }; return site; };
+const makeSite = async ({ ref = null, db = null } = {}) => {
+  const site = { ref, db, down: false, calls: [] };
+  const web = http.createServer((q, a) => {
+    const f = decodeURIComponent(q.url.split('?')[0]).slice(1) || 'index.html',
+      send = (code, kind, body) => {
+        a.writeHead(code, { 'content-type': kind, 'cache-control': 'no-store' });
+        a.end(body);
+      };
+    if (f.startsWith('rest/v1/rpc/')) {
+      let b = '';
+      q.on('data', x => (b += x)).on('end', async () => {
+        const name = f.slice(12);
+        if (!site.db || site.down) return send(503, 'application/json', '{}');
+        const [code, back] = await site.db.call(name, JSON.parse(b || '{}'));
+        site.calls.push([name, code, back]);
+        send(code, 'application/json', JSON.stringify(back));
+      });
+      return;
+    }
+    if (f === 'config.js')
+      return send(
+        200,
+        'text/javascript',
+        `const CLOUD = { url: 'http://127.0.0.1:${web.address().port}', key: 'test' };`,
+      );
+    let body = fileOf(f, site.ref);
+    if (body && !site.ref) body = coverage.count(f, body);
+    if (body && f.endsWith('.html')) body = String(body).replace(/https:\/\/\w+\.supabase\.co/g, site.url.slice(0, -1));
+    /* admin.html says which online save it may talk to */ body
+      ? send(200, KINDS[path.extname(f)] || 'application/octet-stream', body)
+      : send(404, 'text/plain', '');
+  });
+  await new Promise(ok => web.listen(0, '127.0.0.1', ok));
+  site.url = `http://127.0.0.1:${web.address().port}/`;
+  site.close = () => {
+    web.closeAllConnections();
+    web.close();
+  };
+  return site;
+};
 
 /* Runs inside the page, for `fast`. Each picture is drawn 1/60 of a second after the last one on the page's own clock, however long it really took. So a race of 90 seconds is drawn in full, and in the same way on a slow computer and a quick one. */
 const quickClock = () => {
@@ -49,7 +116,7 @@ const quickClock = () => {
   };
   /* as many as fit in 40 milliseconds, and then the browser has a turn */
   const turn = () => {
-    for (const end = real.now() + 40; waiting.size && real.now() < end; ) draw();
+    for (const end = real.now() + 40; waiting.size && real.now() < end;) draw();
     turning = waiting.size > 0;
     if (turning) real.frame(turn);
   };
@@ -67,26 +134,159 @@ const quickClock = () => {
    fast: the same as live, but time goes by as fast as this computer can draw it.
    at: the date and time it is on that phone, if it matters. save: what is already saved on the phone. hash: the end of the address, such as a personal link. */
 const start = async () => {
-  const main = await makeSite(), sites = [main]; let shut = 0;
-  const door = http.createServer((q, a) => { shut++; a.writeHead(403); a.end(); }).on('connect', (q, s) => { shut++; s.on('error', () => {}); s.end('HTTP/1.1 403 Forbidden\r\n\r\n'); }); await new Promise(ok => door.listen(0, '127.0.0.1', ok));
-  const browser = await chromium.launch({ proxy: { server: `http://127.0.0.1:${door.address().port}`, bypass: '127.0.0.1' }, ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}) });
-  const open = async ({ w = 390, h = 800, live = false, site = main, save = '', hash = '', page = '', at = '', fast = false } = {}) => {
-    const ctx = await browser.newContext({ viewport: { width: w, height: h }, reducedMotion: live || fast ? 'no-preference' : 'reduce', timezoneId: 'Europe/London' });
-    await ctx.route('**/*', r => r.request().url().startsWith(site.url) ? r.continue() : r.abort());
-    await ctx.addInitScript(off => { const D = Date; window.ahead = 0; /* a test can move this on, in milliseconds */ window.Date = class extends D { constructor(...a) { a.length ? super(...a) : super(D.now() + off + ahead); } static now() { return D.now() + off + ahead; } }; }, at ? Date.parse(at) - Date.now() : AHEAD);
+  const main = await makeSite(),
+    sites = [main];
+  let shut = 0;
+  const door = http
+    .createServer((q, a) => {
+      shut++;
+      a.writeHead(403);
+      a.end();
+    })
+    .on('connect', (q, s) => {
+      shut++;
+      s.on('error', () => {});
+      s.end('HTTP/1.1 403 Forbidden\r\n\r\n');
+    });
+  await new Promise(ok => door.listen(0, '127.0.0.1', ok));
+  const browser = await chromium.launch({
+    proxy: { server: `http://127.0.0.1:${door.address().port}`, bypass: '127.0.0.1' },
+    ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}),
+  });
+  const open = async ({
+    w = 390,
+    h = 800,
+    live = false,
+    site = main,
+    save = '',
+    hash = '',
+    page = '',
+    at = '',
+    fast = false,
+  } = {}) => {
+    const ctx = await browser.newContext({
+      viewport: { width: w, height: h },
+      reducedMotion: live || fast ? 'no-preference' : 'reduce',
+      timezoneId: 'Europe/London',
+    });
+    await ctx.route('**/*', r => (r.request().url().startsWith(site.url) ? r.continue() : r.abort()));
+    await ctx.addInitScript(
+      off => {
+        const D = Date;
+        window.ahead = 0;
+        /* a test can move this on, in milliseconds */ window.Date = class extends D {
+          constructor(...a) {
+            a.length ? super(...a) : super(D.now() + off + ahead);
+          }
+          static now() {
+            return D.now() + off + ahead;
+          }
+        };
+      },
+      at ? Date.parse(at) - Date.now() : AHEAD,
+    );
     if (fast) await ctx.addInitScript(quickClock);
-    if (save) await ctx.addInitScript(s => { try { if (!sessionStorage.getItem('put')) { sessionStorage.setItem('put', 1); localStorage.setItem('word-runner-save', s); } } catch {} }, save);
-    const p = await ctx.newPage(); p.setDefaultTimeout(9000); p.errors = []; coverage.listen(p); p.on('pageerror', e => p.errors.push(e.message)); await p.goto(site.url + page + hash);
+    if (save)
+      await ctx.addInitScript(s => {
+        try {
+          if (!sessionStorage.getItem('put')) {
+            sessionStorage.setItem('put', 1);
+            localStorage.setItem('word-runner-save', s);
+          }
+        } catch {}
+      }, save);
+    const p = await ctx.newPage();
+    p.setDefaultTimeout(9000);
+    p.errors = [];
+    coverage.listen(p);
+    p.on('pageerror', e => p.errors.push(e.message));
+    await p.goto(site.url + page + hash);
     /* a runner with this many blocks of each kind of training ([long, threshold, VO2 max], or one number), who has finished every challenge unless `more` says otherwise */
-    p.runner = (blocks, more = {}) => p.evaluate(([b, more]) => { const S = WR.S(), r = WR.newRunner('Tester'), [long, lt, vo2] = Array.isArray(b) ? b : [b, b, b]; r.pts = 1e5; r.train = { long, lt, vo2, camp: 1, two: 1, ultra: 1, horse: 1, tube: 1, steam: 1, mile: 1, oly: 1, cross: 1 };
-      Object.assign(r, { olyTop: 1, crossTop: 1, horseTop: 1, mileTop: 250, twoTop: 7190, beachTop: 10000, tier: SHOES.length - 1, streak: { n: 1, best: 1, last: WR.today() }, old: [0, 0], races: [{ id: 'race1', c: COURSES[0].id, t: 657, at: Date.now() - 1e6 }] }); const { train, ...rest } = more; Object.assign(r, rest); Object.assign(r.train, train); S.runners = { [r.id]: r }; S.active = r.id; WR.go('home'); }, [blocks, more]);
+    p.runner = (blocks, more = {}) =>
+      p.evaluate(
+        ([b, more]) => {
+          const S = WR.S(),
+            r = WR.newRunner('Tester'),
+            [long, lt, vo2] = Array.isArray(b) ? b : [b, b, b];
+          r.pts = 1e5;
+          r.train = {
+            long,
+            lt,
+            vo2,
+            camp: 1,
+            two: 1,
+            ultra: 1,
+            horse: 1,
+            tube: 1,
+            steam: 1,
+            mile: 1,
+            oly: 1,
+            cross: 1,
+          };
+          Object.assign(r, {
+            olyTop: 1,
+            crossTop: 1,
+            horseTop: 1,
+            mileTop: 250,
+            twoTop: 7190,
+            beachTop: 10000,
+            tier: SHOES.length - 1,
+            streak: { n: 1, best: 1, last: WR.today() },
+            old: [0, 0],
+            races: [{ id: 'race1', c: COURSES[0].id, t: 657, at: Date.now() - 1e6 }],
+          });
+          const { train, ...rest } = more;
+          Object.assign(r, rest);
+          Object.assign(r.train, train);
+          S.runners = { [r.id]: r };
+          S.active = r.id;
+          WR.go('home');
+        },
+        [blocks, more],
+      );
     /* what f gives for the runner as they are now */
     p.me = f => p.evaluate(`(${f})(WR.S().runners[WR.S().active])`);
-    p.page = (v, tab) => p.evaluate(v => WR.go(v), v).then(() => tab && p.click(tab)); p.words = s => p.innerText(s).then(t => t.replace(/\s+/g, ' ').trim()); p.wide = () => p.evaluate(() => document.documentElement.scrollWidth > innerWidth); p.done = () => ctx.close();
+    p.page = (v, tab) => p.evaluate(v => WR.go(v), v).then(() => tab && p.click(tab));
+    p.words = s => p.innerText(s).then(t => t.replace(/\s+/g, ' ').trim());
+    p.wide = () => p.evaluate(() => document.documentElement.scrollWidth > innerWidth);
+    p.done = () => ctx.close();
     /* waits until everything on this phone is saved online */
-    p.synced = () => p.waitForFunction(() => { const S = WR.S(), l = Object.values(S.runners); return l.length && l.every(r => (S.sent || {})[r.id] === r.rev); }); return p; };
-  return { open, turnedAway: () => shut, site: async o => { const s = await makeSite(o); sites.push(s); return s; }, stop: async () => { await browser.close(); sites.forEach(s => s.close()); door.close(); } }; };
+    p.synced = () =>
+      p.waitForFunction(() => {
+        const S = WR.S(),
+          l = Object.values(S.runners);
+        return l.length && l.every(r => (S.sent || {})[r.id] === r.rev);
+      });
+    return p;
+  };
+  return {
+    open,
+    turnedAway: () => shut,
+    site: async o => {
+      const s = await makeSite(o);
+      sites.push(s);
+      return s;
+    },
+    stop: async () => {
+      await browser.close();
+      sites.forEach(s => s.close());
+      door.close();
+    },
+  };
+};
 
 /* runs the jobs a few at a time */
-const pool = async (jobs, n) => { const out = []; let at = 0; await Promise.all(Array.from({ length: n }, async () => { while (at < jobs.length) { const i = at++; out[i] = await jobs[i](); } })); return out; };
+const pool = async (jobs, n) => {
+  const out = [];
+  let at = 0;
+  await Promise.all(
+    Array.from({ length: n }, async () => {
+      while (at < jobs.length) {
+        const i = at++;
+        out[i] = await jobs[i]();
+      }
+    }),
+  );
+  return out;
+};
 module.exports = { start, pool, fileOf, liveRef, git, ROOT };
