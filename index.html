@@ -112,7 +112,7 @@ sup{font-size:.76em;line-height:0;vertical-align:.5em}#sets{grid-template-column
 #ulPad .zones.thr{background:linear-gradient(90deg,#7cc3ee 0 40%,#27b36a 40% 60%,#ffb52e 60% 74%,#e5333f 74%)}#ulNeedle{position:absolute;top:-5px;width:8px;height:28px;margin-left:-4px;border-radius:4px;background:#fff;box-shadow:0 0 0 2px var(--ink)}#ulWaterN{background:#2f8dff}#ulFoodN{background:#f08a1c}#ulSaltN{background:#8a5fd0}#ulLooN{background:#12a150}#ulPad .ulCare .low{background:#e5333f}#ulPad .ulCare.due{background:#ffe27a;box-shadow:0 6px 0 #c99a1c;outline:4px solid #e5333f;outline-offset:-4px}#ulPad #ulPush.lit{background:#eaff3d;box-shadow:0 6px 0 #9db01a;outline:5px solid #fff;outline-offset:-5px}#ulPad #ulEase.lit{background:#5cc0ff;box-shadow:0 6px 0 #1f78b0;outline:5px solid #fff;outline-offset:-5px}#ulPad .foot.down{transform:translateY(5px);box-shadow:none}#ulPad.wait .foot{opacity:.55}#ulDist{background:var(--vis)}#ulTired{background:#ff6b6b}
 @media(max-width:639px) and (max-height:700px){#ulPad .foot{min-height:58px}#ulPad .ulCare{min-height:54px;padding:4px 12px}}@media(max-width:639px){#track.ultra #trCv{height:min(29svh,380px)}#ulPad .names{display:none}}@media(min-width:640px){#ulPad{grid-template:"l g g g g r" "l w w f f r" "l s s t t r" "l b b b b r"/minmax(130px,1.5fr) 1fr 1fr 1fr 1fr minmax(130px,1.5fr)}#ulPad .foot{margin-bottom:6px}}
 /* what a challenge builds, and the challenge of the day */
-.builds{border:2px solid var(--soft);border-radius:12px;padding:12px 14px;margin:0 0 12px}.builds ul{list-style:none;margin:8px 0 10px;padding:0;display:grid;gap:7px}.builds li{display:flex;justify-content:space-between;align-items:center;gap:10px}.builds li.hard{border-top:1px solid #e6dbe2;padding-top:8px}.dots{display:flex;gap:4px;flex:none}.dots i{width:16px;height:10px;border-radius:5px;background:#ddd0e2}.dots i.on{background:var(--good)}.hard .dots i.on{background:#c4381d}.builds p{font-size:15px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.builds{border:3px solid var(--good);border-radius:12px;padding:14px;margin:0 0 12px;display:grid;gap:10px}.builds h3,.builds p,.builds ul{margin:0}.builds ul{list-style:none;padding:0;display:grid;gap:8px}.bigWin{background:var(--good);color:#fff;border-radius:10px;padding:10px 14px;line-height:1.25}.bigWin>b{display:block;font-size:26px}.builds .ups li{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #e6dbe2;padding-bottom:8px}.builds .ups small{display:block;font-size:14px}.up{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}.up b{color:var(--good);font-size:19px}.builds i{font-style:normal}.wins li{display:grid;grid-template-columns:20px 1fr;gap:9px;align-items:center;font-weight:700}.wins svg{width:18px;height:18px;color:var(--good)}.builds .hard{display:flex;justify-content:space-between;align-items:center;gap:10px}.dots{display:flex;gap:4px;flex:none}.dots i{width:16px;height:10px;border-radius:5px;background:#ddd0e2}.dots i.on{background:var(--good)}.hard .dots i.on{background:#c4381d}.chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}.chips li{background:var(--good);color:#fff;font-weight:700;font-size:15px;border-radius:8px;padding:4px 9px}#finTry small.gain{white-space:normal;line-height:1.2;color:var(--good);font-weight:700}
 .card.promo{padding:0;overflow:hidden;margin-bottom:16px}.promoPic{position:relative;max-height:210px;overflow:hidden}.promoPic img{display:block;width:100%!important;max-width:none!important;border-radius:0!important;height:210px!important;object-fit:cover}.promoPic span{position:absolute;left:12px;top:12px;background:var(--vis);color:var(--ink);font-weight:700;border-radius:8px;padding:5px 10px}.promoIn{padding:14px 16px 16px;display:grid;gap:8px}.promoIn .row{margin-top:4px}
 #finTry{display:grid;grid-template-columns:48px 1fr auto;gap:10px;align-items:center;max-width:460px;margin:8px auto 2px;padding:8px 10px;background:#fff;color:var(--ink);border-radius:12px;text-align:left}#finTry[hidden]{display:none}#finTry img,#finTry svg{width:48px;height:48px;display:block}#finTry p{margin:0;line-height:1.2}#finTry small{display:block;font-size:12px;white-space:nowrap}#finTry button{margin:0;padding:8px 12px;font-size:15px}
 /* key names show on computers, finger instructions on phones and tablets */
@@ -353,15 +353,15 @@ details{border-top:1px solid #dccbd6;padding:10px 0}summary{cursor:pointer;min-h
 </section>
 </main>
 <div id="finale" role="dialog" aria-label="Lifetime achievement award" hidden><canvas id="finCv"></canvas><div class="foot"><p id="finT"></p><div id="finTry" hidden></div><button id="finWear" hidden>Wear it now</button> <button class="go" id="finX">Take a bow</button></div><div id="finFace" hidden></div></div>
-<script src="config.js?v=13"></script>
-<script src="questions.js?v=13"></script>
-<script src="carol.js?v=13"></script>
-<script src="maths.js?v=13"></script>
-<script src="maths6.js?v=13"></script>
-<script src="general.js?v=13"></script>
-<script src="settings.js?v=13"></script><script src="board.js?v=13"></script>
-<script src="art.js?v=13"></script><script src="legends.js?v=13"></script>
-<script src="routes.js?v=13"></script><script src="party.js?v=13"></script><script src="streak.js?v=13"></script><script src="songs.js?v=13"></script><script src="voice.js?v=13"></script><script src="mile.js?v=13"></script><script src="two.js?v=13"></script><script src="olympic.js?v=13"></script><script src="cross.js?v=13"></script><script src="beach.js?v=13"></script><script src="jake.js?v=13"></script><script src="ultra.js?v=13"></script><script src="perfect.js?v=13"></script>
-<script src="game.js?v=13"></script>
+<script src="config.js?v=14"></script>
+<script src="questions.js?v=14"></script>
+<script src="carol.js?v=14"></script>
+<script src="maths.js?v=14"></script>
+<script src="maths6.js?v=14"></script>
+<script src="general.js?v=14"></script><script src="science.js?v=14"></script>
+<script src="settings.js?v=14"></script><script src="board.js?v=14"></script>
+<script src="art.js?v=14"></script><script src="legends.js?v=14"></script>
+<script src="routes.js?v=14"></script><script src="party.js?v=14"></script><script src="streak.js?v=14"></script><script src="songs.js?v=14"></script><script src="voice.js?v=14"></script><script src="mile.js?v=14"></script><script src="two.js?v=14"></script><script src="olympic.js?v=14"></script><script src="cross.js?v=14"></script><script src="beach.js?v=14"></script><script src="jake.js?v=14"></script><script src="ultra.js?v=14"></script><script src="perfect.js?v=14"></script>
+<script src="game.js?v=14"></script>
 </body>
 </html>
