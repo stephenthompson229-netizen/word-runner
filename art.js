@@ -473,7 +473,7 @@ const drawFinish = (c, x) => { box(c, x - 58, 196, 8, 134, '#2b1238'); box(c, x 
 const drawMedal = (c, x, y, r, a, turn = 1, big = true) => {
   const [, light, dark] = a.medal, k = Math.max(.08, Math.abs(turn)); c.save(); c.translate(x, y); c.scale(k, 1); disc(c, 0, 0, r, dark); disc(c, 0, 0, r * .84, light);
   if (big) { c.strokeStyle = dark; c.lineWidth = r * .05; c.beginPath(); c.arc(0, 0, r * .7, 0, TAU); c.stroke(); }
-  c.fillStyle = '#24102f'; c.font = `800 ${r * (big ? .95 : 1.25) * (a.n % 1 ? .6 : 1)}px "Barlow Condensed","Arial Narrow",sans-serif`; c.textAlign = 'center'; c.fillText(typeof a.n === 'number' ? shortTime(a.n) : a.n, 0, r * (big ? .33 : .43) * (a.n % 1 ? .64 : 1)); c.restore();
+  c.fillStyle = '#24102f'; c.font = `800 ${r * (big ? .95 : 1.25) * (a.n % 1 ? .6 : 1)}px "Barlow Condensed","Arial Narrow",sans-serif`; c.textAlign = 'center'; c.fillText(a.label || (typeof a.n === 'number' ? shortTime(a.n) : a.n), 0, r * (big ? .33 : .43) * (a.n % 1 ? .64 : 1)); c.restore();
 };
 /* text turned into dots, for the light-bulb sign and the number fireworks */
 const dotCache = {};
@@ -518,7 +518,7 @@ const drawFinale = (cv, t, name, look, a, full, time, bang) => {
   const rockets = front => { for (let j = 0; j < N; j++) { if ((j % 3 === 1) !== front) continue; const u = t / P + j * .618, n = Math.floor(u), k0 = u % 1, x = w * (.06 + .88 * rnd(n * 7 + j)), y = h * (.07 + .4 * rnd(n * 3 + j + 50)), col = COL[(n + j) % 5];
     const kind = (n + j * 2) % (lv + (lv > 1 ? 1 : 0)) % 5, size = (kind === 4 ? 1.15 : 1) * R * (.75 + .5 * rnd(n + j * 5));
     if (k0 < .22) { const k = k0 / .22, yy = fl + (y - fl) * k; for (let q = 0; q < 4; q++) disc(c, x + Math.sin(q + t * 20) * 1.5, yy + q * 8, 2.6 - q * .5, q ? '#ffb52e' : '#fff'); }
-    else { if (seen[j] !== n) { if (seen[j] !== undefined && bang) bang(); seen[j] = n; } burst(c, x, y, (k0 - .22) / .78, size, kind, col, COL[(n + j + 2) % 5], dotsN, shortTime(a.n)); } } };
+    else { if (seen[j] !== n) { if (seen[j] !== undefined && bang) bang(); seen[j] = n; } burst(c, x, y, (k0 - .22) / .78, size, kind, col, COL[(n + j + 2) % 5], dotsN, a.label || shortTime(a.n)); } } };
   if (SHOWS[a.n]) SHOWS[a.n](c, w, h, fl, t);
   rockets(false);
   /* the sign: a painted banner at first, then the name in light bulbs */
@@ -529,7 +529,7 @@ const drawFinale = (cv, t, name, look, a, full, time, bang) => {
   else { box(c, sx - sw / 2, sy - sh / 2, sw, sh, '#1c0c28', 16); c.strokeStyle = a.medal[1]; c.lineWidth = 5; c.beginPath(); c.roundRect(sx - sw / 2, sy - sh / 2, sw, sh, 16); c.stroke();
     for (let i = 0, n = Math.round((sw + sh) / 13); i < n; i++) { const e = i / n * 2 * (sw + sh); let x, y; if (e < sw) [x, y] = [e, 0]; else if (e < sw + sh) [x, y] = [sw, e - sw]; else if (e < 2 * sw + sh) [x, y] = [2 * sw + sh - e, sh]; else [x, y] = [0, 2 * (sw + sh) - e]; disc(c, sx - sw / 2 + x, sy - sh / 2 + y, 4.5, (i + Math.floor(t * 5)) % 3 ? '#8a5a20' : lv > 4 ? COL[i % 5] : '#fff3b0'); }
     bulbs.p.forEach(([x, y], i) => { const on = t * 260 > x, z = on ? .82 + .18 * Math.sin(t * 6 + i * 1.7) : .12; disc(c, sx + (x - 350) * k, sy + (y - 55) * k, 2.5 * k, `rgba(255,${on ? 236 : 190},${on ? 130 : 120},${z})`); }); }
-  line(full === 5 ? 'Cambridge Harriers' : `${minutes(a.n)} broken!`, sy - sh / 2 - 50, 34, '#eaff3d'); line(a.name, sy - sh / 2 - 15, 34);
+  line(a.master ? 'Master level complete!' : full === 5 ? 'Cambridge Harriers' : `${minutes(a.n)} broken!`, sy - sh / 2 - 50, 34, '#eaff3d'); line(a.name, sy - sh / 2 - 15, 34);
   rockets(true);
   /* spotlights, stage and crowd */
   if (lv > 1) [-1, 1].forEach(d => { const z = Math.sin(t * .8 + d) * 40; poly(c, [[w / 2 + d * 300, 0], [w / 2 - 90 + z, fl], [w / 2 + 90 + z, fl]], 'rgba(255,246,200,.09)'); });
@@ -543,7 +543,7 @@ const drawFinale = (cv, t, name, look, a, full, time, bang) => {
   const gap = Math.min(150, w / 2 - 62), drop = Math.max(0, 1 - t / .9), my = fl - 96 - drop * drop * h, mr = 34 + lv * 3;
   if (lv > 2) for (let i = 0; i < 12; i++) { const z = i / 12 * TAU + t * .4; c.globalAlpha = .3; poly(c, [[w / 2 - gap, my], [w / 2 - gap + Math.cos(z) * mr * 1.7, my + Math.sin(z) * mr * 1.7], [w / 2 - gap + Math.cos(z + .24) * mr * 1.7, my + Math.sin(z + .24) * mr * 1.7]], a.medal[1]); c.globalAlpha = 1; }
   drawMedal(c, w / 2 - gap, my, mr, a, calm ? 1 : Math.cos(t * 1.6));
-  if (time) { line(time, fl - 88, 50, '#eaff3d', w / 2 + gap, 120); line('for 5k', fl - 62, 24, '#fff', w / 2 + gap, 120); }
+  if (time) { line(time, fl - 88, 50, '#eaff3d', w / 2 + gap, 120); if (!a.master) line('for 5k', fl - 62, 24, '#fff', w / 2 + gap, 120); }
   drawRunner(c, w / 2, fl - rise, 1.22 * Math.min(1.35, h / 640), t * 3, { ...look, cup: lv > 4, fit: 1 }, 'win');
   for (let i = 0; i < w / 26 + 1; i++) { const y = fl + 74 + rnd(i) * 18 + Math.sin(t * (2 + lv * .6) + i * 2) * (2 + lv * .7); disc(c, i * 26, y, 13, '#170a20'); box(c, i * 26 - 17, y + 10, 34, h, '#170a20', 12); if (rnd(i + 5) > .8 - lv * .08) limb(c, [i * 26 + 10, y + 16], [i * 26 + 18, y - 22], 7, '#170a20'); }
   for (let i = 0; i < [0, 25, 50, 80, 130][lv - 1]; i++) { const y = (rnd(i) * h + t * (50 + rnd(i + 3) * 60)) % h; c.save(); c.translate(rnd(i + 20) * w + Math.sin(t + i) * 14, y); c.rotate(t * 3 + i); box(c, -4, -2, 8, 4, COL[i % 5]); c.restore(); }

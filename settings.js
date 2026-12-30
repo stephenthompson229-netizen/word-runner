@@ -32,11 +32,11 @@ const LEVELS = [{ id: 'e', name: 'Easy', pts: 10 }, { id: 'm', name: 'Medium', p
 const TRACK = { reps: 3, metres: 800, secs: [22, 18], rest: 9, jog: 90, need: [185, 193, 205], push: [.98, 1, 1.02], rise: 9, fall: 5, warn: .7,
   pace: { steady: [1, 1, 0], float: [.93, .87, -.3], surge: [1.07, 1.13, .13], kick: [1.11, 1.2, .12] }, zone: .085, grace: 1.1, even: .2, flow: 10, ease: .07, slip: 4, share: [.6, .2, .2], breath: { first: 1, every: 1.55, near: .28 } };
 /* the long run the player runs with three clubmates. mins: how long the run is meant to be, and secs: how long it lasts on screen. beat: seconds between green lights.
-   A press counts from "early" seconds before the light until "late" seconds after it. gain and lose: how much rhythm a good press wins and a miss costs. wait: the group never gets further ahead than this, in metres.
+   A press counts from "early" seconds before the light until "late" seconds after it. It earns full marks up to "full" seconds after it. gain and lose: how much rhythm a good press wins and a miss costs. wait: the group never gets further ahead than this, in metres.
    sips: the drink sign comes up at "first" seconds, then every "every" seconds, and stays for "stay". These times put it just after a light. breath: seconds after a drink before the lights count again. dry: seconds until a runner who never drinks has no energy left. sip: the energy each drink gives back. drinks: how much of the score comes from drinking on time; the rest is for the green lights. */
 /* how much of a training block a session the player runs is worth, by score. A score of 75% earns one full block, the same as training that is only bought. */
 const BOOST = { least: .4, most: 1.2 };
-const LONG = { mins: 75, secs: 54, beat: 2, early: .35, late: .65, gain: .3, lose: .25, wait: 30, first: 8.8, every: 12, stay: 4.5, breath: .9, dry: 36, sip: .28, drinks: .2 };
+const LONG = { mins: 75, secs: 54, beat: 2, early: .35, late: .65, full: .45, gain: .3, lose: .25, wait: 30, first: 8.8, every: 12, stay: 4.5, breath: .9, dry: 36, sip: .28, drinks: .2 };
 /* the lactate threshold session, on the hills of Oxleas Wood. mins: how long each rep is meant to be. secs: how long it lasts on screen, and rest: the jog after it. These fit the music, which has 8 bars to a rep and 2 to a rest.
    The effort marker runs from 0 to 100, and zone is where the threshold is. press: how far one press moves it. tire: how much it sinks each second by itself. soft: how far outside the zone still earns some marks. start: effort at the start of a rep.
    hills: for each rep, [starts at, ends at, how much harder it feels]. A minus is downhill. */
@@ -46,6 +46,11 @@ const CLUB = { name: 'Cambridge Harriers', place: 'Sutcliffe Park track', vest: 
 const TRAIN_MAX = 14, TRAIN_COST = 50, BLOCK_WEEKS = 3;
 /* elite blocks: once all three kinds of training reach TRAIN_MAX, each can go on to this many. Every elite block takes the same number of seconds off a 5k. */
 const ELITE = { max: 18, saves: 5 };
+/* master level: for runners who have finished everything else. Once all three kinds of training reach ELITE.max, each can go on to `max` blocks, in sessions that need much more accuracy. saves: the seconds each of those blocks takes off a 5k.
+   cost: the points to enter the master level of a challenge, paid once. gain: what a master trophy adds to the runner, as a share of what the first trophy was worth (see BUILD). The rules of each master level are in master.js. */
+const MASTER = { max: 24, saves: 1.5, cost: 300, gain: .15 };
+/* the fastest and slowest 5k that is believed, in seconds. A time outside these is left out of a save or a leaderboard, so `fast` has to stay below the best time the game can give, which is about 9:35. */
+const TIMES = { fast: 540, slow: 3600 };
 /* the altitude camp in Kenya, open to anyone who has broken 18 minutes (GOAL). What it does for the runner is in BUILD.
    km: how long the run is meant to be, and secs: how long it lasts on screen. zone, press and start work as in THRESH. tire: how much the runner slows down each second without a push. easy: seconds at the start before anyone can be dropped. drop: metres behind the leaders when the runner is left behind.
    moves: [starts at, ends at, how much harder it feels, what it is]. A surge is the leaders speeding up, so the runner has to push.
@@ -169,8 +174,8 @@ const ZONES = [
 ];
 const DISTANCES = [['1 mile', 1609.34], ['3 km', 3000], ['5 km', 5000], ['10 km', 10000], ['Half marathon', 21097.5], ['Marathon', 42195]];
 /* bands for the profile dials: [from, name] */
-const VO2_BANDS = [[0, 'Building'], [41, 'Fair'], [45, 'Good'], [50, 'Excellent'], [54, 'Superior']];
-const END_BANDS = [[0, 'Beginner'], [4400, 'Intermediate'], [5200, 'Trained'], [6000, 'Well trained'], [6800, 'Expert'], [7500, 'Superior']];
+const VO2_BANDS = [[0, 'Building'], [41, 'Fair'], [45, 'Good'], [50, 'Excellent'], [54, 'Superior'], [66, 'Master']];
+const END_BANDS = [[0, 'Beginner'], [4400, 'Intermediate'], [5200, 'Trained'], [6000, 'Well trained'], [6800, 'Expert'], [7500, 'Superior'], [9300, 'Master']];
 
 /* tapping in the race. Speeds are steps a minute, one tap a step. gain is the most a perfect race saves, in seconds; worst is the most that going too fast can cost.
    Not tapping at all changes nothing. weary and sick: seconds lost each time, and how long it lasts on screen. */
@@ -205,7 +210,7 @@ const AWARDS = [
     kit: { short: { id: 'k15', name: 'Dragon scale shorts', c: '#0b6b3c', d: '#8dffb8', e: '#ffc928', style: 'dragon' }, sock: { id: 'x15', name: 'Fire-breather socks', c: '#e0301e', d: '#ffc928', e: '#ff7a1a', style: 'fire' }, hat: { id: 'h15', name: 'Dragon hat', c: '#12a35b', style: 'dragon' }, glass: { id: 'g15', name: 'Flame shades', c: '#ff5a1f', style: 'flame' } } },
   { t: 14 * 60, n: 14, name: 'Living legend award', medal: ['legend', '#fff0a0', '#a8740a'], sky: ['#14062b', '#b5700a'], outfit: 'Golden legend', vest: { id: 'a14', name: 'Golden vest and cape', c: '#ffcf33', d: '#7a1fd0', e: '#ffffff', style: 'legend' },
     kit: { short: { id: 'k14', name: 'Royal gold shorts', c: '#ffcf33', d: '#7a1fd0', e: '#ffffff', style: 'legend' }, sock: { id: 'x14', name: 'Winged socks', c: '#ffffff', d: '#ffcf33', e: '#7a1fd0', style: 'legend' }, hat: { id: 'h14', name: 'Champion’s crown', c: '#ffcf33', style: 'crown' }, glass: { id: 'g14', name: 'Diamond shades', c: '#8df3ff', style: 'diamond' } } },
-  /* the stretch awards. With every block, every challenge, the best kit and a star pacer, the fastest time there can be is about 11:20. Their art is in legends.js. */
+  /* the stretch awards. Their art is in legends.js. */
   { t: 810, n: 13.5, name: 'Fastest on land award', medal: ['topaz', '#ffd27a', '#b5620a'], sky: ['#2a0f08', '#d9731a'], outfit: 'Cheetah', vest: { id: 'a135', name: 'Cheetah vest', c: '#f2a93b', d: '#17131f', e: '#b56a14', style: 'cheetah' },
     kit: { short: { id: 'k135', name: 'Cheetah shorts', c: '#f2a93b', d: '#17131f', e: '#b56a14', style: 'cheetah' }, sock: { id: 'x135', name: 'Cheetah socks', c: '#ffe3a0', d: '#17131f', e: '#d98a1c', style: 'cheetah' }, hat: { id: 'h135', name: 'Cheetah cap', c: '#f2a93b', style: 'cheetah' }, glass: { id: 'g135', name: 'Cat-eye shades', c: '#17131f', style: 'cheetah' } } },
   { t: 780, n: 13, name: 'Shark speed award', medal: ['aquamarine', '#a8f4ff', '#0a5f8c'], sky: ['#021326', '#0f6fa8'], outfit: 'Shark', vest: { id: 'a13', name: 'Shark vest and fin', c: '#1583c4', d: '#8fe6ff', e: '#ffffff', style: 'shark' },
@@ -213,7 +218,16 @@ const AWARDS = [
   { t: 750, n: 12.5, name: 'Phoenix award', medal: ['fire opal', '#ffb58a', '#b3122f'], sky: ['#1a0208', '#a8260f'], outfit: 'Phoenix', vest: { id: 'a125', name: 'Phoenix vest and wings', c: '#e0301e', d: '#ffc02e', e: '#ffe27a', style: 'phoenix' },
     kit: { short: { id: 'k125', name: 'Phoenix shorts', c: '#7a0f2a', d: '#ff5a1f', e: '#ffd23d', style: 'phoenix' }, sock: { id: 'x125', name: 'Flame feather socks', c: '#b3122f', d: '#ff7a1a', e: '#ffe27a', style: 'phoenix' }, hat: { id: 'h125', name: 'Phoenix crest', c: '#e0301e', style: 'phoenix' }, glass: { id: 'g125', name: 'Firebird shades', c: '#ff5a1f', style: 'phoenix' } } },
   { t: 720, n: 12, name: 'Cosmic champion award', medal: ['starlight', '#f4eaff', '#5b1fd0'], sky: ['#02010a', '#3a0f7a'], outfit: 'Cosmic champion', vest: { id: 'a12', name: 'Cosmic vest and light trail', c: '#5b1fd0', d: '#4fe3ff', e: '#ff4fc4', style: 'cosmos' },
-    kit: { short: { id: 'k12', name: 'Orbit shorts', c: '#1b0a4a', d: '#4fe3ff', e: '#ff4fc4', style: 'cosmos' }, sock: { id: 'x12', name: 'Orbit socks', c: '#5b1fd0', d: '#4fe3ff', e: '#ff4fc4', style: 'cosmos' }, hat: { id: 'h12', name: 'Star halo', c: '#a35bff', style: 'cosmos' }, glass: { id: 'g12', name: 'Star shades', c: '#ffd75a', style: 'cosmos' } } }
+    kit: { short: { id: 'k12', name: 'Orbit shorts', c: '#1b0a4a', d: '#4fe3ff', e: '#ff4fc4', style: 'cosmos' }, sock: { id: 'x12', name: 'Orbit socks', c: '#5b1fd0', d: '#4fe3ff', e: '#ff4fc4', style: 'cosmos' }, hat: { id: 'h12', name: 'Star halo', c: '#a35bff', style: 'cosmos' }, glass: { id: 'g12', name: 'Star shades', c: '#ffd75a', style: 'cosmos' } } },
+  /* the master awards. They need master training, or nearly everything else in the game done perfectly. With all of it, the fastest time there can be is about 9:35. */
+  { t: 690, n: 11.5, name: 'Ice dragon award', medal: ['ice', '#d6f6ff', '#1f7fd0'], sky: ['#03142b', '#2f8fd0'], outfit: 'Ice dragon', vest: { id: 'a115', name: 'Ice dragon vest', c: '#1f7fd0', d: '#c9f2ff', e: '#ffffff', style: 'dragon' },
+    kit: { short: { id: 'k115', name: 'Ice dragon shorts', c: '#1f7fd0', d: '#c9f2ff', e: '#ffffff', style: 'dragon' }, sock: { id: 'x115', name: 'Ice dragon socks', c: '#1f7fd0', d: '#c9f2ff', e: '#ffffff', style: 'dragon' }, hat: { id: 'h115', name: 'Ice dragon hat', c: '#1f7fd0', style: 'dragon' }, glass: { id: 'g115', name: 'Frost shades', c: '#8df3ff', style: 'flame' } } },
+  { t: 660, n: 11, name: 'Snow leopard award', medal: ['moonstone', '#ffffff', '#5b6478'], sky: ['#0a1020', '#7d8fb0'], outfit: 'Snow leopard', vest: { id: 'a110', name: 'Snow leopard vest', c: '#f4f6ff', d: '#17131f', e: '#aab4c8', style: 'cheetah' },
+    kit: { short: { id: 'k110', name: 'Snow leopard shorts', c: '#f4f6ff', d: '#17131f', e: '#aab4c8', style: 'cheetah' }, sock: { id: 'x110', name: 'Snow leopard socks', c: '#f4f6ff', d: '#17131f', e: '#aab4c8', style: 'cheetah' }, hat: { id: 'h110', name: 'Snow leopard cap', c: '#f4f6ff', style: 'cheetah' }, glass: { id: 'g110', name: 'Night-eye shades', c: '#5b6478', style: 'cheetah' } } },
+  { t: 630, n: 10.5, name: 'Northern lights award', medal: ['emerald', '#a8ffd6', '#0a5f4a'], sky: ['#02120f', '#12805f'], outfit: 'Northern lights', vest: { id: 'a105', name: 'Northern lights vest', c: '#0a5f4a', d: '#c9ffe6', e: '#ff6fd0', style: 'galaxy' },
+    kit: { short: { id: 'k105', name: 'Northern lights shorts', c: '#0a5f4a', d: '#c9ffe6', e: '#ff6fd0', style: 'galaxy' }, sock: { id: 'x105', name: 'Northern lights socks', c: '#0a5f4a', d: '#c9ffe6', e: '#ff6fd0', style: 'galaxy' }, hat: { id: 'h105', name: 'Aurora planet hat', c: '#2bff88', style: 'planet' }, glass: { id: 'g105', name: 'Aurora goggles', c: '#2bff88', style: 'goggles' } } },
+  { t: 600, n: 10, name: 'Lightspeed award', medal: ['pure light', '#ffffff', '#6a2fd0'], sky: ['#0a0418', '#8a5fd0'], outfit: 'Lightspeed', vest: { id: 'a100', name: 'Lightspeed vest and cape', c: '#f4f6ff', d: '#17131f', e: '#ffcf33', style: 'legend' },
+    kit: { short: { id: 'k100', name: 'Lightspeed shorts', c: '#f4f6ff', d: '#17131f', e: '#ffcf33', style: 'legend' }, sock: { id: 'x100', name: 'Lightspeed socks', c: '#f4f6ff', d: '#17131f', e: '#ffcf33', style: 'legend' }, hat: { id: 'h100', name: 'Lightspeed crown', c: '#f4f6ff', style: 'crown' }, glass: { id: 'g100', name: 'Lightspeed shades', c: '#ffcf33', style: 'diamond' } } }
 ];
 /* 5k road world records by age group, from Wikipedia's list of masters world records in road running, read on 28 December 2026.
    One a line: group (M men, W women, then the youngest age) | time | holder | country | age on the day | month | place */
@@ -359,7 +373,7 @@ const ULTRA = { cost: 250, blocks: 8, km: 100, secs: 96, clock: 337.5, zone: [40
   hills: [[14, 18, 18], [27, 31, -16], [55, 63, 20], [68, 72, -20], [80, 85, 22], [91, 95, -14]], shout: ['RUN HARDER,', 'NOT SMARTER!'], scran: ['SCRAN TO', 'JAPAN!'], says: 'Run harder, not smarter!' };
 const ULTRA_PRIZE = { n: 'ultra', name: 'Ran to Japan 100 km medal', outfit: 'Samurai runner', vest: { id: 'aul', name: 'Samurai vest and two swords', c: '#141c3f', d: '#e2321f', e: '#ffcf4a', style: 'samurai' }, kit: { short: { id: 'kul', name: 'Samurai armour shorts', c: '#141c3f', d: '#e2321f', e: '#ffcf4a', style: 'samurai' }, sock: { id: 'xul', name: 'Samurai shin guards', c: '#1a2550', d: '#e2321f', e: '#ffcf4a', style: 'samurai' }, hat: { id: 'hul', name: 'Samurai helmet', c: '#1a2550', style: 'samurai' }, glass: { id: 'gul', name: 'Red sun shades', c: '#e2321f', style: 'samurai' } } };
 /* what the runner is called as training adds up: [sessions, name] */
-const STAGES = [[0, 'Weekend jogger'], [4, 'Park regular'], [10, 'Club runner'], [18, 'County racer'], [27, 'Elite athlete'], [43, 'World class'], [54, 'Living legend']];
+const STAGES = [[0, 'Weekend jogger'], [4, 'Park regular'], [10, 'Club runner'], [18, 'County racer'], [27, 'Elite athlete'], [43, 'World class'], [54, 'Living legend'], [63, 'Running master'], [72, 'Grand master']];
 
 /* race-day weather. chance: out of 100. slows: seconds. exposed: extra seconds on open riverside and seaside courses. */
 const WEATHER = [
