@@ -1270,14 +1270,20 @@ const ultraBrief = (g, r) => {
   $('trBack').onclick = () => go(g.practice ? 'settings' : 'shop'); $('trGo').onclick = () => runUltra(g); warmUp('race-ultra'); if (viaTape() && !S.mute) setTimeout(() => makeTape('race-ultra').then(() => warmUp('race-ultraparty')), 500); const lk = look(r);
   animate(t => { const { c, w } = fit($('trCv')), km = t * 1.4 % 98; drawJapan(c, w, km * UL_PX, t, km); ultraPack(c, w, lk, { legs: t * 7.6, jake: t * 7.8 + 1.4 }); });
 };
-/* the catchphrase, in the device's own reading voice if it has one */
-const jakeCalls = (words = ULTRA.says) => { if (S.mute || calm || !window.speechSynthesis) return; try { const q = new SpeechSynthesisUtterance(words), all = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)), v = all.find(v => /GB/i.test(v.lang) && /daniel|arthur|george|ryan|male/i.test(v.name) && !/female/i.test(v.name)) || all.find(v => /GB/i.test(v.lang)); if (v) q.voice = v; q.lang = 'en-GB'; q.rate = 1.15; q.volume = 1; speechSynthesis.cancel(); speechSynthesis.speak(q); } catch {} };
+/* the catchphrases, from jake.js. On iPhones and iPads they play like a song, on their own player, because silent mode cuts off everything else. That player has to be started by a tap first: jakeReady does that. */
+const cry = { el: null, urls: {}, bufs: {} };
+const jakeSound = k => { const b = atob(JAKE_CLIPS[k]), n = b.length >> 1, x = new Float32Array(n); for (let i = 0; i < n; i++) { const v = b.charCodeAt(i * 2) | b.charCodeAt(i * 2 + 1) << 8; x[i] = (v > 32767 ? v - 65536 : v) / 32768; } return x; };
+const cryPlay = url => { cry.el.src = url; const q = cry.el.play(); if (q && q.catch) q.catch(() => {}); };
+const jakeReady = () => { if (S.mute || calm || !viaTape()) return; try { if (!cry.el) { cry.el = new Audio(); cry.el.setAttribute('playsinline', ''); cry.el.preload = 'auto'; } cryPlay(quietClip()); } catch {} };
+const jakeCalls = (k = 'run') => { if (S.mute || calm) return; try { if (viaTape()) { if (!cry.el) jakeReady(); return cryPlay(cry.urls[k] = cry.urls[k] || wavOf(jakeSound(k), JAKE_RATE)); }
+  wake(); if (!cry.bufs[k]) { const x = jakeSound(k); cry.bufs[k] = ac.createBuffer(1, x.length, JAKE_RATE); cry.bufs[k].getChannelData(0).set(x); } const n = ac.createBufferSource(), g = ac.createGain(); n.buffer = cry.bufs[k]; g.gain.value = .9; n.connect(g).connect(ac.destination); n.start(); calling.push(n); } catch {} };
+const jakeHush = () => { hushCount(); if (cry.el && !cry.el.paused) cry.el.pause(); };
 const ULTRA_SAYS = { water: 'A good drink of water.', slosh: 'Too much! Your tummy is sloshing, and it has washed out some salt.', ache: 'You were still full. Now you have a tummy ache, so eat a bit later next time.', salt: 'Salt tablet taken. No cramps today!', salty: 'Too much salt! Now you are thirsty.', noneed: 'You do not need to go yet.', loo: 'A quick toilet stop. Jake jogs on the spot and waits.' };
 const ULTRA_WANTS = { water: 'Drink some water!', food: 'You need to eat!', salt: 'Take some salt!', loo: 'You need the toilet!' }, ULTRA_EMPTY = { energy: 'out of energy', water: 'out of water', salt: 'out of salt' };
 const runUltra = g => {
   const r = me(), T = ULTRA; if (g !== session || g.over || g.tap || !g.practice && !ultraOpen(r)) return; if (!g.fun && !r.owedUltra) { if (r.pts < T.cost) return go('shop'); keepOld(r); r.pts -= T.cost; r.owedUltra = 1; save(r); }
   const e = g.e = makeUltra(); if (calm) { g.over = true; e.end = 'done'; e.km = T.km; return ultraEnd(g, true); }
-  tapeStart('race-ultra'); const song = PARKSONGS.ultra, lk = { ...look(r), track: {} }, feet = { L: $('ulEase'), R: $('ulPush'), W: $('ulWater'), E: $('ulFood'), S: $('ulSalt'), T: $('ulLoo') }, CARE = { W: 'water', E: 'food', S: 'salt', T: 'loo' }, HIT = { W: 'water', E: 'food', S: 'salt', T: 'loo' };
+  jakeReady(); tapeStart('race-ultra'); const song = PARKSONGS.ultra, lk = { ...look(r), track: {} }, feet = { L: $('ulEase'), R: $('ulPush'), W: $('ulWater'), E: $('ulFood'), S: $('ulSalt'), T: $('ulLoo') }, CARE = { W: 'water', E: 'food', S: 'salt', T: 'loo' }, HIT = { W: 'water', E: 'food', S: 'salt', T: 'loo' };
   let state = 'set', t = -COUNT_SECS, off = 0, legs = 0, was = 0, said = '', hush = 0, stop = 0, last = '', wanted = '', asked = -9, seen = -1, calls = 0, shoutAt = -9, sipAt = -9, sipOf = null, jakeSip = -9, wasFlat = false, hill = -1, gap = 0, where = '';
   $('trCard').hidden = true; $('ulPad').hidden = $('trStop').hidden = false; $('ulPad').classList.remove('wait'); $('ulFoodS').textContent = T.foods[0].name; $('ulPad').focus({ preventScroll: true }); showPic();
   const say = (words, secs = 0) => { if (words !== said) $('trShout').textContent = said = words; hush = t + secs; }; const count = countIn(words => say(words, words === 'Go!' ? .9 : 0));
@@ -1285,7 +1291,7 @@ const runUltra = g => {
   g.tap = foot => { if (!feet[foot]) return; feet[foot].classList.add('down'); setTimeout(() => feet[foot].classList.remove('down'), 90); if (state !== 'run') return; if (!CARE[foot]) { if (e.press(foot === 'R' ? 1 : -1)) beep([foot === 'R' ? 260 : 180], 'sine', .05); return; }
     const got = e.care(CARE[foot]); if (!got) return; const bad = ['slosh', 'ache', 'salty', 'noneed'].includes(got); beep(bad ? [220, 180] : [520, 700], 'sine', .07); if (got !== 'noneed' && got !== 'loo') { sipAt = t; sipOf = got === 'food' || got === 'ache' ? 'gel' : 'water'; } say(got === 'food' ? `${e.ate.name}: ${e.ate.does}.` : ULTRA_SAYS[got], bad ? 2.4 : 1.6); $('ulFoodS').textContent = e.food().name; };
   g.peek = () => ({ state, t, km: e.km, x: e.x, energy: e.energy, water: e.water, salt: e.salt, loo: e.loo, flat: e.flat, stop: e.stop, strain: e.strain, end: e.end, food: e.food().name, wants: e.wants(), count: { ...e.count } });
-  const WORDS = { in: 'Steady pace', low: 'Too slow. Push!', high: 'Too fast. Ease off!' }, SHOUTS = [2.5, 25, 48, 71, 92];
+  const WORDS = { in: 'Steady pace', low: 'Too slow. Push!', high: 'Too fast. Ease off!' }, SHOUTS = [2.5, 16, 30, 46, 60, 76, 92];
   animate(tm => {
     if (g.over) return false; const dt = Math.min(.1, tm - was); was = tm; t += dt; count(tm); let sign = 0;
     if (state === 'set') { if (t >= 0) { state = 'run'; say('Off you go. Keep the marker in the green.', 1.6); } }
@@ -1316,9 +1322,9 @@ const runUltra = g => {
 /* the party beside the lake after the ultra marathon. Without the medal it is a preview. */
 const ultraParty = () => {
   const r = me(), t0 = performance.now(), a = ULTRA_PRIZE, has = !!r.train.ultra, len = songLen(PARKSONGS.ultraparty); if ($('finale').hidden) backTo = document.activeElement; $('finale').hidden = false; showFinFace(r); $('finale').setAttribute('aria-label', 'Ultra marathon party at Mount Fuji'); cancelAnimationFrame(finFrame); stopMusic(); hushBand(.03);
-  $('finT').textContent = (has ? `${r.name} ran ${ULTRA.km} km, and won the ${a.name} and the ${a.outfit} outfit. Time to eat!` : `Preview only. Finish the ultra marathon to win the ${a.name} and the ${a.outfit} outfit.`) + ' This is a make-believe party for the game.'; $('finX').textContent = 'Arigato! Goodbye'; jakeCalls('Scran to Japan!');
+  $('finT').textContent = (has ? `${r.name} ran ${ULTRA.km} km, and won the ${a.name} and the ${a.outfit} outfit. Time to eat!` : `Preview only. Finish the ultra marathon to win the ${a.name} and the ${a.outfit} outfit.`) + ' This is a make-believe party for the game.'; $('finX').textContent = 'Arigato! Goodbye'; jakeReady(); let called = -1;
   const lk = { ...look(r), vest: a.vest, shorts: a.kit.short, socks: a.kit.sock, hat: { style: a.kit.hat.style, c: a.kit.hat.c }, glasses: { style: a.kit.glass.style, c: a.kit.glass.c } }; if (!calm) tapeStart('race-ultraparty', true);
-  const tick = now => { if ($('finale').hidden) return; const t = calm ? 9 : Math.max(0, now - t0) / 1000; if (!calm) { if (t < 90) keepPlaying('song', t, len, 9000, .5, songBar('ultraparty')); else hushBand(.6); } drawUltraParty($('finCv'), t, r.name, lk, len / 4, has); if (!calm) finFrame = requestAnimationFrame(tick); };
+  const tick = now => { if ($('finale').hidden) return; const t = calm ? 9 : Math.max(0, now - t0) / 1000; if (!calm) { if (t < 90) keepPlaying('song', t, len, 9000, .5, songBar('ultraparty')); else hushBand(.6); } { const b = t / (len / 4), n = Math.floor(b / 16), at = b % 16; if (!calm && t < 90 && n > called && at > (n % 2 ? 11 : 2)) { called = n; jakeCalls(n % 2 ? 'run' : 'scran'); } } drawUltraParty($('finCv'), t, r.name, lk, len / 4, has); if (!calm) finFrame = requestAnimationFrame(tick); };
   document.fonts.ready.then(() => { cancelAnimationFrame(finFrame); finFrame = requestAnimationFrame(tick); }); $('finX').focus();
 };
 const ultraEnd = (g, still) => {
@@ -1698,7 +1704,7 @@ const playDay = () => { const r = me(), x = r && $('finale').hidden && countDay(
   const tick = now => { if ($('finale').hidden) return; drawStreak($('finCv'), calm ? 9 : Math.max(0, now - t0) / 1000, r.name, lk, n, gift, points, week); if (!calm) finFrame = requestAnimationFrame(tick); };
   document.fonts.ready.then(() => { cancelAnimationFrame(finFrame); finFrame = requestAnimationFrame(tick); }); $('finX').focus(); };
 $('finWear').onclick = () => { const r = me(); if (wearIt && r[wearIt.slot] !== wearIt.id) { putOn(r, wearIt); save(r); } closeFinale(); };
-const closeFinale = () => { if (waiting.length) return finale(waiting.shift()); $('finale').hidden = $('finWear').hidden = true; stopMusic(); hushBand(); cancelAnimationFrame(finFrame); if (view === 'race') go('home'); else if (backTo) backTo.focus(); };
+const closeFinale = () => { if (waiting.length) return finale(waiting.shift()); $('finale').hidden = $('finWear').hidden = true; stopMusic(); hushBand(); jakeHush(); cancelAnimationFrame(finFrame); if (view === 'race') go('home'); else if (backTo) backTo.focus(); };
 $('finX').onclick = closeFinale; addEventListener('keydown', e => { if ($('finale').hidden) return; if (e.key === 'Escape') closeFinale(); if (e.key === 'Tab') { e.preventDefault(); $(!$('finWear').hidden && document.activeElement === $('finX') ? 'finWear' : 'finX').focus(); } });
 
 /* ---------- result codes ----------
