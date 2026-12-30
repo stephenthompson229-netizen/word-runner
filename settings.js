@@ -47,8 +47,9 @@ const TRAIN_MAX = 14, TRAIN_COST = 50, BLOCK_WEEKS = 3;
 /* elite blocks: once all three kinds of training reach TRAIN_MAX, each can go on to this many. Every elite block takes the same number of seconds off a 5k. */
 const ELITE = { max: 18, saves: 5 };
 /* master level: for runners who have finished everything else. Once all three kinds of training reach ELITE.max, each can go on to `max` blocks, in sessions that need much more accuracy. saves: the seconds each of those blocks takes off a 5k.
-   cost: the points to enter the master level of a challenge, paid once. gain: what a master trophy adds to the runner, as a share of what the first trophy was worth (see BUILD). The rules of each master level are in master.js. */
-const MASTER = { max: 24, saves: 1.5, cost: 300, gain: .15 };
+   cost: the points to enter the master level of a challenge, paid once. gain: what a master trophy adds to the runner, as a share of what the first trophy was worth (see BUILD). The rules of each master level are in master.js.
+   sessions: the kinds of training. full: the score that earns one whole block, steep: how much more or less each step of the score is worth, and least: what finishing always earns. */
+const MASTER = { max: 24, saves: 1.5, cost: 300, gain: .15, sessions: ['vo2', 'long', 'lt'], full: .85, steep: 2, least: .25 };
 /* the fastest and slowest 5k that is believed, in seconds. A time outside these is left out of a save or a leaderboard, so `fast` has to stay below the best time the game can give, which is about 9:35. */
 const TIMES = { fast: 540, slow: 3600 };
 /* the altitude camp in Kenya, open to anyone who has broken 18 minutes (GOAL). What it does for the runner is in BUILD.
