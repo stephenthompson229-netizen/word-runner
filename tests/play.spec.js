@@ -243,7 +243,7 @@ test('the fastest possible 5k is still one the game will keep', async ({ game })
   assert.ok(best > limit, `${Math.round(best)} seconds is not over ${limit}`);
 });
 
-test('the challenges are a short list, and each one opens on a page of its own', async ({ game }) => {
+test('the challenges are a short list, and each one opens on a page of its own', async ({ game }, info) => {
   const p = await game.open();
   await p.runner([20, 18, 14], {
     pts: 400,
@@ -253,7 +253,9 @@ test('the challenges are a short list, and each one opens on a page of its own',
   });
   await p.page('shop', '#tab-goals');
   const tall = await p.evaluate(() => document.getElementById('shelves').offsetHeight);
-  assert.ok(tall < 1800, `the list is ${tall} tall, and it should not need much scrolling`);
+  /* in Safari's engine, the letters that GitHub's computers have are bigger */
+  const most = info.project.name.startsWith('safari') ? 2000 : 1800;
+  assert.ok(tall < most, `the list is ${tall} tall, and it should not need much scrolling`);
   const row = await p.words('#shelves [data-id=steam]');
   assert.match(row, /^Beat the Steam Train \d+ seconds faster over 5k The brass engine whistle \d+ points/);
   assert.match(await p.words('#shelves [data-id=oly]'), /Locked\. \d+ points/);

@@ -30,8 +30,10 @@ jobs:
             sessions-lost,
             sessions-master,
             sessions-training,
-            safari,
+            safari-pages,
+            safari-sessions,
             safari-history,
+            safari-saves,
             real,
           ]
     steps:
@@ -49,9 +51,9 @@ jobs:
       - run: node tests/run.js ${{ matrix.part }}
         env:
           # which functions are used is counted here, but not for the layout, for the tests without a browser, in the two that need the game at its full speed, or in Safari's engine, which has the same tests again
-          COVER: ${{ !contains(fromJSON('["style", "core", "hardness", "real", "safari", "safari-history"]'), matrix.part) && 'cover' || '' }}
+          COVER: ${{ !contains(fromJSON('["style", "core", "hardness", "real", "safari-pages", "safari-sessions", "safari-history", "safari-saves"]'), matrix.part) && 'cover' || '' }}
       - uses: actions/upload-artifact@v7
-        if: ${{ !contains(fromJSON('["style", "core", "hardness", "real", "safari", "safari-history"]'), matrix.part) }}
+        if: ${{ !contains(fromJSON('["style", "core", "hardness", "real", "safari-pages", "safari-sessions", "safari-history", "safari-saves"]'), matrix.part) }}
         with:
           name: cover-${{ matrix.part }}
           path: cover

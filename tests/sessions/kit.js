@@ -6,7 +6,7 @@ const assert = require('assert/strict');
 const fs = require('fs');
 const path = require('path');
 const PLAYERS = fs.readFileSync(path.join(__dirname, '../players.js'), 'utf8');
-const LONGEST = 60000; /* a session takes from 5 to 30 seconds here */
+const LONGEST = 150000; /* a session takes from 5 to 30 seconds here, and up to 3 times that in Safari's engine, which has to draw without a graphics chip. This only stops a test that is stuck. */
 const GOES = 12; /* the expert wins only about half of the Olympic finals, so with six goes the test failed by bad luck once in 140 times */
 
 /* what is saved for somebody who has not finished it, and the flag for one that is paid for */

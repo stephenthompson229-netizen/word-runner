@@ -15,8 +15,10 @@ const KINDS = {
   'sessions-master': 'sessions/master.spec.js',
   'sessions-training': 'sessions/training.spec.js',
   /* some of them again, in the engine that iPhones and iPads have. See tests/test.js */
-  safari: ['play.spec.js', 'pages.spec.js', 'sound.spec.js', 'sessions/first.spec.js'],
-  'safari-history': 'history/*.spec.js',
+  'safari-pages': ['play.spec.js', 'pages.spec.js', 'sound.spec.js'],
+  'safari-sessions': 'sessions/first.spec.js',
+  'safari-history': /history\/(?!saves)[^/]+\.spec\.js$/,
+  'safari-saves': 'history/saves.spec.js',
   real: 'real.spec.js',
 };
 module.exports = {
@@ -40,6 +42,7 @@ module.exports = {
     testMatch,
     /* the real races are timed, and the hardness is all sums, so they are left in peace */
     ...(name === 'real' ? { workers: 3 } : {}),
+    ...(name === 'safari-sessions' ? { timeout: minutes(10) } : {}),
     ...(['real', 'hardness'].includes(name) ? { use: { trace: 'off' } } : {}),
   })),
 };

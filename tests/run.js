@@ -12,10 +12,10 @@
      node tests/run.js sound           do the voices and songs arrive, and does the game go on without them?
      node tests/run.js sessions        can every session be won, lost and stopped? About four minutes.
      node tests/run.js sessions-lost   a quarter of those: first, lost, master or training
-     node tests/run.js safari          does it play, does every page work, is there sound, and can everything be won on an iPhone?
-     node tests/run.js safari-history  is every player with an iPhone safe?
+     node tests/run.js safari          is it all right on an iPhone? Some of the same tests again, in the engine of Safari. About ten minutes.
+     node tests/run.js safari-pages    a quarter of those: pages, sessions, history or saves
      node tests/run.js real            three races at their real speed. About two minutes.
-   The two called safari use the engine of Safari: npx playwright install --with-deps webkit, once, in tests. The others use the engine of Chrome.
+   Safari's engine has to be fetched once: cd tests && npx playwright install --with-deps webkit. All the others use the engine of Chrome.
    Anything that starts with -- goes to Playwright, which runs them. This one records every step, and says how to look at them:
      node tests/run.js pages "a reset" --trace on
    To lay out the code again after changing it:
@@ -32,8 +32,9 @@ const { build, isFresh } = require('./build.js');
 const { KINDS } = require('./playwright.config.js');
 
 const SESSIONS = Object.keys(KINDS).filter(k => k.startsWith('sessions-'));
+const SAFARI = Object.keys(KINDS).filter(k => k.startsWith('safari-'));
 const QUICK = ['style', 'core', 'history', 'hardness', 'play', 'pages', 'sound'];
-const GROUPS = { quick: QUICK, sessions: SESSIONS, all: [...QUICK, ...SESSIONS, 'safari', 'safari-history', 'real'] };
+const GROUPS = { quick: QUICK, sessions: SESSIONS, safari: SAFARI, all: [...QUICK, ...SESSIONS, ...SAFARI, 'real'] };
 const JOBS = ['tidy', 'build', 'freeze'];
 
 const args = process.argv.slice(2);
