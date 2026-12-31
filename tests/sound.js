@@ -40,7 +40,7 @@ const loudness = (p, url, from, to) =>
   );
 /* starts the steam train race, and waits until it is under way */
 const startSteam = async p => {
-  await p.evaluate(() => WR.openSteam(false));
+  await p.evaluate(() => WR.openChallenge('steam', false));
   await p.click('#trGo');
   await p.waitForFunction(() => /Runners, get ready!/.test(document.getElementById('trShout').textContent));
   await p.waitForFunction(() => WR.session().peek().t > 0.5, null, { timeout: 15000 });
@@ -111,7 +111,7 @@ const checks = {
     await listen(p);
     if (apple) {
       /* the voice is mixed into the tune */
-      await p.evaluate(() => WR.openSteam(false));
+      await p.evaluate(() => WR.openChallenge('steam', false));
       await p.waitForFunction(() => WR.tape.made['race-steam'], null, { timeout: 30000 });
       const { url, begins } = await p.evaluate(() => WR.tape.made['race-steam']);
       const loud = await loudness(p, url, begins, begins + 1);
@@ -154,7 +154,7 @@ const checks = {
     site.broken = null;
     await p.evaluate(() => {
       WR.tape.made = {};
-      WR.openSteam(false);
+      WR.openChallenge('steam', false);
     });
     await arrived(p);
     if (apple) {
@@ -182,7 +182,7 @@ const checks = {
     const visit = async () => {
       await p.runner(18);
       await arrived(p);
-      await p.evaluate(() => WR.openHorse(false));
+      await p.evaluate(() => WR.openChallenge('horse', false));
       await p.waitForFunction(() => WR.songs.horse.buf, null, { timeout: 20000 });
     };
     await visit();

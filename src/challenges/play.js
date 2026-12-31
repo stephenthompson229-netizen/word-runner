@@ -4,26 +4,16 @@ import { best, fastNear, shellsOf } from '../core/fitness.js';
 import { IS_OPEN } from '../core/opening.js';
 import { pct } from '../pages/moving.js';
 import { hms } from '../pages/profile.js';
-import { mileParty, party, twoParty } from '../pages/finale.js';
-import { campBrief, campOpen, campPic, campShelf, openCamp } from './camp/page.js';
-import { openTwo, twoBrief, twoPic, twoShelf, twoTime } from './two/page.js';
-import {
-  openUltra,
-  ultraBrief,
-  ultraNeed,
-  ultraOpen,
-  ultraParty,
-  ultraPic,
-  ultraShelf,
-  ultraTime,
-} from './ultra/page.js';
-import { horseBrief, horseParty, horseShelf, horseSoFar, horseTime, openHorse } from './horse/page.js';
-import { openTube, tubeBrief, tubeParty, tubeSecs, tubeShelf } from './tube/page.js';
-import { openSteam, steamBrief, steamNeed, steamOpen, steamParty, steamShelf, steamTime } from './steam/page.js';
-import { mileBrief, mileOpen, mileShelf, openMile } from './mile/page.js';
-import { olyBrief, olyOpen, olyParty, olyPlace, olyShelf, olyTime, openOly } from './olympic/page.js';
-import { crossBrief, crossOpen, crossParty, crossPlace, crossShelf, openCross } from './cross/page.js';
-import { beachBrief, beachM, beachShelf, openBeach } from './beach/page.js';
+import { campBrief, campOpen, campParty, campPic, campShelf } from './camp/page.js';
+import { twoBrief, twoParty, twoPic, twoShelf, twoTime } from './two/page.js';
+import { ultraBrief, ultraNeed, ultraOpen, ultraParty, ultraPic, ultraShelf, ultraTime } from './ultra/page.js';
+import { horseBrief, horseParty, horseShelf, horseSoFar, horseTime } from './horse/page.js';
+import { tubeBrief, tubeParty, tubeSecs, tubeShelf } from './tube/page.js';
+import { steamBrief, steamNeed, steamOpen, steamParty, steamShelf, steamTime } from './steam/page.js';
+import { mileBrief, mileOpen, mileParty, mileShelf } from './mile/page.js';
+import { olyBrief, olyOpen, olyParty, olyPlace, olyShelf, olyTime } from './olympic/page.js';
+import { crossBrief, crossOpen, crossParty, crossPlace, crossShelf } from './cross/page.js';
+import { beachBrief, beachM, beachShelf } from './beach/page.js';
 import { olyBadge, olyNth, olyPic } from './olympic/race.js';
 import { badgePic } from './camp/party.js';
 import { twoBadge } from './two/show.js';
@@ -34,6 +24,8 @@ import { ultraBadge } from './ultra/race.js';
 import { horseBadge, horsePic } from './horse/race.js';
 import { tubeBadge, tubePic } from './tube/race.js';
 import { steamBadge, steamPic } from './steam/race.js';
+import { owedOf } from '../core/saves.js';
+import { openChallenge } from './steps.js';
 
 export const blocksDone = (r, top) => TRAINING.reduce((a, t) => a + Math.min(top, r.train[t.id] || 0), 0),
   medalWord = p => (OLY_MEDALS[p] ? OLY_MEDALS[p].name : olyNth(p));
@@ -44,6 +36,7 @@ const fastNeed = r => {
 /* what each challenge does. The facts about it are in challenges.js.
    pic: its medal, won if there is no runner. scene: its picture. medal: the word under its medal when it is won. did: finished it. score: what to show. extra: what to show next to that. rank: lower is better. part: a try that did not finish it.
    open: may start it now. need: what is still to do before that. near: how close that is, from 0 to 1.
+   free: it never costs anything again. paid: may start without paying. pay: marks it as paid for.
    shelf: its part of the shop. start: goes to the page before the start, and true is for practice. brief: draws that page. party: the celebration. cup: under its trophy on the Progress page, [when it is won, how to win it].
    says: how the master level went, as [won, the score to keep, what to say after losing]. */
 export const PLAY = Object.fromEntries(
@@ -57,9 +50,8 @@ export const PLAY = Object.fromEntries(
       near: fastNear,
       scene: () => campPic(),
       shelf: r => campShelf(r),
-      start: q => openCamp(q),
       brief: (g, r) => campBrief(g, r),
-      party: () => party(),
+      party: () => campParty(),
       cup: () => [
         'Won by finishing the altitude camp in Kenya with the marathon stars',
         `Finish the altitude camp in Kenya to win this badge and the ${CAMP_PRIZE.outfit} outfit. The camp unlocks when you break ${GOAL / 60} minutes`,
@@ -85,7 +77,6 @@ export const PLAY = Object.fromEntries(
       near: fastNear,
       scene: () => twoPic(),
       shelf: r => twoShelf(r),
-      start: q => openTwo(q),
       brief: (g, r) => twoBrief(g, r),
       party: () => twoParty(),
       cup: r => [
@@ -109,7 +100,6 @@ export const PLAY = Object.fromEntries(
       near: r => (blocksDone(r, TRAIN_MAX) / (3 * TRAIN_MAX)) * 0.98,
       scene: () => milePic(),
       shelf: r => mileShelf(r),
-      start: q => openMile(q),
       brief: (g, r) => mileBrief(g, r),
       party: () => mileParty(),
       cup: r => [
@@ -138,7 +128,6 @@ export const PLAY = Object.fromEntries(
       near: r => (r.train.mile ? 1 : 0),
       scene: () => olyPic(),
       shelf: r => olyShelf(r),
-      start: q => openOly(q),
       brief: (g, r) => olyBrief(g, r),
       party: () => olyParty(),
       cup: r => [
@@ -163,7 +152,6 @@ export const PLAY = Object.fromEntries(
       near: r => blocksDone(r, CROSS.blocks) / (3 * CROSS.blocks),
       scene: () => crossPic(),
       shelf: r => crossShelf(r),
-      start: q => openCross(q),
       brief: (g, r) => crossBrief(g, r),
       party: () => crossParty(),
       cup: r => [
@@ -185,10 +173,12 @@ export const PLAY = Object.fromEntries(
       did: r => shellsOf(r) === BEACH.shells.length,
       score: r => beachM(r.beachTop || 0),
       rank: r => -(r.beachTop || 0),
+      free: r => !!r.beach,
+      paid: r => !!r.beach,
+      pay: r => (r.beach = 1),
       part: r => (r.beachTop ? beachM(r.beachTop) : ''),
       scene: () => beachPic(),
       shelf: r => beachShelf(r),
-      start: q => openBeach(q),
       brief: (g, r) => beachBrief(g, r),
       says: (e, cm) => [
         cm >= BEACH.need * 100,
@@ -205,7 +195,6 @@ export const PLAY = Object.fromEntries(
       near: r => r.train.long / ULTRA.blocks,
       scene: () => ultraPic(),
       shelf: r => ultraShelf(r),
-      start: q => openUltra(q),
       brief: (g, r) => ultraBrief(g, r),
       party: () => ultraParty(),
       cup: r => [
@@ -228,7 +217,6 @@ export const PLAY = Object.fromEntries(
       part: r => (r.horseTop ? horseSoFar(r) : ''),
       scene: () => horsePic(),
       shelf: r => horseShelf(r),
-      start: q => openHorse(q),
       brief: (g, r) => horseBrief(g, r),
       party: () => horseParty(),
       cup: r => [
@@ -248,7 +236,6 @@ export const PLAY = Object.fromEntries(
       rank: r => r.tubeBest || 1e6,
       scene: () => tubePic(),
       shelf: r => tubeShelf(r),
-      start: q => openTube(q),
       brief: (g, r) => tubeBrief(g, r),
       party: () => tubeParty(),
       cup: r => [
@@ -271,7 +258,6 @@ export const PLAY = Object.fromEntries(
       near: () => 0.97,
       scene: () => steamPic(),
       shelf: r => steamShelf(r),
-      start: q => openSteam(q),
       brief: (g, r) => steamBrief(g, r),
       party: () => steamParty(),
       cup: r => [
@@ -291,6 +277,10 @@ export const PLAY = Object.fromEntries(
       did: r => !!r.train[k],
       extra: () => '',
       part: () => '',
+      free: r => !!r.train[k],
+      paid: r => !!(r.train[k] || r[owedOf(k)]),
+      pay: r => (r[owedOf(k)] = 1),
+      start: practice => openChallenge(k, practice),
       open: () => true,
       need: () => '',
       near: () => 1,

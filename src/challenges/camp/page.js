@@ -1,30 +1,29 @@
 /* THE ALTITUDE CAMP IN KENYA
    The same controls as the threshold session, but one run with six marathon runners, and it can be lost. The runner slows down without a push. Too fast for too long in the thin air and the runner is ill. Too slow and the leaders get away. Miss a drink and the runner has to stop. */
 import { $, secsWord } from '../../core/tools.js';
-import { S, me, save } from '../../core/save.js';
-import { fitness, keepOld, profileOf } from '../../core/fitness.js';
+import { me, save } from '../../core/save.js';
+import { fitness, profileOf } from '../../core/fitness.js';
 import { look } from '../../core/looks.js';
-import { box, calm, drawRunner, drawSick, drawSweat, fit, poly } from '../../drawing/art.js';
+import { box, drawRunner, drawSick, drawSweat, fit, poly } from '../../drawing/art.js';
 import { KENYA, drawDrinkSign, drawHillSign, drawRoute, drawSurgeSign, markAt } from '../../drawing/routes.js';
 import { beep } from '../../sound/sound.js';
 import { hushBand, keepPlaying, songBar, songLen } from '../../sound/bands.js';
-import { makeTape } from '../../sound/songs.js';
-import { tapeStart, viaTape, warmUp } from '../../sound/voices.js';
-import { COUNT_SECS, countIn, drawCount } from '../../sound/countdown.js';
+import { COUNT_SECS, drawCount } from '../../sound/countdown.js';
 import { PARKSONGS } from '../../sound/tunes.js';
-import { animate, go, pct, session, setSession } from '../../pages/moving.js';
-import { offerKit, party, setBackTo } from '../../pages/finale.js';
+import { animate, pct } from '../../pages/moving.js';
 import { yuck } from '../../pages/race.js';
-import { PX, scoreLine, showPic } from '../../sessions/session.js';
-import { masterEnd } from '../master/page.js';
-import { chBuilds, chNeeds, chPic, chTable, fastGoal } from '../needs.js';
+import { PX, scoreLine } from '../../sessions/session.js';
+import { chBuilds, chTable, fastGoal } from '../needs.js';
+import { prizeLook, startParty } from '../../pages/stage.js';
+import { briefPage, endPage, freeAgain, lineUp, pressed, raceOver, shelfOf, startRace, winPrize } from '../steps.js';
+import { drawParty } from './party.js';
 
 export const campOpen = r => r.races.some(x => x.t < GOAL),
   ltWords = w =>
     ['ltLow', 'ltMid', 'ltHigh', 'ltLacL'].forEach((k, i) => {
       $(k).textContent = w[i];
     });
-export const HEROES = LEADERS.map((q, i) => ({
+const HEROES = LEADERS.map((q, i) => ({
   ...q,
   look: {
     vest: q.vest,
@@ -84,29 +83,22 @@ export const campPic = () => {
 };
 
 export const campShelf = r => {
-  const open = campOpen(r),
-    did = r.train.camp,
-    paid = r.owedCamp,
-    q = {
-      id: 'camp',
-      open,
-      did,
-      paid,
-      cost: CAMP.cost,
-      rule: `Break ${minutes(GOAL / 60)} in a 5k to unlock`,
-      goals: [fastGoal(r)],
-    };
-  return `<div class="shelf"><h2>Altitude camp in Kenya</h2><p class="small">A trip to Iten, 2,400 metres above sea level. The air is thin there, so your body learns to carry more oxygen. You run with the last three men to hold the marathon world record, and the runners who were second at the 2025 and 2026 London Marathons.</p>${chBuilds(r, 'camp')}${chNeeds(r, q)}<div class="items"><button class="whole" data-k="camp" data-id="kenya" ${open && (did || paid || r.pts >= CAMP.cost) ? '' : 'disabled'}>${chPic(r, q, campPic())}${did ? 'Run it again for fun' : 'Train with the marathon stars'}<small>Stay with them to the finish. Go too fast and you will be ill. Go too slowly and you will be dropped. Miss a drink and you will have to stop.</small><small class="good"><b>${did ? 'Done! Your boost is for good' : `Finish it to boost your fitness for good, and win a badge, a Kenya outfit and a party`}</b></small><small class="${paid && !did ? 'junk' : ''}">${!open ? '' : did ? 'Free' : paid ? '<b>Already paid for. Try again</b>' : CAMP.cost + ' points'}</small></button></div></div>`;
+  const did = r.train.camp;
+  return shelfOf(r, 'camp', {
+    about:
+      'A trip to Iten, 2,400 metres above sea level. The air is thin there, so your body learns to carry more oxygen. You run with the last three men to hold the marathon world record, and the runners who were second at the 2025 and 2026 London Marathons.',
+    place: 'kenya',
+    rule: `Break ${minutes(GOAL / 60)} in a 5k to unlock`,
+    goals: [fastGoal(r)],
+    start: ['Train with the marathon stars', 'Run it again for fun'],
+    how: 'Stay with them to the finish. Go too fast and you will be ill. Go too slowly and you will be dropped. Miss a drink and you will have to stop.',
+    win: did
+      ? 'Done! Your boost is for good'
+      : `Finish it to boost your fitness for good, and win a badge, a Kenya outfit and a party`,
+    after: '',
+  });
 };
 /* practice is open to everybody and changes nothing. fun: a free run that earns nothing, for practice or once the camp is done. */
-export const openCamp = practice => {
-  const r = me();
-  if (!r || (!practice && (!campOpen(r) || (!r.train.camp && !r.owedCamp && r.pts < CAMP.cost)))) return;
-  const g = { practice, kind: 'camp', id: r.id, fun: practice || !!r.train.camp };
-  go('home');
-  setSession(g);
-  go('track');
-};
 export const makeCamp = () => {
   const T = CAMP,
     [lo, hi] = T.zone,
@@ -189,17 +181,15 @@ export const makeCamp = () => {
   return e;
 };
 export const campBrief = (g, r) => {
-  const T = CAMP,
-    free = g.fun || r.owedCamp;
+  const T = CAMP;
   ltWords(['Too slow', 'With the leaders', 'Too fast', 'Altitude strain']);
-  $('trCv').setAttribute('aria-label', 'Your runner on a red dirt road in Kenya with six marathon runners');
-  $('trH').textContent = g.practice ? 'Altitude run practice' : 'Altitude camp in Kenya';
-  $('trWhere').textContent = `${KENYA.name}, 2,400m above sea level`;
-  $('trShout').textContent = 'Karibu! That means welcome in Swahili.';
-  $('trPad').hidden = $('trStop').hidden = $('trEnd').hidden = true;
-  $('trCard').hidden = false;
-  $('trCard').innerHTML =
-    `<h2>${T.km} km with the marathon stars</h2><p style="margin:6px 0 12px">These are the last three men to hold the marathon world record, the runners who were second at the 2025 and 2026 London Marathons, and Jake Barraclough, the British runner known online as Ran to Japan. Stay with them all the way to the finish. It takes about a minute to play.</p>${chBuilds(r, 'camp', g.practice)}
+  briefPage(g, r, {
+    title: 'Altitude camp in Kenya',
+    practice: 'Altitude run practice',
+    sees: 'Your runner on a red dirt road in Kenya with six marathon runners',
+    where: `${KENYA.name}, 2,400m above sea level`,
+    shout: 'Karibu! That means welcome in Swahili.',
+    card: `<h2>${T.km} km with the marathon stars</h2><p style="margin:6px 0 12px">These are the last three men to hold the marathon world record, the runners who were second at the 2025 and 2026 London Marathons, and Jake Barraclough, the British runner known online as Ran to Japan. Stay with them all the way to the finish. It takes about a minute to play.</p>${chBuilds(r, 'camp', g.practice)}
     <table><tr><th>Runner</th><th>Marathon</th><th>What he did</th></tr>${LEADERS.map(q => `<tr><td>${q.name}<br><small>${q.from}</small></td><td class="t">${q.time}</td><td>${q.did}</td></tr>`).join('')}</table>
     <p class="small" style="margin:8px 0 12px">Kelvin Kiptum died in February 2024, aged 24. He runs here in his memory. This run is make-believe, and none of these runners is connected with the game.</p>
     <div class="how"><p><b>Stay in the green.</b> Keep the white marker in the green zone, the same as in the threshold run.</p>
@@ -209,12 +199,13 @@ export const campBrief = (g, r) => {
     <p style="margin-top:10px"><b>Watch the road signs.</b> Uphill, ease off. Downhill, push. When the leaders speed up, push to go with them.</p>
     <p style="margin-top:10px"><b>Too fast?</b> Altitude strain builds up. If it fills, you are ill and have to stop.</p>
     <p style="margin-top:10px"><b>Too slow?</b> The leaders pull away. If they get ${T.drop} metres ahead, you are dropped.</p></div>
-    <p style="margin-top:12px">${g.practice ? 'This is practice. It is free, and your fitness and points stay the same.' : g.fun ? 'You have already finished this camp, so this run is free and just for fun.' : `${r.owedCamp ? 'You have already paid, so this try is free.' : `It costs ${T.cost} points. If you do not make it, you can try again without paying twice.`}`}</p>
-    <div class="row" style="margin-top:16px"><button class="go" id="trGo" style="min-height:54px;font-size:19px">${free ? 'Start the run' : `Start the run for ${T.cost} points`}</button><button id="trBack">${g.practice ? 'Back to settings' : 'Back to the shop'}</button></div>`;
-  $('trBack').onclick = () => go(g.practice ? 'settings' : 'shop');
-  $('trGo').onclick = () => runCamp(g);
-  warmUp('race-kenya');
-  if (viaTape() && !S.mute) setTimeout(() => makeTape('race-kenya').then(() => warmUp('race-party')), 500);
+    `,
+    free: () => 'You have already finished this camp, so this run is free and just for fun.',
+    once: '. If you do not make it, you can try again without paying twice.',
+    kept: 'your fitness and points stay the same',
+    start: ['Start the run', 'Start the run'],
+    run: runCamp,
+  });
   const lk = look(r);
   animate(t => {
     const { c, w } = fit($('trCv')),
@@ -225,23 +216,10 @@ export const campBrief = (g, r) => {
   });
 };
 const runCamp = g => {
+  const e = startRace(g, makeCamp, campEnd);
+  if (!e) return;
   const r = me(),
     T = CAMP;
-  if (g !== session || g.over || g.tap) return;
-  if (!g.fun && !r.owedCamp) {
-    if (r.pts < T.cost) return go('shop');
-    keepOld(r);
-    r.pts -= T.cost;
-    r.owedCamp = 1;
-    save(r);
-  }
-  const e = (g.e = makeCamp());
-  if (calm) {
-    g.over = true;
-    e.end = 'done';
-    return campEnd(g, true);
-  }
-  tapeStart('race-kenya');
   const song = PARKSONGS.kenya,
     lk = { ...look(r), track: {} },
     feet = { L: $('ltEase'), R: $('ltPush'), D: $('ltDrink') };
@@ -253,8 +231,6 @@ const runCamp = g => {
     legs = 0,
     was = 0,
     tilt = 0,
-    said = '',
-    hush = 0,
     stop = 0,
     stopOff = 0,
     sickX = null,
@@ -263,18 +239,9 @@ const runCamp = g => {
     last = '',
     v = 0,
     away = 0;
-  $('trCard').hidden = true;
-  $('ltPad').hidden = $('trStop').hidden = false;
-  $('ltPad').focus({ preventScroll: true });
-  showPic();
-  const say = (words, secs = 0) => {
-    if (words !== said) $('trShout').textContent = said = words;
-    hush = t + secs;
-  };
-  const count = countIn(words => say(words, words === 'Go!' ? 0.9 : 0));
+  const { say, quiet, count } = lineUp(g, () => t);
   g.tap = foot => {
-    feet[foot].classList.add('down');
-    setTimeout(() => feet[foot].classList.remove('down'), 90);
+    pressed(feet[foot]);
     if (state !== 'run') return;
     if (foot === 'D') {
       if (e.drink()) {
@@ -337,7 +304,7 @@ const runCamp = g => {
       signed = !!e.sign;
       const m = Math.round(markAt(KENYA, t / T.secs) - 0.06);
       if (t > 0.9 && t < 1.1) say('Push until you reach the green zone, and keep pushing.', 2);
-      else if (t > hush) {
+      else if (quiet()) {
         if (e.strain > 0.6) say('Your head is spinning. Ease off now!', 1.5);
         else if (e.gap > T.drop * 0.5) say('You are losing the leaders. Push!', 1.5);
         else if (m > seen && KENYA.marks[m]) {
@@ -509,46 +476,51 @@ const runCamp = g => {
     $('ltLacN').textContent = Math.round(e.strain * 100) + '%';
   });
 };
+/* the party after the camp, with its own dance music. Without the badge it is a preview. */
+export const campParty = () => {
+  const r = me(),
+    a = CAMP_PRIZE,
+    has = !!r.train.camp;
+  const lk = prizeLook(r, a),
+    stars = HEROES.map(q => [q.tag, q.look]);
+  startParty({
+    label: 'Altitude camp party',
+    words:
+      (has
+        ? `${r.name} finished the altitude camp, and won the ${a.name} and the ${a.outfit} outfit.`
+        : `Preview only. Finish the altitude camp to win the ${a.name} and the ${a.outfit} outfit.`) +
+      ' This is a make-believe party for the game.',
+    leave: 'Asante sana! Goodbye',
+    tune: 'party',
+    draw: (t, beat) => drawParty($('finCv'), t, r.name, lk, stars, beat, has),
+  });
+};
 const campEnd = (g, still) => {
-  if (g.master) return masterEnd(g, still);
-  hushBand();
-  const r = S.runners[g.id];
+  const r = raceOver(g, still);
   if (!r) return;
   const e = g.e,
-    ok = e.end === 'done',
+    ok = still || e.end === 'done',
     p = profileOf(r),
-    before = fitness(r),
-    el = $('trEnd'),
-    won1 = ok && !g.fun && !r.train.camp;
-  if (won1) {
-    r.train.camp = 1;
-    delete r.owedCamp;
-    offerKit(r, CAMP_PRIZE);
-    save(r);
-  }
+    before = fitness(r);
+  const won1 = ok && winPrize(g, r);
+  if (won1) save(r);
   if (ok && !g.practice && !still) {
     r.campTop = Math.max(r.campTop || 0, Math.round(e.score() * 100));
     save(r);
   }
   const km = (Math.min(1, e.at / CAMP.secs) * CAMP.km).toFixed(1);
-  $('trCard').hidden = $('ltPad').hidden = $('trStop').hidden = true;
-  el.innerHTML = ok
-    ? `${still ? '' : scoreLine(e.score())}<h2>${still ? 'Altitude camp done!' : 'You stayed with the marathon stars!'}</h2><p>${CAMP.km} km at ${KENYA.name}, 2,400 metres above sea level.${still ? '' : ` Your score is how much of the run you spent in the green zone. You took all ${e.offered} drinks.`}</p>${won1 ? `<div class="big pb">Conditioning boosted!</div>${chTable(p, r)}<p>You are ${secsWord(before - fitness(r))} faster in every race from now on.</p><p><b>You also won the ${CAMP_PRIZE.name} and the ${CAMP_PRIZE.outfit} outfit.</b> The badge is in your awards on the Progress page, and the outfit is under Prizes in the shop.</p>` : `<p><b>${g.practice ? 'That was practice, so nothing has changed.' : 'That one was for fun, so your fitness stays the same.'}</b>${g.practice && !r.train.camp ? ` To get the fitness boost, finish the camp from the shop${campOpen(r) ? '' : `. It unlocks when you break ${GOAL / 60} minutes at a parkrun`}.` : ''}</p>`}`
-    : `<h2>${e.end === 'ill' ? 'Too fast! You were ill' : e.end === 'dry' ? 'Dehydrated! You missed a drink' : 'Dropped by the leaders'}</h2><p>You reached <b>${km} of ${CAMP.km} km</b>. ${e.end === 'ill' ? 'The air at 2,400 metres is thin, so going too hard catches you out quickly. Rest, drink some water and try again.' : e.end === 'dry' ? 'It is hot and dry on this road, so missing a drink means you have to stop. Have a rest and plenty of water, then try again.' : 'The leaders got too far ahead, so the training was not finished.'}</p><p>${g.practice ? '' : '<b>No boost this time.</b> '}${g.fun ? 'You can try again for free.' : 'You have already paid, so you can try again for free.'}</p><p class="small">${e.end === 'ill' ? 'Tip: when you see an uphill sign, tap Ease off three or four times.' : e.end === 'dry' ? `Tip: listen for the two beeps and look for the blue sign. You have ${CAMP.drink.stay} seconds to press Drink.` : 'Tip: when the leaders speed up or the road goes downhill, tap Push five or six times.'}</p>`;
-  el.innerHTML += `<div class="row" style="justify-content:center">${ok ? `<button class="go" id="trParty">${r.train.camp ? 'Go to the party' : 'See the finish party'}</button>` : ''}${ok && !g.practice ? '' : `<button ${ok ? '' : 'class="go" '}id="trAgain">${ok ? 'Practise again' : 'Try again'}</button>`}<button id="trOut">${g.practice ? 'Back to settings' : 'Back to the shop'}</button></div>`;
-  el.style.pointerEvents = 'none';
-  setTimeout(() => (el.style.pointerEvents = ''), 1000);
-  el.hidden = false;
   if (ok) beep([523, 659, 784, 1047, 1319]);
-  $('trShout').textContent = ok
-    ? 'High fives with the marathon stars. Asante sana! That means thank you very much.'
-    : 'Even champions have bad days. Tomorrow is a new run.';
-  el.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
-  if (ok) $('trParty').onclick = party;
-  if (won1) {
-    party();
-    setBackTo($('trParty'));
-  }
-  if ($('trAgain')) $('trAgain').onclick = () => openCamp(g.practice);
-  $('trOut').onclick = () => go(g.practice ? 'settings' : 'shop');
+  endPage(g, {
+    won: ok,
+    html: ok
+      ? `${still ? '' : scoreLine(e.score())}<h2>${still ? 'Altitude camp done!' : 'You stayed with the marathon stars!'}</h2><p>${CAMP.km} km at ${KENYA.name}, 2,400 metres above sea level.${still ? '' : ` Your score is how much of the run you spent in the green zone. You took all ${e.offered} drinks.`}</p>${won1 ? `<div class="big pb">Conditioning boosted!</div>${chTable(p, r)}<p>You are ${secsWord(before - fitness(r))} faster in every race from now on.</p><p><b>You also won the ${CAMP_PRIZE.name} and the ${CAMP_PRIZE.outfit} outfit.</b> The badge is in your awards on the Progress page, and the outfit is under Prizes in the shop.</p>` : `<p><b>${g.practice ? 'That was practice, so nothing has changed.' : 'That one was for fun, so your fitness stays the same.'}</b>${g.practice && !r.train.camp ? ` To get the fitness boost, finish the camp from the shop${campOpen(r) ? '' : `. It unlocks when you break ${GOAL / 60} minutes at a parkrun`}.` : ''}</p>`}`
+      : `<h2>${e.end === 'ill' ? 'Too fast! You were ill' : e.end === 'dry' ? 'Dehydrated! You missed a drink' : 'Dropped by the leaders'}</h2><p>You reached <b>${km} of ${CAMP.km} km</b>. ${e.end === 'ill' ? 'The air at 2,400 metres is thin, so going too hard catches you out quickly. Rest, drink some water and try again.' : e.end === 'dry' ? 'It is hot and dry on this road, so missing a drink means you have to stop. Have a rest and plenty of water, then try again.' : 'The leaders got too far ahead, so the training was not finished.'}</p><p>${g.practice ? '' : '<b>No boost this time.</b> '}${freeAgain(g)}</p><p class="small">${e.end === 'ill' ? 'Tip: when you see an uphill sign, tap Ease off three or four times.' : e.end === 'dry' ? `Tip: listen for the two beeps and look for the blue sign. You have ${CAMP.drink.stay} seconds to press Drink.` : 'Tip: when the leaders speed up or the road goes downhill, tap Push five or six times.'}</p>`,
+    shout: ok
+      ? 'High fives with the marathon stars. Asante sana! That means thank you very much.'
+      : 'Even champions have bad days. Tomorrow is a new run.',
+    again: ok && !g.practice ? null : ok ? 'Practise again' : 'Try again',
+    party: campParty,
+    toParty: r.train.camp ? 'Go to the party' : 'See the finish party',
+    now: won1,
+  });
 };

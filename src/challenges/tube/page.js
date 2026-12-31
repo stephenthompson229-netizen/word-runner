@@ -1,36 +1,22 @@
 /* RACE THE TUBE
    A flat-out sprint from one station to the next, to get back on the same train. Tap Run as fast as you can, shout at people who can hear you, and dodge everything else. The race is worked out by makeTube in tube.js. Anybody can enter. Until TUBE.from it is only in the practice list on the settings page. */
 import { $, secsWord } from '../../core/tools.js';
-import { S, me, save } from '../../core/save.js';
-import { fitness, keepOld, profileOf } from '../../core/fitness.js';
+import { me, save } from '../../core/save.js';
+import { fitness, profileOf } from '../../core/fitness.js';
 import { IS_OPEN } from '../../core/opening.js';
 import { look } from '../../core/looks.js';
-import { box, calm, fit } from '../../drawing/art.js';
-import { beep, stopMusic } from '../../sound/sound.js';
+import { box, fit } from '../../drawing/art.js';
+import { beep } from '../../sound/sound.js';
 import { hushBand, keepPlaying, songBar, songLen } from '../../sound/bands.js';
-import { makeTape } from '../../sound/songs.js';
-import { tapeStart, viaTape, warmUp } from '../../sound/voices.js';
-import { COUNT_SECS, countIn, drawCount } from '../../sound/countdown.js';
+import { COUNT_SECS, drawCount } from '../../sound/countdown.js';
 import { PARKSONGS } from '../../sound/tunes.js';
-import { animate, go, session, setSession } from '../../pages/moving.js';
-import { finFrame, offerKit, setBackTo, setFinFrame, showFinFace } from '../../pages/finale.js';
-import { showPic } from '../../sessions/session.js';
-import { masterEnd } from '../master/page.js';
-import { TICK, chBuilds, chNeeds, chPic, chTable } from '../needs.js';
-import { jakeCalls, jakeReady } from '../ultra/page.js';
-import {
-  TU_ART,
-  drawTubeMap,
-  drawTubeParty,
-  drawTubeWorld,
-  makeTube,
-  tuTrain,
-  tuWay,
-  tuX,
-  tubeBadge,
-  tubePic,
-} from './race.js';
+import { animate } from '../../pages/moving.js';
+import { TICK, chBuilds, chTable } from '../needs.js';
+import { jakeCalls } from '../ultra/page.js';
+import { TU_ART, drawTubeMap, drawTubeParty, drawTubeWorld, makeTube, tuTrain, tuWay, tuX, tubeBadge } from './race.js';
 import { OLY_TEXT } from '../olympic/race.js';
+import { prizeLook, startParty } from '../../pages/stage.js';
+import { briefPage, endPage, freeAgain, lineUp, pressed, raceOver, shelfOf, startRace, winPrize } from '../steps.js';
 
 export const tubeSecs = n => `${(n / 10).toFixed(1)} seconds`,
   tubeOpens = () => {
@@ -38,45 +24,30 @@ export const tubeSecs = n => `${(n / 10).toFixed(1)} seconds`,
     return `${d.getHours() === 12 ? 'midday' : d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })} on ${d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}`;
   };
 export const tubeShelf = r => {
-  const T = TUBE,
-    did = r.train.tube,
-    paid = r.owedTube,
-    q = {
-      id: 'tube',
-      open: true,
-      did,
-      paid,
-      cost: T.cost,
-      rule: '',
-      goals: [],
-      pass: [`${TICK} Open to everybody`, 'You only need the points to enter'],
-    };
-  return `<div class="shelf"><h2>Race the Tube</h2><p class="small">Jump off a train at Mansion House, sprint ${T.metres} metres to Cannon Street, and get back on the same train before the doors shut. You have ${T.clock} seconds. It is based on a real race in London.</p>${chBuilds(r, 'tube')}${chNeeds(r, q)}<div class="items"><button class="whole" data-k="tube" data-id="london" ${did || paid || r.pts >= T.cost ? '' : 'disabled'}>${chPic(r, q, tubePic())}${did ? 'Race the tube again' : 'Race the tube'}<small>Tap as fast as you can, shout at the tourists, dodge the suitcases, and run down an escalator that is going the wrong way.</small><small class="good"><b>${did ? `You beat the tube!${r.tubeBest ? ` Your best time is ${tubeSecs(r.tubeBest)}` : ''}` : 'Catch the train to boost your fitness for good, and win a golden train ticket, a rush hour outfit with a head camera, and a party on the train'}</b></small><small class="${paid && !did ? 'junk' : ''}">${did ? 'Free' : paid ? '<b>Already paid for. Try again</b>' : T.cost + ' points, and then every try is free'}</small></button></div></div>`;
-};
-export const openTube = practice => {
-  const r = me();
-  if (!r || (!practice && (!IS_OPEN.tube || (!r.train.tube && !r.owedTube && r.pts < TUBE.cost)))) return;
-  const g = { practice, kind: 'tube', id: r.id, fun: practice || !!r.train.tube };
-  go('home');
-  setSession(g);
-  go('track');
+  const did = r.train.tube,
+    T = TUBE;
+  return shelfOf(r, 'tube', {
+    about: `Jump off a train at Mansion House, sprint ${T.metres} metres to Cannon Street, and get back on the same train before the doors shut. You have ${T.clock} seconds. It is based on a real race in London.`,
+    place: 'london',
+    pass: [`${TICK} Open to everybody`, 'You only need the points to enter'],
+    start: ['Race the tube', 'Race the tube again'],
+    how: 'Tap as fast as you can, shout at the tourists, dodge the suitcases, and run down an escalator that is going the wrong way.',
+    win: did
+      ? `You beat the tube!${r.tubeBest ? ` Your best time is ${tubeSecs(r.tubeBest)}` : ''}`
+      : 'Catch the train to boost your fitness for good, and win a golden train ticket, a rush hour outfit with a head camera, and a party on the train',
+  });
 };
 export const tubeBrief = (g, r) => {
   const T = TUBE,
-    free = g.fun || r.owedTube,
     k = (f, n) =>
       `<span><canvas width="176" height="184" data-tu="${f}" aria-hidden="true"></canvas><em>${n}</em></span>`;
-  $('trCv').setAttribute(
-    'aria-label',
-    'Your runner sprinting along a London street, with a train in the tunnel underneath',
-  );
-  $('trH').textContent = g.practice ? 'Race the Tube practice' : 'Race the Tube';
-  $('trWhere').textContent = 'London';
-  $('trShout').textContent = 'Your friend is staying on the train with a camera. You are not.';
-  $('trPad').hidden = $('trStop').hidden = $('trEnd').hidden = true;
-  $('trCard').hidden = false;
-  $('trCard').innerHTML =
-    `<h2>You against the train</h2><p style="margin:6px 0 12px">The doors open at Mansion House, and you jump off. Get to Cannon Street and back on the <b>same train</b>, through the <b>same doors</b>, in <b>${T.clock} seconds</b>. It takes about 40 seconds to play, flat out.</p>${chBuilds(r, 'tube', g.practice)}
+  briefPage(g, r, {
+    title: 'Race the Tube',
+    practice: 'Race the Tube practice',
+    sees: 'Your runner sprinting along a London street, with a train in the tunnel underneath',
+    where: 'London',
+    shout: 'Your friend is staying on the train with a camera. You are not.',
+    card: `<h2>You against the train</h2><p style="margin:6px 0 12px">The doors open at Mansion House, and you jump off. Get to Cannon Street and back on the <b>same train</b>, through the <b>same doors</b>, in <b>${T.clock} seconds</b>. It takes about 40 seconds to play, flat out.</p>${chBuilds(r, 'tube', g.practice)}
     <div class="keyTip"><h3>Fast thumbs, clear head</h3><p>Hit the two <b>Run</b> buttons as fast as you can, the whole way. But a crash costs you far more than a slow second, so <b>read the signs</b>.</p></div>
     <div class="how"><p><b>1. Tap Run, Run, Run!</b><span class="byKey"> Keys: <kbd>←</kbd> and <kbd>→</kbd>.</span> Use both thumbs. The faster you tap, the faster you go.</p>
     <p style="margin-top:10px"><b>2. Shout at people who can hear you.</b><span class="byKey"> Key: <kbd>↑</kbd>.</span> They leap out of the way.</p><div class="hoKey tuKey">${k('map', 'Shout!')}${k('selfie', 'Shout!')}${k('school', 'Shout!')}</div>
@@ -85,8 +56,12 @@ export const tubeBrief = (g, r) => {
     <p style="margin-top:10px"><b>Clean runs make you faster.</b> Every person and suitcase you get past without a crash adds to your speed. A crash costs you half of it.</p></div>
     <h3 style="margin:16px 0 6px">Somebody really did it</h3><p>In 2014 James Heptonstall got off a Circle line train at Mansion House, while his friend Noel Carroll stayed on board and filmed. He ran ${T.metres} metres, with 75 steps and two sets of ticket gates, and jumped back on at Cannon Street about 80 seconds later. The passengers clapped, and millions of people have watched the film.</p>
     <p class="small" style="margin:12px 0 0"><b>This one is only for the game.</b> Please do not run in stations or on escalators, because you could hurt yourself or somebody else. The stations are simplified, the escalators and the people are made up, and the race is not connected with the real one or with London’s trains.</p>
-    <p style="margin-top:12px">${g.practice ? 'This is practice. It is free, and nothing you win here is kept.' : g.fun ? `You have already beaten the tube, so this is free.${r.tubeBest ? ` Your best time is ${tubeSecs(r.tubeBest)}. Can you beat it?` : ''}` : r.owedTube ? 'You have already paid, so this try is free.' : `It costs ${T.cost} points once, and after that every try is free.`}</p>
-    <div class="row" style="margin-top:16px"><button class="go" id="trGo" style="min-height:54px;font-size:19px">${free ? 'Get ready at the doors' : `Enter the race for ${T.cost} points`}</button><button id="trBack">${g.practice ? 'Back to settings' : 'Back to the shop'}</button></div>`;
+    `,
+    free: () =>
+      `You have already beaten the tube, so this is free.${r.tubeBest ? ` Your best time is ${tubeSecs(r.tubeBest)}. Can you beat it?` : ''}`,
+    start: ['Get ready at the doors', 'Enter the race'],
+    run: runTube,
+  });
   $('trCard')
     .querySelectorAll('[data-tu]')
     .forEach((v, i) => {
@@ -102,10 +77,6 @@ export const tubeBrief = (g, r) => {
         i * 3 + 1,
       );
     });
-  $('trBack').onclick = () => go(g.practice ? 'settings' : 'shop');
-  $('trGo').onclick = () => runTube(g);
-  warmUp('race-tube');
-  if (viaTape() && !S.mute) setTimeout(() => makeTape('race-tube').then(() => warmUp('race-tubeparty')), 500);
   const lk = look(r),
     e = makeTube();
   animate(t => {
@@ -137,23 +108,10 @@ const TUBE_WAY = {
   plat: 'The platform! Find the yellow doors!',
 };
 const runTube = g => {
+  const e = startRace(g, makeTube, tubeEnd);
+  if (!e) return;
   const r = me(),
     T = TUBE;
-  if (g !== session || g.over || g.tap || (!g.practice && !IS_OPEN.tube)) return;
-  if (!g.fun && !r.owedTube) {
-    if (r.pts < T.cost) return go('shop');
-    keepOld(r);
-    r.pts -= T.cost;
-    r.owedTube = 1;
-    save(r);
-  }
-  const e = (g.e = makeTube());
-  if (calm) {
-    g.over = true;
-    return tubeEnd(g, true);
-  }
-  jakeReady();
-  tapeStart('race-tube');
   const song = PARKSONGS.tube,
     lk = { ...look(r), track: {} },
     feet = { L: $('tuL'), R: $('tuR'), S: $('tuShout'), D: $('tuDodge') };
@@ -161,8 +119,6 @@ const runTube = g => {
     t = -COUNT_SECS,
     legs = 0,
     was = 0,
-    said = '',
-    hush = 0,
     stop = 0,
     last = '',
     way = 0,
@@ -172,19 +128,11 @@ const runTube = g => {
     ahead = true,
     told = 0,
     rate = '';
-  $('trCard').hidden = $('trWhere').hidden = true;
-  $('tuPad').hidden = $('trStop').hidden = false;
-  $('tuPad').focus({ preventScroll: true });
-  showPic();
-  const say = (s, secs = 0) => {
-      if (s !== said) $('trShout').textContent = said = s;
-      hush = t + secs;
-    },
-    count = countIn(s => say(s, s === 'Go!' ? 0.9 : 0));
+  $('trWhere').hidden = true;
+  const { say, quiet, count } = lineUp(g, () => t);
   g.tap = foot => {
     if (!feet[foot]) return;
-    feet[foot].classList.add('down');
-    setTimeout(() => feet[foot].classList.remove('down'), 60);
+    pressed(feet[foot], 60);
     if (state !== 'run') return;
     if (foot === 'L' || foot === 'R') return void e.tap();
     const k = e.act(foot === 'S' ? 'shout' : 'dodge');
@@ -258,7 +206,7 @@ const runTube = g => {
         else if (q === 'past') say('Too far! Back to the yellow doors, and JUMP ON!', 1.2);
         else if (q === 'off') {
           beep([587, 494], 'triangle', 0.2);
-          if (t > hush - 0.6) say('The train is moving! Race it!', 1.4);
+          if (quiet(0.6)) say('The train is moving! Race it!', 1.4);
         } else if (q === 'in') {
           beep([494, 587], 'triangle', 0.2);
           say('The train is at Cannon Street. The doors are open!', 1.6);
@@ -267,7 +215,7 @@ const runTube = g => {
       const lead = e.d > tuTrain(e.t);
       if (lead !== ahead) {
         ahead = lead;
-        if (t > 6 && t < T.train[1] && t > hush)
+        if (t > 6 && t < T.train[1] && quiet())
           say(lead ? 'You are in front of the train!' : 'The train is overtaking you, right under your feet!', 1.4);
       }
       if (e.t > T.train[2] - 6 && t > ding) {
@@ -275,7 +223,7 @@ const runTube = g => {
         ding = t + (e.t > T.train[2] - 3 ? 0.28 : 0.5);
         beep([1175], 'square', 0.07);
       }
-      if (t > hush && t - told > 5) {
+      if (quiet() && t - told > 5) {
         told = t;
         const left = Math.ceil(T.clock - e.clock());
         say(
@@ -383,72 +331,37 @@ const runTube = g => {
 };
 export const tubeParty = () => {
   const r = me(),
-    t0 = performance.now(),
     a = TUBE_PRIZE,
-    has = !!r.train.tube,
-    len = songLen(PARKSONGS.tubeparty);
-  if ($('finale').hidden) setBackTo(document.activeElement);
-  $('finale').hidden = false;
-  showFinFace(r);
-  $('finale').setAttribute('aria-label', 'Party on the train');
-  cancelAnimationFrame(finFrame);
-  stopMusic();
-  hushBand(0.03);
-  $('finT').textContent =
-    (has
-      ? `${r.name} beat the tube, and won the golden train ticket. All the passengers are dancing!`
-      : 'Preview only. Catch the train in Race the Tube to win the golden train ticket.') +
-    ' This is a make-believe party for the game.';
-  $('finX').textContent = 'This is my stop';
-  const lk = {
-    ...look(r),
-    vest: a.vest,
-    shorts: a.kit.short,
-    socks: a.kit.sock,
-    hat: { style: a.kit.hat.style, c: a.kit.hat.c },
-    glasses: null,
-  };
-  if (!calm) tapeStart('race-tubeparty', true);
-  const tick = now => {
-    if ($('finale').hidden) return;
-    const t = calm ? 9 : Math.max(0, now - t0) / 1000;
-    if (!calm) {
-      if (t < 90) keepPlaying('song', t, len, 9000, 0.55, songBar('tubeparty'));
-      else hushBand(0.6);
-    }
-    drawTubeParty($('finCv'), t, r.name, lk, len / 4, has);
-    if (!calm) setFinFrame(requestAnimationFrame(tick));
-  };
-  document.fonts.ready.then(() => {
-    cancelAnimationFrame(finFrame);
-    setFinFrame(requestAnimationFrame(tick));
+    has = !!r.train.tube;
+  const lk = { ...prizeLook(r, a), glasses: null };
+  startParty({
+    label: 'Party on the train',
+    words:
+      (has
+        ? `${r.name} beat the tube, and won the golden train ticket. All the passengers are dancing!`
+        : 'Preview only. Catch the train in Race the Tube to win the golden train ticket.') +
+      ' This is a make-believe party for the game.',
+    leave: 'This is my stop',
+    tune: 'tubeparty',
+    loud: 0.55,
+    draw: (t, beat) => drawTubeParty($('finCv'), t, r.name, lk, beat, has),
   });
-  $('finX').focus();
 };
 const tubeEnd = (g, still) => {
-  if (g.master) return masterEnd(g, still);
-  hushBand();
-  const r = S.runners[g.id];
+  const r = raceOver(g, still);
   if (!r) return;
   const T = TUBE,
     e = g.e,
     won = still || e.end === 'done',
     time = still ? 0 : Math.max(1, Math.round((e.leap / T.train[2]) * T.clock * 10)),
     p = profileOf(r),
-    el = $('trEnd'),
-    won1 = won && !g.practice && !r.train.tube,
     old = r.tubeBest || 0,
     n = e.count;
+  const won1 = won && winPrize(g, r);
   if (!g.practice && won) {
     if (!still) r.tubeBest = old ? Math.min(old, time) : time;
-    if (won1) {
-      r.train.tube = 1;
-      delete r.owedTube;
-      offerKit(r, TUBE_PRIZE);
-    }
     save(r);
   }
-  $('trCard').hidden = $('tuPad').hidden = $('trStop').hidden = true;
   const short = Math.max(1, Math.round(((T.door - e.d) / (T.door - 330)) * T.metres)),
     beat = still ? 0 : Math.round((n.taps / Math.max(1, e.leap || T.train[2])) * 60);
   const tip =
@@ -459,21 +372,16 @@ const tubeEnd = (g, still) => {
         : beat < 300
           ? 'your running was clean, so now tap faster. Use both thumbs, one on each Run button, and keep going while you shout'
           : 'you were so close! Shout as soon as the sign shows, so that your thumbs are straight back on the Run buttons';
-  el.innerHTML = `${won ? `<div class="olyMedal">${tubeBadge(true)}</div>` : ''}<h2>${won ? 'You beat the tube!' : e.d > 8940 ? 'So close! The doors shut in your face' : 'The train left without you'}</h2>${still ? '' : `<p>${won ? `Back on the same train in <b>${tubeSecs(time)}</b>, with <b>${((T.clock * 10 - time) / 10).toFixed(1)} seconds</b> to spare.` : `You were <b>${short} ${short === 1 ? 'metre' : 'metres'}</b> from the doors.`}</p><table><tr><td>Tapping speed</td><td class="t">${beat} a minute</td></tr><tr><td>Tourists who jumped</td><td class="t">${n.shout}</td></tr><tr><td>Dodges</td><td class="t">${n.dodge}</td></tr><tr><td>Crashes</td><td class="t">${n.bumps}</td></tr><tr><td>Best clean run</td><td class="t">${e.best} in a row</td></tr></table>`}
-    ${g.practice ? `<p><b>That was practice, so nothing has changed.</b>${IS_OPEN.tube ? (r.train.tube ? '' : ' The real one is in the shop.') : ` The real race opens at ${tubeOpens()}.`}</p>` : won1 ? `<div class="big pb">You won the golden train ticket!</div>${chTable(p, r)}<p>You are ${secsWord(p.T - fitness(r))} faster in every race from now on. You also won the <b>rush hour outfit</b>, with a head camera. It is under Prizes in the shop.</p>` : won && !still ? `<p>${old && time < old ? `A new best time! It was ${tubeSecs(old)}.` : `Your best time is ${tubeSecs(r.tubeBest)}.`}</p>` : ''}${won ? '' : `<p><b>What to try next time:</b> ${tip}.</p><p>${g.practice || g.fun ? 'You can try again for free.' : 'You have already paid, so you can try again for free.'}</p>`}
-    <div class="row" style="justify-content:center">${won ? '<button class="go" id="trParty">Join the party on the train</button>' : ''}<button ${won ? '' : 'class="go" '}id="trAgain">${won ? 'Race again' : 'Try again'}</button><button id="trOut">${g.practice ? 'Back to settings' : 'Back to the shop'}</button></div>`;
-  el.style.pointerEvents = 'none';
-  setTimeout(() => (el.style.pointerEvents = ''), 1000);
-  el.hidden = false;
-  $('trShout').textContent = won
-    ? 'You collapse on the floor, and the whole carriage claps.'
-    : 'Your friend waves from the window. There is always another train!';
-  el.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
-  $('trAgain').onclick = () => openTube(g.practice);
-  $('trOut').onclick = () => go(g.practice ? 'settings' : 'shop');
-  if (won) {
-    $('trParty').onclick = tubeParty;
-    tubeParty();
-    setBackTo($('trParty'));
-  }
+  endPage(g, {
+    won,
+    html: `${won ? `<div class="olyMedal">${tubeBadge(true)}</div>` : ''}<h2>${won ? 'You beat the tube!' : e.d > 8940 ? 'So close! The doors shut in your face' : 'The train left without you'}</h2>${still ? '' : `<p>${won ? `Back on the same train in <b>${tubeSecs(time)}</b>, with <b>${((T.clock * 10 - time) / 10).toFixed(1)} seconds</b> to spare.` : `You were <b>${short} ${short === 1 ? 'metre' : 'metres'}</b> from the doors.`}</p><table><tr><td>Tapping speed</td><td class="t">${beat} a minute</td></tr><tr><td>Tourists who jumped</td><td class="t">${n.shout}</td></tr><tr><td>Dodges</td><td class="t">${n.dodge}</td></tr><tr><td>Crashes</td><td class="t">${n.bumps}</td></tr><tr><td>Best clean run</td><td class="t">${e.best} in a row</td></tr></table>`}
+    ${g.practice ? `<p><b>That was practice, so nothing has changed.</b>${IS_OPEN.tube ? (r.train.tube ? '' : ' The real one is in the shop.') : ` The real race opens at ${tubeOpens()}.`}</p>` : won1 ? `<div class="big pb">You won the golden train ticket!</div>${chTable(p, r)}<p>You are ${secsWord(p.T - fitness(r))} faster in every race from now on. You also won the <b>rush hour outfit</b>, with a head camera. It is under Prizes in the shop.</p>` : won && !still ? `<p>${old && time < old ? `A new best time! It was ${tubeSecs(old)}.` : `Your best time is ${tubeSecs(r.tubeBest)}.`}</p>` : ''}${won ? '' : `<p><b>What to try next time:</b> ${tip}.</p><p>${freeAgain(g)}</p>`}
+    `,
+    shout: won
+      ? 'You collapse on the floor, and the whole carriage claps.'
+      : 'Your friend waves from the window. There is always another train!',
+    again: won ? 'Race again' : 'Try again',
+    party: tubeParty,
+    toParty: 'Join the party on the train',
+  });
 };

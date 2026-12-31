@@ -1,49 +1,40 @@
 /* THE WORLD-CLASS 1500M IN OREGON, for elite runners
    The camp's controls on a floodlit track, but harder: a narrower green zone, wind, and a kick to answer at random times. It pays points for the score. */
 import { $, mmss, secsWord } from '../../core/tools.js';
-import { S, me, save } from '../../core/save.js';
-import { eliteOpen, fitness, keepOld, profileOf } from '../../core/fitness.js';
+import { me, save } from '../../core/save.js';
+import { eliteOpen, fitness, profileOf } from '../../core/fitness.js';
 import { look } from '../../core/looks.js';
-import { calm, drawMap, drawRunner, drawSweat, drawTrack, fit, limb, poly, rnd } from '../../drawing/art.js';
+import { drawMap, drawRunner, drawSweat, drawTrack, fit, limb, poly, rnd } from '../../drawing/art.js';
 import { drawSurgeSign } from '../../drawing/routes.js';
 import { beep } from '../../sound/sound.js';
 import { hushBand, keepPlaying, songBar, songLen } from '../../sound/bands.js';
-import { makeTape } from '../../sound/songs.js';
-import { tapeStart, viaTape, warmUp } from '../../sound/voices.js';
-import { COUNT_SECS, countIn, drawCount } from '../../sound/countdown.js';
+import { COUNT_SECS, drawCount } from '../../sound/countdown.js';
 import { PARKSONGS } from '../../sound/tunes.js';
-import { animate, go, pct, session, setSession } from '../../pages/moving.js';
-import { mileParty, offerKit, setBackTo } from '../../pages/finale.js';
-import { scoreLine, showPic } from '../../sessions/session.js';
-import { masterEnd } from '../master/page.js';
+import { animate, pct } from '../../pages/moving.js';
+import { scoreLine } from '../../sessions/session.js';
 import { ltWords } from '../camp/page.js';
-import { blockGoals, chBuilds, chNeeds, chPic, chTable } from '../needs.js';
-import { MILE_LINES, drawKickSign, drawWindSign, mileBend, milePack, milePic } from './show.js';
+import { blockGoals, chBuilds, chTable } from '../needs.js';
+import { MILERS, MILE_LINES, drawKickSign, drawMileParty, drawWindSign, mileBend, milePack } from './show.js';
+import { prizeLook, startParty } from '../../pages/stage.js';
+import { briefPage, endPage, freeAgain, lineUp, pressed, raceOver, shelfOf, startRace, winPrize } from '../steps.js';
 
 export const mileOpen = r => eliteOpen(r.train);
 export const mileShelf = r => {
-  const T = MILE,
-    open = mileOpen(r),
-    did = r.train.mile,
-    paid = r.owedMile,
-    q = {
-      id: 'mile',
-      open,
-      did,
-      paid,
-      cost: T.cost,
-      rule: `Finish all ${TRAIN_MAX} blocks of all 3 kinds of training to unlock`,
-      goals: blockGoals(r),
-    };
-  return `<div class="shelf"><h2>World-class 1500m in Oregon</h2><p class="small">For elite runners only. Race 1500m under the lights in Eugene, Oregon, with Josh Kerr, Jakob Ingebrigtsen and three more of the fastest 1500m runners in the world. It is harder than the altitude camp.</p>${chBuilds(r, 'mile')}${chNeeds(r, q)}<div class="items"><button class="whole" data-k="mile" data-id="oregon" ${open && (did || paid || r.pts >= T.cost) ? '' : 'disabled'}>${chPic(r, q, milePic())}${did ? 'Race them again' : 'Run with the 1500m stars'}<small>Stay in a narrow green zone, handle the wind, and kick the moment the stars do.</small><small class="good"><b>${did ? `Done! Your best is ${r.mileTop || 0} of ${T.points} points, and beating it wins the difference` : `Finish it to boost your fitness for good, win up to ${T.points} points for how well you run, and get a badge, an outfit and a party`}</b></small><small class="${paid && !did ? 'junk' : ''}">${!open ? '' : did ? 'Free' : paid ? '<b>Already paid for. Try again</b>' : T.cost + ' points'}</small></button></div></div>`;
-};
-export const openMile = practice => {
-  const r = me();
-  if (!r || (!practice && (!mileOpen(r) || (!r.train.mile && !r.owedMile && r.pts < MILE.cost)))) return;
-  const g = { practice, kind: 'mile', id: r.id, fun: practice || !!r.train.mile };
-  go('home');
-  setSession(g);
-  go('track');
+  const did = r.train.mile,
+    T = MILE;
+  return shelfOf(r, 'mile', {
+    about:
+      'For elite runners only. Race 1500m under the lights in Eugene, Oregon, with Josh Kerr, Jakob Ingebrigtsen and three more of the fastest 1500m runners in the world. It is harder than the altitude camp.',
+    place: 'oregon',
+    rule: `Finish all ${TRAIN_MAX} blocks of all 3 kinds of training to unlock`,
+    goals: blockGoals(r),
+    start: ['Run with the 1500m stars', 'Race them again'],
+    how: 'Stay in a narrow green zone, handle the wind, and kick the moment the stars do.',
+    win: did
+      ? `Done! Your best is ${r.mileTop || 0} of ${T.points} points, and beating it wins the difference`
+      : `Finish it to boost your fitness for good, win up to ${T.points} points for how well you run, and get a badge, an outfit and a party`,
+    after: '',
+  });
 };
 
 export const makeMile = () => {
@@ -139,20 +130,15 @@ const mileScene = (c, w, X, d, tm) =>
     MILE.board,
   );
 export const mileBrief = (g, r) => {
-  const T = MILE,
-    free = g.fun || r.owedMile;
+  const T = MILE;
   ltWords(['Too slow', 'With the stars', 'Too fast', 'Lactate']);
-  $('trCv').setAttribute(
-    'aria-label',
-    'Your runner on a floodlit track in Oregon with five of the world’s fastest 1500m runners',
-  );
-  $('trH').textContent = g.practice ? 'World-class 1500m practice' : 'World-class 1500m in Oregon';
-  $('trWhere').textContent = 'Eugene, Oregon, under the lights';
-  $('trShout').textContent = 'The stars are doing their strides. This one will be fast!';
-  $('trPad').hidden = $('trStop').hidden = $('trEnd').hidden = true;
-  $('trCard').hidden = false;
-  $('trCard').innerHTML =
-    `<h2>1500m with the stars</h2><p style="margin:6px 0 12px">Three and three quarter laps with five of the fastest 1500m runners in the world. It takes about a minute to play, and it is the hardest session in the game.</p>${chBuilds(r, 'mile', g.practice)}
+  briefPage(g, r, {
+    title: 'World-class 1500m in Oregon',
+    practice: 'World-class 1500m practice',
+    sees: 'Your runner on a floodlit track in Oregon with five of the world’s fastest 1500m runners',
+    where: 'Eugene, Oregon, under the lights',
+    shout: 'The stars are doing their strides. This one will be fast!',
+    card: `<h2>1500m with the stars</h2><p style="margin:6px 0 12px">Three and three quarter laps with five of the fastest 1500m runners in the world. It takes about a minute to play, and it is the hardest session in the game.</p>${chBuilds(r, 'mile', g.practice)}
     <table><tr><th>Runner</th><th>1500m best</th><th>What he did</th></tr>${MILE_STARS.map(q => `<tr><td style="overflow-wrap:normal">${q.name}<br><small>${q.from}</small></td><td class="t">${q.time}</td><td>${q.did}</td></tr>`).join('')}</table>
     <p class="small" style="margin:8px 0 12px">This squad is make-believe. These runners do not all train together, and none of them is connected with the game.</p>
     <div class="how"><p><b>Stay in the green.</b> <b>Push (right button)</b> to go faster and <b>Ease off (left button)</b> to slow down. The green zone is narrower than in Kenya, and you slow down more quickly.<span class="byKey"> You can use <kbd>→</kbd> or <kbd>J</kbd> to push, and <kbd>←</kbd> or <kbd>F</kbd> to ease off.</span></p>
@@ -161,12 +147,14 @@ export const mileBrief = (g, r) => {
     <p style="margin-top:10px"><b>Too fast?</b> Lactate builds up. If it fills, your legs tie up and you have to stop.</p>
     <p style="margin-top:10px"><b>Too slow?</b> If the stars get ${T.drop} metres ahead, you are dropped.</p>
     <p style="margin-top:10px"><b>Your points:</b> up to ${T.points}. Time in the green zone counts for ${pct(1 - T.kick.share)} and your kicks for ${pct(T.kick.share)}.</p></div>
-    <p style="margin-top:12px">${g.practice ? 'This is practice. It is free, and your fitness and points stay the same.' : g.fun ? `You have already finished this one, so it is free. Your best is ${r.mileTop || 0} of ${T.points} points. Beat it and you win the difference.` : `${r.owedMile ? 'You have already paid, so this try is free.' : `It costs ${T.cost} points. If you do not make it, you can try again without paying twice.`}`}</p>
-    <div class="row" style="margin-top:16px"><button class="go" id="trGo" style="min-height:54px;font-size:19px">${free ? 'Start the run' : `Start the run for ${T.cost} points`}</button><button id="trBack">${g.practice ? 'Back to settings' : 'Back to the shop'}</button></div>`;
-  $('trBack').onclick = () => go(g.practice ? 'settings' : 'shop');
-  $('trGo').onclick = () => runMile(g);
-  warmUp('race-mile');
-  if (viaTape() && !S.mute) setTimeout(() => makeTape('race-mile').then(() => warmUp('race-mileparty')), 500);
+    `,
+    free: () =>
+      `You have already finished this one, so it is free. Your best is ${r.mileTop || 0} of ${T.points} points. Beat it and you win the difference.`,
+    once: '. If you do not make it, you can try again without paying twice.',
+    kept: 'your fitness and points stay the same',
+    start: ['Start the run', 'Start the run'],
+    run: runMile,
+  });
   const lk = look(r);
   animate(t => {
     const { c, w } = fit($('trCv')),
@@ -177,23 +165,10 @@ export const mileBrief = (g, r) => {
   });
 };
 const runMile = g => {
+  const e = startRace(g, makeMile, mileEnd);
+  if (!e) return;
   const r = me(),
     T = MILE;
-  if (g !== session || g.over || g.tap || (!g.practice && !mileOpen(r))) return;
-  if (!g.fun && !r.owedMile) {
-    if (r.pts < T.cost) return go('shop');
-    keepOld(r);
-    r.pts -= T.cost;
-    r.owedMile = 1;
-    save(r);
-  }
-  const e = (g.e = makeMile());
-  if (calm) {
-    g.over = true;
-    e.end = 'done';
-    return mileEnd(g, true);
-  }
-  tapeStart('race-mile');
   const song = PARKSONGS.mile,
     lk = { ...look(r), track: {} },
     feet = { L: $('ltEase'), R: $('ltPush'), D: $('ltDrink') };
@@ -204,26 +179,15 @@ const runMile = g => {
     d = 0,
     legs = 0,
     was = 0,
-    said = '',
-    hush = 0,
     stop = 0,
     lap = 0,
     warned = -1,
     last = '',
     v = 0,
     away = 0;
-  $('trCard').hidden = true;
-  $('ltPad').hidden = $('trStop').hidden = false;
-  $('ltPad').focus({ preventScroll: true });
-  showPic();
-  const say = (words, secs = 0) => {
-    if (words !== said) $('trShout').textContent = said = words;
-    hush = t + secs;
-  };
-  const count = countIn(words => say(words, words === 'Go!' ? 0.9 : 0));
+  const { say, quiet, count } = lineUp(g, () => t);
   g.tap = foot => {
-    feet[foot].classList.add('down');
-    setTimeout(() => feet[foot].classList.remove('down'), 90);
+    pressed(feet[foot]);
     if (state !== 'run') return;
     if (foot === 'D') {
       if (e.kick()) {
@@ -301,7 +265,7 @@ const runMile = g => {
         if (lap === 2) beep([1568, 1568, 1568, 1568], 'triangle', 0.12);
         say(LAPS[lap++][1], 2.4);
       } else if (t > 0.9 && t < 1.1) say('Push until you reach the green zone, and keep pushing.', 2);
-      else if (t > hush) {
+      else if (quiet()) {
         if (e.strain > 0.6) say('Your legs are filling with lactate. Ease off now!', 1.5);
         else if (e.gap > T.drop * 0.5) say('You are losing the stars. Push!', 1.5);
       }
@@ -442,21 +406,36 @@ const runMile = g => {
     $('ltLacN').textContent = Math.round(e.strain * 100) + '%';
   });
 };
+export const mileParty = () => {
+  const r = me(),
+    a = MILE_PRIZE,
+    has = !!r.train.mile;
+  const lk = prizeLook(r, a),
+    stars = MILERS.map(q => [q.tag, q.look]);
+  startParty({
+    label: 'World-class 1500m party',
+    words:
+      (has
+        ? `${r.name} ran with the stars, and won the ${a.name} and the ${a.outfit} outfit.`
+        : `Preview only. Finish the world-class 1500m to win the ${a.name} and the ${a.outfit} outfit.`) +
+      ' This is a make-believe party for the game.',
+    leave: 'Goodbye, Oregon!',
+    tune: 'mileparty',
+    draw: (t, beat) => drawMileParty($('finCv'), t, r.name, lk, stars, beat, has),
+  });
+};
 const mileEnd = (g, still) => {
-  if (g.master) return masterEnd(g, still);
-  hushBand();
-  const r = S.runners[g.id];
+  const r = raceOver(g, still);
   if (!r) return;
   const T = MILE,
     e = g.e,
-    ok = e.end === 'done',
+    ok = still || e.end === 'done',
     p = profileOf(r),
     before = fitness(r),
-    el = $('trEnd'),
-    won1 = ok && !g.fun && !r.train.mile,
     q = still ? T.still : e.score(),
     pts = ok ? Math.round(q * T.points) : 0,
     old = r.mileTop || 0;
+  const won1 = ok && winPrize(g, r);
   let got = 0;
   /* points are for beating your own best, so racing again cannot be used to collect them over and over */
   if (ok && !g.practice) {
@@ -464,34 +443,21 @@ const mileEnd = (g, still) => {
     r.mileTop = Math.max(old, pts);
     r.pts += got;
     r.earned += got;
-    if (won1) {
-      r.train.mile = 1;
-      delete r.owedMile;
-      offerKit(r, MILE_PRIZE);
-    }
     save(r);
   }
-  $('trCard').hidden = $('ltPad').hidden = $('trStop').hidden = true;
   const news = g.practice
     ? `<p>In the shop, that score would be worth <b>${pts} points</b>.</p><p><b>That was practice, so nothing has changed.</b>${r.train.mile ? '' : mileOpen(r) ? ' To win the points and the prizes, run it from the shop.' : ` The real one in the shop unlocks when you finish all ${TRAIN_MAX} blocks of each kind of training.`}</p>`
     : `<div class="big pb">${got ? `${got} points won!` : `${pts} of ${T.points} points`}</div>${won1 ? '' : got ? `<p>A new best! You beat your old score of ${old}.</p>` : `<p>Your best is ${r.mileTop}. Beat it to win more points.</p>`}`;
-  el.innerHTML = ok
-    ? `${still ? '' : scoreLine(q)}<h2>${still ? '1500m done!' : q >= 0.92 ? 'World class! What a race!' : q >= 0.75 ? 'You ran with the best in the world!' : 'You hung on to the stars!'}</h2>${still ? '' : `<table><tr><th>How you did</th><th>Score</th></tr><tr><td>Time in the green zone</td><td class="t">${pct(e.green())}</td></tr><tr><td>Kicks in time</td><td class="t">${e.hits} of ${e.offered}</td></tr></table>`}${news}${won1 ? `${chTable(p, r)}<p>You are ${secsWord(before - fitness(r))} faster in every race from now on.</p><p><b>You also won the ${MILE_PRIZE.name} and the ${MILE_PRIZE.outfit} outfit.</b> It is under Prizes in the shop.</p>` : ''}`
-    : `<h2>${e.end === 'tied' ? 'Too fast! Your legs tied up' : 'Dropped by the stars'}</h2><p>You reached <b>${Math.round(Math.min(1, e.at / T.secs) * 1500)}m of 1500m</b>, with ${e.hits} good ${e.hits === 1 ? 'kick' : 'kicks'}. ${e.end === 'tied' ? 'Too much lactate built up, and your legs could not go on.' : 'They got too far ahead, so the race was over.'}</p><p>${g.practice ? '' : `<b>No ${g.fun ? '' : 'boost or '}points this time.</b> `}${g.fun ? 'You can try again for free.' : 'You have already paid, so you can try again for free.'}</p><p class="small">${e.end === 'tied' ? 'Tip: when you see the headwind sign, tap Ease off three or four times.' : 'Tip: when there is a tailwind or the stars speed up, tap Push five times. Every missed kick costs you too.'}</p>`;
-  el.innerHTML += `<div class="row" style="justify-content:center">${ok ? '<button class="go" id="trParty">Go to the party</button>' : ''}<button ${ok ? '' : 'class="go" '}id="trAgain">${ok ? 'Race again' : 'Try again'}</button><button id="trOut">${g.practice ? 'Back to settings' : 'Back to the shop'}</button></div>`;
-  el.style.pointerEvents = 'none';
-  setTimeout(() => (el.style.pointerEvents = ''), 1000);
-  el.hidden = false;
   if (ok) beep([523, 659, 784, 1047, 1319]);
-  $('trShout').textContent = ok
-    ? 'High fives with the 1500m stars!'
-    : 'Even champions have bad days. Tomorrow is a new run.';
-  el.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
-  if (ok) $('trParty').onclick = mileParty;
-  if (won1) {
-    mileParty();
-    setBackTo($('trParty'));
-  }
-  $('trAgain').onclick = () => openMile(g.practice);
-  $('trOut').onclick = () => go(g.practice ? 'settings' : 'shop');
+  endPage(g, {
+    won: ok,
+    html: ok
+      ? `${still ? '' : scoreLine(q)}<h2>${still ? '1500m done!' : q >= 0.92 ? 'World class! What a race!' : q >= 0.75 ? 'You ran with the best in the world!' : 'You hung on to the stars!'}</h2>${still ? '' : `<table><tr><th>How you did</th><th>Score</th></tr><tr><td>Time in the green zone</td><td class="t">${pct(e.green())}</td></tr><tr><td>Kicks in time</td><td class="t">${e.hits} of ${e.offered}</td></tr></table>`}${news}${won1 ? `${chTable(p, r)}<p>You are ${secsWord(before - fitness(r))} faster in every race from now on.</p><p><b>You also won the ${MILE_PRIZE.name} and the ${MILE_PRIZE.outfit} outfit.</b> It is under Prizes in the shop.</p>` : ''}`
+      : `<h2>${e.end === 'tied' ? 'Too fast! Your legs tied up' : 'Dropped by the stars'}</h2><p>You reached <b>${Math.round(Math.min(1, e.at / T.secs) * 1500)}m of 1500m</b>, with ${e.hits} good ${e.hits === 1 ? 'kick' : 'kicks'}. ${e.end === 'tied' ? 'Too much lactate built up, and your legs could not go on.' : 'They got too far ahead, so the race was over.'}</p><p>${g.practice ? '' : `<b>No ${g.fun ? '' : 'boost or '}points this time.</b> `}${freeAgain(g)}</p><p class="small">${e.end === 'tied' ? 'Tip: when you see the headwind sign, tap Ease off three or four times.' : 'Tip: when there is a tailwind or the stars speed up, tap Push five times. Every missed kick costs you too.'}</p>`,
+    shout: ok ? 'High fives with the 1500m stars!' : 'Even champions have bad days. Tomorrow is a new run.',
+    again: ok ? 'Race again' : 'Try again',
+    party: mileParty,
+    toParty: 'Go to the party',
+    now: won1,
+  });
 };

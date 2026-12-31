@@ -32,18 +32,6 @@ const training = async p => {
   await p.page('report', '#rtab-training');
   return p.words('#proSys');
 };
-const OPENERS = {
-  camp: 'openCamp',
-  two: 'openTwo',
-  ultra: 'openUltra',
-  horse: 'openHorse',
-  tube: 'openTube',
-  steam: 'openSteam',
-  mile: 'openMile',
-  oly: 'openOly',
-  cross: 'openCross',
-};
-
 const checks = {
   'master levels stay locked until there is enough training': async g => {
     const p = await g.open(),
@@ -118,7 +106,7 @@ const checks = {
                 : {}),
         });
         const was = await kit(p);
-        await p.evaluate(f => WR[f](false), OPENERS[k]);
+        await p.evaluate(k => WR.openChallenge(k, false), k);
         await p.click('#trGo');
         await p.waitForSelector('#finale:not([hidden])');
         await shows(p);
@@ -339,7 +327,7 @@ const real = {
   'tube, in real time, tapping fast: the train is caught': async g => {
     const p = await g.open({ live: true });
     await p.runner(22, { train: { tube: 0 } });
-    await p.evaluate(() => WR.openTube(false));
+    await p.evaluate(() => WR.openChallenge('tube', false));
     await p.click('#trGo');
     await p.evaluate(() => {
       const g = WR.session(),
@@ -370,7 +358,7 @@ const real = {
   'horse, in real time, always on the clear line: it reaches the finish': async g => {
     const p = await g.open({ live: true });
     await p.runner(22, { train: { horse: 0 }, horseTop: undefined });
-    await p.evaluate(() => WR.openHorse(false));
+    await p.evaluate(() => WR.openChallenge('horse', false));
     await p.click('#trGo');
     await p.evaluate(() => {
       const g = WR.session(),

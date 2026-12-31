@@ -4,19 +4,15 @@ import { $, esc, mmss, secsWord } from '../../core/tools.js';
 import { S, me, save } from '../../core/save.js';
 import { fitness, profileOf } from '../../core/fitness.js';
 import { look } from '../../core/looks.js';
-import { box, calm, drawSweat, fit, limb, rnd } from '../../drawing/art.js';
-import { ac, beep, stopMusic } from '../../sound/sound.js';
+import { box, drawSweat, fit, limb, rnd } from '../../drawing/art.js';
+import { ac, beep } from '../../sound/sound.js';
 import { hushBand, keepPlaying, songBar, songLen } from '../../sound/bands.js';
-import { makeTape } from '../../sound/songs.js';
-import { tapeStart, viaTape, warmUp } from '../../sound/voices.js';
-import { COUNT_SECS, countIn, drawCount } from '../../sound/countdown.js';
+import { viaTape } from '../../sound/voices.js';
+import { COUNT_SECS, drawCount } from '../../sound/countdown.js';
 import { PARKSONGS } from '../../sound/tunes.js';
-import { animate, go, pct, session, setSession } from '../../pages/moving.js';
-import { finFrame, offerKit, setBackTo, setFinFrame, showFinFace } from '../../pages/finale.js';
-import { showPic } from '../../sessions/session.js';
-import { masterEnd } from '../master/page.js';
+import { animate, pct } from '../../pages/moving.js';
 import { ltWords } from '../camp/page.js';
-import { blockGoals, chBuilds, chNeeds, chPic, chTable } from '../needs.js';
+import { blockGoals, chBuilds, chTable } from '../needs.js';
 import { olyPodium } from '../olympic/page.js';
 import {
   CROSS_LOOKS,
@@ -26,7 +22,6 @@ import {
   crossHop,
   crossLift,
   crossOn,
-  crossPic,
   crossRow,
   crowdPlan,
   crowdWarm,
@@ -37,48 +32,38 @@ import {
   makeCross,
 } from './race.js';
 import { OLY_TEXT, drawOlyParty, olyNth } from '../olympic/race.js';
+import { startParty } from '../../pages/stage.js';
+import { briefPage, endPage, freeAgain, lineUp, pressed, raceOver, shelfOf, startRace, winPrize } from '../steps.js';
 
 export const crossOpen = r => TRAINING.every(t => r.train[t.id] >= CROSS.blocks),
   crossPlace = r => (r.train.cross ? r.crossTop : 0);
 export const crossShelf = r => {
-  const T = CROSS,
-    open = crossOpen(r),
-    did = r.train.cross,
-    paid = r.owedCross,
-    q = {
-      id: 'cross',
-      open,
-      did,
-      paid,
-      cost: T.cost,
-      rule: `Finish ${T.blocks} blocks of all 3 kinds of training to unlock`,
-      goals: blockGoals(r, T.blocks),
-    };
-  return `<div class="shelf"><h2>European Cross Country Championships</h2><p class="small">Mud, sand, hay bales and a sprint finish in Belgrade. Race against every man who has won an individual senior medal since 2021, including Jakob Ingebrigtsen, Yann Schrub and Emile Cairess.</p>${chBuilds(r, 'cross')}${chNeeds(r, q)}<div class="items"><button class="whole" data-k="cross" data-id="belgrade" ${open && (did || paid || r.pts >= T.cost) ? '' : 'disabled'}>${chPic(r, q, crossPic())}${did ? 'Race the championships again' : 'Race for a European medal'}<small>Keep your effort steady over changing ground, jump all ten obstacles cleanly to stay with the leaders, and kick from the last hill to the line.</small><small class="good"><b>${did ? `You have won ${OLY_MEDALS[r.crossTop].name.toLowerCase()}.${r.crossTop > 1 ? ' Can you turn it into gold?' : ' You are the European champion'}` : 'Finish in the top three to boost your fitness for good, and win a medal and a champion’s tracksuit, with a medal ceremony and the national anthem'}</b></small>${!did && r.crossTop ? `<small>Your best so far: ${olyNth(r.crossTop)}</small>` : ''}<small class="${paid && !did ? 'junk' : ''}">${!open ? '' : did ? 'Free' : paid ? '<b>Already paid for. Try again</b>' : T.cost + ' points, and then every try is free'}</small></button></div></div>`;
-};
-export const openCross = practice => {
-  const r = me();
-  if (!r || (!practice && (!crossOpen(r) || (!r.train.cross && !r.owedCross && r.pts < CROSS.cost)))) return;
-  const g = { practice, kind: 'cross', id: r.id, fun: practice || !!r.train.cross };
-  go('home');
-  setSession(g);
-  go('track');
+  const did = r.train.cross,
+    T = CROSS;
+  return shelfOf(r, 'cross', {
+    about:
+      'Mud, sand, hay bales and a sprint finish in Belgrade. Race against every man who has won an individual senior medal since 2021, including Jakob Ingebrigtsen, Yann Schrub and Emile Cairess.',
+    place: 'belgrade',
+    rule: `Finish ${T.blocks} blocks of all 3 kinds of training to unlock`,
+    goals: blockGoals(r, T.blocks),
+    start: ['Race for a European medal', 'Race the championships again'],
+    how: 'Keep your effort steady over changing ground, jump all ten obstacles cleanly to stay with the leaders, and kick from the last hill to the line.',
+    win: did
+      ? `You have won ${OLY_MEDALS[r.crossTop].name.toLowerCase()}.${r.crossTop > 1 ? ' Can you turn it into gold?' : ' You are the European champion'}`
+      : 'Finish in the top three to boost your fitness for good, and win a medal and a champion’s tracksuit, with a medal ceremony and the national anthem',
+    more: !did && r.crossTop ? `<small>Your best so far: ${olyNth(r.crossTop)}</small>` : '',
+  });
 };
 export const crossBrief = (g, r) => {
-  const T = CROSS,
-    free = g.fun || r.owedCross;
+  const T = CROSS;
   ltWords(['Too easy', 'Race effort', 'Too hard', 'Tiredness']);
-  $('trCv').setAttribute(
-    'aria-label',
-    'Your runner on a muddy cross country course in a park in Belgrade, with thirteen of Europe’s best cross country runners',
-  );
-  $('trH').textContent = g.practice ? 'Cross country practice' : 'European Cross Country Championships';
-  $('trWhere').textContent = 'Belgrade';
-  $('trShout').textContent = 'It is cold, it is muddy, and the crowd is out in force!';
-  $('trPad').hidden = $('trStop').hidden = $('trEnd').hidden = true;
-  $('trCard').hidden = false;
-  $('trCard').innerHTML =
-    `<h2>Three medals. Fourteen runners.</h2><p style="margin:6px 0 12px">Five laps of the park, and about a minute and a half to play. You need to be in the <b>first three</b> to win a medal.</p>${chBuilds(r, 'cross', g.practice)}
+  briefPage(g, r, {
+    title: 'European Cross Country Championships',
+    practice: 'Cross country practice',
+    sees: 'Your runner on a muddy cross country course in a park in Belgrade, with thirteen of Europe’s best cross country runners',
+    where: 'Belgrade',
+    shout: 'It is cold, it is muddy, and the crowd is out in force!',
+    card: `<h2>Three medals. Fourteen runners.</h2><p style="margin:6px 0 12px">Five laps of the park, and about a minute and a half to play. You need to be in the <b>first three</b> to win a medal.</p>${chBuilds(r, 'cross', g.practice)}
     <div class="keyTip"><h3>Jumping well wins this race</h3><p>There are <b>${2 * T.laps} jumps</b>. Clear at least ${2 * T.laps - 1} of them to stay with the leaders. A missed jump costs you <b>3 to 5 metres</b>, and two or three misses usually cost you a medal.</p><p><b>Orange sign:</b> get ready. <b>Red sign:</b> press Jump straight away.</p></div>
     <div class="how"><p><b>1. Keep your effort steady.</b> Use <b>Push</b> and <b>Ease off</b> to stay in the green, and you will work your way up to the leaders.<span class="byKey"> Keys: <kbd>→</kbd> and <kbd>←</kbd>.</span></p>
     <ul style="margin:8px 0 0 20px"><li><b>Mud and sand</b> make running harder, so ease off. The mud gets worse every lap.</li><li><b>Tight turns</b> slow you down, so push out of them.</li><li><b>Too hard</b> for too long and your legs go. You lose lots of places while they recover.</li></ul>
@@ -86,13 +71,13 @@ export const crossBrief = (g, r) => {
     <p style="margin-top:10px"><b>3. Kick from the last hill.</b> When you reach it, both big buttons turn into <b>Kick</b>. Hit them as fast as you can, all the way to the line. It does not matter how tired you are!</p></div>
     <h3 style="margin:16px 0 6px">Who you are racing</h3><table><tr><th>Runner</th><th>European medals</th></tr>${CROSS_FIELD.map(q => `<tr><td style="overflow-wrap:normal">${q.name}<br><small>${q.from}</small></td><td>${q.did}</td></tr>`).join('')}</table>
     <p class="small" style="margin:8px 0 12px">The laps are based on the 2026 course in Friendship Park. The real course is flat, so the last hill is an extra for the game. This race is make-believe, and nobody in it is connected with the game.</p>
-    <p style="margin-top:12px">${g.practice ? 'This is practice. It is free, and nothing you win here is kept.' : g.fun ? `You have already won ${OLY_MEDALS[r.crossTop].name.toLowerCase()}, so this is free. ${r.crossTop > 1 ? 'Go for a better medal!' : 'Can you win it again?'}` : `${r.owedCross ? 'You have already paid, so this try is free.' : `It costs ${T.cost} points once, and after that every try is free.`}`}</p>
-    <div class="row" style="margin-top:16px"><button class="go" id="trGo" style="min-height:54px;font-size:19px">${free ? 'Go to the start line' : `Enter the race for ${T.cost} points`}</button><button id="trBack">${g.practice ? 'Back to settings' : 'Back to the shop'}</button></div>`;
-  $('trBack').onclick = () => go(g.practice ? 'settings' : 'shop');
-  $('trGo').onclick = () => runCross(g);
-  warmUp('race-cross');
+    `,
+    free: () =>
+      `You have already won ${OLY_MEDALS[r.crossTop].name.toLowerCase()}, so this is free. ${r.crossTop > 1 ? 'Go for a better medal!' : 'Can you win it again?'}`,
+    start: ['Go to the start line', 'Enter the race'],
+    run: runCross,
+  });
   if (!viaTape() && !S.mute) setTimeout(() => crowdWarm(22050), 300);
-  if (viaTape() && !S.mute) setTimeout(() => makeTape('race-cross').then(() => warmUp('race-crossparty')), 500);
   const lk = look(r),
     e = makeCross();
   animate(t => {
@@ -132,21 +117,10 @@ const crossBar = (out, n, t) => {
     }
 };
 const runCross = g => {
+  const e = startRace(g, makeCross, crossEnd);
+  if (!e) return;
   const r = me(),
     T = CROSS;
-  if (g !== session || g.over || g.tap || (!g.practice && !crossOpen(r))) return;
-  if (!g.fun && !r.owedCross) {
-    if (r.pts < T.cost) return go('shop');
-    r.pts -= T.cost;
-    r.owedCross = 1;
-    save(r);
-  }
-  const e = (g.e = makeCross());
-  if (calm) {
-    g.over = true;
-    return crossEnd(g, true);
-  }
-  tapeStart('race-cross');
   const song = PARKSONGS.cross,
     lk = { ...look(r), track: {} },
     feet = { L: $('ltEase'), R: $('ltPush'), D: $('ltDrink') };
@@ -154,8 +128,6 @@ const runCross = g => {
     t = -COUNT_SECS,
     legs = 0,
     was = 0,
-    said = '',
-    hush = 0,
     stop = 0,
     lap = 0,
     last = '',
@@ -163,19 +135,10 @@ const runCross = g => {
     zone = '',
     warned = null,
     told = 0;
-  $('trCard').hidden = true;
-  $('ltPad').hidden = $('trStop').hidden = false;
   $('ltPad').classList.remove('sprint');
-  $('ltPad').focus({ preventScroll: true });
-  showPic();
-  const say = (words, secs = 0) => {
-      if (words !== said) $('trShout').textContent = said = words;
-      hush = t + secs;
-    },
-    count = countIn(words => say(words, words === 'Go!' ? 0.9 : 0));
+  const { say, quiet, count } = lineUp(g, () => t);
   g.tap = foot => {
-    feet[foot].classList.add('down');
-    setTimeout(() => feet[foot].classList.remove('down'), 70);
+    pressed(feet[foot], 70);
     if (state !== 'run') return;
     if (e.kicking) return void e.tap();
     if (foot === 'D') {
@@ -266,7 +229,7 @@ const runCross = g => {
         }
       }
       if (t > 1 && t < 1.2) say('Push into the green, and jump when the sign turns red!', 2.4);
-      else if (t > hush && !e.kicking) {
+      else if (quiet() && !e.kicking) {
         if (e.tired > 0.6) say('You are getting tired. Ease off!', 1.4);
         else if (e.x < T.zone[0] - 9) say('Too easy! Push, or they will get away.', 1.4);
         else if (t - told > 7) {
@@ -405,44 +368,25 @@ const runCross = g => {
 };
 export const crossParty = (place, men) => {
   const r = me(),
-    t0 = performance.now(),
     had = crossPlace(r),
     at = place || had || 1,
-    len = songLen(PARKSONGS.crossparty),
     podium = olyPodium(r, at, men || [1, 3], CROSS_PRIZE, CROSS_LOOKS);
-  if ($('finale').hidden) setBackTo(document.activeElement);
-  $('finale').hidden = false;
-  showFinFace(r);
-  $('finale').setAttribute('aria-label', 'Cross country medal ceremony');
-  cancelAnimationFrame(finFrame);
-  stopMusic();
-  hushBand(0.03);
-  $('finT').textContent =
-    place || had
-      ? `${r.name} won ${OLY_MEDALS[at].name.toLowerCase()} at the European Cross Country Championships. This is a make-believe ceremony for the game.`
-      : 'Preview only. Finish in the top three of the European Cross Country Championships to win a medal.';
-  $('finX').textContent = 'Leave the podium';
-  if (!calm) tapeStart('race-crossparty', true);
-  const tick = now => {
-    if ($('finale').hidden) return;
-    const t = calm ? 27 : Math.max(0, now - t0) / 1000;
-    if (!calm) {
-      if (t < 110) keepPlaying('song', t, len, 9000, 0.55, songBar('crossparty'));
-      else hushBand(0.6);
-    }
-    drawOlyParty($('finCv'), t, r.name, at, podium, CROSS_SCENE);
-    if (!calm) setFinFrame(requestAnimationFrame(tick));
-  };
-  document.fonts.ready.then(() => {
-    cancelAnimationFrame(finFrame);
-    setFinFrame(requestAnimationFrame(tick));
+  startParty({
+    label: 'Cross country medal ceremony',
+    words:
+      place || had
+        ? `${r.name} won ${OLY_MEDALS[at].name.toLowerCase()} at the European Cross Country Championships. This is a make-believe ceremony for the game.`
+        : 'Preview only. Finish in the top three of the European Cross Country Championships to win a medal.',
+    leave: 'Leave the podium',
+    tune: 'crossparty',
+    loud: 0.55,
+    secs: 110,
+    still: 27,
+    draw: t => drawOlyParty($('finCv'), t, r.name, at, podium, CROSS_SCENE),
   });
-  $('finX').focus();
 };
 const crossEnd = (g, still) => {
-  if (g.master) return masterEnd(g, still);
-  hushBand();
-  const r = S.runners[g.id];
+  const r = raceOver(g, still);
   if (!r) return;
   const T = CROSS,
     e = g.e,
@@ -450,23 +394,16 @@ const crossEnd = (g, still) => {
     place = still ? 3 : e.place(),
     won = place < 4,
     old = r.crossTop || 0,
-    won1 = won && !g.practice && !r.train.cross,
     p = profileOf(r),
-    el = $('trEnd'),
     men = still ? [1, 3] : table.filter(q => !q.me).map(q => q.who);
+  const won1 = won && winPrize(g, r);
   if (!g.practice) {
     if (!still && e.me.done) r.crossBest = Math.min(r.crossBest || 1e6, Math.round(e.me.done * T.clock));
     r.crossTop = old ? Math.min(old, place) : place;
-    if (won1) {
-      r.train.cross = 1;
-      delete r.owedCross;
-      offerKit(r, CROSS_PRIZE);
-    }
     save(r);
   }
   const m = OLY_MEDALS[place],
     missed = 2 * T.laps - e.good;
-  $('trCard').hidden = $('ltPad').hidden = $('trStop').hidden = true;
   $('ltPad').classList.remove('sprint');
   const why = still
     ? ''
@@ -475,17 +412,12 @@ const crossEnd = (g, still) => {
       : e.behind > 9
         ? 'You were too far back when you reached the hill. Stay in the green for longer. Ease off just before the mud and the sand, and push in the tight turns.'
         : 'You were right there at the last hill! Use both thumbs, and hit Kick even faster, all the way to the line.';
-  el.innerHTML = `${won ? `<div class="olyMedal">${crossBadge(place)}</div>` : ''}<h2>${won ? (place === 1 ? 'European champion!' : `${m.name} medal!`) : `${olyNth(place)} in Europe`}</h2>${still ? '' : `<p>${e.men.length + 1} runners, and ${esc(r.name)} finished <b>${olyNth(place)}</b> in <b>${mmss(e.me.done * T.clock)}</b>.</p><table><tr><td>Time in the green zone</td><td class="t">${pct(e.green())}</td></tr><tr><td>Obstacles cleared</td><td class="t">${e.good} of ${2 * T.laps}</td></tr></table>`}${g.practice ? `<p><b>That was practice, so nothing has changed.</b>${crossOpen(r) ? '' : ` The real one in the shop unlocks after ${T.blocks} blocks of each kind of training.`}</p>` : won1 ? `${chTable(p, r)}<p>You are ${secsWord(p.T - fitness(r))} faster in every race from now on.</p><p><b>You also won the champion’s tracksuit.</b> It is under Prizes in the shop.</p>` : won ? `<p>${place < old ? `A better medal! It was ${OLY_MEDALS[old].name.toLowerCase()} before.` : r.crossTop === place ? 'That matches your best medal.' : `Your best is still ${OLY_MEDALS[r.crossTop].name.toLowerCase()}.`}</p>` : ''}${won || still ? '' : `<p><b>What to try next time:</b> ${why}</p><p>${g.practice || g.fun ? 'You can try again for free.' : 'You have already paid, so you can try again for free.'}</p>`}${table ? `<table class="olyTable"><tr><th>Place</th><th>Runner</th><th>Time</th></tr>${table.map((q, i) => `<tr${q.me ? ' class="mine"' : ''}><td>${i + 1}</td><td>${q.me ? esc(r.name) : CROSS_FIELD[q.who].name}<br><small>${q.me ? 'You' : CROSS_FIELD[q.who].from}</small></td><td class="t">${mmss(q.t)}</td></tr>`).join('')}</table>` : ''}
-    <div class="row" style="justify-content:center">${won ? '<button class="go" id="trParty">Watch the medal ceremony</button>' : ''}<button ${won ? '' : 'class="go" '}id="trAgain">${won ? 'Race again' : 'Try again'}</button><button id="trOut">${g.practice ? 'Back to settings' : 'Back to the shop'}</button></div>`;
-  el.style.pointerEvents = 'none';
-  setTimeout(() => (el.style.pointerEvents = ''), 1000);
-  el.hidden = false;
-  el.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
-  $('trAgain').onclick = () => openCross(g.practice);
-  $('trOut').onclick = () => go(g.practice ? 'settings' : 'shop');
-  if (won) {
-    $('trParty').onclick = () => crossParty(place, men);
-    crossParty(place, men);
-    setBackTo($('trParty'));
-  }
+  endPage(g, {
+    won,
+    html: `${won ? `<div class="olyMedal">${crossBadge(place)}</div>` : ''}<h2>${won ? (place === 1 ? 'European champion!' : `${m.name} medal!`) : `${olyNth(place)} in Europe`}</h2>${still ? '' : `<p>${e.men.length + 1} runners, and ${esc(r.name)} finished <b>${olyNth(place)}</b> in <b>${mmss(e.me.done * T.clock)}</b>.</p><table><tr><td>Time in the green zone</td><td class="t">${pct(e.green())}</td></tr><tr><td>Obstacles cleared</td><td class="t">${e.good} of ${2 * T.laps}</td></tr></table>`}${g.practice ? `<p><b>That was practice, so nothing has changed.</b>${crossOpen(r) ? '' : ` The real one in the shop unlocks after ${T.blocks} blocks of each kind of training.`}</p>` : won1 ? `${chTable(p, r)}<p>You are ${secsWord(p.T - fitness(r))} faster in every race from now on.</p><p><b>You also won the champion’s tracksuit.</b> It is under Prizes in the shop.</p>` : won ? `<p>${place < old ? `A better medal! It was ${OLY_MEDALS[old].name.toLowerCase()} before.` : r.crossTop === place ? 'That matches your best medal.' : `Your best is still ${OLY_MEDALS[r.crossTop].name.toLowerCase()}.`}</p>` : ''}${won || still ? '' : `<p><b>What to try next time:</b> ${why}</p><p>${freeAgain(g)}</p>`}${table ? `<table class="olyTable"><tr><th>Place</th><th>Runner</th><th>Time</th></tr>${table.map((q, i) => `<tr${q.me ? ' class="mine"' : ''}><td>${i + 1}</td><td>${q.me ? esc(r.name) : CROSS_FIELD[q.who].name}<br><small>${q.me ? 'You' : CROSS_FIELD[q.who].from}</small></td><td class="t">${mmss(q.t)}</td></tr>`).join('')}</table>` : ''}
+    `,
+    again: won ? 'Race again' : 'Try again',
+    party: () => crossParty(place, men),
+    toParty: 'Watch the medal ceremony',
+  });
 };

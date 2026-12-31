@@ -18,7 +18,7 @@ import { boostFor, go, nextRoute, running, session, view } from './pages/moving.
 import { profile } from './pages/profile.js';
 import { readPics } from './online/photos.js';
 import { RULES, RULES_KEY, comeBack, opened, readRules, rulesAgain, setRules } from './online/rules.js';
-import { finale, mileParty, party, playDay, showKeys, twoParty } from './pages/finale.js';
+import { finale, playDay, showKeys } from './pages/finale.js';
 import { newDay, soonAgain } from './pages/soon.js';
 import { useSet } from './pages/home.js';
 import { answer, quizKeys } from './questions/round.js';
@@ -28,16 +28,12 @@ import { masterEnd, openMaster } from './challenges/master/page.js';
 import { openTrack } from './sessions/session.js';
 import { longKm, makeLong } from './sessions/long.js';
 import { makeThresh } from './sessions/threshold.js';
-import { makeCamp, openCamp } from './challenges/camp/page.js';
-import { makeTwo, openTwo } from './challenges/two/page.js';
-import { jakeCalls, openUltra, ultraParty } from './challenges/ultra/page.js';
-import { horseParty, openHorse } from './challenges/horse/page.js';
-import { openTube, tubeParty } from './challenges/tube/page.js';
-import { openSteam, steamKeys, steamKeysUp, steamLetGo, steamParty } from './challenges/steam/page.js';
-import { makeMile, openMile } from './challenges/mile/page.js';
-import { olyParty, openOly } from './challenges/olympic/page.js';
-import { crossParty, openCross } from './challenges/cross/page.js';
-import { beachKeys, beachKeysUp, letGo, openBeach } from './challenges/beach/page.js';
+import { makeCamp } from './challenges/camp/page.js';
+import { makeTwo } from './challenges/two/page.js';
+import { jakeCalls } from './challenges/ultra/page.js';
+import { steamKeys, steamKeysUp, steamLetGo } from './challenges/steam/page.js';
+import { makeMile } from './challenges/mile/page.js';
+import { beachKeys, beachKeysUp, letGo } from './challenges/beach/page.js';
 import { addCodes, makeCode, readCode } from './online/codes.js';
 import { packSave, readSave, tidySave } from './online/backup.js';
 import { CHALLENGES, PLAY, chalOf } from './challenges/play.js';
@@ -55,6 +51,7 @@ import './shows/legends.js';
 import { MASTER_CH, MASTER_PRIZES } from './core/master.js';
 import { PARKSONGS } from './sound/tunes.js';
 import { MASTER_NOTES, MASTER_RULES, setLevel } from './challenges/master/rules.js';
+import { openChallenge } from './challenges/steps.js';
 
 // the shows for the fastest awards, which add themselves to the others
 
@@ -150,37 +147,19 @@ window.WR = {
   chalOf,
   tidySave,
   makeSteam,
-  openSteam,
-  steamParty,
+  openChallenge,
   makeTube,
-  openTube,
-  tubeParty,
   makeHorse,
-  openHorse,
-  horseParty,
   makeUltra,
-  openUltra,
-  ultraParty,
   makeBeach,
-  openBeach,
   makeCross,
-  openCross,
-  crossParty,
   makeOly,
-  openOly,
-  olyParty,
   playDay,
   today,
   weekOf,
-  party,
-  twoParty,
   makeTwo,
-  openTwo,
-  mileParty,
   makeMile,
-  openMile,
   makeCamp,
-  openCamp,
   songBar,
   songLen,
   bandOut,

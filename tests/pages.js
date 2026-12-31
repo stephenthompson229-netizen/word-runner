@@ -88,7 +88,7 @@ const pages = {
       const found = await headings();
       assert.ok(found.length === 1 && found[0], `the ${view} page has ${found.length}: ${found}`);
     }
-    await p.evaluate(() => WR.openSteam(false));
+    await p.evaluate(() => WR.openChallenge('steam', false));
     assert.equal((await headings()).length, 1, 'a challenge');
     return p;
   },

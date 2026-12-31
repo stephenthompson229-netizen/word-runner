@@ -12217,27 +12217,230 @@
       }
   };
 
-  // src/challenges/two/page.js
-  var twoTime = (r) => r.twoTop ? hms(r.twoTop) : "";
-  var twoShelf = (r) => {
-    const T = TWO, open = campOpen(r), did = r.train.two, paid = r.owedTwo, q = {
-      id: "two",
-      open,
-      did,
-      paid,
-      cost: T.cost,
-      rule: `Break ${minutes(GOAL / 60)} in a 5k to unlock`,
-      goals: [fastGoal(r)]
-    };
-    return `<div class="shelf"><h2>The two-hour marathon at Monza</h2><p class="small">In May 2017 Eliud Kipchoge tried to run a marathon in under two hours, on a racing circuit in Italy. He missed it by 25 seconds. This time, you are one of his pacemakers.</p>${chBuilds(r, "two")}${chNeeds(r, q)}<div class="items"><button class="whole" data-k="two" data-id="monza" ${open && (did || paid || r.pts >= T.cost) ? "" : "disabled"}>${chPic(r, q, twoPic())}${did ? "Pace him again" : "Join the triangle"}<small>Hold your place in the triangle of six pacers, swap places on the signal, and shield him from the wind.</small><small class="good"><b>${did ? `Done! Your best team time is ${twoTime(r)}` : `Break two hours together to boost your fitness for good, and win a trophy badge, an outfit, an award ceremony and a party`}</b></small><small class="${paid && !did ? "junk" : ""}">${!open ? "" : did ? "Free" : paid ? "<b>Already paid for. Try again</b>" : T.cost + " points"}</small></button></div></div>`;
+  // src/pages/stage.js
+  var showing = 0;
+  var backTo = null;
+  var setBackTo = (v) => backTo = v;
+  var stopShow = () => cancelAnimationFrame(showing);
+  var showFinFace = (r) => {
+    const u = faceOf(r.id), el = $("finFace");
+    el.hidden = true;
+    el.classList.remove("off");
+    el.innerHTML = u ? `<i class="rays"></i><i class="ring"></i><img src="${u}" alt="Photo of ${esc(r.name)}">${[0, 1, 2, 3, 4, 5].map((i) => `<b style="--a:${i * 60}deg"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1l2.7 5.8 6.3.8-4.6 4.4 1.2 6.3L10 15.2l-5.6 3.1 1.2-6.3L1 7.6l6.300-.8z"/></svg></b>`).join("")}` : "";
+    void el.offsetWidth;
+    el.hidden = !u;
   };
-  var openTwo = (practice) => {
+  var prizeLook = (r, a) => {
+    const lk = { ...look(r), vest: a.vest };
+    lk.shorts = lk.shorts || SHORTS[0];
+    if (a.kit)
+      Object.assign(lk, {
+        shorts: a.kit.short,
+        socks: a.kit.sock,
+        hat: { style: a.kit.hat.style, c: a.kit.hat.c },
+        glasses: { style: a.kit.glass.style, c: a.kit.glass.c }
+      });
+    return lk;
+  };
+  var openStage = (label, words2, leave) => {
+    if ($("finale").hidden) backTo = document.activeElement;
+    $("finale").hidden = false;
+    showFinFace(me());
+    $("finale").setAttribute("aria-label", label);
+    stopShow();
+    $("finT").textContent = words2;
+    $("finX").textContent = leave;
+  };
+  var startShow = (draw, still = 9) => {
+    const t0 = performance.now();
+    const tick = (now) => {
+      if ($("finale").hidden) return;
+      draw(calm ? still : Math.max(0, now - t0) / 1e3);
+      if (!calm) showing = requestAnimationFrame(tick);
+    };
+    document.fonts.ready.then(() => {
+      stopShow();
+      showing = requestAnimationFrame(tick);
+    });
+    $("finX").focus();
+  };
+  var startParty = ({ label, words: words2, leave, tune, loud: loud2 = 0.5, secs: secs2 = 90, ready, music: music2, draw, still }) => {
+    const song = PARKSONGS[tune], len = song && songLen(song);
+    openStage(label, words2, leave);
+    stopMusic();
+    hushBand(0.03);
+    if (ready) ready();
+    if (!calm) tapeStart("race-" + tune, true);
+    startShow((t) => {
+      if (!calm) {
+        if (music2) music2(t);
+        else if (t < secs2) keepPlaying("song", t, len, 9e3, loud2, songBar(tune));
+        else hushBand(0.6);
+      }
+      draw(t, len / 4);
+    }, still);
+  };
+
+  // src/challenges/steps.js
+  var tapeOf = (k) => "race-" + CHALLENGE[k].tune;
+  var partyTape = (k) => k === "camp" ? "race-party" : tapeOf(k) + "party";
+  var outOf = (g) => () => go(g.practice ? "settings" : "shop");
+  var outWords = (g) => g.practice ? "Back to settings" : "Back to the shop";
+  var shelfOf = (r, k, {
+    title,
+    about,
+    place,
+    rule = "",
+    goals = [],
+    pass,
+    start,
+    how,
+    win,
+    more = "",
+    after = ", and then every try is free"
+  }) => {
+    const { T, name } = CHALLENGE[k], open = PLAY[k].open(r), did = r.train[k], paid = r[owedOf(k)], q = { id: k, open, did, paid, cost: T.cost, rule, goals, pass };
+    return `<div class="shelf"><h2>${title || name}</h2><p class="small">${about}</p>${chBuilds(r, k)}${chNeeds(r, q)}<div class="items"><button class="whole" data-k="${k}" data-id="${place}" ${open && (did || paid || r.pts >= T.cost) ? "" : "disabled"}>${chPic(r, q, PLAY[k].scene())}${start[did ? 1 : 0]}<small>${how}</small><small class="good"><b>${win}</b></small>${more}<small class="${paid && !did ? "junk" : ""}">${!open ? "" : did ? "Free" : paid ? "<b>Already paid for. Try again</b>" : `${T.cost} points${after}`}</small></button></div></div>`;
+  };
+  var openChallenge = (k, practice) => {
     const r = me();
-    if (!r || !practice && (!campOpen(r) || !r.train.two && !r.owedTwo && r.pts < TWO.cost)) return;
-    const g = { practice, kind: "two", id: r.id, fun: practice || !!r.train.two };
+    if (!r) return;
+    const P = PLAY[k];
+    if (!practice && (!IS_OPEN[k] || !P.open(r) || !P.paid(r) && r.pts < CHALLENGE[k].T.cost)) return;
+    const g = { practice, kind: k, id: r.id, fun: practice || P.free(r) };
     go("home");
     setSession(g);
     go("track");
+  };
+  var briefPage = (g, r, {
+    title,
+    practice,
+    sees,
+    where,
+    shout,
+    card,
+    free,
+    once = " once, and after that every try is free.",
+    kept = "nothing you win here is kept",
+    start,
+    foot = "",
+    run,
+    later
+  }) => {
+    const k = g.kind, { cost } = CHALLENGE[k].T, paid = r[owedOf(k)];
+    $("trCv").setAttribute("aria-label", sees);
+    $("trH").textContent = g.practice ? practice : title;
+    $("trWhere").textContent = where;
+    $("trShout").textContent = shout;
+    $("trPad").hidden = $("trStop").hidden = $("trEnd").hidden = true;
+    $("trCard").hidden = false;
+    $("trCard").innerHTML = `${card}<p style="margin-top:12px">${g.practice ? `This is practice. It is free, and ${kept}.` : g.fun ? free() : paid ? "You have already paid, so this try is free." : `It costs ${cost} points${once}`}</p>
+    <div class="row" style="margin-top:16px"><button class="go" id="trGo" style="min-height:54px;font-size:19px">${g.fun || paid ? start[0] : `${start[1]} for ${cost} points`}</button><button id="trBack">${outWords(g)}</button></div>${foot}`;
+    $("trBack").onclick = outOf(g);
+    $("trGo").onclick = () => run(g);
+    warmUp(tapeOf(k));
+    if (!later && viaTape() && !S.mute) setTimeout(() => makeTape(tapeOf(k)).then(() => warmUp(partyTape(k))), 500);
+  };
+  var payEntry = (g, r) => {
+    const { T } = CHALLENGE[g.kind], P = PLAY[g.kind];
+    if (g.practice || g.master || P.paid(r)) return true;
+    if (r.pts < T.cost) return false;
+    keepOld(r);
+    r.pts -= T.cost;
+    P.pay(r);
+    save(r);
+    return true;
+  };
+  var startRace = (g, make, end) => {
+    const r = me();
+    if (g !== session || g.over || g.tap || !g.practice && !(IS_OPEN[g.kind] && PLAY[g.kind].open(r))) return null;
+    if (!payEntry(g, r)) {
+      go("shop");
+      return null;
+    }
+    g.e = make();
+    if (calm) {
+      g.over = true;
+      end(g, true);
+      return null;
+    }
+    tapeStart(tapeOf(g.kind));
+    return g.e;
+  };
+  var lineUp = (g, clock) => {
+    const pad = $(CHALLENGE[g.kind].pad);
+    let said = "", until = 0;
+    $("trCard").hidden = true;
+    pad.hidden = $("trStop").hidden = false;
+    pad.focus({ preventScroll: true });
+    showPic();
+    const say = (words2, secs2 = 0) => {
+      if (words2 !== said) $("trShout").textContent = said = words2;
+      until = clock() + secs2;
+    };
+    return {
+      say,
+      quiet: (early = 0) => clock() > until - early,
+      count: countIn((words2) => say(words2, words2 === "Go!" ? 0.9 : 0))
+    };
+  };
+  var pressed = (button, ms = 90) => {
+    button.classList.add("down");
+    setTimeout(() => button.classList.remove("down"), ms);
+  };
+  var raceOver = (g, still) => {
+    if (g.master) return void masterEnd(g, still);
+    hushBand();
+    return S.runners[g.id];
+  };
+  var winPrize = (g, r) => {
+    const k = g.kind;
+    if (g.practice || r.train[k]) return false;
+    r.train[k] = 1;
+    delete r[owedOf(k)];
+    offerKit(r, CHALLENGE[k].prize);
+    return true;
+  };
+  var freeAgain = (g) => g.fun ? "You can try again for free." : "You have already paid, so you can try again for free.";
+  var showEnd = (html, wait = 1e3) => {
+    const el = $("trEnd");
+    el.innerHTML = html;
+    el.style.pointerEvents = "none";
+    setTimeout(() => el.style.pointerEvents = "", wait);
+    el.hidden = false;
+    el.scrollIntoView({ block: "nearest", behavior: calm ? "auto" : "smooth" });
+  };
+  var endPage = (g, { won: won2, html, shout, again, party, toParty, now = won2 }) => {
+    $("trCard").hidden = $(CHALLENGE[g.kind].pad).hidden = $("trStop").hidden = true;
+    if (shout) $("trShout").textContent = shout;
+    showEnd(
+      `${html}<div class="row" style="justify-content:center">${won2 ? `<button class="go" id="trParty">${toParty}</button>` : ""}${again ? `<button ${won2 ? "" : 'class="go" '}id="trAgain">${again}</button>` : ""}<button id="trOut">${outWords(g)}</button></div>`
+    );
+    if (again) $("trAgain").onclick = () => openChallenge(g.kind, g.practice);
+    $("trOut").onclick = outOf(g);
+    if (!won2) return;
+    $("trParty").onclick = party;
+    if (now) {
+      party();
+      setBackTo($("trParty"));
+    }
+  };
+
+  // src/challenges/two/page.js
+  var twoTime = (r) => r.twoTop ? hms(r.twoTop) : "";
+  var twoShelf = (r) => {
+    const did = r.train.two;
+    return shelfOf(r, "two", {
+      title: "The two-hour marathon at Monza",
+      about: "In May 2017 Eliud Kipchoge tried to run a marathon in under two hours, on a racing circuit in Italy. He missed it by 25 seconds. This time, you are one of his pacemakers.",
+      place: "monza",
+      rule: `Break ${minutes(GOAL / 60)} in a 5k to unlock`,
+      goals: [fastGoal(r)],
+      start: ["Join the triangle", "Pace him again"],
+      how: "Hold your place in the triangle of six pacers, swap places on the signal, and shield him from the wind.",
+      win: did ? `Done! Your best team time is ${twoTime(r)}` : `Break two hours together to boost your fitness for good, and win a trophy badge, an outfit, an award ceremony and a party`,
+      after: ""
+    });
   };
   var makeTwo = () => {
     const T = TWO, [lo, hi] = T.zone, all = T.shifts.length * (T.secs - T.easy), some = ([a, b]) => a + Math.random() * (b - a), e = {
@@ -12370,35 +12573,33 @@
     return `<img src="${twoArt}" alt="" style="height:auto;max-width:440px;margin:0 auto;border-radius:10px">`;
   };
   var twoBrief = (g, r) => {
-    const T = TWO, free = g.fun || r.owedTwo;
+    const T = TWO;
     ltWords(["Too far back", "In your place", "Too far ahead", "Shield gap"]);
-    $("trCv").setAttribute(
-      "aria-label",
-      "Six pacers in a triangle in front of Eliud Kipchoge, behind a pace car on the Monza racing circuit"
-    );
-    $("trH").textContent = g.practice ? "Two-hour marathon practice" : "The two-hour marathon at Monza";
-    $("trWhere").textContent = "Monza, Italy, 5:45am";
-    $("trShout").textContent = "It is nearly dawn, 12°C, with light rain. The pace car is ready.";
-    $("trPad").hidden = $("trStop").hidden = $("trEnd").hidden = true;
-    $("trCard").hidden = false;
-    $("trCard").innerHTML = `<h2>Help Eliud Kipchoge break two hours</h2><p style="margin:6px 0 12px">On 6 May 2017 three of the best runners in the world tried to run a marathon in under two hours. Six pacers at a time ran in a triangle in front of them, to keep the wind off. A car showed them the clock and drew green laser lines on the road. Eliud Kipchoge ran <b>2:00:25</b>. You have to find those 25 seconds, and one more.</p>${chBuilds(r, "two", g.practice)}
+    briefPage(g, r, {
+      title: "The two-hour marathon at Monza",
+      practice: "Two-hour marathon practice",
+      sees: "Six pacers in a triangle in front of Eliud Kipchoge, behind a pace car on the Monza racing circuit",
+      where: "Monza, Italy, 5:45am",
+      shout: "It is nearly dawn, 12°C, with light rain. The pace car is ready.",
+      card: `<h2>Help Eliud Kipchoge break two hours</h2><p style="margin:6px 0 12px">On 6 May 2017 three of the best runners in the world tried to run a marathon in under two hours. Six pacers at a time ran in a triangle in front of them, to keep the wind off. A car showed them the clock and drew green laser lines on the road. Eliud Kipchoge ran <b>2:00:25</b>. You have to find those 25 seconds, and one more.</p>${chBuilds(r, "two", g.practice)}
     <table><tr><th>Runner</th><th>2017</th><th>What happened</th></tr>${TWO_STARS.map((q) => `<tr><td style="overflow-wrap:normal">${q.name}<br><small>${q.from}</small></td><td class="t">${q.time}</td><td>${q.did}</td></tr>`).join("")}</table>
     <p class="small" style="margin:8px 0 12px">Your fellow pacers are ${TWO_PACERS.map((q) => q.name).join(", ").replace(
-      /, ([^,]+)$/,
-      " and $1"
-    )}, who all paced on the real day. This run is make-believe, and none of these runners is connected with the game.</p>
+        /, ([^,]+)$/,
+        " and $1"
+      )}, who all paced on the real day. This run is make-believe, and none of these runners is connected with the game.</p>
     <div class="how"><p><b>Three shifts of two laps.</b> The real pacers ran two laps, had a 30-minute break, and came back. You run at the start, in the middle and at the finish. It takes about a minute.</p>
     <p style="margin-top:10px"><b>Stay on your green spot.</b> Press <b>Push (right button)</b> to move forward and <b>Ease off (left button)</b> to drop back.<span class="byKey"> You can use <kbd>→</kbd> or <kbd>J</kbd> to push, and <kbd>←</kbd> or <kbd>F</kbd> to ease off.</span> You drift back all the time, and faster in each shift.</p>
     <p style="margin-top:10px"><b>Swap when you see the purple sign.</b> Press <b>Swap</b><span class="byKey"> (<kbd>↑</kbd> or <kbd>D</kbd>)</span> within ${T.swap.stay} seconds to change places in the triangle. Miss it and the team loses ${T.swap.miss} seconds.</p>
     <p style="margin-top:10px"><b>Watch the signs.</b> Gusts push you back, and the car can speed up or slow down. On bends it depends on your place: the outside is further to run, so push, and the inside is shorter, so ease off.</p>
     <p style="margin-top:10px"><b>Mind the shield gap.</b> Out of place, you let the wind through. If the gap fills up, you have fallen out of the triangle.</p>
     <p style="margin-top:10px"><b>Watch the team’s finishing time.</b> It starts at 2:00:25. In your place it comes down, and out of it, it goes up. Get it under 2:00:00.</p></div>
-    <p style="margin-top:12px">${g.practice ? "This is practice. It is free, and your fitness and points stay the same." : g.fun ? `You have already broken two hours, so this is free. Your best team time is ${twoTime(r)}.` : `${r.owedTwo ? "You have already paid, so this try is free." : `It costs ${T.cost} points. If you do not make it, you can try again without paying twice.`}`}</p>
-    <div class="row" style="margin-top:16px"><button class="go" id="trGo" style="min-height:54px;font-size:19px">${free ? "Start the attempt" : `Start the attempt for ${T.cost} points`}</button><button id="trBack">${g.practice ? "Back to settings" : "Back to the shop"}</button></div>`;
-    $("trBack").onclick = () => go(g.practice ? "settings" : "shop");
-    $("trGo").onclick = () => runTwo(g);
-    warmUp("race-two");
-    if (viaTape() && !S.mute) setTimeout(() => makeTape("race-two").then(() => warmUp("race-twoparty")), 500);
+    `,
+      free: () => `You have already broken two hours, so this is free. Your best team time is ${twoTime(r)}.`,
+      once: ". If you do not make it, you can try again without paying twice.",
+      kept: "your fitness and points stay the same",
+      start: ["Start the attempt", "Start the attempt"],
+      run: runTwo
+    });
     const lk = { ...look(r), vest: TWO_PACER };
     animate((t) => {
       const { c, w } = fit($("trCv"));
@@ -12424,37 +12625,14 @@
     slow: ["CAR SLOWER", "The car is slowing. Ease off, or you will hit the lights!"]
   };
   var runTwo = (g) => {
+    const e = startRace(g, makeTwo, twoEnd);
+    if (!e) return;
     const r = me(), T = TWO;
-    if (g !== session || g.over || g.tap) return;
-    if (!g.fun && !r.owedTwo) {
-      if (!campOpen(r) || r.pts < T.cost) return go("shop");
-      keepOld(r);
-      r.pts -= T.cost;
-      r.owedTwo = 1;
-      save(r);
-    }
-    const e = g.e = makeTwo();
-    if (calm) {
-      g.over = true;
-      e.end = "done";
-      e.team = T.goal - 1;
-      return twoEnd(g, true);
-    }
-    tapeStart("race-two");
     const song = PARKSONGS.two, lk = { ...look(r), vest: TWO_PACER, track: {} }, feet = { L: $("ltEase"), R: $("ltPush"), D: $("ltDrink") };
-    let state = "set", t = -COUNT_SECS, off = 0, legs = 0, was = 0, said = "", hush = 0, stop = 0, warned = "", last2 = "", move = 1, rest = 0, signed = false, men = 3, gone = 9, told = "", out = 0;
-    $("trCard").hidden = true;
-    $("ltPad").hidden = $("trStop").hidden = false;
-    $("ltPad").focus({ preventScroll: true });
-    showPic();
-    const say = (words2, secs2 = 0) => {
-      if (words2 !== said) $("trShout").textContent = said = words2;
-      hush = t + secs2;
-    };
-    const count2 = countIn((words2) => say(words2, words2 === "Go!" ? 0.9 : 0));
+    let state = "set", t = -COUNT_SECS, off = 0, legs = 0, was = 0, stop = 0, warned = "", last2 = "", move = 1, rest = 0, signed = false, men = 3, gone = 9, told = "", out = 0;
+    const { say, quiet, count: count2 } = lineUp(g, () => t);
     g.tap = (foot) => {
-      feet[foot].classList.add("down");
-      setTimeout(() => feet[foot].classList.remove("down"), 90);
+      pressed(feet[foot]);
       if (state !== "run") return;
       if (foot === "D") {
         if (e.swap()) {
@@ -12533,15 +12711,15 @@
           beep([240, 200], "triangle", 0.12);
           say(`Missed the swap! The team loses ${T.swap.miss} seconds.`, 1.8);
         }
-        if (e.shift === 1 && e.u > 3 && t > hush)
+        if (e.shift === 1 && e.u > 3 && quiet())
           drop(1, "Zersenay Tadese has dropped back. Eliud Kipchoge is on his own now.");
-        if (e.shift === 2 && e.u > 7 && t > hush && !told.includes("k")) {
+        if (e.shift === 2 && e.u > 7 && quiet() && !told.includes("k")) {
           told += "k";
           say("Kipchoge is smiling. He always smiles when it hurts!", 2.4);
         }
-        if (t > hush) {
+        if (quiet()) {
           if (e.hole > 0.55) say("The wind is getting through! Back to your green spot!", 1.4);
-          else if (e.where() === "in" && t > hush + 1.2)
+          else if (e.where() === "in" && quiet(-1.2))
             say(
               e.team < T.goal ? `On course to break ${g.master ? hms(T.goal) : "two hours"}. Hold this!` : "Good. The team’s time is coming down.",
               2.2
@@ -12675,39 +12853,58 @@
       $("ltLacN").textContent = Math.round(e.hole * 100) + "%";
     });
   };
+  var corkPop = () => {
+    if (S.mute || calm || !ac || ac.state !== "running") return;
+    try {
+      const t = ac.currentTime, out = ac.destination;
+      tone(out, 70, t, 0.07, 0.3, "sine", 45);
+      noise(out, t, 0.06, 0.25, 900);
+      noise(out, t + 0.05, 0.9, 0.07, 5e3, "highpass");
+    } catch {
+    }
+  };
+  var twoParty = (time) => {
+    const r = me(), a = TWO_PRIZE, has = !!r.train.two, clock = hms(time || r.twoTop || TWO.goal - 1);
+    const lk = prizeLook(r, a);
+    let popped2 = 0;
+    startParty({
+      label: "Two-hour marathon award ceremony and party",
+      words: (has ? `${r.name} helped to break two hours, and won the ${a.name} and the ${a.outfit} outfit.` : `Preview only. Break two hours at Monza to win the ${a.name} and the ${a.outfit} outfit.`) + " This is a make-believe party for the game.",
+      leave: "Ciao, Monza!",
+      tune: "twoparty",
+      draw: (t, beat) => {
+        const d = twoDance(t / beat - Math.ceil(CEREMONY / beat));
+        $("finFace").classList.toggle("off", d.part === 4 && t >= CEREMONY);
+        if (d.part !== 4 || t < CEREMONY) popped2 = 0;
+        else if (popped2 < 5 && d.at >= popAt(popped2)) {
+          popped2++;
+          corkPop();
+        }
+        drawTwoParty($("finCv"), t, r.name, lk, beat, has, clock);
+      }
+    });
+  };
   var twoEnd = (g, still) => {
-    if (g.master) return masterEnd(g, still);
-    hushBand();
-    const r = S.runners[g.id];
+    const r = raceOver(g, still);
     if (!r) return;
-    const T = TWO, e = g.e, ok = e.end === "done", time = Math.ceil(e.team), p = profileOf(r), before = fitness(r), el = $("trEnd"), won1 = ok && !g.fun && !r.train.two, old = r.twoTop || 0;
+    const T = TWO, e = g.e, ok = still || e.end === "done", time = still ? T.goal - 1 : Math.ceil(e.team), p = profileOf(r), before = fitness(r), old = r.twoTop || 0;
+    const won1 = ok && winPrize(g, r);
     if (ok && !g.practice) {
       r.twoTop = old ? Math.min(old, time) : time;
-      if (won1) {
-        r.train.two = 1;
-        delete r.owedTwo;
-        offerKit(r, TWO_PRIZE);
-      }
       save(r);
     }
     g.time = time;
-    $("trCard").hidden = $("ltPad").hidden = $("trStop").hidden = true;
     $("ltPad").classList.remove("wait");
     const how = still ? "" : `<table><tr><th>How you did</th><th></th></tr><tr><td>Time in your place</td><td class="t">${pct(e.score())}</td></tr><tr><td>Swaps on time</td><td class="t">${e.swaps} of ${e.asked}</td></tr></table>`;
-    el.innerHTML = e.end === "lost" ? `<h2>You fell out of the triangle</h2><p>The team reached <b>${e.km().toFixed(1)} of ${T.km} km</b> together. With a hole in the shield, the wind got through and the attempt was over.</p>${g.practice ? "" : "<p><b>No prize this time.</b></p>"}<p>${g.fun ? "You can try again for free." : "You have already paid, so you can try again for free."}</p><p class="small">Tip: tap Push about once a second just to hold your place. When a gust or an outside bend comes, tap it four or five times more.</p>` : `<p>Eliud Kipchoge’s time</p><div class="big time">${hms(time)}</div><h2>${ok ? "Together, you broke two hours!" : `So close! ${secsWord(time - T.goal + 1)} too slow`}</h2>${how}${ok ? `<p>In 2017 he ran 2:00:25 here at Monza. With you in the triangle, he was ${secsWord(T.from - time)} faster.</p>` : `<p>That is still a great run. To break two hours, stay in your place for about ${pct((T.from - T.goal + 1 + T.lose) / (T.gain + T.lose))} of the time and make every swap.</p>`}${won1 ? `<div class="big pb">You won the trophy!</div>${chTable(p, r)}<p>You are ${secsWord(before - fitness(r))} faster in every race from now on. You also won the <b>${TWO_PRIZE.name}</b> and the <b>${TWO_PRIZE.outfit} outfit</b>, which is under Prizes in the shop.</p>` : g.practice ? `<p><b>That was practice, so nothing has changed.</b>${r.train.two || !ok ? "" : campOpen(r) ? " To win the trophy, do it from the shop." : ` The real one in the shop unlocks when you break ${GOAL / 60} minutes at a parkrun.`}</p>` : ok ? `<p>${old && time < old ? `A new best team time! It was ${hms(old)}.` : `Your best team time is ${twoTime(r)}.`}</p>` : `<p>${g.fun ? "You can try again for free." : "You have already paid, so you can try again for free."}</p>`}${ok ? '<p class="small">The true story: in Vienna in October 2019, Eliud Kipchoge tried again with a new team of pacers and ran 1:59:40. In London in April 2026, Sabastian Sawe ran 1:59:30, the first time under two hours that counts as an official record.</p>' : ""}`;
-    el.innerHTML += `<div class="row" style="justify-content:center">${ok ? '<button class="go" id="trParty">Go to the award ceremony</button>' : ""}<button ${ok ? "" : 'class="go" '}id="trAgain">${ok ? "Pace him again" : "Try again"}</button><button id="trOut">${g.practice ? "Back to settings" : "Back to the shop"}</button></div>`;
-    el.style.pointerEvents = "none";
-    setTimeout(() => el.style.pointerEvents = "", 1e3);
-    el.hidden = false;
-    $("trShout").textContent = ok ? "High fives all round the triangle!" : "Eliud Kipchoge did not give up after 2017, and nor should you.";
-    el.scrollIntoView({ block: "nearest", behavior: calm ? "auto" : "smooth" });
-    if (ok) $("trParty").onclick = () => twoParty(time);
-    if (won1) {
-      twoParty(time);
-      setBackTo($("trParty"));
-    }
-    $("trAgain").onclick = () => openTwo(g.practice);
-    $("trOut").onclick = () => go(g.practice ? "settings" : "shop");
+    endPage(g, {
+      won: ok,
+      html: e.end === "lost" ? `<h2>You fell out of the triangle</h2><p>The team reached <b>${e.km().toFixed(1)} of ${T.km} km</b> together. With a hole in the shield, the wind got through and the attempt was over.</p>${g.practice ? "" : "<p><b>No prize this time.</b></p>"}<p>${freeAgain(g)}</p><p class="small">Tip: tap Push about once a second just to hold your place. When a gust or an outside bend comes, tap it four or five times more.</p>` : `<p>Eliud Kipchoge’s time</p><div class="big time">${hms(time)}</div><h2>${ok ? "Together, you broke two hours!" : `So close! ${secsWord(time - T.goal + 1)} too slow`}</h2>${how}${ok ? `<p>In 2017 he ran 2:00:25 here at Monza. With you in the triangle, he was ${secsWord(T.from - time)} faster.</p>` : `<p>That is still a great run. To break two hours, stay in your place for about ${pct((T.from - T.goal + 1 + T.lose) / (T.gain + T.lose))} of the time and make every swap.</p>`}${won1 ? `<div class="big pb">You won the trophy!</div>${chTable(p, r)}<p>You are ${secsWord(before - fitness(r))} faster in every race from now on. You also won the <b>${TWO_PRIZE.name}</b> and the <b>${TWO_PRIZE.outfit} outfit</b>, which is under Prizes in the shop.</p>` : g.practice ? `<p><b>That was practice, so nothing has changed.</b>${r.train.two || !ok ? "" : campOpen(r) ? " To win the trophy, do it from the shop." : ` The real one in the shop unlocks when you break ${GOAL / 60} minutes at a parkrun.`}</p>` : ok ? `<p>${old && time < old ? `A new best team time! It was ${hms(old)}.` : `Your best team time is ${twoTime(r)}.`}</p>` : `<p>${freeAgain(g)}</p>`}${ok ? '<p class="small">The true story: in Vienna in October 2019, Eliud Kipchoge tried again with a new team of pacers and ran 1:59:40. In London in April 2026, Sabastian Sawe ran 1:59:30, the first time under two hours that counts as an official record.</p>' : ""}`,
+      shout: ok ? "High fives all round the triangle!" : "Eliud Kipchoge did not give up after 2017, and nor should you.",
+      again: ok ? "Pace him again" : "Try again",
+      party: () => twoParty(time),
+      toParty: "Go to the award ceremony",
+      now: won1
+    });
   };
 
   // src/challenges/ultra/race.js
@@ -14001,12 +14198,10 @@
     return `<img src="${ultraArt}" alt="" style="height:auto;max-width:440px;margin:0 auto;border-radius:10px">`;
   };
   var ultraShelf = (r) => {
-    const T = ULTRA, open = ultraOpen(r), did = r.train.ultra, paid = r.owedUltra, q = {
-      id: "ultra",
-      open,
-      did,
-      paid,
-      cost: T.cost,
+    const did = r.train.ultra, T = ULTRA;
+    return shelfOf(r, "ultra", {
+      about: `Run harder, not smarter! Run ${T.km} km from Tokyo to Mount Fuji with Jake Barraclough as your pacer. It takes many hours, so you have to look after yourself all the way. It builds your aerobic base.`,
+      place: "fuji",
       rule: `Finish ${T.blocks} long run blocks to unlock`,
       goals: [
         [
@@ -14014,17 +14209,12 @@
           ultraNeed(r),
           Math.min(1, r.train.long / T.blocks)
         ]
-      ]
-    };
-    return `<div class="shelf"><h2>Ultra marathon with Ran to Japan</h2><p class="small">Run harder, not smarter! Run ${T.km} km from Tokyo to Mount Fuji with Jake Barraclough as your pacer. It takes many hours, so you have to look after yourself all the way. It builds your aerobic base.</p>${chBuilds(r, "ultra")}${chNeeds(r, q)}<div class="items"><button class="whole" data-k="ultra" data-id="fuji" ${open && (did || paid || r.pts >= T.cost) ? "" : "disabled"}>${chPic(r, q, ultraPic())}${did ? "Run it again" : `Run ${T.km} km with Jake`}<small>Hold a steady pace, eat, drink, take salt and stop for the toilet. Run out of energy and you flat-line.</small><small class="good"><b>${did ? `Done!${r.ultraBest ? ` Your best time is ${ultraTime(r)}` : ""}` : `Finish it to boost your fitness for good, and win a medal, a samurai outfit with two swords, and a “Scran to Japan” feast`}</b></small><small class="${paid && !did ? "junk" : ""}">${!open ? "" : did ? "Free" : paid ? "<b>Already paid for. Try again</b>" : T.cost + " points"}</small></button></div></div>`;
-  };
-  var openUltra = (practice) => {
-    const r = me();
-    if (!r || !practice && (!ultraOpen(r) || !r.train.ultra && !r.owedUltra && r.pts < ULTRA.cost)) return;
-    const g = { practice, kind: "ultra", id: r.id, fun: practice || !!r.train.ultra };
-    go("home");
-    setSession(g);
-    go("track");
+      ],
+      start: [`Run ${T.km} km with Jake`, "Run it again"],
+      how: "Hold a steady pace, eat, drink, take salt and stop for the toilet. Run out of energy and you flat-line.",
+      win: did ? `Done!${r.ultraBest ? ` Your best time is ${ultraTime(r)}` : ""}` : `Finish it to boost your fitness for good, and win a medal, a samurai outfit with two swords, and a “Scran to Japan” feast`,
+      after: ""
+    });
   };
   var ultraPack = (c, w, look2, o) => {
     const X = UL_X(w), jx = X + Math.min(118, w * 0.27) + (o.gap || 0);
@@ -14035,27 +14225,28 @@
     return jx;
   };
   var ultraBrief = (g, r) => {
-    const T = ULTRA, free = g.fun || r.owedUltra;
-    $("trCv").setAttribute("aria-label", "Your runner and Jake Barraclough running from Tokyo to Mount Fuji");
-    $("trH").textContent = g.practice ? "Ultra marathon practice" : "Ultra marathon with Ran to Japan";
-    $("trWhere").textContent = "Tokyo, 7:00am";
-    $("trShout").textContent = "The sun is coming up, and Jake is ready.";
-    $("trPad").hidden = $("trStop").hidden = $("trEnd").hidden = true;
-    $("trCard").hidden = false;
-    $("trCard").innerHTML = `<h2>Run harder, not smarter: ${T.km} km with Jake</h2><p style="margin:6px 0 12px">Your pacer is Jake Barraclough, the British runner known online as Ran to Japan. He moved to Tokyo to train, and some weeks he runs 300 km. Today you run from Tokyo to Mount Fuji together. It takes about two minutes to play.</p>${chBuilds(r, "ultra", g.practice)}
+    const T = ULTRA;
+    briefPage(g, r, {
+      title: "Ultra marathon with Ran to Japan",
+      practice: "Ultra marathon practice",
+      sees: "Your runner and Jake Barraclough running from Tokyo to Mount Fuji",
+      where: "Tokyo, 7:00am",
+      shout: "The sun is coming up, and Jake is ready.",
+      card: `<h2>Run harder, not smarter: ${T.km} km with Jake</h2><p style="margin:6px 0 12px">Your pacer is Jake Barraclough, the British runner known online as Ran to Japan. He moved to Tokyo to train, and some weeks he runs 300 km. Today you run from Tokyo to Mount Fuji together. It takes about two minutes to play.</p>${chBuilds(r, "ultra", g.practice)}
     <div class="how"><p><b>Hold a steady pace.</b> Keep the white marker in the green zone. <b>Push (right button)</b> speeds you up, and <b>Ease off (left button)</b> slows you down.<span class="byKey"> You can use <kbd>→</kbd> or <kbd>J</kbd>, and <kbd>←</kbd> or <kbd>F</kbd>.</span> Ease off uphill, and push downhill.</p>
     <p style="margin-top:10px"><b>Look after yourself.</b> Each button has its own meter. When one flashes, press it.</p>
     <ul style="margin:8px 0 0;padding-left:22px;display:grid;gap:6px"><li><b>Water:</b> it runs out fastest, and faster still in the midday sun. Drinking too much washes out your salt.</li><li><b>Food:</b> Jake’s bag has ${T.foods.map((f) => `${f.name.toLowerCase().replace("gel", "a gel").replace("rice", "a rice").replace("banana", "a banana")} (${f.does})`).join(", ")}. The button shows which is next. Eat when you are already full and you get a tummy ache.</li><li><b>Salt:</b> you sweat it out. One tablet lasts a long time.</li><li><b>Toilet:</b> this meter fills up. Stop before it is full, or you will have to dash behind a bush, and that takes longer.</li></ul>
     <p style="margin-top:10px"><b>Do not flat-line.</b> If your energy, water or salt is empty for about ${Math.round(T.flat)} seconds, the run is over. Fill it up quickly and you will recover.</p>
     <p style="margin-top:10px"><b>Too fast?</b> You burn more energy and get tired. If the tiredness bar fills, you have to walk for a while.</p></div>
     <p class="small" style="margin:12px 0 0">The race and the route are made up, and Jake Barraclough is not connected with the game. Real ultra runners are adults who train for years. Children should not run this far.</p>
-    <p style="margin-top:12px">${g.practice ? "This is practice. It is free, and your fitness and points stay the same." : g.fun ? `You have already finished this ultra, so it is free.${r.ultraBest ? ` Your best time is ${ultraTime(r)}. Can you beat it?` : ""}` : `${r.owedUltra ? "You have already paid, so this try is free." : `It costs ${T.cost} points. If you do not make it, you can try again without paying twice.`}`}</p>
-    <div class="row" style="margin-top:16px"><button class="go" id="trGo" style="min-height:54px;font-size:19px">${free ? "Start the ultra" : `Start the ultra for ${T.cost} points`}</button><button id="trBack">${g.practice ? "Back to settings" : "Back to the shop"}</button></div>`;
-    $("trBack").onclick = () => go(g.practice ? "settings" : "shop");
-    $("trGo").onclick = () => runUltra(g);
-    warmUp("race-ultra");
+    `,
+      free: () => `You have already finished this ultra, so it is free.${r.ultraBest ? ` Your best time is ${ultraTime(r)}. Can you beat it?` : ""}`,
+      once: ". If you do not make it, you can try again without paying twice.",
+      kept: "your fitness and points stay the same",
+      start: ["Start the ultra", "Start the ultra"],
+      run: runUltra
+    });
     songReady("ultra");
-    if (viaTape() && !S.mute) setTimeout(() => makeTape("race-ultra").then(() => warmUp("race-ultraparty")), 500);
     const lk = look(r);
     animate((t) => {
       const { c, w } = fit($("trCv")), km = t * 1.4 % 98;
@@ -14127,37 +14318,14 @@
   };
   var ULTRA_EMPTY = { energy: "out of energy", water: "out of water", salt: "out of salt" };
   var runUltra = (g) => {
+    const e = startRace(g, makeUltra, ultraEnd);
+    if (!e) return;
     const r = me(), T = ULTRA;
-    if (g !== session || g.over || g.tap || !g.practice && !ultraOpen(r)) return;
-    if (!g.fun && !r.owedUltra) {
-      if (r.pts < T.cost) return go("shop");
-      keepOld(r);
-      r.pts -= T.cost;
-      r.owedUltra = 1;
-      save(r);
-    }
-    const e = g.e = makeUltra();
-    if (calm) {
-      g.over = true;
-      e.end = "done";
-      e.km = T.km;
-      return ultraEnd(g, true);
-    }
-    jakeReady();
-    tapeStart("race-ultra");
     const lk = { ...look(r), track: {} }, feet = { L: $("ulEase"), R: $("ulPush"), W: $("ulWater"), E: $("ulFood"), S: $("ulSalt"), T: $("ulLoo") }, CARE = { W: "water", E: "food", S: "salt", T: "loo" };
-    let state = "set", t = -COUNT_SECS, off = 0, legs = 0, was = 0, said = "", hush = 0, stop = 0, last2 = "", wanted = "", asked2 = -9, seen = -1, calls = 0, shoutAt = -9, sipAt = -9, sipOf = null, jakeSip = -9, wasFlat = false, hill = -1, gap = 0, where = "";
-    $("trCard").hidden = true;
-    $("ulPad").hidden = $("trStop").hidden = false;
+    let state = "set", t = -COUNT_SECS, off = 0, legs = 0, was = 0, stop = 0, last2 = "", wanted = "", asked2 = -9, seen = -1, calls = 0, shoutAt = -9, sipAt = -9, sipOf = null, jakeSip = -9, wasFlat = false, hill = -1, gap = 0, where = "";
     $("ulPad").classList.remove("wait");
     $("ulFoodS").textContent = T.foods[0].name;
-    $("ulPad").focus({ preventScroll: true });
-    showPic();
-    const say = (words2, secs2 = 0) => {
-      if (words2 !== said) $("trShout").textContent = said = words2;
-      hush = t + secs2;
-    };
-    const count2 = countIn((words2) => say(words2, words2 === "Go!" ? 0.9 : 0));
+    const { say, quiet, count: count2 } = lineUp(g, () => t);
     const shout = () => {
       shoutAt = was;
       say(`Jake shouts: “${T.says}”`, 2.4);
@@ -14165,8 +14333,7 @@
     };
     g.tap = (foot) => {
       if (!feet[foot]) return;
-      feet[foot].classList.add("down");
-      setTimeout(() => feet[foot].classList.remove("down"), 90);
+      pressed(feet[foot]);
       if (state !== "run") return;
       if (!CARE[foot]) {
         if (e.press(foot === "R" ? 1 : -1)) beep([foot === "R" ? 260 : 180], "sine", 0.05);
@@ -14244,7 +14411,7 @@
         }
         wasFlat = flat2;
         const want = e.stop ? "" : e.wants();
-        if (want && (want !== wanted || t - asked2 > 5) && t > hush - 1) {
+        if (want && (want !== wanted || t - asked2 > 5) && quiet(1)) {
           asked2 = t;
           beep([740, 740], "triangle", 0.08);
           say(ULTRA_WANTS[want], 1.4);
@@ -14255,12 +14422,12 @@
             sign = m2[2];
             if (hill !== i) {
               hill = i;
-              if (t > hush - 0.5) say(m2[2] > 0 ? "A hill! Ease off a little." : "Downhill. Push a little.", 1.4);
+              if (quiet(0.5)) say(m2[2] > 0 ? "A hill! Ease off a little." : "Downhill. Push a little.", 1.4);
             }
           }
         });
         const m = UL_MARKS.filter((q) => q[0] <= e.km).length - 1;
-        if (m > seen && t > hush) {
+        if (m > seen && quiet()) {
           seen = m;
           say(UL_MARKS[m][1], 3);
         }
@@ -14359,86 +14526,49 @@
     });
   };
   var ultraParty = () => {
-    const r = me(), t0 = performance.now(), a = ULTRA_PRIZE, has = !!r.train.ultra, len = songLen(PARKSONGS.ultraparty);
-    if ($("finale").hidden) setBackTo(document.activeElement);
-    $("finale").hidden = false;
-    showFinFace(r);
-    $("finale").setAttribute("aria-label", "Ultra marathon party at Mount Fuji");
-    cancelAnimationFrame(finFrame);
-    stopMusic();
-    hushBand(0.03);
-    $("finT").textContent = (has ? `${r.name} ran ${ULTRA.km} km, and won the ${a.name} and the ${a.outfit} outfit. Time to eat!` : `Preview only. Finish the ultra marathon to win the ${a.name} and the ${a.outfit} outfit.`) + " This is a make-believe party for the game.";
-    $("finX").textContent = "Arigato! Goodbye";
-    jakeReady();
+    const r = me(), a = ULTRA_PRIZE, has = !!r.train.ultra;
+    const lk = prizeLook(r, a);
     let called = -1;
-    const lk = {
-      ...look(r),
-      vest: a.vest,
-      shorts: a.kit.short,
-      socks: a.kit.sock,
-      hat: { style: a.kit.hat.style, c: a.kit.hat.c },
-      glasses: { style: a.kit.glass.style, c: a.kit.glass.c }
-    };
-    if (!calm) tapeStart("race-ultraparty", true);
-    const tick = (now) => {
-      if ($("finale").hidden) return;
-      const t = calm ? 9 : Math.max(0, now - t0) / 1e3;
-      if (!calm) {
-        if (t < 90) keepPlaying("song", t, len, 9e3, 0.5, songBar("ultraparty"));
-        else hushBand(0.6);
-      }
-      {
-        const b = t / (len / 4), n = Math.floor(b / 16), at = b % 16;
+    startParty({
+      label: "Ultra marathon party at Mount Fuji",
+      words: (has ? `${r.name} ran ${ULTRA.km} km, and won the ${a.name} and the ${a.outfit} outfit. Time to eat!` : `Preview only. Finish the ultra marathon to win the ${a.name} and the ${a.outfit} outfit.`) + " This is a make-believe party for the game.",
+      leave: "Arigato! Goodbye",
+      tune: "ultraparty",
+      ready: jakeReady,
+      draw: (t, beat) => {
+        const b = t / beat, n = Math.floor(b / 16), at = b % 16;
         if (!calm && t < 90 && n > called && at > (n % 2 ? 11 : 2)) {
           called = n;
           jakeCalls(n % 2 ? "run" : "scran");
         }
+        drawUltraParty($("finCv"), t, r.name, lk, beat, has);
       }
-      drawUltraParty($("finCv"), t, r.name, lk, len / 4, has);
-      if (!calm) setFinFrame(requestAnimationFrame(tick));
-    };
-    document.fonts.ready.then(() => {
-      cancelAnimationFrame(finFrame);
-      setFinFrame(requestAnimationFrame(tick));
     });
-    $("finX").focus();
   };
   var ultraEnd = (g, still) => {
-    if (g.master) return masterEnd(g, still);
-    hushBand();
-    const r = S.runners[g.id];
+    const r = raceOver(g, still);
     if (!r) return;
-    const T = ULTRA, e = g.e, ok = e.end === "done", time = e.clock(), before = fitness(r), p = profileOf(r), el = $("trEnd"), won1 = ok && !g.fun && !r.train.ultra, old = r.ultraBest || 0, n = e.count;
+    const T = ULTRA, e = g.e, ok = still || e.end === "done", time = e.clock(), before = fitness(r), p = profileOf(r), old = r.ultraBest || 0, n = e.count;
+    const won1 = ok && winPrize(g, r);
     if (ok && !g.practice) {
       if (!still) r.ultraBest = old ? Math.min(old, time) : time;
-      if (won1) {
-        r.train.ultra = 1;
-        delete r.owedUltra;
-        offerKit(r, ULTRA_PRIZE);
-      }
       save(r);
     }
-    $("trCard").hidden = $("ulPad").hidden = $("trStop").hidden = true;
-    const again = g.fun ? "You can try again for free." : "You have already paid, so you can try again for free.", tip = {
+    const tip = {
       energy: "eat when the Food button flashes, and start early. It is much easier to stay full than to fill up from empty",
       water: "water runs out fastest, and in the midday sun it runs out faster still. Drink as soon as the button flashes",
       salt: "every drink washes out a little salt, so take a tablet when the Salt meter gets low"
     };
     const how = still ? "" : `<table><tr><th>How you did</th><th></th></tr><tr><td>Time at a steady pace</td><td class="t">${pct(e.score())}</td></tr><tr><td>Drinks</td><td class="t">${n.water}</td></tr><tr><td>Food from Jake’s bag</td><td class="t">${n.food}</td></tr><tr><td>Salt tablets</td><td class="t">${n.salt}</td></tr><tr><td>Toilet stops</td><td class="t">${n.loo}</td></tr></table>`;
-    el.innerHTML = ok ? `<div class="olyMedal">${ultraBadge(true)}</div>${still ? "" : `<p>Your time</p><div class="big time">${hms(time)}</div>`}<h2>You ran ${T.km} km to Mount Fuji!</h2>${how}${won1 ? `<div class="big pb">You won the medal!</div>${chTable(p, r)}<p>Your aerobic base is stronger, and you are ${secsWord(before - fitness(r))} faster in every race from now on. You also won the <b>${ULTRA_PRIZE.name}</b> and the <b>${ULTRA_PRIZE.outfit} outfit</b>, with two swords on your back. It is under Prizes in the shop.</p>` : g.practice ? `<p><b>That was practice, so nothing has changed.</b>${r.train.ultra ? "" : ultraOpen(r) ? " To win the medal, run it from the shop." : ` The real one in the shop unlocks after ${T.blocks} long run blocks.`}</p>` : still ? "" : `<p>${old && time < old ? `A new best time! It was ${hms(old)}.` : `Your best time is ${ultraTime(r)}.`}</p>`}` : `<h2>You flat-lined at ${Math.floor(e.km)} km</h2><p>You were ${ULTRA_EMPTY[e.why]} for too long. Jake got you a blanket and some hot soup, and you will be fine.</p>${how}<p><b>${g.practice ? "This was only practice." : "No prize this time."}</b> ${again}</p><p class="small">Tip: ${tip[e.why]}.</p>`;
-    el.innerHTML += `<div class="row" style="justify-content:center">${ok ? '<button class="go" id="trParty">Go to the “Scran to Japan” feast</button>' : ""}<button ${ok ? "" : 'class="go" '}id="trAgain">${ok ? "Run it again" : "Try again"}</button><button id="trOut">${g.practice ? "Back to settings" : "Back to the shop"}</button></div>`;
-    el.style.pointerEvents = "none";
-    setTimeout(() => el.style.pointerEvents = "", 1e3);
-    el.hidden = false;
-    $("trShout").textContent = ok ? "High five with Jake. What a day!" : "Rest up. You will get there next time.";
-    el.scrollIntoView({ block: "nearest", behavior: calm ? "auto" : "smooth" });
-    if (ok) $("trParty").onclick = ultraParty;
-    if (won1) {
-      ultraParty();
-      setBackTo($("trParty"));
-    }
-    $("trAgain").onclick = () => openUltra(g.practice);
-    $("trOut").onclick = () => go(g.practice ? "settings" : "shop");
+    endPage(g, {
+      won: ok,
+      html: ok ? `<div class="olyMedal">${ultraBadge(true)}</div>${still ? "" : `<p>Your time</p><div class="big time">${hms(time)}</div>`}<h2>You ran ${T.km} km to Mount Fuji!</h2>${how}${won1 ? `<div class="big pb">You won the medal!</div>${chTable(p, r)}<p>Your aerobic base is stronger, and you are ${secsWord(before - fitness(r))} faster in every race from now on. You also won the <b>${ULTRA_PRIZE.name}</b> and the <b>${ULTRA_PRIZE.outfit} outfit</b>, with two swords on your back. It is under Prizes in the shop.</p>` : g.practice ? `<p><b>That was practice, so nothing has changed.</b>${r.train.ultra ? "" : ultraOpen(r) ? " To win the medal, run it from the shop." : ` The real one in the shop unlocks after ${T.blocks} long run blocks.`}</p>` : still ? "" : `<p>${old && time < old ? `A new best time! It was ${hms(old)}.` : `Your best time is ${ultraTime(r)}.`}</p>`}` : `<h2>You flat-lined at ${Math.floor(e.km)} km</h2><p>You were ${ULTRA_EMPTY[e.why]} for too long. Jake got you a blanket and some hot soup, and you will be fine.</p>${how}<p><b>${g.practice ? "This was only practice." : "No prize this time."}</b> ${freeAgain(g)}</p><p class="small">Tip: ${tip[e.why]}.</p>`,
+      shout: ok ? "High five with Jake. What a day!" : "Rest up. You will get there next time.",
+      again: ok ? "Run it again" : "Try again",
+      party: ultraParty,
+      toParty: "Go to the “Scran to Japan” feast",
+      now: won1
+    });
   };
 
   // src/challenges/horse/race.js
@@ -16149,36 +16279,27 @@
   // src/challenges/horse/page.js
   var horseTime = (r) => r.horseBest ? hms(r.horseBest) : "";
   var horseShelf = (r) => {
-    const T = HORSE, did = r.train.horse, paid = r.owedHorse, q = {
-      id: "horse",
-      open: true,
-      did,
-      paid,
-      cost: T.cost,
-      rule: "",
-      goals: [],
-      pass: [`${TICK} Open to everybody`, "You only need the points to enter"]
-    };
-    return `<div class="shelf"><h2>Man v Horse</h2><p class="small">Can a runner beat a horse? You get a 15 minute start in a ${T.miles} mile race over the Welsh hills. Then three horses come after you. It is based on a real race that has been held in Wales since 1980.</p>${chBuilds(r, "horse")}${chNeeds(r, q)}<div class="items"><button class="whole" data-k="horse" data-id="wales" ${did || paid || r.pts >= T.cost ? "" : "disabled"}>${chPic(r, q, horsePic())}${did ? "Race the horses again" : "Race the horses"}<small>Find the best line through bogs, rivers and rocks, get out of the way when you hear hooves, and save your surges for the right moment.</small><small class="good"><b>${did ? `You beat all three horses!${r.horseBest ? ` Your best time is ${horseTime(r)}` : ""}` : `Beat all three horses to boost your fitness for good, and win the golden horseshoe, a racing outfit with horse ears, and a jackpot of ${horsePot(r)} points`}</b></small>${!did && r.horseTop ? `<small>${horseSoFar(r)}</small>` : ""}<small class="${paid && !did ? "junk" : ""}">${did ? "Free" : paid ? "<b>Already paid for. Try again</b>" : T.cost + " points, and then every try is free"}</small></button></div></div>`;
+    const did = r.train.horse, T = HORSE;
+    return shelfOf(r, "horse", {
+      about: `Can a runner beat a horse? You get a 15 minute start in a ${T.miles} mile race over the Welsh hills. Then three horses come after you. It is based on a real race that has been held in Wales since 1980.`,
+      place: "wales",
+      pass: [`${TICK} Open to everybody`, "You only need the points to enter"],
+      start: ["Race the horses", "Race the horses again"],
+      how: "Find the best line through bogs, rivers and rocks, get out of the way when you hear hooves, and save your surges for the right moment.",
+      win: did ? `You beat all three horses!${r.horseBest ? ` Your best time is ${horseTime(r)}` : ""}` : `Beat all three horses to boost your fitness for good, and win the golden horseshoe, a racing outfit with horse ears, and a jackpot of ${horsePot(r)} points`,
+      more: !did && r.horseTop ? `<small>${horseSoFar(r)}</small>` : ""
+    });
   };
   var horseSoFar = (r) => r.horseTop === 4 ? "Best so far: all three horses got away" : `Best so far: beat ${4 - r.horseTop} of the 3 horses`;
-  var openHorse = (practice) => {
-    const r = me();
-    if (!r || !practice && (!IS_OPEN.horse || !r.train.horse && !r.owedHorse && r.pts < HORSE.cost)) return;
-    const g = { practice, kind: "horse", id: r.id, fun: practice || !!r.train.horse };
-    go("home");
-    setSession(g);
-    go("track");
-  };
   var horseBrief = (g, r) => {
-    const T = HORSE, free = g.fun || r.owedHorse, k = (f, n) => `<span><canvas width="120" height="96" data-ho="${f}" aria-hidden="true"></canvas><em>${n}</em></span>`;
-    $("trCv").setAttribute("aria-label", "Your runner on a hill path in Wales, with horses and riders");
-    $("trH").textContent = g.practice ? "Man v Horse practice" : "Man v Horse";
-    $("trWhere").textContent = "Llanwrtyd Wells, Wales";
-    $("trShout").textContent = "The square is packed. Behind you, three horses are waiting.";
-    $("trPad").hidden = $("trStop").hidden = $("trEnd").hidden = true;
-    $("trCard").hidden = false;
-    $("trCard").innerHTML = `<h2>You against three horses</h2><p style="margin:6px 0 12px">You get a <b>15 minute start</b> in a ${T.miles} mile race. Then the horses set off after you. Get home before all three of them to win. It takes about two minutes to play.</p>${chBuilds(r, "horse", g.practice)}
+    const T = HORSE, k = (f, n) => `<span><canvas width="120" height="96" data-ho="${f}" aria-hidden="true"></canvas><em>${n}</em></span>`;
+    briefPage(g, r, {
+      title: "Man v Horse",
+      practice: "Man v Horse practice",
+      sees: "Your runner on a hill path in Wales, with horses and riders",
+      where: "Llanwrtyd Wells, Wales",
+      shout: "The square is packed. Behind you, three horses are waiting.",
+      card: `<h2>You against three horses</h2><p style="margin:6px 0 12px">You get a <b>15 minute start</b> in a ${T.miles} mile race. Then the horses set off after you. Get home before all three of them to win. It takes about two minutes to play.</p>${chBuilds(r, "horse", g.practice)}
     <div class="keyTip"><h3>Look ahead and pick your line</h3><p>There are <b>three lines</b> to run on, and one of them is always clear. Move early, before you reach the trouble.</p><p><b>Red HORSE! sign:</b> a horse is coming up behind you <b>on your line</b>. Get out of the way, or it will knock you off your stride.</p></div>
     <div class="how"><p><b>1. Use Up and Down to change lines.</b><span class="byKey"> Keys: <kbd>↑</kbd> and <kbd>↓</kbd>.</span></p><div class="hoKey">${k("rock", "Trips you")}${k("gorse", "Trips you")}${k("sheep", "Trips you")}${k("log", "Trips you")}</div><p>Bog and deep water halve your speed. In the rivers, stay on the stepping stones.</p>
     <p style="margin-top:10px"><b>2. Press Surge for a burst of speed.</b><span class="byKey"> Key: <kbd>→</kbd> or the space bar.</span> Each surge uses up some of your legs, so do not waste one in a bog. The dots on the button show how many you have left.</p><div class="hoKey">${k("black", "<b>Black bucket:</b> for runners. Fresh legs!")}${k("yellow", "<b>Yellow bucket:</b> for the horses. No use to you")}</div>
@@ -16187,17 +16308,18 @@
     <p style="margin-top:8px"><b>Your jackpot grows too.</b> ${r.train.horse ? "You have already won it!" : `It stands at <b>${horsePot(r)} points</b>, and goes up by ${T.pot[1]} each time the horses beat you, up to ${T.pot[2]}.`}${g.practice ? " Practice does not count." : ""}</p>
     <p class="small" style="margin:12px 0 0">In the real race, each time counts from when that runner or horse sets off. Here it is simpler: the first one home wins. The horses, the riders and the exact course are made up, and the race is not connected with the game. </p>
     <p style="margin:12px 0 0"><b>Song:</b> “Feed the Beasts” by <b>Hakim Mendjeli</b>, made with Suno.</p>
-    <p style="margin-top:12px">${g.practice ? "This is practice. It is free, and nothing you win here is kept." : g.fun ? `You have already beaten the horses, so this is free.${r.horseBest ? ` Your best time is ${horseTime(r)}. Can you beat it?` : ""}` : r.owedHorse ? "You have already paid, so this try is free." : `It costs ${T.cost} points once, and after that every try is free.`}</p>
-    <div class="row" style="margin-top:16px"><button class="go" id="trGo" style="min-height:54px;font-size:19px">${free ? "Go to the start line" : `Enter the race for ${T.cost} points`}</button><button id="trBack">${g.practice ? "Back to settings" : "Back to the shop"}</button></div>`;
+    `,
+      free: () => `You have already beaten the horses, so this is free.${r.horseBest ? ` Your best time is ${horseTime(r)}. Can you beat it?` : ""}`,
+      start: ["Go to the start line", "Enter the race"],
+      run: runHorse,
+      later: true
+    });
     $("trCard").querySelectorAll("[data-ho]").forEach((v) => {
       const c = v.getContext("2d");
       c.scale(2, 2);
       c.lineCap = c.lineJoin = "round";
       HO_ART[v.dataset.ho](c, 30, 41, 0.95, 1, 4);
     });
-    $("trBack").onclick = () => go(g.practice ? "settings" : "shop");
-    $("trGo").onclick = () => runHorse(g);
-    warmUp("race-horse");
     songReady("horse");
     const lk = look(r), e = makeHorse();
     e.off = true;
@@ -16231,35 +16353,16 @@
     field: "The home fields! Give it everything you have left!"
   };
   var runHorse = (g) => {
+    const e = startRace(g, makeHorse, horseEnd);
+    if (!e) return;
     const r = me(), T = HORSE;
-    if (g !== session || g.over || g.tap || !g.practice && !IS_OPEN.horse) return;
-    if (!g.fun && !r.owedHorse) {
-      if (r.pts < T.cost) return go("shop");
-      keepOld(r);
-      r.pts -= T.cost;
-      r.owedHorse = 1;
-      save(r);
-    }
-    const e = g.e = makeHorse();
-    if (calm) {
-      g.over = true;
-      return horseEnd(g, true);
-    }
-    tapeStart("race-horse");
     const lk = { ...look(r), track: {} }, feet = { U: $("hoUp"), N: $("hoDown"), D: $("hoGo") }, pips2 = $("hoPips").children;
-    let state = "set", t = -COUNT_SECS, legs = 0, was = 0, said = "", hush = 0, stop = 0, last2 = "", place = 0, way = 0, told = 0, hoof = 0, ahead = 1, wants = null, lastPip = -1;
-    $("trCard").hidden = $("trWhere").hidden = true;
-    $("hoPad").hidden = $("trStop").hidden = false;
-    $("hoPad").focus({ preventScroll: true });
-    showPic();
-    const say = (words2, secs2 = 0) => {
-      if (words2 !== said) $("trShout").textContent = said = words2;
-      hush = t + secs2;
-    }, count2 = countIn((words2) => say(words2, words2 === "Go!" ? 0.9 : 0));
+    let state = "set", t = -COUNT_SECS, legs = 0, was = 0, stop = 0, last2 = "", place = 0, way = 0, told = 0, hoof = 0, ahead = 1, wants = null, lastPip = -1;
+    $("trWhere").hidden = true;
+    const { say, quiet, count: count2 } = lineUp(g, () => t);
     g.tap = (foot) => {
       if (!feet[foot]) return;
-      feet[foot].classList.add("down");
-      setTimeout(() => feet[foot].classList.remove("down"), 90);
+      pressed(feet[foot]);
       if (state !== "run") return;
       if (foot === "D") {
         const k = e.go();
@@ -16317,16 +16420,16 @@
             say("You did not get out of the way! That cost you time.", 1.8);
           } else if (q === "bog") {
             beep([130, 100], "sine", 0.1);
-            if (t > hush) say("You are in the bog! Get back on the grass.", 1);
+            if (quiet()) say("You are in the bog! Get back on the grass.", 1);
           } else if (q === "water") {
             beep([300, 240, 360], "sine", 0.04);
-            if (t > hush) say("Splash! Get back on the stones.", 1);
+            if (quiet()) say("Splash! Get back on the stones.", 1);
           } else if (q === "black") {
             beep([660, 880, 1100], "sine", 0.05);
             say("A cold sponge. Fresh legs!", 1.2);
           } else if (q === "yellow") {
             beep([330, 300], "sine", 0.06);
-            if (t > hush) say("That yellow bucket is for the horses!", 1.2);
+            if (quiet()) say("That yellow bucket is for the horses!", 1.2);
           } else if (q === "flow") {
             beep([784, 988, 1175], "sine", 0.05);
             say(`${e.run} clean in a row! That saves your legs.`, 1.4);
@@ -16335,7 +16438,7 @@
         }
         const p = e.place();
         if (e.off && p !== ahead && e.me.d > 200) {
-          if (t > hush - 0.6)
+          if (quiet(0.6))
             say(
               p < ahead ? p === 1 ? "You are in the lead!" : "You passed a horse!" : "A horse has gone past. Stay with it!",
               1.6
@@ -16349,7 +16452,7 @@
           hoof = t + (by < 200 ? 0.36 : 0.5);
           beep(by < 200 ? [92, 74, 84] : [74, 62], "triangle", 0.07);
         }
-        if (t > hush && t - told > 6) {
+        if (quiet() && t - told > 6) {
           told = t;
           const fr = e.horses.filter((h2) => !h2.done && h2.d > e.me.d).length;
           say(
@@ -16438,92 +16541,53 @@
     });
   };
   var horseParty = () => {
-    const r = me(), t0 = performance.now(), a = HORSE_PRIZE, has = !!r.train.horse;
-    if ($("finale").hidden) setBackTo(document.activeElement);
-    $("finale").hidden = false;
-    showFinFace(r);
-    $("finale").setAttribute("aria-label", "Man v Horse feast in the square");
-    cancelAnimationFrame(finFrame);
-    stopMusic();
-    hushBand(0.03);
-    songReady("horseparty");
-    $("finT").textContent = (has ? `${r.name} beat three horses over ${HORSE.miles} miles, and won the golden horseshoe. Now it is time to feed the beasts!` : "Preview only. Beat all three horses in Man v Horse to win the golden horseshoe.") + " This is a make-believe feast for the game. Song: “Feed the Beasts” by Hakim Mendjeli.";
-    $("finX").textContent = "Leave the feast";
-    const lk = {
-      ...look(r),
-      vest: a.vest,
-      shorts: a.kit.short,
-      socks: a.kit.sock,
-      hat: { style: a.kit.hat.style, c: a.kit.hat.c },
-      glasses: null
-    }, beat = 60 / 96.9;
-    if (!calm) tapeStart("race-horseparty", true);
-    let from = null;
-    const tick = (now) => {
-      if ($("finale").hidden) return;
-      const f = SONG_FILES.horseparty;
-      if (from === null && (calm || S.mute || f.buf || viaTape() || now - t0 > 3500))
-        from = now;
-      const t = calm ? 9 : from === null ? 0 : Math.max(0, now - from) / 1e3;
-      if (!calm && from !== null) {
-        if (t < f.len + 60) playSong("horseparty", t);
+    const r = me(), a = HORSE_PRIZE, has = !!r.train.horse;
+    const lk = { ...prizeLook(r, a), glasses: null };
+    let from = null, sung = 0;
+    startParty({
+      label: "Man v Horse feast in the square",
+      words: (has ? `${r.name} beat three horses over ${HORSE.miles} miles, and won the golden horseshoe. Now it is time to feed the beasts!` : "Preview only. Beat all three horses in Man v Horse to win the golden horseshoe.") + " This is a make-believe feast for the game. Song: “Feed the Beasts” by Hakim Mendjeli.",
+      leave: "Leave the feast",
+      tune: "horseparty",
+      ready: () => songReady("horseparty"),
+      music: (t) => {
+        const f = SONG_FILES.horseparty;
+        if (from === null && (S.mute || f.buf || viaTape() || t > 3.5)) from = t;
+        if (from === null) return;
+        sung = t - from;
+        if (sung < f.len + 60) playSong("horseparty", sung);
         else hushBand(0.6);
-      }
-      drawHorseParty(
-        $("finCv"),
-        calm ? 9 : (now - t0) / 1e3,
-        r.name,
-        lk,
-        beat,
-        has,
-        calm ? "" : songWords("horseparty", t),
-        calm
-      );
-      if (!calm) setFinFrame(requestAnimationFrame(tick));
-    };
-    document.fonts.ready.then(() => {
-      cancelAnimationFrame(finFrame);
-      setFinFrame(requestAnimationFrame(tick));
+      },
+      draw: (t) => drawHorseParty($("finCv"), t, r.name, lk, 60 / 96.9, has, calm ? "" : songWords("horseparty", sung), calm)
     });
-    $("finX").focus();
   };
   var horseEnd = (g, still) => {
-    if (g.master) return masterEnd(g, still);
-    hushBand();
-    const r = S.runners[g.id];
+    const r = raceOver(g, still);
     if (!r) return;
-    const T = HORSE, e = g.e, place = still ? 1 : e.place(), won2 = place === 1, time = e.clock(), p = profileOf(r), el = $("trEnd"), won1 = won2 && !g.practice && !r.train.horse, pot = horsePot(r), old = r.horseBest || 0, n = e.count;
+    const T = HORSE, e = g.e, place = still ? 1 : e.place(), won2 = place === 1, time = e.clock(), p = profileOf(r), pot = horsePot(r), old = r.horseBest || 0, n = e.count;
+    const won1 = won2 && winPrize(g, r);
     if (!g.practice) {
       r.horseTop = Math.min(r.horseTop || 4, place);
       if (won2 && !still) r.horseBest = old ? Math.min(old, time) : time;
       if (won1) {
-        r.train.horse = 1;
-        delete r.owedHorse;
         r.pts += pot;
         r.earned += pot;
-        offerKit(r, HORSE_PRIZE);
       } else if (!won2 && !r.train.horse) r.horseTries = (r.horseTries || 0) + 1;
       save(r);
     }
-    $("trCard").hidden = $("hoPad").hidden = $("trStop").hidden = true;
     const table = still ? null : e.table(), first = table && table.find((q) => !q.me), gapS = table ? Math.abs(first.t - table.find((q) => q.me).t) : 0;
     const tip = n.bumps > 1 ? "when the red HORSE! sign shows, change lines straight away. A bump costs you more than a trip" : n.trips > 5 ? `you tripped ${n.trips} times. Look at the right-hand side of the screen, and move as soon as you see something on your line` : n.wet > 5 ? "you spent a lot of time in bog and deep water. Look for where the grass or the stones go next, and move just as they change" : n.surges < 9 ? `you only used ${plural(n.surges, "surge")}. Your legs come back slowly all the time, so do not save them for too long` : "you were very close! Surge on the rocky descent and in the home fields, and pick up more black buckets";
-    el.innerHTML = `${won2 ? `<div class="olyMedal">${horseBadge(true)}</div>` : ""}<h2>${won2 ? "You beat the horses!" : place === 4 ? "The horses won this time" : `You beat ${place === 2 ? "two horses" : "one horse"}!`}</h2>${still ? "" : `<p>${won2 ? `${esc(r.name)} got home <b>${mmss(gapS)}</b> before ${HO_LOOKS[first.who].name}, in <b>${hms(time)}</b>.` : `${HO_LOOKS[first.who].name} got home <b>${mmss(gapS)}</b> before you. You need to beat all three to win.`}</p><table class="olyTable"><tr><th>Place</th><th></th><th>Time</th></tr>${table.map((q, i) => `<tr${q.me ? ' class="mine"' : ""}><td>${i + 1}</td><td>${q.me ? esc(r.name) : HO_LOOKS[q.who].name}<br><small>${q.me ? "Runner" : "Horse and rider"}</small></td><td class="t">${hms(Math.round(q.t))}</td></tr>`).join("")}</table><table><tr><td>Clean running</td><td class="t">${pct(e.clean())}</td></tr><tr><td>Best clean run</td><td class="t">${e.best} in a row</td></tr><tr><td>Trips and bumps</td><td class="t">${n.trips + n.bumps}</td></tr><tr><td>Surges</td><td class="t">${n.surges}</td></tr><tr><td>Black buckets</td><td class="t">${n.black}</td></tr></table>`}
-    ${g.practice ? `<p><b>That was practice, so nothing has changed.</b>${IS_OPEN.horse ? r.train.horse ? "" : " The real one is in the shop." : ` The real race opens on ${(/* @__PURE__ */ new Date(T.from + "T12:00")).toLocaleDateString("en-GB", { day: "numeric", month: "long" })}.`}</p>` : won1 ? `<div class="big pb">You won the ${pot} point jackpot!</div>${chTable(p, r)}<p>You are ${secsWord(p.T - fitness(r))} faster in every race from now on. You also won the <b>golden horseshoe</b> and a <b>racing outfit with horse ears</b>. It is under Prizes in the shop.</p>` : won2 ? `<p>${old && time < old ? `A new best time! It was ${hms(old)}.` : `Your best time is ${horseTime(r)}.`}</p>` : r.train.horse ? "" : `<p><b>The jackpot has grown to ${horsePot(r)} points.</b></p>`}${won2 || still ? "" : `<p><b>What to try next time:</b> ${tip}.</p><p>${g.practice || g.fun ? "You can try again for free." : "You have already paid, so you can try again for free."}</p>`}
-    <div class="row" style="justify-content:center">${won2 ? '<button class="go" id="trParty">Go to the feast</button>' : ""}<button ${won2 ? "" : 'class="go" '}id="trAgain">${won2 ? "Race again" : "Try again"}</button><button id="trOut">${g.practice ? "Back to settings" : "Back to the shop"}</button></div>`;
-    el.style.pointerEvents = "none";
-    setTimeout(() => el.style.pointerEvents = "", 1e3);
-    el.hidden = false;
-    $("trShout").textContent = won2 ? "What a race! The whole town is cheering." : "A pat on the nose for the horses. You will get them next time.";
-    el.scrollIntoView({ block: "nearest", behavior: calm ? "auto" : "smooth" });
-    $("trAgain").onclick = () => openHorse(g.practice);
-    $("trOut").onclick = () => go(g.practice ? "settings" : "shop");
-    if (won2) {
-      $("trParty").onclick = horseParty;
-      if (viaTape() && !S.mute) makeTape("race-horseparty");
-      horseParty();
-      setBackTo($("trParty"));
-    }
+    if (viaTape() && !S.mute) makeTape("race-horseparty");
+    endPage(g, {
+      won: won2,
+      html: `${won2 ? `<div class="olyMedal">${horseBadge(true)}</div>` : ""}<h2>${won2 ? "You beat the horses!" : place === 4 ? "The horses won this time" : `You beat ${place === 2 ? "two horses" : "one horse"}!`}</h2>${still ? "" : `<p>${won2 ? `${esc(r.name)} got home <b>${mmss(gapS)}</b> before ${HO_LOOKS[first.who].name}, in <b>${hms(time)}</b>.` : `${HO_LOOKS[first.who].name} got home <b>${mmss(gapS)}</b> before you. You need to beat all three to win.`}</p><table class="olyTable"><tr><th>Place</th><th></th><th>Time</th></tr>${table.map((q, i) => `<tr${q.me ? ' class="mine"' : ""}><td>${i + 1}</td><td>${q.me ? esc(r.name) : HO_LOOKS[q.who].name}<br><small>${q.me ? "Runner" : "Horse and rider"}</small></td><td class="t">${hms(Math.round(q.t))}</td></tr>`).join("")}</table><table><tr><td>Clean running</td><td class="t">${pct(e.clean())}</td></tr><tr><td>Best clean run</td><td class="t">${e.best} in a row</td></tr><tr><td>Trips and bumps</td><td class="t">${n.trips + n.bumps}</td></tr><tr><td>Surges</td><td class="t">${n.surges}</td></tr><tr><td>Black buckets</td><td class="t">${n.black}</td></tr></table>`}
+    ${g.practice ? `<p><b>That was practice, so nothing has changed.</b>${IS_OPEN.horse ? r.train.horse ? "" : " The real one is in the shop." : ` The real race opens on ${(/* @__PURE__ */ new Date(T.from + "T12:00")).toLocaleDateString("en-GB", { day: "numeric", month: "long" })}.`}</p>` : won1 ? `<div class="big pb">You won the ${pot} point jackpot!</div>${chTable(p, r)}<p>You are ${secsWord(p.T - fitness(r))} faster in every race from now on. You also won the <b>golden horseshoe</b> and a <b>racing outfit with horse ears</b>. It is under Prizes in the shop.</p>` : won2 ? `<p>${old && time < old ? `A new best time! It was ${hms(old)}.` : `Your best time is ${horseTime(r)}.`}</p>` : r.train.horse ? "" : `<p><b>The jackpot has grown to ${horsePot(r)} points.</b></p>`}${won2 || still ? "" : `<p><b>What to try next time:</b> ${tip}.</p><p>${freeAgain(g)}</p>`}
+    `,
+      shout: won2 ? "What a race! The whole town is cheering." : "A pat on the nose for the horses. You will get them next time.",
+      again: won2 ? "Race again" : "Try again",
+      party: horseParty,
+      toParty: "Go to the feast"
+    });
   };
 
   // src/challenges/tube/race.js
@@ -17081,7 +17145,7 @@
     OLY_TEXT(c, s, x, y + 5, z, "#24102f", max);
   };
   var TU_CAR = 330;
-  var drawTubeTrain = (c, x, y, s, t, open, w, moving, party2) => {
+  var drawTubeTrain = (c, x, y, s, t, open, w, moving, party) => {
     c.save();
     c.translate(x, y);
     c.scale(s, s);
@@ -17147,7 +17211,7 @@
         box(c, X + a, -113, b, 52, "#1c2433", 7);
         box(c, X + a + 3, -110, b - 6, 46, "#ffe9b0", 5);
         for (let j = 0; j < Math.floor(b / 24); j++) {
-          const p = tuPerson(Math.abs(n * 7 + a + j) % 24), q = X + a + 14 + j * 24, hop = party2 ? Math.abs(Math.sin(t * 7 + j)) * 4 : 0;
+          const p = tuPerson(Math.abs(n * 7 + a + j) % 24), q = X + a + 14 + j * 24, hop = party ? Math.abs(Math.sin(t * 7 + j)) * 4 : 0;
           box(c, q - 9, -79 - hop, 18, 16 + hop, p.vest.c, 5);
           disc(c, q, -88 - hop, 7.6, p.skin);
           disc(c, q - 0.5, -92 - hop, 7.8, p.hair, 5);
@@ -18177,38 +18241,25 @@
     return `${d.getHours() === 12 ? "midday" : d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })} on ${d.toLocaleDateString("en-GB", { day: "numeric", month: "long" })}`;
   };
   var tubeShelf = (r) => {
-    const T = TUBE, did = r.train.tube, paid = r.owedTube, q = {
-      id: "tube",
-      open: true,
-      did,
-      paid,
-      cost: T.cost,
-      rule: "",
-      goals: [],
-      pass: [`${TICK} Open to everybody`, "You only need the points to enter"]
-    };
-    return `<div class="shelf"><h2>Race the Tube</h2><p class="small">Jump off a train at Mansion House, sprint ${T.metres} metres to Cannon Street, and get back on the same train before the doors shut. You have ${T.clock} seconds. It is based on a real race in London.</p>${chBuilds(r, "tube")}${chNeeds(r, q)}<div class="items"><button class="whole" data-k="tube" data-id="london" ${did || paid || r.pts >= T.cost ? "" : "disabled"}>${chPic(r, q, tubePic())}${did ? "Race the tube again" : "Race the tube"}<small>Tap as fast as you can, shout at the tourists, dodge the suitcases, and run down an escalator that is going the wrong way.</small><small class="good"><b>${did ? `You beat the tube!${r.tubeBest ? ` Your best time is ${tubeSecs(r.tubeBest)}` : ""}` : "Catch the train to boost your fitness for good, and win a golden train ticket, a rush hour outfit with a head camera, and a party on the train"}</b></small><small class="${paid && !did ? "junk" : ""}">${did ? "Free" : paid ? "<b>Already paid for. Try again</b>" : T.cost + " points, and then every try is free"}</small></button></div></div>`;
-  };
-  var openTube = (practice) => {
-    const r = me();
-    if (!r || !practice && (!IS_OPEN.tube || !r.train.tube && !r.owedTube && r.pts < TUBE.cost)) return;
-    const g = { practice, kind: "tube", id: r.id, fun: practice || !!r.train.tube };
-    go("home");
-    setSession(g);
-    go("track");
+    const did = r.train.tube, T = TUBE;
+    return shelfOf(r, "tube", {
+      about: `Jump off a train at Mansion House, sprint ${T.metres} metres to Cannon Street, and get back on the same train before the doors shut. You have ${T.clock} seconds. It is based on a real race in London.`,
+      place: "london",
+      pass: [`${TICK} Open to everybody`, "You only need the points to enter"],
+      start: ["Race the tube", "Race the tube again"],
+      how: "Tap as fast as you can, shout at the tourists, dodge the suitcases, and run down an escalator that is going the wrong way.",
+      win: did ? `You beat the tube!${r.tubeBest ? ` Your best time is ${tubeSecs(r.tubeBest)}` : ""}` : "Catch the train to boost your fitness for good, and win a golden train ticket, a rush hour outfit with a head camera, and a party on the train"
+    });
   };
   var tubeBrief = (g, r) => {
-    const T = TUBE, free = g.fun || r.owedTube, k = (f, n) => `<span><canvas width="176" height="184" data-tu="${f}" aria-hidden="true"></canvas><em>${n}</em></span>`;
-    $("trCv").setAttribute(
-      "aria-label",
-      "Your runner sprinting along a London street, with a train in the tunnel underneath"
-    );
-    $("trH").textContent = g.practice ? "Race the Tube practice" : "Race the Tube";
-    $("trWhere").textContent = "London";
-    $("trShout").textContent = "Your friend is staying on the train with a camera. You are not.";
-    $("trPad").hidden = $("trStop").hidden = $("trEnd").hidden = true;
-    $("trCard").hidden = false;
-    $("trCard").innerHTML = `<h2>You against the train</h2><p style="margin:6px 0 12px">The doors open at Mansion House, and you jump off. Get to Cannon Street and back on the <b>same train</b>, through the <b>same doors</b>, in <b>${T.clock} seconds</b>. It takes about 40 seconds to play, flat out.</p>${chBuilds(r, "tube", g.practice)}
+    const T = TUBE, k = (f, n) => `<span><canvas width="176" height="184" data-tu="${f}" aria-hidden="true"></canvas><em>${n}</em></span>`;
+    briefPage(g, r, {
+      title: "Race the Tube",
+      practice: "Race the Tube practice",
+      sees: "Your runner sprinting along a London street, with a train in the tunnel underneath",
+      where: "London",
+      shout: "Your friend is staying on the train with a camera. You are not.",
+      card: `<h2>You against the train</h2><p style="margin:6px 0 12px">The doors open at Mansion House, and you jump off. Get to Cannon Street and back on the <b>same train</b>, through the <b>same doors</b>, in <b>${T.clock} seconds</b>. It takes about 40 seconds to play, flat out.</p>${chBuilds(r, "tube", g.practice)}
     <div class="keyTip"><h3>Fast thumbs, clear head</h3><p>Hit the two <b>Run</b> buttons as fast as you can, the whole way. But a crash costs you far more than a slow second, so <b>read the signs</b>.</p></div>
     <div class="how"><p><b>1. Tap Run, Run, Run!</b><span class="byKey"> Keys: <kbd>←</kbd> and <kbd>→</kbd>.</span> Use both thumbs. The faster you tap, the faster you go.</p>
     <p style="margin-top:10px"><b>2. Shout at people who can hear you.</b><span class="byKey"> Key: <kbd>↑</kbd>.</span> They leap out of the way.</p><div class="hoKey tuKey">${k("map", "Shout!")}${k("selfie", "Shout!")}${k("school", "Shout!")}</div>
@@ -18217,8 +18268,11 @@
     <p style="margin-top:10px"><b>Clean runs make you faster.</b> Every person and suitcase you get past without a crash adds to your speed. A crash costs you half of it.</p></div>
     <h3 style="margin:16px 0 6px">Somebody really did it</h3><p>In 2014 James Heptonstall got off a Circle line train at Mansion House, while his friend Noel Carroll stayed on board and filmed. He ran ${T.metres} metres, with 75 steps and two sets of ticket gates, and jumped back on at Cannon Street about 80 seconds later. The passengers clapped, and millions of people have watched the film.</p>
     <p class="small" style="margin:12px 0 0"><b>This one is only for the game.</b> Please do not run in stations or on escalators, because you could hurt yourself or somebody else. The stations are simplified, the escalators and the people are made up, and the race is not connected with the real one or with London’s trains.</p>
-    <p style="margin-top:12px">${g.practice ? "This is practice. It is free, and nothing you win here is kept." : g.fun ? `You have already beaten the tube, so this is free.${r.tubeBest ? ` Your best time is ${tubeSecs(r.tubeBest)}. Can you beat it?` : ""}` : r.owedTube ? "You have already paid, so this try is free." : `It costs ${T.cost} points once, and after that every try is free.`}</p>
-    <div class="row" style="margin-top:16px"><button class="go" id="trGo" style="min-height:54px;font-size:19px">${free ? "Get ready at the doors" : `Enter the race for ${T.cost} points`}</button><button id="trBack">${g.practice ? "Back to settings" : "Back to the shop"}</button></div>`;
+    `,
+      free: () => `You have already beaten the tube, so this is free.${r.tubeBest ? ` Your best time is ${tubeSecs(r.tubeBest)}. Can you beat it?` : ""}`,
+      start: ["Get ready at the doors", "Enter the race"],
+      run: runTube
+    });
     $("trCard").querySelectorAll("[data-tu]").forEach((v, i) => {
       const c = v.getContext("2d");
       c.scale(1.15, 1.15);
@@ -18232,10 +18286,6 @@
         i * 3 + 1
       );
     });
-    $("trBack").onclick = () => go(g.practice ? "settings" : "shop");
-    $("trGo").onclick = () => runTube(g);
-    warmUp("race-tube");
-    if (viaTape() && !S.mute) setTimeout(() => makeTape("race-tube").then(() => warmUp("race-tubeparty")), 500);
     const lk = look(r), e = makeTube();
     animate((t) => {
       const { c, w } = fit($("trCv")), d = 2500 + t * 210 % 4600;
@@ -18265,36 +18315,16 @@
     plat: "The platform! Find the yellow doors!"
   };
   var runTube = (g) => {
+    const e = startRace(g, makeTube, tubeEnd);
+    if (!e) return;
     const r = me(), T = TUBE;
-    if (g !== session || g.over || g.tap || !g.practice && !IS_OPEN.tube) return;
-    if (!g.fun && !r.owedTube) {
-      if (r.pts < T.cost) return go("shop");
-      keepOld(r);
-      r.pts -= T.cost;
-      r.owedTube = 1;
-      save(r);
-    }
-    const e = g.e = makeTube();
-    if (calm) {
-      g.over = true;
-      return tubeEnd(g, true);
-    }
-    jakeReady();
-    tapeStart("race-tube");
     const song = PARKSONGS.tube, lk = { ...look(r), track: {} }, feet = { L: $("tuL"), R: $("tuR"), S: $("tuShout"), D: $("tuDodge") };
-    let state = "set", t = -COUNT_SECS, legs = 0, was = 0, said = "", hush = 0, stop = 0, last2 = "", way = 0, words2 = 0, ding = 0, mode = "", ahead = true, told = 0, rate = "";
-    $("trCard").hidden = $("trWhere").hidden = true;
-    $("tuPad").hidden = $("trStop").hidden = false;
-    $("tuPad").focus({ preventScroll: true });
-    showPic();
-    const say = (s, secs2 = 0) => {
-      if (s !== said) $("trShout").textContent = said = s;
-      hush = t + secs2;
-    }, count2 = countIn((s) => say(s, s === "Go!" ? 0.9 : 0));
+    let state = "set", t = -COUNT_SECS, legs = 0, was = 0, stop = 0, last2 = "", way = 0, words2 = 0, ding = 0, mode = "", ahead = true, told = 0, rate = "";
+    $("trWhere").hidden = true;
+    const { say, quiet, count: count2 } = lineUp(g, () => t);
     g.tap = (foot) => {
       if (!feet[foot]) return;
-      feet[foot].classList.add("down");
-      setTimeout(() => feet[foot].classList.remove("down"), 60);
+      pressed(feet[foot], 60);
       if (state !== "run") return;
       if (foot === "L" || foot === "R") return void e.tap();
       const k = e.act(foot === "S" ? "shout" : "dodge");
@@ -18366,7 +18396,7 @@
           else if (q === "past") say("Too far! Back to the yellow doors, and JUMP ON!", 1.2);
           else if (q === "off") {
             beep([587, 494], "triangle", 0.2);
-            if (t > hush - 0.6) say("The train is moving! Race it!", 1.4);
+            if (quiet(0.6)) say("The train is moving! Race it!", 1.4);
           } else if (q === "in") {
             beep([494, 587], "triangle", 0.2);
             say("The train is at Cannon Street. The doors are open!", 1.6);
@@ -18375,7 +18405,7 @@
         const lead = e.d > tuTrain(e.t);
         if (lead !== ahead) {
           ahead = lead;
-          if (t > 6 && t < T.train[1] && t > hush)
+          if (t > 6 && t < T.train[1] && quiet())
             say(lead ? "You are in front of the train!" : "The train is overtaking you, right under your feet!", 1.4);
         }
         if (e.t > T.train[2] - 6 && t > ding) {
@@ -18383,7 +18413,7 @@
           ding = t + (e.t > T.train[2] - 3 ? 0.28 : 0.5);
           beep([1175], "square", 0.07);
         }
-        if (t > hush && t - told > 5) {
+        if (quiet() && t - told > 5) {
           told = t;
           const left2 = Math.ceil(T.clock - e.clock());
           say(
@@ -18466,74 +18496,38 @@
     });
   };
   var tubeParty = () => {
-    const r = me(), t0 = performance.now(), a = TUBE_PRIZE, has = !!r.train.tube, len = songLen(PARKSONGS.tubeparty);
-    if ($("finale").hidden) setBackTo(document.activeElement);
-    $("finale").hidden = false;
-    showFinFace(r);
-    $("finale").setAttribute("aria-label", "Party on the train");
-    cancelAnimationFrame(finFrame);
-    stopMusic();
-    hushBand(0.03);
-    $("finT").textContent = (has ? `${r.name} beat the tube, and won the golden train ticket. All the passengers are dancing!` : "Preview only. Catch the train in Race the Tube to win the golden train ticket.") + " This is a make-believe party for the game.";
-    $("finX").textContent = "This is my stop";
-    const lk = {
-      ...look(r),
-      vest: a.vest,
-      shorts: a.kit.short,
-      socks: a.kit.sock,
-      hat: { style: a.kit.hat.style, c: a.kit.hat.c },
-      glasses: null
-    };
-    if (!calm) tapeStart("race-tubeparty", true);
-    const tick = (now) => {
-      if ($("finale").hidden) return;
-      const t = calm ? 9 : Math.max(0, now - t0) / 1e3;
-      if (!calm) {
-        if (t < 90) keepPlaying("song", t, len, 9e3, 0.55, songBar("tubeparty"));
-        else hushBand(0.6);
-      }
-      drawTubeParty($("finCv"), t, r.name, lk, len / 4, has);
-      if (!calm) setFinFrame(requestAnimationFrame(tick));
-    };
-    document.fonts.ready.then(() => {
-      cancelAnimationFrame(finFrame);
-      setFinFrame(requestAnimationFrame(tick));
+    const r = me(), a = TUBE_PRIZE, has = !!r.train.tube;
+    const lk = { ...prizeLook(r, a), glasses: null };
+    startParty({
+      label: "Party on the train",
+      words: (has ? `${r.name} beat the tube, and won the golden train ticket. All the passengers are dancing!` : "Preview only. Catch the train in Race the Tube to win the golden train ticket.") + " This is a make-believe party for the game.",
+      leave: "This is my stop",
+      tune: "tubeparty",
+      loud: 0.55,
+      draw: (t, beat) => drawTubeParty($("finCv"), t, r.name, lk, beat, has)
     });
-    $("finX").focus();
   };
   var tubeEnd = (g, still) => {
-    if (g.master) return masterEnd(g, still);
-    hushBand();
-    const r = S.runners[g.id];
+    const r = raceOver(g, still);
     if (!r) return;
-    const T = TUBE, e = g.e, won2 = still || e.end === "done", time = still ? 0 : Math.max(1, Math.round(e.leap / T.train[2] * T.clock * 10)), p = profileOf(r), el = $("trEnd"), won1 = won2 && !g.practice && !r.train.tube, old = r.tubeBest || 0, n = e.count;
+    const T = TUBE, e = g.e, won2 = still || e.end === "done", time = still ? 0 : Math.max(1, Math.round(e.leap / T.train[2] * T.clock * 10)), p = profileOf(r), old = r.tubeBest || 0, n = e.count;
+    const won1 = won2 && winPrize(g, r);
     if (!g.practice && won2) {
       if (!still) r.tubeBest = old ? Math.min(old, time) : time;
-      if (won1) {
-        r.train.tube = 1;
-        delete r.owedTube;
-        offerKit(r, TUBE_PRIZE);
-      }
       save(r);
     }
-    $("trCard").hidden = $("tuPad").hidden = $("trStop").hidden = true;
     const short = Math.max(1, Math.round((T.door - e.d) / (T.door - 330) * T.metres)), beat = still ? 0 : Math.round(n.taps / Math.max(1, e.leap || T.train[2]) * 60);
     const tip = n.wrong > 2 ? "read the sign before you press. Yellow means shout, and blue means dodge" : n.bumps > 2 ? "crashes are slowing you down. Tap a little less wildly, and get past everybody cleanly. That makes you faster and faster" : beat < 300 ? "your running was clean, so now tap faster. Use both thumbs, one on each Run button, and keep going while you shout" : "you were so close! Shout as soon as the sign shows, so that your thumbs are straight back on the Run buttons";
-    el.innerHTML = `${won2 ? `<div class="olyMedal">${tubeBadge(true)}</div>` : ""}<h2>${won2 ? "You beat the tube!" : e.d > 8940 ? "So close! The doors shut in your face" : "The train left without you"}</h2>${still ? "" : `<p>${won2 ? `Back on the same train in <b>${tubeSecs(time)}</b>, with <b>${((T.clock * 10 - time) / 10).toFixed(1)} seconds</b> to spare.` : `You were <b>${short} ${short === 1 ? "metre" : "metres"}</b> from the doors.`}</p><table><tr><td>Tapping speed</td><td class="t">${beat} a minute</td></tr><tr><td>Tourists who jumped</td><td class="t">${n.shout}</td></tr><tr><td>Dodges</td><td class="t">${n.dodge}</td></tr><tr><td>Crashes</td><td class="t">${n.bumps}</td></tr><tr><td>Best clean run</td><td class="t">${e.best} in a row</td></tr></table>`}
-    ${g.practice ? `<p><b>That was practice, so nothing has changed.</b>${IS_OPEN.tube ? r.train.tube ? "" : " The real one is in the shop." : ` The real race opens at ${tubeOpens()}.`}</p>` : won1 ? `<div class="big pb">You won the golden train ticket!</div>${chTable(p, r)}<p>You are ${secsWord(p.T - fitness(r))} faster in every race from now on. You also won the <b>rush hour outfit</b>, with a head camera. It is under Prizes in the shop.</p>` : won2 && !still ? `<p>${old && time < old ? `A new best time! It was ${tubeSecs(old)}.` : `Your best time is ${tubeSecs(r.tubeBest)}.`}</p>` : ""}${won2 ? "" : `<p><b>What to try next time:</b> ${tip}.</p><p>${g.practice || g.fun ? "You can try again for free." : "You have already paid, so you can try again for free."}</p>`}
-    <div class="row" style="justify-content:center">${won2 ? '<button class="go" id="trParty">Join the party on the train</button>' : ""}<button ${won2 ? "" : 'class="go" '}id="trAgain">${won2 ? "Race again" : "Try again"}</button><button id="trOut">${g.practice ? "Back to settings" : "Back to the shop"}</button></div>`;
-    el.style.pointerEvents = "none";
-    setTimeout(() => el.style.pointerEvents = "", 1e3);
-    el.hidden = false;
-    $("trShout").textContent = won2 ? "You collapse on the floor, and the whole carriage claps." : "Your friend waves from the window. There is always another train!";
-    el.scrollIntoView({ block: "nearest", behavior: calm ? "auto" : "smooth" });
-    $("trAgain").onclick = () => openTube(g.practice);
-    $("trOut").onclick = () => go(g.practice ? "settings" : "shop");
-    if (won2) {
-      $("trParty").onclick = tubeParty;
-      tubeParty();
-      setBackTo($("trParty"));
-    }
+    endPage(g, {
+      won: won2,
+      html: `${won2 ? `<div class="olyMedal">${tubeBadge(true)}</div>` : ""}<h2>${won2 ? "You beat the tube!" : e.d > 8940 ? "So close! The doors shut in your face" : "The train left without you"}</h2>${still ? "" : `<p>${won2 ? `Back on the same train in <b>${tubeSecs(time)}</b>, with <b>${((T.clock * 10 - time) / 10).toFixed(1)} seconds</b> to spare.` : `You were <b>${short} ${short === 1 ? "metre" : "metres"}</b> from the doors.`}</p><table><tr><td>Tapping speed</td><td class="t">${beat} a minute</td></tr><tr><td>Tourists who jumped</td><td class="t">${n.shout}</td></tr><tr><td>Dodges</td><td class="t">${n.dodge}</td></tr><tr><td>Crashes</td><td class="t">${n.bumps}</td></tr><tr><td>Best clean run</td><td class="t">${e.best} in a row</td></tr></table>`}
+    ${g.practice ? `<p><b>That was practice, so nothing has changed.</b>${IS_OPEN.tube ? r.train.tube ? "" : " The real one is in the shop." : ` The real race opens at ${tubeOpens()}.`}</p>` : won1 ? `<div class="big pb">You won the golden train ticket!</div>${chTable(p, r)}<p>You are ${secsWord(p.T - fitness(r))} faster in every race from now on. You also won the <b>rush hour outfit</b>, with a head camera. It is under Prizes in the shop.</p>` : won2 && !still ? `<p>${old && time < old ? `A new best time! It was ${tubeSecs(old)}.` : `Your best time is ${tubeSecs(r.tubeBest)}.`}</p>` : ""}${won2 ? "" : `<p><b>What to try next time:</b> ${tip}.</p><p>${freeAgain(g)}</p>`}
+    `,
+      shout: won2 ? "You collapse on the floor, and the whole carriage claps." : "Your friend waves from the window. There is always another train!",
+      again: won2 ? "Race again" : "Try again",
+      party: tubeParty,
+      toParty: "Join the party on the train"
+    });
   };
 
   // src/challenges/steam/race.js
@@ -19793,12 +19787,10 @@
   var steamTime = (r) => r.steamBest ? hms(r.steamBest) : "";
   var steamNeed = (r) => `Finish any ${STEAM.done === 1 ? "other challenge" : `${STEAM.done} other challenges`} first${STEAM.done > 1 ? `. ${steamDone(r)} of ${STEAM.done} done` : ""}`;
   var steamShelf = (r) => {
-    const T = STEAM, open = steamOpen(r), did = r.train.steam, paid = r.owedSteam, q = {
-      id: "steam",
-      open,
-      did,
-      paid,
-      cost: T.cost,
+    const did = r.train.steam, T = STEAM;
+    return shelfOf(r, "steam", {
+      about: `One of the hardest challenges in the game. Race a little steam train for ${T.miles} miles, up a Welsh valley and all the way back. Dive down the hills, fly off the tops, and get home first. It is based on a real race that started in 1984.`,
+      place: "tywyn",
       rule: "Finish any other challenge to unlock",
       goals: [
         [
@@ -19806,18 +19798,11 @@
           steamDone(r) ? "Done" : "None finished yet",
           Math.min(1, steamDone(r) / T.done)
         ]
-      ]
-    };
-    return `<div class="shelf"><h2>Beat the Steam Train</h2><p class="small">One of the hardest challenges in the game. Race a little steam train for ${T.miles} miles, up a Welsh valley and all the way back. Dive down the hills, fly off the tops, and get home first. It is based on a real race that started in 1984.</p>${chBuilds(r, "steam")}${chNeeds(r, q)}<div class="items"><button class="whole" data-k="steam" data-id="tywyn" ${open && (did || paid || r.pts >= T.cost) ? "" : "disabled"}>${chPic(r, q, steamPic())}${did ? "Race the train again" : "Race the steam train"}<small>One button, and a lot of skill. Hold it down the hills, let go to fly, and land smoothly to build up steam.</small><small class="good"><b>${did ? `You beat the train!${r.steamBest ? ` Your best time is ${steamTime(r)}` : ""}` : "Get home first to boost your fitness for good, and win a brass engine whistle, an engine driver’s outfit, and a party at the station"}</b></small><small class="${paid && !did ? "junk" : ""}">${!open ? "" : did ? "Free" : paid ? "<b>Already paid for. Try again</b>" : T.cost + " points, and then every try is free"}</small></button></div></div>`;
-  };
-  var openSteam = (practice) => {
-    const r = me();
-    if (!r || !practice && (!IS_OPEN.steam || !steamOpen(r) || !r.train.steam && !r.owedSteam && r.pts < STEAM.cost))
-      return;
-    const g = { practice, kind: "steam", id: r.id, fun: practice || !!r.train.steam };
-    go("home");
-    setSession(g);
-    go("track");
+      ],
+      start: ["Race the steam train", "Race the train again"],
+      how: "One button, and a lot of skill. Hold it down the hills, let go to fly, and land smoothly to build up steam.",
+      win: did ? `You beat the train!${r.steamBest ? ` Your best time is ${steamTime(r)}` : ""}` : "Get home first to boost your fitness for good, and win a brass engine whistle, an engine driver’s outfit, and a party at the station"
+    });
   };
   var steamSelf = (e) => {
     e.hold = e.air ? e.vy < 0 && e.slope(e.d + e.vx * 0.3) < -0.1 : e.slope(e.d + e.vx * 0.06) < -0.04;
@@ -19833,17 +19818,14 @@
     if (!stop) v.legs += dt * (e.air ? 3 : 5 + Math.min(9, s / 42));
   };
   var steamBrief = (g, r) => {
-    const T = STEAM, free = g.fun || r.owedSteam;
-    $("trCv").setAttribute(
-      "aria-label",
-      "Your runner on the green hills of a Welsh valley, beside a red steam engine and its carriages"
-    );
-    $("trH").textContent = g.practice ? "Beat the Steam Train practice" : "Beat the Steam Train";
-    $("trWhere").textContent = "Tywyn, Wales";
-    $("trShout").textContent = "The driver is ready. When the whistle blows, run!";
-    $("trPad").hidden = $("trStop").hidden = $("trEnd").hidden = true;
-    $("trCard").hidden = false;
-    $("trCard").innerHTML = `<h2>One button. ${T.miles} miles. One steam train.</h2><p style="margin:6px 0 12px">Run up the valley to Abergynolwyn, turn round, and get back to Tywyn before the train does. It takes just over a minute, and it is <b>hard</b>. You will need a few tries to get the feel of it.</p>${chBuilds(r, "steam", g.practice)}
+    const T = STEAM;
+    briefPage(g, r, {
+      title: "Beat the Steam Train",
+      practice: "Beat the Steam Train practice",
+      sees: "Your runner on the green hills of a Welsh valley, beside a red steam engine and its carriages",
+      where: "Tywyn, Wales",
+      shout: "The driver is ready. When the whistle blows, run!",
+      card: `<h2>One button. ${T.miles} miles. One steam train.</h2><p style="margin:6px 0 12px">Run up the valley to Abergynolwyn, turn round, and get back to Tywyn before the train does. It takes just over a minute, and it is <b>hard</b>. You will need a few tries to get the feel of it.</p>${chBuilds(r, "steam", g.practice)}
     <div class="keyTip"><h3>Hold down the hills. Let go up them.</h3><p><b>Hold</b> on the bright slopes with the arrows, and you dive down them and speed up.</p><p><b>Let go</b> at the bottom, and all that speed throws you up the next hill and into the air.</p></div>
     <div class="how"><p><b>1. Use the big button,</b> or press anywhere on the picture.<span class="byKey"> Key: hold the space bar.</span> The first few hills tell you what to do.</p>
     <p style="margin-top:10px"><b>2. Land on a downhill slope.</b> In the air, wait until a bright slope is coming up under you, and then hold to drop onto it. A <b>smooth landing</b> makes you faster. Land on an uphill slope and you go <b>thud</b>, and lose some speed.</p><p style="margin-top:10px"><b>Watch the ring.</b> It shows where you are going to land. <b>Green</b> is a good downhill landing. If it is <b>orange</b>, hold to land sooner, or let go to fly further.</p>
@@ -19852,12 +19834,11 @@
     <p style="margin-top:10px"><b>5. Watch the train.</b> It is faster than a runner, but it stops for water at Dolgoch, both ways, and for longer at Abergynolwyn. That is your chance. On the way home <b>everything runs the other way</b>, so be ready!</p></div>
     <h3 style="margin:16px 0 6px">The real race</h3><p>Every August hundreds of runners race a steam train on the Talyllyn Railway in Wales. The first race was in 1984, with about 48 runners. The course is fields, farm tracks and hills beside the line, and the train takes about an hour and three quarters. Only the best runners beat it. The record is just over 1 hour 18 minutes.</p>
     <p class="small" style="margin:12px 0 0">The hills in the game are much bouncier than the real ones. The course is made up, and the race is not connected with the game or with the railway.</p>
-    <p style="margin-top:12px">${g.practice ? "This is practice. It is free, and nothing you win here is kept." : g.fun ? `You have already beaten the train, so this is free.${r.steamBest ? ` Your best time is ${steamTime(r)}. Can you beat it?` : ""}` : r.owedSteam ? "You have already paid, so this try is free." : `It costs ${T.cost} points once, and after that every try is free.`}</p>
-    <div class="row" style="margin-top:16px"><button class="go" id="trGo" style="min-height:54px;font-size:19px">${free ? "Go to the start line" : `Enter the race for ${T.cost} points`}</button><button id="trBack">${g.practice ? "Back to settings" : "Back to the shop"}</button></div>`;
-    $("trBack").onclick = () => go(g.practice ? "settings" : "shop");
-    $("trGo").onclick = () => runSteam(g);
-    warmUp("race-steam");
-    if (viaTape() && !S.mute) setTimeout(() => makeTape("race-steam").then(() => warmUp("race-steamparty")), 500);
+    `,
+      free: () => `You have already beaten the train, so this is free.${r.steamBest ? ` Your best time is ${steamTime(r)}. Can you beat it?` : ""}`,
+      start: ["Go to the start line", "Enter the race"],
+      run: runSteam
+    });
     const lk = look(r), v = { zoom: 0.85, cam: 0, flip: 1, dust: 0, bad: 0, legs: 0 };
     let e = makeSteam(), was = 0;
     e.d = T.mile * 1.2;
@@ -19903,31 +19884,13 @@
     setTimeout(() => beep([740, 988], "square", 0.3), 230);
   };
   var runSteam = (g) => {
+    const e = startRace(g, makeSteam, steamEnd);
+    if (!e) return;
     const r = me(), T = STEAM;
-    if (g !== session || g.over || g.tap || !g.practice && (!IS_OPEN.steam || !steamOpen(r))) return;
-    if (!g.fun && !r.owedSteam) {
-      if (r.pts < T.cost) return go("shop");
-      keepOld(r);
-      r.pts -= T.cost;
-      r.owedSteam = 1;
-      save(r);
-    }
-    const e = g.e = makeSteam();
-    if (calm) {
-      g.over = true;
-      return steamEnd(g, true);
-    }
-    tapeStart("race-steam");
     const song = PARKSONGS.steam, lk = { ...look(r), track: {} }, v = { zoom: 0.88, cam: 0, flip: 1, dust: 0, bad: 0, legs: 0 };
-    let state = "set", t = -COUNT_SECS, was = 0, said = "", hush = 0, stop = 0, last2 = "", seen = 0, ahead = null, told = 0, rate = "", stopAt = -1, before = 0;
-    $("trCard").hidden = $("trWhere").hidden = true;
-    $("stPad").hidden = $("trStop").hidden = false;
-    $("stPad").focus({ preventScroll: true });
-    showPic();
-    const say = (s, secs2 = 0) => {
-      if (s !== said) $("trShout").textContent = said = s;
-      hush = t + secs2;
-    }, count2 = countIn((s) => say(s, s === "Go!" ? 0.9 : 0));
+    let state = "set", t = -COUNT_SECS, was = 0, stop = 0, last2 = "", seen = 0, ahead = null, told = 0, rate = "", stopAt = -1, before = 0;
+    $("trWhere").hidden = true;
+    const { say, quiet, count: count2 } = lineUp(g, () => t);
     g.tap = () => {
     };
     g.press = (on) => {
@@ -19999,31 +19962,31 @@
           } else if (n === "home") say("Homeward bound! Everything runs the other way now.", 2);
         }
         while (seen < STEAM_PLACES.length && m > STEAM_PLACES[seen][0]) {
-          if (t > hush - 0.4) say(STEAM_PLACES[seen][1], 2.2);
+          if (quiet(0.4)) say(STEAM_PLACES[seen][1], 2.2);
           seen++;
         }
         const k = T.train.findIndex((x) => Math.abs(tr2 - x[0]) < 1e-3);
         if (k !== stopAt) {
           if (k >= 0) {
             beep([392, 330], "triangle", 0.16);
-            if (t > hush - 0.6)
+            if (quiet(0.6))
               say(
                 k === 1 ? "The train has stopped at Abergynolwyn, and the engine is changing ends!" : "The engine has stopped for water. Now is your chance!",
                 1.8
               );
           } else if (stopAt >= 0) {
             steamToot();
-            if (t > hush - 0.6) say("Toot toot! The train is off again.", 1.4);
+            if (quiet(0.6)) say("Toot toot! The train is off again.", 1.4);
           }
           stopAt = k;
         }
         const lead = m > tr2;
         if (lead !== ahead && t > 4) {
-          if (ahead !== null && t > hush - 0.5)
+          if (ahead !== null && quiet(0.5))
             say(lead ? "You are past the train! The passengers are cheering!" : "The train is going past you!", 1.6);
           ahead = lead;
         }
-        if (t > hush && t - told > 6) {
+        if (quiet() && t - told > 6) {
           told = t;
           say(
             e.speed() < 215 ? "Hold on the bright slopes to build up speed." : lead ? "You are in front. Keep it smooth!" : "The train is in front. Bigger jumps, smoother landings!",
@@ -20135,74 +20098,38 @@
     steamHold(false);
   };
   var steamParty = () => {
-    const r = me(), t0 = performance.now(), a = STEAM_PRIZE, has = !!r.train.steam, len = songLen(PARKSONGS.steamparty);
-    if ($("finale").hidden) setBackTo(document.activeElement);
-    $("finale").hidden = false;
-    showFinFace(r);
-    $("finale").setAttribute("aria-label", "Party at the station");
-    cancelAnimationFrame(finFrame);
-    stopMusic();
-    hushBand(0.03);
-    $("finT").textContent = (has ? `${r.name} beat the steam train over ${STEAM.miles} miles, and won the brass engine whistle. Tea and cake for everybody!` : "Preview only. Get home first in Beat the Steam Train to win the brass engine whistle.") + " This is a make-believe party for the game.";
-    $("finX").textContent = "All aboard! Goodbye";
-    const lk = {
-      ...look(r),
-      vest: a.vest,
-      shorts: a.kit.short,
-      socks: a.kit.sock,
-      hat: { style: a.kit.hat.style, c: a.kit.hat.c },
-      glasses: null
-    };
-    if (!calm) tapeStart("race-steamparty", true);
-    const tick = (now) => {
-      if ($("finale").hidden) return;
-      const t = calm ? 9 : Math.max(0, now - t0) / 1e3;
-      if (!calm) {
-        if (t < 90) keepPlaying("song", t, len, 9e3, 0.55, songBar("steamparty"));
-        else hushBand(0.6);
-      }
-      drawSteamParty($("finCv"), t, r.name, lk, len / 4, has);
-      if (!calm) setFinFrame(requestAnimationFrame(tick));
-    };
-    document.fonts.ready.then(() => {
-      cancelAnimationFrame(finFrame);
-      setFinFrame(requestAnimationFrame(tick));
+    const r = me(), a = STEAM_PRIZE, has = !!r.train.steam;
+    const lk = { ...prizeLook(r, a), glasses: null };
+    startParty({
+      label: "Party at the station",
+      words: (has ? `${r.name} beat the steam train over ${STEAM.miles} miles, and won the brass engine whistle. Tea and cake for everybody!` : "Preview only. Get home first in Beat the Steam Train to win the brass engine whistle.") + " This is a make-believe party for the game.",
+      leave: "All aboard! Goodbye",
+      tune: "steamparty",
+      loud: 0.55,
+      draw: (t, beat) => drawSteamParty($("finCv"), t, r.name, lk, beat, has)
     });
-    $("finX").focus();
   };
   var steamEnd = (g, still) => {
-    if (g.master) return masterEnd(g, still);
-    hushBand();
-    const r = S.runners[g.id];
+    const r = raceOver(g, still);
     if (!r) return;
-    const T = STEAM, e = g.e, won2 = still || e.end === "done", time = still ? 0 : Math.min(T.clock - 1, e.clock()), p = profileOf(r), el = $("trEnd"), won1 = won2 && !g.practice && !r.train.steam, old = r.steamBest || 0, n = e.count;
+    const T = STEAM, e = g.e, won2 = still || e.end === "done", time = still ? 0 : Math.min(T.clock - 1, e.clock()), p = profileOf(r), old = r.steamBest || 0, n = e.count;
+    const won1 = won2 && winPrize(g, r);
     if (!g.practice && won2) {
       if (!still) r.steamBest = old ? Math.min(old, time) : time;
-      if (won1) {
-        r.train.steam = 1;
-        delete r.owedSteam;
-        offerKit(r, STEAM_PRIZE);
-      }
       save(r);
     }
-    $("trCard").hidden = $("stPad").hidden = $("trStop").hidden = true;
     const left = Math.max(0.1, T.miles - e.d / T.mile), share = n.land ? n.smooth / n.land : 0;
     const tip = n.land < 12 ? "you hardly left the ground. Hold all the way down each bright slope, and let go right at the bottom, so that your speed throws you into the air" : n.thud > 6 ? `you had ${n.thud} thuds. In the air, look for the next bright slope. Hold only when it is nearly underneath you, so that you come down on it` : n.walls > 4 ? "the stone walls cost you a lot of speed. Get a good dive on the hill before each wall, and you will sail over it" : share < 0.4 ? "you are flying well. Now work on your landings. The closer you come down to the angle of the slope, the smoother it is" : "you were very close! Fill the boiler with smooth landings and whistles, because every burst of full steam gains you a lot of ground";
-    el.innerHTML = `${won2 ? `<div class="olyMedal">${steamBadge(true)}</div>` : ""}<h2>${won2 ? "You beat the steam train!" : left < 1 ? "So close! The train got home first" : "The train got home first"}</h2>${still ? "" : `<p>${won2 ? `Home in <b>${hms(time)}</b>, and the train was <b>${mmss(T.clock - time)}</b> behind you.` : `The train was home in <b>${hms(T.clock)}</b>. You had <b>${left.toFixed(1)} ${left.toFixed(1) === "1.0" ? "mile" : "miles"}</b> to go.`}</p><table><tr><td>Smooth landings</td><td class="t">${n.smooth} of ${n.land}</td></tr><tr><td>Best run of smooth landings</td><td class="t">${e.best}</td></tr><tr><td>Thuds</td><td class="t">${n.thud}</td></tr><tr><td>Walls climbed</td><td class="t">${n.walls}</td></tr><tr><td>Brass whistles</td><td class="t">${n.whistle}</td></tr><tr><td>Bursts of full steam</td><td class="t">${n.full}</td></tr></table>`}
-    ${g.practice ? `<p><b>That was practice, so nothing has changed.</b>${IS_OPEN.steam ? r.train.steam ? "" : " The real one is in the shop." : ` The real race opens ${opensWhen(T).replace(/^./, (x) => x.toLowerCase())}.`}</p>` : won1 ? `<div class="big pb">You won the brass engine whistle!</div>${chTable(p, r)}<p>You are ${secsWord(p.T - fitness(r))} faster in every race from now on. You also won the <b>engine driver’s outfit</b>. It is under Prizes in the shop.</p>` : won2 && !still ? `<p>${old && time < old ? `A new best time! It was ${hms(old)}.` : `Your best time is ${steamTime(r)}.`}</p>` : ""}${won2 ? "" : `<p><b>What to try next time:</b> ${tip}.</p><p>${g.practice || g.fun ? "You can try again for free." : "You have already paid, so you can try again for free."}</p>`}
-    <div class="row" style="justify-content:center">${won2 ? '<button class="go" id="trParty">Go to the station party</button>' : ""}<button ${won2 ? "" : 'class="go" '}id="trAgain">${won2 ? "Race again" : "Try again"}</button><button id="trOut">${g.practice ? "Back to settings" : "Back to the shop"}</button></div>`;
-    el.style.pointerEvents = "none";
-    setTimeout(() => el.style.pointerEvents = "", 1e3);
-    el.hidden = false;
-    $("trShout").textContent = won2 ? "The driver takes off his cap to you!" : "The passengers wave as you come in. Have another go!";
-    el.scrollIntoView({ block: "nearest", behavior: calm ? "auto" : "smooth" });
-    $("trAgain").onclick = () => openSteam(g.practice);
-    $("trOut").onclick = () => go(g.practice ? "settings" : "shop");
-    if (won2) {
-      $("trParty").onclick = steamParty;
-      steamParty();
-      setBackTo($("trParty"));
-    }
+    endPage(g, {
+      won: won2,
+      html: `${won2 ? `<div class="olyMedal">${steamBadge(true)}</div>` : ""}<h2>${won2 ? "You beat the steam train!" : left < 1 ? "So close! The train got home first" : "The train got home first"}</h2>${still ? "" : `<p>${won2 ? `Home in <b>${hms(time)}</b>, and the train was <b>${mmss(T.clock - time)}</b> behind you.` : `The train was home in <b>${hms(T.clock)}</b>. You had <b>${left.toFixed(1)} ${left.toFixed(1) === "1.0" ? "mile" : "miles"}</b> to go.`}</p><table><tr><td>Smooth landings</td><td class="t">${n.smooth} of ${n.land}</td></tr><tr><td>Best run of smooth landings</td><td class="t">${e.best}</td></tr><tr><td>Thuds</td><td class="t">${n.thud}</td></tr><tr><td>Walls climbed</td><td class="t">${n.walls}</td></tr><tr><td>Brass whistles</td><td class="t">${n.whistle}</td></tr><tr><td>Bursts of full steam</td><td class="t">${n.full}</td></tr></table>`}
+    ${g.practice ? `<p><b>That was practice, so nothing has changed.</b>${IS_OPEN.steam ? r.train.steam ? "" : " The real one is in the shop." : ` The real race opens ${opensWhen(T).replace(/^./, (x) => x.toLowerCase())}.`}</p>` : won1 ? `<div class="big pb">You won the brass engine whistle!</div>${chTable(p, r)}<p>You are ${secsWord(p.T - fitness(r))} faster in every race from now on. You also won the <b>engine driver’s outfit</b>. It is under Prizes in the shop.</p>` : won2 && !still ? `<p>${old && time < old ? `A new best time! It was ${hms(old)}.` : `Your best time is ${steamTime(r)}.`}</p>` : ""}${won2 ? "" : `<p><b>What to try next time:</b> ${tip}.</p><p>${freeAgain(g)}</p>`}
+    `,
+      shout: won2 ? "The driver takes off his cap to you!" : "The passengers wave as you come in. Have another go!",
+      again: won2 ? "Race again" : "Try again",
+      party: steamParty,
+      toParty: "Go to the station party"
+    });
   };
 
   // src/challenges/mile/show.js
@@ -20610,24 +20537,17 @@
   // src/challenges/mile/page.js
   var mileOpen = (r) => eliteOpen(r.train);
   var mileShelf = (r) => {
-    const T = MILE, open = mileOpen(r), did = r.train.mile, paid = r.owedMile, q = {
-      id: "mile",
-      open,
-      did,
-      paid,
-      cost: T.cost,
+    const did = r.train.mile, T = MILE;
+    return shelfOf(r, "mile", {
+      about: "For elite runners only. Race 1500m under the lights in Eugene, Oregon, with Josh Kerr, Jakob Ingebrigtsen and three more of the fastest 1500m runners in the world. It is harder than the altitude camp.",
+      place: "oregon",
       rule: `Finish all ${TRAIN_MAX} blocks of all 3 kinds of training to unlock`,
-      goals: blockGoals(r)
-    };
-    return `<div class="shelf"><h2>World-class 1500m in Oregon</h2><p class="small">For elite runners only. Race 1500m under the lights in Eugene, Oregon, with Josh Kerr, Jakob Ingebrigtsen and three more of the fastest 1500m runners in the world. It is harder than the altitude camp.</p>${chBuilds(r, "mile")}${chNeeds(r, q)}<div class="items"><button class="whole" data-k="mile" data-id="oregon" ${open && (did || paid || r.pts >= T.cost) ? "" : "disabled"}>${chPic(r, q, milePic())}${did ? "Race them again" : "Run with the 1500m stars"}<small>Stay in a narrow green zone, handle the wind, and kick the moment the stars do.</small><small class="good"><b>${did ? `Done! Your best is ${r.mileTop || 0} of ${T.points} points, and beating it wins the difference` : `Finish it to boost your fitness for good, win up to ${T.points} points for how well you run, and get a badge, an outfit and a party`}</b></small><small class="${paid && !did ? "junk" : ""}">${!open ? "" : did ? "Free" : paid ? "<b>Already paid for. Try again</b>" : T.cost + " points"}</small></button></div></div>`;
-  };
-  var openMile = (practice) => {
-    const r = me();
-    if (!r || !practice && (!mileOpen(r) || !r.train.mile && !r.owedMile && r.pts < MILE.cost)) return;
-    const g = { practice, kind: "mile", id: r.id, fun: practice || !!r.train.mile };
-    go("home");
-    setSession(g);
-    go("track");
+      goals: blockGoals(r),
+      start: ["Run with the 1500m stars", "Race them again"],
+      how: "Stay in a narrow green zone, handle the wind, and kick the moment the stars do.",
+      win: did ? `Done! Your best is ${r.mileTop || 0} of ${T.points} points, and beating it wins the difference` : `Finish it to boost your fitness for good, win up to ${T.points} points for how well you run, and get a badge, an outfit and a party`,
+      after: ""
+    });
   };
   var makeMile = () => {
     const T = MILE, [lo, hi] = T.zone, e = {
@@ -20717,18 +20637,15 @@
     MILE.board
   );
   var mileBrief = (g, r) => {
-    const T = MILE, free = g.fun || r.owedMile;
+    const T = MILE;
     ltWords(["Too slow", "With the stars", "Too fast", "Lactate"]);
-    $("trCv").setAttribute(
-      "aria-label",
-      "Your runner on a floodlit track in Oregon with five of the world’s fastest 1500m runners"
-    );
-    $("trH").textContent = g.practice ? "World-class 1500m practice" : "World-class 1500m in Oregon";
-    $("trWhere").textContent = "Eugene, Oregon, under the lights";
-    $("trShout").textContent = "The stars are doing their strides. This one will be fast!";
-    $("trPad").hidden = $("trStop").hidden = $("trEnd").hidden = true;
-    $("trCard").hidden = false;
-    $("trCard").innerHTML = `<h2>1500m with the stars</h2><p style="margin:6px 0 12px">Three and three quarter laps with five of the fastest 1500m runners in the world. It takes about a minute to play, and it is the hardest session in the game.</p>${chBuilds(r, "mile", g.practice)}
+    briefPage(g, r, {
+      title: "World-class 1500m in Oregon",
+      practice: "World-class 1500m practice",
+      sees: "Your runner on a floodlit track in Oregon with five of the world’s fastest 1500m runners",
+      where: "Eugene, Oregon, under the lights",
+      shout: "The stars are doing their strides. This one will be fast!",
+      card: `<h2>1500m with the stars</h2><p style="margin:6px 0 12px">Three and three quarter laps with five of the fastest 1500m runners in the world. It takes about a minute to play, and it is the hardest session in the game.</p>${chBuilds(r, "mile", g.practice)}
     <table><tr><th>Runner</th><th>1500m best</th><th>What he did</th></tr>${MILE_STARS.map((q) => `<tr><td style="overflow-wrap:normal">${q.name}<br><small>${q.from}</small></td><td class="t">${q.time}</td><td>${q.did}</td></tr>`).join("")}</table>
     <p class="small" style="margin:8px 0 12px">This squad is make-believe. These runners do not all train together, and none of them is connected with the game.</p>
     <div class="how"><p><b>Stay in the green.</b> <b>Push (right button)</b> to go faster and <b>Ease off (left button)</b> to slow down. The green zone is narrower than in Kenya, and you slow down more quickly.<span class="byKey"> You can use <kbd>→</kbd> or <kbd>J</kbd> to push, and <kbd>←</kbd> or <kbd>F</kbd> to ease off.</span></p>
@@ -20737,12 +20654,13 @@
     <p style="margin-top:10px"><b>Too fast?</b> Lactate builds up. If it fills, your legs tie up and you have to stop.</p>
     <p style="margin-top:10px"><b>Too slow?</b> If the stars get ${T.drop} metres ahead, you are dropped.</p>
     <p style="margin-top:10px"><b>Your points:</b> up to ${T.points}. Time in the green zone counts for ${pct(1 - T.kick.share)} and your kicks for ${pct(T.kick.share)}.</p></div>
-    <p style="margin-top:12px">${g.practice ? "This is practice. It is free, and your fitness and points stay the same." : g.fun ? `You have already finished this one, so it is free. Your best is ${r.mileTop || 0} of ${T.points} points. Beat it and you win the difference.` : `${r.owedMile ? "You have already paid, so this try is free." : `It costs ${T.cost} points. If you do not make it, you can try again without paying twice.`}`}</p>
-    <div class="row" style="margin-top:16px"><button class="go" id="trGo" style="min-height:54px;font-size:19px">${free ? "Start the run" : `Start the run for ${T.cost} points`}</button><button id="trBack">${g.practice ? "Back to settings" : "Back to the shop"}</button></div>`;
-    $("trBack").onclick = () => go(g.practice ? "settings" : "shop");
-    $("trGo").onclick = () => runMile(g);
-    warmUp("race-mile");
-    if (viaTape() && !S.mute) setTimeout(() => makeTape("race-mile").then(() => warmUp("race-mileparty")), 500);
+    `,
+      free: () => `You have already finished this one, so it is free. Your best is ${r.mileTop || 0} of ${T.points} points. Beat it and you win the difference.`,
+      once: ". If you do not make it, you can try again without paying twice.",
+      kept: "your fitness and points stay the same",
+      start: ["Start the run", "Start the run"],
+      run: runMile
+    });
     const lk = look(r);
     animate((t) => {
       const { c, w } = fit($("trCv")), X = Math.min(w * 0.3, 340), d = t * 16;
@@ -20751,36 +20669,14 @@
     });
   };
   var runMile = (g) => {
+    const e = startRace(g, makeMile, mileEnd);
+    if (!e) return;
     const r = me(), T = MILE;
-    if (g !== session || g.over || g.tap || !g.practice && !mileOpen(r)) return;
-    if (!g.fun && !r.owedMile) {
-      if (r.pts < T.cost) return go("shop");
-      keepOld(r);
-      r.pts -= T.cost;
-      r.owedMile = 1;
-      save(r);
-    }
-    const e = g.e = makeMile();
-    if (calm) {
-      g.over = true;
-      e.end = "done";
-      return mileEnd(g, true);
-    }
-    tapeStart("race-mile");
     const song = PARKSONGS.mile, lk = { ...look(r), track: {} }, feet = { L: $("ltEase"), R: $("ltPush"), D: $("ltDrink") };
-    let kickAt = -9, signed = false, state = "set", t = -COUNT_SECS, d = 0, legs = 0, was = 0, said = "", hush = 0, stop = 0, lap = 0, warned = -1, last2 = "", v = 0, away = 0;
-    $("trCard").hidden = true;
-    $("ltPad").hidden = $("trStop").hidden = false;
-    $("ltPad").focus({ preventScroll: true });
-    showPic();
-    const say = (words2, secs2 = 0) => {
-      if (words2 !== said) $("trShout").textContent = said = words2;
-      hush = t + secs2;
-    };
-    const count2 = countIn((words2) => say(words2, words2 === "Go!" ? 0.9 : 0));
+    let kickAt = -9, signed = false, state = "set", t = -COUNT_SECS, d = 0, legs = 0, was = 0, stop = 0, lap = 0, warned = -1, last2 = "", v = 0, away = 0;
+    const { say, quiet, count: count2 } = lineUp(g, () => t);
     g.tap = (foot) => {
-      feet[foot].classList.add("down");
-      setTimeout(() => feet[foot].classList.remove("down"), 90);
+      pressed(feet[foot]);
       if (state !== "run") return;
       if (foot === "D") {
         if (e.kick()) {
@@ -20857,7 +20753,7 @@
           if (lap === 2) beep([1568, 1568, 1568, 1568], "triangle", 0.12);
           say(LAPS[lap++][1], 2.4);
         } else if (t > 0.9 && t < 1.1) say("Push until you reach the green zone, and keep pushing.", 2);
-        else if (t > hush) {
+        else if (quiet()) {
           if (e.strain > 0.6) say("Your legs are filling with lactate. Ease off now!", 1.5);
           else if (e.gap > T.drop * 0.5) say("You are losing the stars. Push!", 1.5);
         }
@@ -20979,42 +20875,41 @@
       $("ltLacN").textContent = Math.round(e.strain * 100) + "%";
     });
   };
+  var mileParty = () => {
+    const r = me(), a = MILE_PRIZE, has = !!r.train.mile;
+    const lk = prizeLook(r, a), stars = MILERS.map((q) => [q.tag, q.look]);
+    startParty({
+      label: "World-class 1500m party",
+      words: (has ? `${r.name} ran with the stars, and won the ${a.name} and the ${a.outfit} outfit.` : `Preview only. Finish the world-class 1500m to win the ${a.name} and the ${a.outfit} outfit.`) + " This is a make-believe party for the game.",
+      leave: "Goodbye, Oregon!",
+      tune: "mileparty",
+      draw: (t, beat) => drawMileParty($("finCv"), t, r.name, lk, stars, beat, has)
+    });
+  };
   var mileEnd = (g, still) => {
-    if (g.master) return masterEnd(g, still);
-    hushBand();
-    const r = S.runners[g.id];
+    const r = raceOver(g, still);
     if (!r) return;
-    const T = MILE, e = g.e, ok = e.end === "done", p = profileOf(r), before = fitness(r), el = $("trEnd"), won1 = ok && !g.fun && !r.train.mile, q = still ? T.still : e.score(), pts = ok ? Math.round(q * T.points) : 0, old = r.mileTop || 0;
+    const T = MILE, e = g.e, ok = still || e.end === "done", p = profileOf(r), before = fitness(r), q = still ? T.still : e.score(), pts = ok ? Math.round(q * T.points) : 0, old = r.mileTop || 0;
+    const won1 = ok && winPrize(g, r);
     let got = 0;
     if (ok && !g.practice) {
       got = Math.max(0, pts - old);
       r.mileTop = Math.max(old, pts);
       r.pts += got;
       r.earned += got;
-      if (won1) {
-        r.train.mile = 1;
-        delete r.owedMile;
-        offerKit(r, MILE_PRIZE);
-      }
       save(r);
     }
-    $("trCard").hidden = $("ltPad").hidden = $("trStop").hidden = true;
     const news = g.practice ? `<p>In the shop, that score would be worth <b>${pts} points</b>.</p><p><b>That was practice, so nothing has changed.</b>${r.train.mile ? "" : mileOpen(r) ? " To win the points and the prizes, run it from the shop." : ` The real one in the shop unlocks when you finish all ${TRAIN_MAX} blocks of each kind of training.`}</p>` : `<div class="big pb">${got ? `${got} points won!` : `${pts} of ${T.points} points`}</div>${won1 ? "" : got ? `<p>A new best! You beat your old score of ${old}.</p>` : `<p>Your best is ${r.mileTop}. Beat it to win more points.</p>`}`;
-    el.innerHTML = ok ? `${still ? "" : scoreLine(q)}<h2>${still ? "1500m done!" : q >= 0.92 ? "World class! What a race!" : q >= 0.75 ? "You ran with the best in the world!" : "You hung on to the stars!"}</h2>${still ? "" : `<table><tr><th>How you did</th><th>Score</th></tr><tr><td>Time in the green zone</td><td class="t">${pct(e.green())}</td></tr><tr><td>Kicks in time</td><td class="t">${e.hits} of ${e.offered}</td></tr></table>`}${news}${won1 ? `${chTable(p, r)}<p>You are ${secsWord(before - fitness(r))} faster in every race from now on.</p><p><b>You also won the ${MILE_PRIZE.name} and the ${MILE_PRIZE.outfit} outfit.</b> It is under Prizes in the shop.</p>` : ""}` : `<h2>${e.end === "tied" ? "Too fast! Your legs tied up" : "Dropped by the stars"}</h2><p>You reached <b>${Math.round(Math.min(1, e.at / T.secs) * 1500)}m of 1500m</b>, with ${e.hits} good ${e.hits === 1 ? "kick" : "kicks"}. ${e.end === "tied" ? "Too much lactate built up, and your legs could not go on." : "They got too far ahead, so the race was over."}</p><p>${g.practice ? "" : `<b>No ${g.fun ? "" : "boost or "}points this time.</b> `}${g.fun ? "You can try again for free." : "You have already paid, so you can try again for free."}</p><p class="small">${e.end === "tied" ? "Tip: when you see the headwind sign, tap Ease off three or four times." : "Tip: when there is a tailwind or the stars speed up, tap Push five times. Every missed kick costs you too."}</p>`;
-    el.innerHTML += `<div class="row" style="justify-content:center">${ok ? '<button class="go" id="trParty">Go to the party</button>' : ""}<button ${ok ? "" : 'class="go" '}id="trAgain">${ok ? "Race again" : "Try again"}</button><button id="trOut">${g.practice ? "Back to settings" : "Back to the shop"}</button></div>`;
-    el.style.pointerEvents = "none";
-    setTimeout(() => el.style.pointerEvents = "", 1e3);
-    el.hidden = false;
     if (ok) beep([523, 659, 784, 1047, 1319]);
-    $("trShout").textContent = ok ? "High fives with the 1500m stars!" : "Even champions have bad days. Tomorrow is a new run.";
-    el.scrollIntoView({ block: "nearest", behavior: calm ? "auto" : "smooth" });
-    if (ok) $("trParty").onclick = mileParty;
-    if (won1) {
-      mileParty();
-      setBackTo($("trParty"));
-    }
-    $("trAgain").onclick = () => openMile(g.practice);
-    $("trOut").onclick = () => go(g.practice ? "settings" : "shop");
+    endPage(g, {
+      won: ok,
+      html: ok ? `${still ? "" : scoreLine(q)}<h2>${still ? "1500m done!" : q >= 0.92 ? "World class! What a race!" : q >= 0.75 ? "You ran with the best in the world!" : "You hung on to the stars!"}</h2>${still ? "" : `<table><tr><th>How you did</th><th>Score</th></tr><tr><td>Time in the green zone</td><td class="t">${pct(e.green())}</td></tr><tr><td>Kicks in time</td><td class="t">${e.hits} of ${e.offered}</td></tr></table>`}${news}${won1 ? `${chTable(p, r)}<p>You are ${secsWord(before - fitness(r))} faster in every race from now on.</p><p><b>You also won the ${MILE_PRIZE.name} and the ${MILE_PRIZE.outfit} outfit.</b> It is under Prizes in the shop.</p>` : ""}` : `<h2>${e.end === "tied" ? "Too fast! Your legs tied up" : "Dropped by the stars"}</h2><p>You reached <b>${Math.round(Math.min(1, e.at / T.secs) * 1500)}m of 1500m</b>, with ${e.hits} good ${e.hits === 1 ? "kick" : "kicks"}. ${e.end === "tied" ? "Too much lactate built up, and your legs could not go on." : "They got too far ahead, so the race was over."}</p><p>${g.practice ? "" : `<b>No ${g.fun ? "" : "boost or "}points this time.</b> `}${freeAgain(g)}</p><p class="small">${e.end === "tied" ? "Tip: when you see the headwind sign, tap Ease off three or four times." : "Tip: when there is a tailwind or the stars speed up, tap Push five times. Every missed kick costs you too."}</p>`,
+      shout: ok ? "High fives with the 1500m stars!" : "Even champions have bad days. Tomorrow is a new run.",
+      again: ok ? "Race again" : "Try again",
+      party: mileParty,
+      toParty: "Go to the party",
+      now: won1
+    });
   };
 
   // src/challenges/olympic/page.js
@@ -21028,53 +20923,45 @@
     ]
   ];
   var olyShelf = (r) => {
-    const T = OLY, open = olyOpen(r), did = r.train.oly, paid = r.owedOly, q = {
-      id: "oly",
-      open,
-      did,
-      paid,
-      cost: T.cost,
+    const did = r.train.oly, T = OLY;
+    return shelfOf(r, "oly", {
+      title: "Olympic 1500m final in London",
+      about: "The biggest race of all, in front of 80,000 people. Line up against nine of the best 1500m runners in the world, including Josh Kerr, Jakob Ingebrigtsen and Cole Hocker. Only the first three win a medal. This is the hardest challenge in the game.",
+      place: "london",
       rule: "Finish the World-class 1500m in Oregon to unlock",
-      goals: olyGoals(r)
-    };
-    return `<div class="shelf"><h2>Olympic 1500m final in London</h2><p class="small">The biggest race of all, in front of 80,000 people. Line up against nine of the best 1500m runners in the world, including Josh Kerr, Jakob Ingebrigtsen and Cole Hocker. Only the first three win a medal. This is the hardest challenge in the game.</p>${chBuilds(r, "oly")}${chNeeds(r, q)}<div class="items"><button class="whole" data-k="oly" data-id="london" ${open && (did || paid || r.pts >= T.cost) ? "" : "disabled"}>${chPic(r, q, olyPic())}${did ? "Race the final again" : "Race for an Olympic medal"}<small>Hold your pace, find a way through the pack, and kick for home at just the right moment.</small><small class="good"><b>${did ? `You have won ${OLY_MEDALS[r.olyTop].name.toLowerCase()}.${r.olyTop > 1 ? " A better medal wins you more points" : " You are the Olympic champion"}` : `Win a medal to boost your fitness for good, and get an outfit, a medal ceremony and the national anthem. Gold wins ${T.medals[2]} points, silver ${T.medals[1]} and bronze ${T.medals[0]}`}</b></small>${!did && r.olyTop ? `<small>Your best so far: ${olyNth(r.olyTop)}</small>` : ""}<small class="${paid && !did ? "junk" : ""}">${!open ? "" : did ? "Free" : paid ? "<b>Already paid for. Try again</b>" : T.cost + " points"}</small></button></div></div>`;
-  };
-  var openOly = (practice) => {
-    const r = me();
-    if (!r || !practice && (!olyOpen(r) || !r.train.oly && !r.owedOly && r.pts < OLY.cost)) return;
-    const g = { practice, kind: "oly", id: r.id, fun: practice || !!r.train.oly };
-    go("home");
-    setSession(g);
-    go("track");
+      goals: olyGoals(r),
+      start: ["Race for an Olympic medal", "Race the final again"],
+      how: "Hold your pace, find a way through the pack, and kick for home at just the right moment.",
+      win: did ? `You have won ${OLY_MEDALS[r.olyTop].name.toLowerCase()}.${r.olyTop > 1 ? " A better medal wins you more points" : " You are the Olympic champion"}` : `Win a medal to boost your fitness for good, and get an outfit, a medal ceremony and the national anthem. Gold wins ${T.medals[2]} points, silver ${T.medals[1]} and bronze ${T.medals[0]}`,
+      more: !did && r.olyTop ? `<small>Your best so far: ${olyNth(r.olyTop)}</small>` : "",
+      after: ""
+    });
   };
   var olyTime = (t) => {
     const n = Math.round(t * 100);
     return `${Math.floor(n / 6e3)}:${String(Math.floor(n / 100) % 60).padStart(2, "0")}.${String(n % 100).padStart(2, "0")}`;
   };
   var olyBrief = (g, r) => {
-    const T = OLY, free = g.fun || r.owedOly;
-    $("trCv").setAttribute(
-      "aria-label",
-      "Your runner in the Olympic 1500m final, in a packed stadium in London, with nine of the world’s best 1500m runners"
-    );
-    $("trH").textContent = g.practice ? "Olympic 1500m final practice" : "The Olympic 1500m final";
-    $("trWhere").textContent = "London";
-    $("trShout").textContent = "The stadium is full, and the crowd is roaring for the final!";
-    $("trPad").hidden = $("trStop").hidden = $("trEnd").hidden = true;
-    $("trCard").hidden = false;
-    $("trCard").innerHTML = `<h2>Three medals. Ten runners.</h2><p style="margin:6px 0 12px">Three and three quarter laps, and just over a minute to play. You always reach the finish, but you have to be in the <b>first three</b> to win a medal.</p>${chBuilds(r, "oly", g.practice)}
+    briefPage(g, r, {
+      title: "The Olympic 1500m final",
+      practice: "Olympic 1500m final practice",
+      sees: "Your runner in the Olympic 1500m final, in a packed stadium in London, with nine of the world’s best 1500m runners",
+      where: "London",
+      shout: "The stadium is full, and the crowd is roaring for the final!",
+      card: `<h2>Three medals. Ten runners.</h2><p style="margin:6px 0 12px">Three and three quarter laps, and just over a minute to play. You always reach the finish, but you have to be in the <b>first three</b> to win a medal.</p>${chBuilds(r, "oly", g.practice)}
     <div class="how"><p><b>1. Hold your pace.</b> Use <b>Push</b> and <b>Ease off</b> to stay in the green. Tuck in behind somebody to save energy. Running in front, out wide or too fast uses it up.<span class="byKey"> Keys: <kbd>→</kbd> and <kbd>←</kbd>.</span></p>
     <p style="margin-top:10px"><b>2. Find your racing line.</b> You cannot run through people. Use <b>Move in</b> and <b>Move out</b> to change lanes.<span class="byKey"> Keys: <kbd>↑</kbd> and <kbd>↓</kbd>.</span> The little map shows everyone from above, with a green box where there is room. The inside lane is the shortest way round, but you can get boxed in there. Find some space before the last lap.</p>
     <p style="margin-top:10px"><b>3. Kick for home.</b> The <b>Kick</b> button opens at the bell, with 400 metres to go.<span class="byKey"> Key: <kbd>K</kbd> or the space bar.</span> You can only kick once. Then tap <b>Left</b> and <b>Right</b> in turn as fast as you can, and keep changing lanes to get past people.</p>
     <p style="margin-top:10px"><b>When should you kick?</b> Kick too early and your energy runs out before the line. Kick too late and there is not enough track left to catch them. The more energy you have saved, the earlier you can go.</p></div>
     <h3 style="margin:16px 0 6px">The other finalists</h3><table><tr><th>Runner</th><th>What he did</th></tr>${OLY_FIELD.map((q) => `<tr><td style="overflow-wrap:normal">${q.name}<br><small>${q.from}</small></td><td>${q.did}</td></tr>`).join("")}</table>
     <p class="small" style="margin:8px 0 12px">This race is make-believe. None of these runners is connected with the game, and neither are the Olympic Games.</p>
-    <p style="margin-top:12px">${g.practice ? "This is practice. It is free, and your fitness and points stay the same." : g.fun ? `You have already won ${OLY_MEDALS[r.olyTop].name.toLowerCase()}, so this is free. ${r.olyTop > 1 ? "Win a better medal and you get the difference in points." : "Can you win it again?"}` : `${r.owedOly ? "You have already paid, so this try is free." : `It costs ${T.cost} points. If you do not win a medal, you can try again without paying twice.`}`}</p>
-    <div class="row" style="margin-top:16px"><button class="go" id="trGo" style="min-height:54px;font-size:19px">${free ? "Go to the start line" : `Enter the final for ${T.cost} points`}</button><button id="trBack">${g.practice ? "Back to settings" : "Back to the shop"}</button></div>`;
-    $("trBack").onclick = () => go(g.practice ? "settings" : "shop");
-    $("trGo").onclick = () => runOly(g);
-    warmUp("race-oly");
-    if (viaTape() && !S.mute) setTimeout(() => makeTape("race-oly").then(() => warmUp("race-olyparty")), 500);
+    `,
+      free: () => `You have already won ${OLY_MEDALS[r.olyTop].name.toLowerCase()}, so this is free. ${r.olyTop > 1 ? "Win a better medal and you get the difference in points." : "Can you win it again?"}`,
+      once: ". If you do not win a medal, you can try again without paying twice.",
+      kept: "your fitness and points stay the same",
+      start: ["Go to the start line", "Enter the final"],
+      run: runOly
+    });
     const lk = look(r), e = makeOly();
     animate((t) => {
       const { c, w } = fit($("trCv")), X = Math.min(w * 0.4, 420), d = t * 8 + 30;
@@ -21090,41 +20977,20 @@
     });
   };
   var runOly = (g) => {
+    const e = startRace(g, makeOly, olyEnd);
+    if (!e) return;
     const r = me(), T = OLY;
-    if (g !== session || g.over || g.tap || !g.practice && !olyOpen(r)) return;
-    if (!g.fun && !r.owedOly) {
-      if (r.pts < T.cost) return go("shop");
-      keepOld(r);
-      r.pts -= T.cost;
-      r.owedOly = 1;
-      save(r);
-    }
-    const e = g.e = makeOly();
-    if (calm) {
-      g.over = true;
-      return olyEnd(g, true);
-    }
-    tapeStart("race-oly");
     const song = PARKSONGS.oly, lk = { ...look(r), track: {} }, feet = { L: $("olEase"), R: $("olPush"), I: $("olIn"), O: $("olOut"), D: $("olKick") }, label = (f, s) => {
       if (feet[f].firstChild.textContent !== s) feet[f].firstChild.textContent = s;
     };
-    let state = "set", t = -COUNT_SECS, legs = 0, was = 0, said = "", hush = 0, stop = 0, lap = 0, last2 = "", move = -1, going = false, tiedSaid = false, place = 0, boxAt = -9;
-    $("trCard").hidden = true;
-    $("olPad").hidden = $("trStop").hidden = false;
+    let state = "set", t = -COUNT_SECS, legs = 0, was = 0, stop = 0, lap = 0, last2 = "", move = -1, going = false, tiedSaid = false, place = 0, boxAt = -9;
     $("olPad").classList.remove("sprint");
     label("L", "Ease off");
     label("R", "Push");
     label("D", "Kick");
-    $("olPad").focus({ preventScroll: true });
-    showPic();
-    const say = (words2, secs2 = 0) => {
-      if (words2 !== said) $("trShout").textContent = said = words2;
-      hush = t + secs2;
-    };
-    const count2 = countIn((words2) => say(words2, words2 === "Go!" ? 0.9 : 0));
+    const { say, quiet, count: count2 } = lineUp(g, () => t);
     g.tap = (foot) => {
-      feet[foot].classList.add("down");
-      setTimeout(() => feet[foot].classList.remove("down"), 90);
+      pressed(feet[foot]);
       if (state !== "run") return;
       if (foot === "D") {
         if (e.kicked) return;
@@ -21145,7 +21011,7 @@
         if (e.steer(foot === "I" ? -1 : 1)) beep([520], "sine", 0.04);
         else {
           beep([190], "sine", 0.07);
-          if (t > hush - 0.6)
+          if (quiet(0.6))
             say(
               foot === "I" && e.me.want < 0.5 ? "You are already on the inside." : foot === "O" && e.me.want > T.lanes - 1.5 ? "You are already as wide as you can go." : "No room there! Wait for a gap.",
               0.8
@@ -21207,15 +21073,15 @@
           beep([240, 200], "triangle", 0.12);
           say(e.kicked ? "Your legs have run out of energy. Hang on!" : "You have used up all your energy!", 2.4);
         }
-        if (e.box === 2 && t - boxAt > 5 && t > hush) {
+        if (e.box === 2 && t - boxAt > 5 && quiet()) {
           boxAt = t;
           say("You are boxed in! Ease off a little, or wait for a gap.", 1.8);
-        } else if (e.box === 1 && t - boxAt > 2.4 && (e.kicked || t > hush) && t > 3) {
+        } else if (e.box === 1 && t - boxAt > 2.4 && (e.kicked || quiet()) && t > 3) {
           boxAt = t;
           say("Somebody is in your way. Move out!", 1.5);
         }
         if (t > 1 && t < 1.2) say("Push until you reach the green, and keep pushing.", 2.2);
-        else if (t > hush && !e.kicked) {
+        else if (quiet() && !e.kicked) {
           if (e.x > T.zone[1] + 8) say("Too fast! You are burning your energy.", 1.4);
           else if (e.x < T.zone[0] - 10) say("You are dropping back. Push!", 1.4);
           else if (e.me.d > 100 && e.me.d < T.bell)
@@ -21305,39 +21171,23 @@
     return others.slice(0, 3);
   };
   var olyParty = (place, men) => {
-    const r = me(), t0 = performance.now(), had = olyPlace(r), at = place || had || 1, song = PARKSONGS.olyparty, len = songLen(song), podium = olyPodium(r, at, men || [0, 1]);
-    if ($("finale").hidden) setBackTo(document.activeElement);
-    $("finale").hidden = false;
-    showFinFace(r);
-    $("finale").setAttribute("aria-label", "Olympic medal ceremony");
-    cancelAnimationFrame(finFrame);
-    stopMusic();
-    hushBand(0.03);
-    $("finT").textContent = place || had ? `${r.name} won ${OLY_MEDALS[at].name.toLowerCase()} in the Olympic 1500m final. This is a make-believe ceremony for the game.` : "Preview only. Finish in the top three of the Olympic 1500m final to win a medal.";
-    $("finX").textContent = "Leave the podium";
-    if (!calm) tapeStart("race-olyparty", true);
-    const tick = (now) => {
-      if ($("finale").hidden) return;
-      const t = calm ? 27 : Math.max(0, now - t0) / 1e3;
-      if (!calm) {
-        if (t < 110) keepPlaying("song", t, len, 9e3, 0.55, songBar("olyparty"));
-        else hushBand(0.6);
-      }
-      drawOlyParty($("finCv"), t, r.name, at, podium);
-      if (!calm) setFinFrame(requestAnimationFrame(tick));
-    };
-    document.fonts.ready.then(() => {
-      cancelAnimationFrame(finFrame);
-      setFinFrame(requestAnimationFrame(tick));
+    const r = me(), had = olyPlace(r), at = place || had || 1, podium = olyPodium(r, at, men || [0, 1]);
+    startParty({
+      label: "Olympic medal ceremony",
+      words: place || had ? `${r.name} won ${OLY_MEDALS[at].name.toLowerCase()} in the Olympic 1500m final. This is a make-believe ceremony for the game.` : "Preview only. Finish in the top three of the Olympic 1500m final to win a medal.",
+      leave: "Leave the podium",
+      tune: "olyparty",
+      loud: 0.55,
+      secs: 110,
+      still: 27,
+      draw: (t) => drawOlyParty($("finCv"), t, r.name, at, podium)
     });
-    $("finX").focus();
   };
   var olyEnd = (g, still) => {
-    if (g.master) return masterEnd(g, still);
-    hushBand();
-    const r = S.runners[g.id];
+    const r = raceOver(g, still);
     if (!r) return;
-    const T = OLY, e = g.e, table = still ? null : e.table(), place = still ? 3 : e.place(), won2 = place < 4, worth2 = (p2) => p2 > 0 && p2 < 4 ? T.medals[3 - p2] : 0, old = r.olyTop || 0, p = profileOf(r), before = fitness(r), won1 = won2 && !g.practice && !r.train.oly, el = $("trEnd");
+    const T = OLY, e = g.e, table = still ? null : e.table(), place = still ? 3 : e.place(), won2 = place < 4, worth2 = (p2) => p2 > 0 && p2 < 4 ? T.medals[3 - p2] : 0, old = r.olyTop || 0, p = profileOf(r), before = fitness(r);
+    const won1 = won2 && winPrize(g, r);
     let got = 0;
     const men = still ? [0, 1] : table.filter((q) => !q.me).map((q) => q.who);
     if (!g.practice) {
@@ -21346,68 +21196,47 @@
       r.olyTop = old ? Math.min(old, place) : place;
       r.pts += got;
       r.earned += got;
-      if (won1) {
-        r.train.oly = 1;
-        delete r.owedOly;
-        offerKit(r, OLY_PRIZE);
-      }
       save(r);
     }
     const m = OLY_MEDALS[place];
-    $("trCard").hidden = $("olPad").hidden = $("trStop").hidden = true;
     const why = still ? "" : e.tied && e.kicked && e.tiedAt < T.metres - 25 ? `Your energy ran out with ${Math.round(T.metres - e.tiedAt)} metres to go. Kick a little later next time, or save more energy early on by tucking in.` : e.tied ? "You ran out of energy before the sprint. Stay in the green and tuck in behind somebody." : !e.kicked ? "You never kicked! Press Kick in the last lap, then tap left and right as fast as you can." : e.kicked > T.metres - 200 ? `You kicked with only ${Math.round(T.metres - e.kicked)} metres to go, and still had ${pct(e.energy)} of your energy left. Go a little earlier next time.` : e.energy > 0.15 ? `You still had ${pct(e.energy)} of your energy left at the end. Kick earlier, or tap faster in the sprint.` : "You judged your energy well. Get nearer the front before the bell, and move out early so that nobody can box you in.";
     const news = g.practice ? `<p><b>That was practice, so nothing has changed.</b>${won2 ? ` In the real final, ${m.name.toLowerCase()} is worth ${worth2(place)} points.` : ""}${olyOpen(r) ? "" : " The real one in the shop unlocks when you finish the World-class 1500m in Oregon."}</p>` : got ? `<div class="big pb">${got} points won!</div>${won1 ? "" : `<p>A better medal! It was ${OLY_MEDALS[old].name.toLowerCase()} before.</p>`}` : won2 ? `<p>Your best is still ${r.olyTop === place ? "the same medal" : OLY_MEDALS[r.olyTop].name.toLowerCase()}, so there are no extra points this time.</p>` : "";
-    el.innerHTML = `${won2 ? `<div class="olyMedal">${olyBadge(place)}</div>` : ""}<h2>${won2 ? place === 1 ? "Olympic champion!" : `${m.name} medal!` : `${olyNth(place)} in the Olympic final`}</h2>${still ? "" : `<p>${e.men.length + 1} runners, and ${esc(r.name)} finished <b>${olyNth(place)}</b> in <b>${olyTime(e.me.done * T.clock)}</b>.</p>`}${news}${won1 ? `${chTable(p, r)}<p>You are ${secsWord(before - fitness(r))} faster in every race from now on.</p><p><b>You also won the ${OLY_PRIZE.outfit} outfit.</b> It is under Prizes in the shop.</p>` : ""}${won2 || still ? "" : `<p><b>What to try next time:</b> ${why}</p><p>${g.practice || g.fun ? "You can try again for free." : "You have already paid, so you can try again for free."}</p>`}${table ? `<table class="olyTable"><tr><th>Place</th><th>Runner</th><th>Time</th></tr>${table.map((q, i) => `<tr${q.me ? ' class="mine"' : ""}><td>${i + 1}</td><td>${q.me ? esc(r.name) : OLY_FIELD[q.who].name}<br><small>${q.me ? "You" : OLY_FIELD[q.who].from}</small></td><td class="t">${olyTime(q.t)}</td></tr>`).join("")}</table>` : ""}
-    <div class="row" style="justify-content:center">${won2 ? '<button class="go" id="trParty">Watch the medal ceremony</button>' : ""}<button ${won2 ? "" : 'class="go" '}id="trAgain">${won2 ? "Race again" : "Try again"}</button><button id="trOut">${g.practice ? "Back to settings" : "Back to the shop"}</button></div>`;
-    el.style.pointerEvents = "none";
-    setTimeout(() => el.style.pointerEvents = "", 1e3);
-    el.hidden = false;
-    el.scrollIntoView({ block: "nearest", behavior: calm ? "auto" : "smooth" });
-    $("trAgain").onclick = () => openOly(g.practice);
-    $("trOut").onclick = () => go(g.practice ? "settings" : "shop");
-    if (won2) {
-      $("trParty").onclick = () => olyParty(place, men);
-      olyParty(place, men);
-      setBackTo($("trParty"));
-    }
+    endPage(g, {
+      won: won2,
+      html: `${won2 ? `<div class="olyMedal">${olyBadge(place)}</div>` : ""}<h2>${won2 ? place === 1 ? "Olympic champion!" : `${m.name} medal!` : `${olyNth(place)} in the Olympic final`}</h2>${still ? "" : `<p>${e.men.length + 1} runners, and ${esc(r.name)} finished <b>${olyNth(place)}</b> in <b>${olyTime(e.me.done * T.clock)}</b>.</p>`}${news}${won1 ? `${chTable(p, r)}<p>You are ${secsWord(before - fitness(r))} faster in every race from now on.</p><p><b>You also won the ${OLY_PRIZE.outfit} outfit.</b> It is under Prizes in the shop.</p>` : ""}${won2 || still ? "" : `<p><b>What to try next time:</b> ${why}</p><p>${freeAgain(g)}</p>`}${table ? `<table class="olyTable"><tr><th>Place</th><th>Runner</th><th>Time</th></tr>${table.map((q, i) => `<tr${q.me ? ' class="mine"' : ""}><td>${i + 1}</td><td>${q.me ? esc(r.name) : OLY_FIELD[q.who].name}<br><small>${q.me ? "You" : OLY_FIELD[q.who].from}</small></td><td class="t">${olyTime(q.t)}</td></tr>`).join("")}</table>` : ""}
+    `,
+      again: won2 ? "Race again" : "Try again",
+      party: () => olyParty(place, men),
+      toParty: "Watch the medal ceremony"
+    });
   };
 
   // src/challenges/cross/page.js
   var crossOpen = (r) => TRAINING.every((t) => r.train[t.id] >= CROSS.blocks);
   var crossPlace = (r) => r.train.cross ? r.crossTop : 0;
   var crossShelf = (r) => {
-    const T = CROSS, open = crossOpen(r), did = r.train.cross, paid = r.owedCross, q = {
-      id: "cross",
-      open,
-      did,
-      paid,
-      cost: T.cost,
+    const did = r.train.cross, T = CROSS;
+    return shelfOf(r, "cross", {
+      about: "Mud, sand, hay bales and a sprint finish in Belgrade. Race against every man who has won an individual senior medal since 2021, including Jakob Ingebrigtsen, Yann Schrub and Emile Cairess.",
+      place: "belgrade",
       rule: `Finish ${T.blocks} blocks of all 3 kinds of training to unlock`,
-      goals: blockGoals(r, T.blocks)
-    };
-    return `<div class="shelf"><h2>European Cross Country Championships</h2><p class="small">Mud, sand, hay bales and a sprint finish in Belgrade. Race against every man who has won an individual senior medal since 2021, including Jakob Ingebrigtsen, Yann Schrub and Emile Cairess.</p>${chBuilds(r, "cross")}${chNeeds(r, q)}<div class="items"><button class="whole" data-k="cross" data-id="belgrade" ${open && (did || paid || r.pts >= T.cost) ? "" : "disabled"}>${chPic(r, q, crossPic())}${did ? "Race the championships again" : "Race for a European medal"}<small>Keep your effort steady over changing ground, jump all ten obstacles cleanly to stay with the leaders, and kick from the last hill to the line.</small><small class="good"><b>${did ? `You have won ${OLY_MEDALS[r.crossTop].name.toLowerCase()}.${r.crossTop > 1 ? " Can you turn it into gold?" : " You are the European champion"}` : "Finish in the top three to boost your fitness for good, and win a medal and a champion’s tracksuit, with a medal ceremony and the national anthem"}</b></small>${!did && r.crossTop ? `<small>Your best so far: ${olyNth(r.crossTop)}</small>` : ""}<small class="${paid && !did ? "junk" : ""}">${!open ? "" : did ? "Free" : paid ? "<b>Already paid for. Try again</b>" : T.cost + " points, and then every try is free"}</small></button></div></div>`;
-  };
-  var openCross = (practice) => {
-    const r = me();
-    if (!r || !practice && (!crossOpen(r) || !r.train.cross && !r.owedCross && r.pts < CROSS.cost)) return;
-    const g = { practice, kind: "cross", id: r.id, fun: practice || !!r.train.cross };
-    go("home");
-    setSession(g);
-    go("track");
+      goals: blockGoals(r, T.blocks),
+      start: ["Race for a European medal", "Race the championships again"],
+      how: "Keep your effort steady over changing ground, jump all ten obstacles cleanly to stay with the leaders, and kick from the last hill to the line.",
+      win: did ? `You have won ${OLY_MEDALS[r.crossTop].name.toLowerCase()}.${r.crossTop > 1 ? " Can you turn it into gold?" : " You are the European champion"}` : "Finish in the top three to boost your fitness for good, and win a medal and a champion’s tracksuit, with a medal ceremony and the national anthem",
+      more: !did && r.crossTop ? `<small>Your best so far: ${olyNth(r.crossTop)}</small>` : ""
+    });
   };
   var crossBrief = (g, r) => {
-    const T = CROSS, free = g.fun || r.owedCross;
+    const T = CROSS;
     ltWords(["Too easy", "Race effort", "Too hard", "Tiredness"]);
-    $("trCv").setAttribute(
-      "aria-label",
-      "Your runner on a muddy cross country course in a park in Belgrade, with thirteen of Europe’s best cross country runners"
-    );
-    $("trH").textContent = g.practice ? "Cross country practice" : "European Cross Country Championships";
-    $("trWhere").textContent = "Belgrade";
-    $("trShout").textContent = "It is cold, it is muddy, and the crowd is out in force!";
-    $("trPad").hidden = $("trStop").hidden = $("trEnd").hidden = true;
-    $("trCard").hidden = false;
-    $("trCard").innerHTML = `<h2>Three medals. Fourteen runners.</h2><p style="margin:6px 0 12px">Five laps of the park, and about a minute and a half to play. You need to be in the <b>first three</b> to win a medal.</p>${chBuilds(r, "cross", g.practice)}
+    briefPage(g, r, {
+      title: "European Cross Country Championships",
+      practice: "Cross country practice",
+      sees: "Your runner on a muddy cross country course in a park in Belgrade, with thirteen of Europe’s best cross country runners",
+      where: "Belgrade",
+      shout: "It is cold, it is muddy, and the crowd is out in force!",
+      card: `<h2>Three medals. Fourteen runners.</h2><p style="margin:6px 0 12px">Five laps of the park, and about a minute and a half to play. You need to be in the <b>first three</b> to win a medal.</p>${chBuilds(r, "cross", g.practice)}
     <div class="keyTip"><h3>Jumping well wins this race</h3><p>There are <b>${2 * T.laps} jumps</b>. Clear at least ${2 * T.laps - 1} of them to stay with the leaders. A missed jump costs you <b>3 to 5 metres</b>, and two or three misses usually cost you a medal.</p><p><b>Orange sign:</b> get ready. <b>Red sign:</b> press Jump straight away.</p></div>
     <div class="how"><p><b>1. Keep your effort steady.</b> Use <b>Push</b> and <b>Ease off</b> to stay in the green, and you will work your way up to the leaders.<span class="byKey"> Keys: <kbd>→</kbd> and <kbd>←</kbd>.</span></p>
     <ul style="margin:8px 0 0 20px"><li><b>Mud and sand</b> make running harder, so ease off. The mud gets worse every lap.</li><li><b>Tight turns</b> slow you down, so push out of them.</li><li><b>Too hard</b> for too long and your legs go. You lose lots of places while they recover.</li></ul>
@@ -21415,13 +21244,12 @@
     <p style="margin-top:10px"><b>3. Kick from the last hill.</b> When you reach it, both big buttons turn into <b>Kick</b>. Hit them as fast as you can, all the way to the line. It does not matter how tired you are!</p></div>
     <h3 style="margin:16px 0 6px">Who you are racing</h3><table><tr><th>Runner</th><th>European medals</th></tr>${CROSS_FIELD.map((q) => `<tr><td style="overflow-wrap:normal">${q.name}<br><small>${q.from}</small></td><td>${q.did}</td></tr>`).join("")}</table>
     <p class="small" style="margin:8px 0 12px">The laps are based on the 2026 course in Friendship Park. The real course is flat, so the last hill is an extra for the game. This race is make-believe, and nobody in it is connected with the game.</p>
-    <p style="margin-top:12px">${g.practice ? "This is practice. It is free, and nothing you win here is kept." : g.fun ? `You have already won ${OLY_MEDALS[r.crossTop].name.toLowerCase()}, so this is free. ${r.crossTop > 1 ? "Go for a better medal!" : "Can you win it again?"}` : `${r.owedCross ? "You have already paid, so this try is free." : `It costs ${T.cost} points once, and after that every try is free.`}`}</p>
-    <div class="row" style="margin-top:16px"><button class="go" id="trGo" style="min-height:54px;font-size:19px">${free ? "Go to the start line" : `Enter the race for ${T.cost} points`}</button><button id="trBack">${g.practice ? "Back to settings" : "Back to the shop"}</button></div>`;
-    $("trBack").onclick = () => go(g.practice ? "settings" : "shop");
-    $("trGo").onclick = () => runCross(g);
-    warmUp("race-cross");
+    `,
+      free: () => `You have already won ${OLY_MEDALS[r.crossTop].name.toLowerCase()}, so this is free. ${r.crossTop > 1 ? "Go for a better medal!" : "Can you win it again?"}`,
+      start: ["Go to the start line", "Enter the race"],
+      run: runCross
+    });
     if (!viaTape() && !S.mute) setTimeout(() => crowdWarm(22050), 300);
-    if (viaTape() && !S.mute) setTimeout(() => makeTape("race-cross").then(() => warmUp("race-crossparty")), 500);
     const lk = look(r), e = makeCross();
     animate((t) => {
       const { c, w } = fit($("trCv")), X = Math.min(w * 0.4, 420), d = t * 8 % 1300;
@@ -21454,34 +21282,15 @@
       }
   };
   var runCross = (g) => {
+    const e = startRace(g, makeCross, crossEnd);
+    if (!e) return;
     const r = me(), T = CROSS;
-    if (g !== session || g.over || g.tap || !g.practice && !crossOpen(r)) return;
-    if (!g.fun && !r.owedCross) {
-      if (r.pts < T.cost) return go("shop");
-      r.pts -= T.cost;
-      r.owedCross = 1;
-      save(r);
-    }
-    const e = g.e = makeCross();
-    if (calm) {
-      g.over = true;
-      return crossEnd(g, true);
-    }
-    tapeStart("race-cross");
     const song = PARKSONGS.cross, lk = { ...look(r), track: {} }, feet = { L: $("ltEase"), R: $("ltPush"), D: $("ltDrink") };
-    let state = "set", t = -COUNT_SECS, legs = 0, was = 0, said = "", hush = 0, stop = 0, lap = 0, last2 = "", place = 0, zone = "", warned = null, told = 0;
-    $("trCard").hidden = true;
-    $("ltPad").hidden = $("trStop").hidden = false;
+    let state = "set", t = -COUNT_SECS, legs = 0, was = 0, stop = 0, lap = 0, last2 = "", place = 0, zone = "", warned = null, told = 0;
     $("ltPad").classList.remove("sprint");
-    $("ltPad").focus({ preventScroll: true });
-    showPic();
-    const say = (words2, secs2 = 0) => {
-      if (words2 !== said) $("trShout").textContent = said = words2;
-      hush = t + secs2;
-    }, count2 = countIn((words2) => say(words2, words2 === "Go!" ? 0.9 : 0));
+    const { say, quiet, count: count2 } = lineUp(g, () => t);
     g.tap = (foot) => {
-      feet[foot].classList.add("down");
-      setTimeout(() => feet[foot].classList.remove("down"), 70);
+      pressed(feet[foot], 70);
       if (state !== "run") return;
       if (e.kicking) return void e.tap();
       if (foot === "D") {
@@ -21568,7 +21377,7 @@
           }
         }
         if (t > 1 && t < 1.2) say("Push into the green, and jump when the sign turns red!", 2.4);
-        else if (t > hush && !e.kicking) {
+        else if (quiet() && !e.kicking) {
           if (e.tired > 0.6) say("You are getting tired. Ease off!", 1.4);
           else if (e.x < T.zone[0] - 9) say("Too easy! Push, or they will get away.", 1.4);
           else if (t - told > 7) {
@@ -21666,66 +21475,39 @@
     });
   };
   var crossParty = (place, men) => {
-    const r = me(), t0 = performance.now(), had = crossPlace(r), at = place || had || 1, len = songLen(PARKSONGS.crossparty), podium = olyPodium(r, at, men || [1, 3], CROSS_PRIZE, CROSS_LOOKS);
-    if ($("finale").hidden) setBackTo(document.activeElement);
-    $("finale").hidden = false;
-    showFinFace(r);
-    $("finale").setAttribute("aria-label", "Cross country medal ceremony");
-    cancelAnimationFrame(finFrame);
-    stopMusic();
-    hushBand(0.03);
-    $("finT").textContent = place || had ? `${r.name} won ${OLY_MEDALS[at].name.toLowerCase()} at the European Cross Country Championships. This is a make-believe ceremony for the game.` : "Preview only. Finish in the top three of the European Cross Country Championships to win a medal.";
-    $("finX").textContent = "Leave the podium";
-    if (!calm) tapeStart("race-crossparty", true);
-    const tick = (now) => {
-      if ($("finale").hidden) return;
-      const t = calm ? 27 : Math.max(0, now - t0) / 1e3;
-      if (!calm) {
-        if (t < 110) keepPlaying("song", t, len, 9e3, 0.55, songBar("crossparty"));
-        else hushBand(0.6);
-      }
-      drawOlyParty($("finCv"), t, r.name, at, podium, CROSS_SCENE);
-      if (!calm) setFinFrame(requestAnimationFrame(tick));
-    };
-    document.fonts.ready.then(() => {
-      cancelAnimationFrame(finFrame);
-      setFinFrame(requestAnimationFrame(tick));
+    const r = me(), had = crossPlace(r), at = place || had || 1, podium = olyPodium(r, at, men || [1, 3], CROSS_PRIZE, CROSS_LOOKS);
+    startParty({
+      label: "Cross country medal ceremony",
+      words: place || had ? `${r.name} won ${OLY_MEDALS[at].name.toLowerCase()} at the European Cross Country Championships. This is a make-believe ceremony for the game.` : "Preview only. Finish in the top three of the European Cross Country Championships to win a medal.",
+      leave: "Leave the podium",
+      tune: "crossparty",
+      loud: 0.55,
+      secs: 110,
+      still: 27,
+      draw: (t) => drawOlyParty($("finCv"), t, r.name, at, podium, CROSS_SCENE)
     });
-    $("finX").focus();
   };
   var crossEnd = (g, still) => {
-    if (g.master) return masterEnd(g, still);
-    hushBand();
-    const r = S.runners[g.id];
+    const r = raceOver(g, still);
     if (!r) return;
-    const T = CROSS, e = g.e, table = still ? null : e.table(), place = still ? 3 : e.place(), won2 = place < 4, old = r.crossTop || 0, won1 = won2 && !g.practice && !r.train.cross, p = profileOf(r), el = $("trEnd"), men = still ? [1, 3] : table.filter((q) => !q.me).map((q) => q.who);
+    const T = CROSS, e = g.e, table = still ? null : e.table(), place = still ? 3 : e.place(), won2 = place < 4, old = r.crossTop || 0, p = profileOf(r), men = still ? [1, 3] : table.filter((q) => !q.me).map((q) => q.who);
+    const won1 = won2 && winPrize(g, r);
     if (!g.practice) {
       if (!still && e.me.done) r.crossBest = Math.min(r.crossBest || 1e6, Math.round(e.me.done * T.clock));
       r.crossTop = old ? Math.min(old, place) : place;
-      if (won1) {
-        r.train.cross = 1;
-        delete r.owedCross;
-        offerKit(r, CROSS_PRIZE);
-      }
       save(r);
     }
     const m = OLY_MEDALS[place], missed = 2 * T.laps - e.good;
-    $("trCard").hidden = $("ltPad").hidden = $("trStop").hidden = true;
     $("ltPad").classList.remove("sprint");
     const why = still ? "" : missed > 1 ? `You missed ${missed} of the ${2 * T.laps} jumps, and each one cost you 3 to 5 metres. Clear at least ${2 * T.laps - 1} to stay with the leaders. Wait for the sign to turn red, and then press Jump straight away.` : e.behind > 9 ? "You were too far back when you reached the hill. Stay in the green for longer. Ease off just before the mud and the sand, and push in the tight turns." : "You were right there at the last hill! Use both thumbs, and hit Kick even faster, all the way to the line.";
-    el.innerHTML = `${won2 ? `<div class="olyMedal">${crossBadge(place)}</div>` : ""}<h2>${won2 ? place === 1 ? "European champion!" : `${m.name} medal!` : `${olyNth(place)} in Europe`}</h2>${still ? "" : `<p>${e.men.length + 1} runners, and ${esc(r.name)} finished <b>${olyNth(place)}</b> in <b>${mmss(e.me.done * T.clock)}</b>.</p><table><tr><td>Time in the green zone</td><td class="t">${pct(e.green())}</td></tr><tr><td>Obstacles cleared</td><td class="t">${e.good} of ${2 * T.laps}</td></tr></table>`}${g.practice ? `<p><b>That was practice, so nothing has changed.</b>${crossOpen(r) ? "" : ` The real one in the shop unlocks after ${T.blocks} blocks of each kind of training.`}</p>` : won1 ? `${chTable(p, r)}<p>You are ${secsWord(p.T - fitness(r))} faster in every race from now on.</p><p><b>You also won the champion’s tracksuit.</b> It is under Prizes in the shop.</p>` : won2 ? `<p>${place < old ? `A better medal! It was ${OLY_MEDALS[old].name.toLowerCase()} before.` : r.crossTop === place ? "That matches your best medal." : `Your best is still ${OLY_MEDALS[r.crossTop].name.toLowerCase()}.`}</p>` : ""}${won2 || still ? "" : `<p><b>What to try next time:</b> ${why}</p><p>${g.practice || g.fun ? "You can try again for free." : "You have already paid, so you can try again for free."}</p>`}${table ? `<table class="olyTable"><tr><th>Place</th><th>Runner</th><th>Time</th></tr>${table.map((q, i) => `<tr${q.me ? ' class="mine"' : ""}><td>${i + 1}</td><td>${q.me ? esc(r.name) : CROSS_FIELD[q.who].name}<br><small>${q.me ? "You" : CROSS_FIELD[q.who].from}</small></td><td class="t">${mmss(q.t)}</td></tr>`).join("")}</table>` : ""}
-    <div class="row" style="justify-content:center">${won2 ? '<button class="go" id="trParty">Watch the medal ceremony</button>' : ""}<button ${won2 ? "" : 'class="go" '}id="trAgain">${won2 ? "Race again" : "Try again"}</button><button id="trOut">${g.practice ? "Back to settings" : "Back to the shop"}</button></div>`;
-    el.style.pointerEvents = "none";
-    setTimeout(() => el.style.pointerEvents = "", 1e3);
-    el.hidden = false;
-    el.scrollIntoView({ block: "nearest", behavior: calm ? "auto" : "smooth" });
-    $("trAgain").onclick = () => openCross(g.practice);
-    $("trOut").onclick = () => go(g.practice ? "settings" : "shop");
-    if (won2) {
-      $("trParty").onclick = () => crossParty(place, men);
-      crossParty(place, men);
-      setBackTo($("trParty"));
-    }
+    endPage(g, {
+      won: won2,
+      html: `${won2 ? `<div class="olyMedal">${crossBadge(place)}</div>` : ""}<h2>${won2 ? place === 1 ? "European champion!" : `${m.name} medal!` : `${olyNth(place)} in Europe`}</h2>${still ? "" : `<p>${e.men.length + 1} runners, and ${esc(r.name)} finished <b>${olyNth(place)}</b> in <b>${mmss(e.me.done * T.clock)}</b>.</p><table><tr><td>Time in the green zone</td><td class="t">${pct(e.green())}</td></tr><tr><td>Obstacles cleared</td><td class="t">${e.good} of ${2 * T.laps}</td></tr></table>`}${g.practice ? `<p><b>That was practice, so nothing has changed.</b>${crossOpen(r) ? "" : ` The real one in the shop unlocks after ${T.blocks} blocks of each kind of training.`}</p>` : won1 ? `${chTable(p, r)}<p>You are ${secsWord(p.T - fitness(r))} faster in every race from now on.</p><p><b>You also won the champion’s tracksuit.</b> It is under Prizes in the shop.</p>` : won2 ? `<p>${place < old ? `A better medal! It was ${OLY_MEDALS[old].name.toLowerCase()} before.` : r.crossTop === place ? "That matches your best medal." : `Your best is still ${OLY_MEDALS[r.crossTop].name.toLowerCase()}.`}</p>` : ""}${won2 || still ? "" : `<p><b>What to try next time:</b> ${why}</p><p>${freeAgain(g)}</p>`}${table ? `<table class="olyTable"><tr><th>Place</th><th>Runner</th><th>Time</th></tr>${table.map((q, i) => `<tr${q.me ? ' class="mine"' : ""}><td>${i + 1}</td><td>${q.me ? esc(r.name) : CROSS_FIELD[q.who].name}<br><small>${q.me ? "You" : CROSS_FIELD[q.who].from}</small></td><td class="t">${mmss(q.t)}</td></tr>`).join("")}</table>` : ""}
+    `,
+      again: won2 ? "Race again" : "Try again",
+      party: () => crossParty(place, men),
+      toParty: "Watch the medal ceremony"
+    });
   };
 
   // src/challenges/beach/race.js
@@ -22343,9 +22125,8 @@
         near: fastNear,
         scene: () => campPic(),
         shelf: (r) => campShelf(r),
-        start: (q) => openCamp(q),
         brief: (g, r) => campBrief(g, r),
-        party: () => party(),
+        party: () => campParty(),
         cup: () => [
           "Won by finishing the altitude camp in Kenya with the marathon stars",
           `Finish the altitude camp in Kenya to win this badge and the ${CAMP_PRIZE.outfit} outfit. The camp unlocks when you break ${GOAL / 60} minutes`
@@ -22365,7 +22146,6 @@
         near: fastNear,
         scene: () => twoPic(),
         shelf: (r) => twoShelf(r),
-        start: (q) => openTwo(q),
         brief: (g, r) => twoBrief(g, r),
         party: () => twoParty(),
         cup: (r) => [
@@ -22387,7 +22167,6 @@
         near: (r) => blocksDone(r, TRAIN_MAX) / (3 * TRAIN_MAX) * 0.98,
         scene: () => milePic(),
         shelf: (r) => mileShelf(r),
-        start: (q) => openMile(q),
         brief: (g, r) => mileBrief(g, r),
         party: () => mileParty(),
         cup: (r) => [
@@ -22412,7 +22191,6 @@
         near: (r) => r.train.mile ? 1 : 0,
         scene: () => olyPic(),
         shelf: (r) => olyShelf(r),
-        start: (q) => openOly(q),
         brief: (g, r) => olyBrief(g, r),
         party: () => olyParty(),
         cup: (r) => [
@@ -22437,7 +22215,6 @@
         near: (r) => blocksDone(r, CROSS.blocks) / (3 * CROSS.blocks),
         scene: () => crossPic(),
         shelf: (r) => crossShelf(r),
-        start: (q) => openCross(q),
         brief: (g, r) => crossBrief(g, r),
         party: () => crossParty(),
         cup: (r) => [
@@ -22459,10 +22236,12 @@
         did: (r) => shellsOf(r) === BEACH.shells.length,
         score: (r) => beachM(r.beachTop || 0),
         rank: (r) => -(r.beachTop || 0),
+        free: (r) => !!r.beach,
+        paid: (r) => !!r.beach,
+        pay: (r) => r.beach = 1,
         part: (r) => r.beachTop ? beachM(r.beachTop) : "",
         scene: () => beachPic(),
         shelf: (r) => beachShelf(r),
-        start: (q) => openBeach(q),
         brief: (g, r) => beachBrief(g, r),
         says: (e, cm) => [
           cm >= BEACH.need * 100,
@@ -22479,7 +22258,6 @@
         near: (r) => r.train.long / ULTRA.blocks,
         scene: () => ultraPic(),
         shelf: (r) => ultraShelf(r),
-        start: (q) => openUltra(q),
         brief: (g, r) => ultraBrief(g, r),
         party: () => ultraParty(),
         cup: (r) => [
@@ -22500,7 +22278,6 @@
         part: (r) => r.horseTop ? horseSoFar(r) : "",
         scene: () => horsePic(),
         shelf: (r) => horseShelf(r),
-        start: (q) => openHorse(q),
         brief: (g, r) => horseBrief(g, r),
         party: () => horseParty(),
         cup: (r) => [
@@ -22520,7 +22297,6 @@
         rank: (r) => r.tubeBest || 1e6,
         scene: () => tubePic(),
         shelf: (r) => tubeShelf(r),
-        start: (q) => openTube(q),
         brief: (g, r) => tubeBrief(g, r),
         party: () => tubeParty(),
         cup: (r) => [
@@ -22543,7 +22319,6 @@
         near: () => 0.97,
         scene: () => steamPic(),
         shelf: (r) => steamShelf(r),
-        start: (q) => openSteam(q),
         brief: (g, r) => steamBrief(g, r),
         party: () => steamParty(),
         cup: (r) => [
@@ -22563,6 +22338,10 @@
         did: (r) => !!r.train[k],
         extra: () => "",
         part: () => "",
+        free: (r) => !!r.train[k],
+        paid: (r) => !!(r.train[k] || r[owedOf(k)]),
+        pay: (r) => r[owedOf(k)] = 1,
+        start: (practice) => openChallenge(k, practice),
         open: () => true,
         need: () => "",
         near: () => 1,
@@ -22938,31 +22717,27 @@
       " and $1"
     )} metres.</small>${r.beachTop ? `<small class="good"><b>Your best: ${beachM(r.beachTop)}</b></small>` : ""}<span class="shells">${beachRow(r)}</span><small>${did ? "Free" : T.cost + " points once, and then every run is free"}</small></button></div></div>`;
   };
-  var openBeach = (practice) => {
-    const r = me();
-    if (!r || !practice && !r.beach && r.pts < BEACH.cost) return;
-    const g = { practice, kind: "beach", id: r.id };
-    go("home");
-    setSession(g);
-    go("track");
-  };
   var BEACH_KEYS = { Q: "beQ", W: "beW", O: "beO", P: "beP" };
   var beachBrief = (g, r) => {
     const T = BEACH;
-    $("trCv").setAttribute("aria-label", "Your runner wobbling along a sunny beach");
-    $("trH").textContent = g.practice ? "Wobbly beach run practice" : "Wobbly beach run";
-    $("trWhere").textContent = r.beachTop ? `Best: ${beachM(r.beachTop)}` : "The seaside";
-    $("trShout").textContent = "The sun is out, the sea is calm, and the sand is very soft to land on.";
-    $("trPad").hidden = $("trStop").hidden = $("trEnd").hidden = true;
-    $("trCard").hidden = false;
-    $("trCard").innerHTML = `<h2>How far can you get?</h2><p style="margin:6px 0 12px">These legs do nothing by themselves. <b>Hold</b> a button to move part of a leg, and let go to stop. If your body or your head touches the sand, the run is over. It also ends if you stop moving forward for ${T.stall.end} seconds, or go backwards. Your furthest point still counts.</p>${chBuilds(r, "beach", g.practice)}
+    briefPage(g, r, {
+      title: "Wobbly beach run",
+      practice: "Wobbly beach run practice",
+      sees: "Your runner wobbling along a sunny beach",
+      where: r.beachTop ? `Best: ${beachM(r.beachTop)}` : "The seaside",
+      shout: "The sun is out, the sea is calm, and the sand is very soft to land on.",
+      card: `<h2>How far can you get?</h2><p style="margin:6px 0 12px">These legs do nothing by themselves. <b>Hold</b> a button to move part of a leg, and let go to stop. If your body or your head touches the sand, the run is over. It also ends if you stop moving forward for ${T.stall.end} seconds, or go backwards. Your furthest point still counts.</p>${chBuilds(r, "beach", g.practice)}
     <div class="beHow"><div><kbd>Q</kbd><span><b>Right thigh forward</b><small>and the left one back</small></span></div><div><kbd>W</kbd><span><b>Left thigh forward</b><small>and the right one back</small></span></div><div><kbd>O</kbd><span><b>Bend the right knee</b><small>and straighten the left</small></span></div><div><kbd>P</kbd><span><b>Bend the left knee</b><small>and straighten the right</small></span></div></div>
     <div class="how" style="margin-top:14px"><p><b>The secret of running</b></p><ol style="margin:6px 0 0 20px"><li>Hold <b>W and O together</b>.</li><li>When that foot lands, let go, and hold <b>Q and P together</b>.</li><li>Keep swapping, slowly and steadily. Mashing the buttons makes you fall.</li></ol><p style="margin-top:10px">The music helps: there is one drum beat for each swap.<span class="byKey"> On a keyboard, use the real Q, W, O and P keys.</span></p></div>
-    <p style="margin-top:12px"><b>Shells to win:</b> each one gives you a quarter of the boost.</p><div class="shells">${beachRow(r)}</div><p style="margin-top:12px">${g.practice ? "This is practice. It is free, and your distance is not saved." : r.beach ? "Every run is free." : `It costs ${T.cost} points once, and after that every run is free.`}</p>
-    <div class="row" style="margin-top:16px"><button class="go" id="trGo" style="min-height:54px;font-size:19px">${g.practice || r.beach ? "On to the sand" : `On to the sand for ${T.cost} points`}</button><button id="trBack">${g.practice ? "Back to settings" : "Back to the shop"}</button></div><p class="small" style="margin-top:14px">The controls are inspired by QWOP, a famous game made by Bennett Foddy in 2008. This version is our own, and he is not connected with it.</p>`;
-    $("trBack").onclick = () => go(g.practice ? "settings" : "shop");
-    $("trGo").onclick = () => runBeach(g);
-    warmUp("race-beach");
+    <p style="margin-top:12px"><b>Shells to win:</b> each one gives you a quarter of the boost.</p><div class="shells">${beachRow(r)}</div>`,
+      free: () => "Every run is free.",
+      once: " once, and after that every run is free.",
+      kept: "your distance is not saved",
+      start: ["On to the sand", "On to the sand"],
+      foot: `<p class="small" style="margin-top:14px">The controls are inspired by QWOP, a famous game made by Bennett Foddy in 2008. This version is our own, and he is not connected with it.</p>`,
+      run: runBeach,
+      later: true
+    });
     const lk = look(r), e = makeBeach();
     animate((t) => {
       const { c, w } = fit($("trCv"));
@@ -22973,15 +22748,10 @@
   var runBeach = (g) => {
     const r = me(), T = BEACH;
     if (g !== session || !r) return;
-    if (!g.practice && !g.master && !r.beach) {
-      if (r.pts < T.cost) return go("shop");
-      r.pts -= T.cost;
-      r.beach = 1;
-      save(r);
-    }
+    if (!payEntry(g, r)) return go("shop");
     cancelAnimationFrame(frame);
     const e = g.e = makeBeach(), lk = look(r), song = PARKSONGS.beach, prints = [], best2 = (g.master ? r.train.beach2s || 0 : r.beachTop || 0) / 100;
-    let was = 0, t = 0, going = false, cam = 0, fell = -1, shell = T.shells.filter((x) => best2 >= x[0]).length, passed = best2 < 1, said = "", party2 = -9;
+    let was = 0, t = 0, going = false, cam = 0, fell = -1, shell = T.shells.filter((x) => best2 >= x[0]).length, passed = best2 < 1, said = "", party = -9;
     g.over = false;
     g.live = true;
     const say = (s) => {
@@ -23036,17 +22806,17 @@
         const next = T.shells[shell];
         if (next && far >= next[0]) {
           shell++;
-          party2 = t;
+          party = t;
           beep([659, 784, 1047, 1319], "triangle", 0.12);
           say(
             g.practice ? `${next[0]} metres! In the shop, that wins the ${next[1].toLowerCase()}.` : `${next[0]} metres! You win the ${next[1].toLowerCase()}!`
           );
         } else if (!passed && far > best2) {
           passed = true;
-          party2 = t;
+          party = t;
           beep([784, 1047], "triangle", 0.12);
           say("A new best! Keep going!");
-        } else if (t - party2 > 2.4 && going)
+        } else if (t - party > 2.4 && going)
           say(
             e.t < 3 ? "When that foot lands, swap to Q and P." : far > 20 ? "Look at you go! Slow and steady." : "W and O. Then Q and P. Slow and steady."
           );
@@ -23076,9 +22846,9 @@
       cam = was && cam ? cam + (goal - cam) * Math.min(1, dt * 7) : goal;
       drawBeach(c, w, cam, t, Math.min(1, Math.max(0, far - 60) / 60), best2);
       drawBeachRun(c, w, cam, e, lk, t, prints, fell);
-      if (t - party2 < 2.2 && party2 > 0)
+      if (t - party < 2.2 && party > 0)
         for (let i = 0; i < 60; i++) {
-          const k = t - party2, y = rnd(i) * 200 - 160 + k * (150 + rnd(i + 3) * 120);
+          const k = t - party, y = rnd(i) * 200 - 160 + k * (150 + rnd(i + 3) * 120);
           c.save();
           c.translate(rnd(i + 20) * w, y);
           c.rotate(k * 5 + i);
@@ -23106,7 +22876,7 @@
     g.live = false;
     const r = S.runners[g.id];
     if (!r) return;
-    const T = BEACH, old = r.beachTop || 0, fresh = cm > old, won2 = g.practice ? [] : T.shells.filter((x) => cm >= x[0] * 100 && old < x[0] * 100), next = T.shells.find((x) => Math.max(old, cm) < x[0] * 100), p = profileOf(r), el = $("trEnd");
+    const T = BEACH, old = r.beachTop || 0, fresh = cm > old, won2 = g.practice ? [] : T.shells.filter((x) => cm >= x[0] * 100 && old < x[0] * 100), next = T.shells.find((x) => Math.max(old, cm) < x[0] * 100), p = profileOf(r);
     if (!g.practice) {
       r.beachRuns = Math.min(1e6, (r.beachRuns || 0) + 1);
       if (fresh) r.beachTop = cm;
@@ -23114,16 +22884,15 @@
     }
     $("bePad").hidden = $("trStop").hidden = true;
     const tip = cm < 300 ? "Hold W and O together, and wait. When the foot lands, let go and hold Q and P." : cm < 1500 ? "Listen for the drum, and swap legs once on every beat. Always press the two buttons together." : "You have the rhythm! It gets wobblier the further you go, so keep every swap the same length.";
-    el.innerHTML = `<h2>${stopped ? fresh && old && !g.practice ? "A new best!" : { still: "You came to a stop", back: "You were going backwards!" }[stopped] || "Still standing!" : cm < 100 ? "Oops! That was quick" : fresh && old && !g.practice ? "A new best!" : cm >= 1e4 ? "Incredible! King of the beach!" : cm >= 5e3 ? "What a run!" : cm >= 2e3 ? "Brilliant running!" : cm >= 500 ? "You are running!" : "Down you go!"}</h2><p>${esc(r.name)} ran</p><div class="big time">${beachM(cm)}</div><p>${g.practice ? "<b>That was practice, so nothing has been saved.</b>" : `${fresh ? old ? `That beats your old best of ${beachM(old)}.` : "That is your first distance on the board." : `Your best is ${beachM(r.beachTop)}.`} You have had ${plural(r.beachRuns, "run")}.`}</p>${won2.length ? `<div class="rec"><h3>${won2.length > 1 ? "New shells!" : "A new shell!"}</h3><div class="shells">${won2.map((x) => `<span class="on">${beachShell(T.shells.indexOf(x), true)}<small>${x[1]}</small></span>`).join("")}</div>${chTable(p, r)}<p>Running on sand has made you ${secsWord(p.T - fitness(r))} faster in every race.</p></div>` : ""}${next ? `<p>Next: the ${next[1].toLowerCase()} at ${next[0]} metres.</p>` : "<p><b>You have won every shell on the beach!</b></p>"}<p><b>Tip:</b> ${tip}</p><div class="row" style="justify-content:center"><button class="go" id="trAgain" style="min-height:54px;font-size:19px">Run again</button><button id="trHow">How to run</button><button id="trOut">${g.practice ? "Back to settings" : "Back to the shop"}</button></div>${beachBoard(cm, r.id)}`;
-    el.style.pointerEvents = "none";
-    setTimeout(() => el.style.pointerEvents = "", 600);
-    el.hidden = false;
     if (!g.practice && (fresh && old || won2.length)) beep([523, 659, 784, 1047]);
-    el.scrollIntoView({ block: "nearest", behavior: calm ? "auto" : "smooth" });
+    showEnd(
+      `<h2>${stopped ? fresh && old && !g.practice ? "A new best!" : { still: "You came to a stop", back: "You were going backwards!" }[stopped] || "Still standing!" : cm < 100 ? "Oops! That was quick" : fresh && old && !g.practice ? "A new best!" : cm >= 1e4 ? "Incredible! King of the beach!" : cm >= 5e3 ? "What a run!" : cm >= 2e3 ? "Brilliant running!" : cm >= 500 ? "You are running!" : "Down you go!"}</h2><p>${esc(r.name)} ran</p><div class="big time">${beachM(cm)}</div><p>${g.practice ? "<b>That was practice, so nothing has been saved.</b>" : `${fresh ? old ? `That beats your old best of ${beachM(old)}.` : "That is your first distance on the board." : `Your best is ${beachM(r.beachTop)}.`} You have had ${plural(r.beachRuns, "run")}.`}</p>${won2.length ? `<div class="rec"><h3>${won2.length > 1 ? "New shells!" : "A new shell!"}</h3><div class="shells">${won2.map((x) => `<span class="on">${beachShell(T.shells.indexOf(x), true)}<small>${x[1]}</small></span>`).join("")}</div>${chTable(p, r)}<p>Running on sand has made you ${secsWord(p.T - fitness(r))} faster in every race.</p></div>` : ""}${next ? `<p>Next: the ${next[1].toLowerCase()} at ${next[0]} metres.</p>` : "<p><b>You have won every shell on the beach!</b></p>"}<p><b>Tip:</b> ${tip}</p><div class="row" style="justify-content:center"><button class="go" id="trAgain" style="min-height:54px;font-size:19px">Run again</button><button id="trHow">How to run</button><button id="trOut">${outWords(g)}</button></div>${beachBoard(cm, r.id)}`,
+      600
+    );
     if (r.beachTop) $("trWhere").textContent = `Best: ${beachM(r.beachTop)}`;
     $("trAgain").onclick = () => runBeach(g);
-    $("trHow").onclick = () => openBeach(g.practice);
-    $("trOut").onclick = () => go(g.practice ? "settings" : "shop");
+    $("trHow").onclick = () => openChallenge("beach", g.practice);
+    $("trOut").onclick = outOf(g);
   };
   var beaching = () => view === "track" && session && session.kind === "beach" && session.live && !session.over ? session : null;
   for (const [k, id] of Object.entries(BEACH_KEYS)) {
@@ -23766,24 +23535,17 @@
     return `<img src="${campArt}" alt="" style="height:auto;max-width:440px;margin:0 auto;border-radius:10px">`;
   };
   var campShelf = (r) => {
-    const open = campOpen(r), did = r.train.camp, paid = r.owedCamp, q = {
-      id: "camp",
-      open,
-      did,
-      paid,
-      cost: CAMP.cost,
+    const did = r.train.camp;
+    return shelfOf(r, "camp", {
+      about: "A trip to Iten, 2,400 metres above sea level. The air is thin there, so your body learns to carry more oxygen. You run with the last three men to hold the marathon world record, and the runners who were second at the 2025 and 2026 London Marathons.",
+      place: "kenya",
       rule: `Break ${minutes(GOAL / 60)} in a 5k to unlock`,
-      goals: [fastGoal(r)]
-    };
-    return `<div class="shelf"><h2>Altitude camp in Kenya</h2><p class="small">A trip to Iten, 2,400 metres above sea level. The air is thin there, so your body learns to carry more oxygen. You run with the last three men to hold the marathon world record, and the runners who were second at the 2025 and 2026 London Marathons.</p>${chBuilds(r, "camp")}${chNeeds(r, q)}<div class="items"><button class="whole" data-k="camp" data-id="kenya" ${open && (did || paid || r.pts >= CAMP.cost) ? "" : "disabled"}>${chPic(r, q, campPic())}${did ? "Run it again for fun" : "Train with the marathon stars"}<small>Stay with them to the finish. Go too fast and you will be ill. Go too slowly and you will be dropped. Miss a drink and you will have to stop.</small><small class="good"><b>${did ? "Done! Your boost is for good" : `Finish it to boost your fitness for good, and win a badge, a Kenya outfit and a party`}</b></small><small class="${paid && !did ? "junk" : ""}">${!open ? "" : did ? "Free" : paid ? "<b>Already paid for. Try again</b>" : CAMP.cost + " points"}</small></button></div></div>`;
-  };
-  var openCamp = (practice) => {
-    const r = me();
-    if (!r || !practice && (!campOpen(r) || !r.train.camp && !r.owedCamp && r.pts < CAMP.cost)) return;
-    const g = { practice, kind: "camp", id: r.id, fun: practice || !!r.train.camp };
-    go("home");
-    setSession(g);
-    go("track");
+      goals: [fastGoal(r)],
+      start: ["Train with the marathon stars", "Run it again for fun"],
+      how: "Stay with them to the finish. Go too fast and you will be ill. Go too slowly and you will be dropped. Miss a drink and you will have to stop.",
+      win: did ? "Done! Your boost is for good" : `Finish it to boost your fitness for good, and win a badge, a Kenya outfit and a party`,
+      after: ""
+    });
   };
   var makeCamp = () => {
     const T = CAMP, [lo, hi] = T.zone, e = {
@@ -23862,15 +23624,15 @@
     return e;
   };
   var campBrief = (g, r) => {
-    const T = CAMP, free = g.fun || r.owedCamp;
+    const T = CAMP;
     ltWords(["Too slow", "With the leaders", "Too fast", "Altitude strain"]);
-    $("trCv").setAttribute("aria-label", "Your runner on a red dirt road in Kenya with six marathon runners");
-    $("trH").textContent = g.practice ? "Altitude run practice" : "Altitude camp in Kenya";
-    $("trWhere").textContent = `${KENYA.name}, 2,400m above sea level`;
-    $("trShout").textContent = "Karibu! That means welcome in Swahili.";
-    $("trPad").hidden = $("trStop").hidden = $("trEnd").hidden = true;
-    $("trCard").hidden = false;
-    $("trCard").innerHTML = `<h2>${T.km} km with the marathon stars</h2><p style="margin:6px 0 12px">These are the last three men to hold the marathon world record, the runners who were second at the 2025 and 2026 London Marathons, and Jake Barraclough, the British runner known online as Ran to Japan. Stay with them all the way to the finish. It takes about a minute to play.</p>${chBuilds(r, "camp", g.practice)}
+    briefPage(g, r, {
+      title: "Altitude camp in Kenya",
+      practice: "Altitude run practice",
+      sees: "Your runner on a red dirt road in Kenya with six marathon runners",
+      where: `${KENYA.name}, 2,400m above sea level`,
+      shout: "Karibu! That means welcome in Swahili.",
+      card: `<h2>${T.km} km with the marathon stars</h2><p style="margin:6px 0 12px">These are the last three men to hold the marathon world record, the runners who were second at the 2025 and 2026 London Marathons, and Jake Barraclough, the British runner known online as Ran to Japan. Stay with them all the way to the finish. It takes about a minute to play.</p>${chBuilds(r, "camp", g.practice)}
     <table><tr><th>Runner</th><th>Marathon</th><th>What he did</th></tr>${LEADERS.map((q) => `<tr><td>${q.name}<br><small>${q.from}</small></td><td class="t">${q.time}</td><td>${q.did}</td></tr>`).join("")}</table>
     <p class="small" style="margin:8px 0 12px">Kelvin Kiptum died in February 2024, aged 24. He runs here in his memory. This run is make-believe, and none of these runners is connected with the game.</p>
     <div class="how"><p><b>Stay in the green.</b> Keep the white marker in the green zone, the same as in the threshold run.</p>
@@ -23880,12 +23642,13 @@
     <p style="margin-top:10px"><b>Watch the road signs.</b> Uphill, ease off. Downhill, push. When the leaders speed up, push to go with them.</p>
     <p style="margin-top:10px"><b>Too fast?</b> Altitude strain builds up. If it fills, you are ill and have to stop.</p>
     <p style="margin-top:10px"><b>Too slow?</b> The leaders pull away. If they get ${T.drop} metres ahead, you are dropped.</p></div>
-    <p style="margin-top:12px">${g.practice ? "This is practice. It is free, and your fitness and points stay the same." : g.fun ? "You have already finished this camp, so this run is free and just for fun." : `${r.owedCamp ? "You have already paid, so this try is free." : `It costs ${T.cost} points. If you do not make it, you can try again without paying twice.`}`}</p>
-    <div class="row" style="margin-top:16px"><button class="go" id="trGo" style="min-height:54px;font-size:19px">${free ? "Start the run" : `Start the run for ${T.cost} points`}</button><button id="trBack">${g.practice ? "Back to settings" : "Back to the shop"}</button></div>`;
-    $("trBack").onclick = () => go(g.practice ? "settings" : "shop");
-    $("trGo").onclick = () => runCamp(g);
-    warmUp("race-kenya");
-    if (viaTape() && !S.mute) setTimeout(() => makeTape("race-kenya").then(() => warmUp("race-party")), 500);
+    `,
+      free: () => "You have already finished this camp, so this run is free and just for fun.",
+      once: ". If you do not make it, you can try again without paying twice.",
+      kept: "your fitness and points stay the same",
+      start: ["Start the run", "Start the run"],
+      run: runCamp
+    });
     const lk = look(r);
     animate((t) => {
       const { c, w } = fit($("trCv")), X = Math.min(w * 0.3, 340), n = KENYA.marks.length;
@@ -23894,37 +23657,15 @@
     });
   };
   var runCamp = (g) => {
+    const e = startRace(g, makeCamp, campEnd);
+    if (!e) return;
     const r = me(), T = CAMP;
-    if (g !== session || g.over || g.tap) return;
-    if (!g.fun && !r.owedCamp) {
-      if (r.pts < T.cost) return go("shop");
-      keepOld(r);
-      r.pts -= T.cost;
-      r.owedCamp = 1;
-      save(r);
-    }
-    const e = g.e = makeCamp();
-    if (calm) {
-      g.over = true;
-      e.end = "done";
-      return campEnd(g, true);
-    }
-    tapeStart("race-kenya");
     const song = PARKSONGS.kenya, lk = { ...look(r), track: {} }, feet = { L: $("ltEase"), R: $("ltPush"), D: $("ltDrink") };
     let sipAt = -9, signed = false;
-    let state = "set", t = -COUNT_SECS, off = 0, legs = 0, was = 0, tilt = 0, said = "", hush = 0, stop = 0, stopOff = 0, sickX = null, seen = -1, warned = -1, last2 = "", v = 0, away = 0;
-    $("trCard").hidden = true;
-    $("ltPad").hidden = $("trStop").hidden = false;
-    $("ltPad").focus({ preventScroll: true });
-    showPic();
-    const say = (words2, secs2 = 0) => {
-      if (words2 !== said) $("trShout").textContent = said = words2;
-      hush = t + secs2;
-    };
-    const count2 = countIn((words2) => say(words2, words2 === "Go!" ? 0.9 : 0));
+    let state = "set", t = -COUNT_SECS, off = 0, legs = 0, was = 0, tilt = 0, stop = 0, stopOff = 0, sickX = null, seen = -1, warned = -1, last2 = "", v = 0, away = 0;
+    const { say, quiet, count: count2 } = lineUp(g, () => t);
     g.tap = (foot) => {
-      feet[foot].classList.add("down");
-      setTimeout(() => feet[foot].classList.remove("down"), 90);
+      pressed(feet[foot]);
       if (state !== "run") return;
       if (foot === "D") {
         if (e.drink()) {
@@ -23987,7 +23728,7 @@
         signed = !!e.sign;
         const m2 = Math.round(markAt(KENYA, t / T.secs) - 0.06);
         if (t > 0.9 && t < 1.1) say("Push until you reach the green zone, and keep pushing.", 2);
-        else if (t > hush) {
+        else if (quiet()) {
           if (e.strain > 0.6) say("Your head is spinning. Ease off now!", 1.5);
           else if (e.gap > T.drop * 0.5) say("You are losing the leaders. Push!", 1.5);
           else if (m2 > seen && KENYA.marks[m2]) {
@@ -24146,39 +23887,38 @@
       $("ltLacN").textContent = Math.round(e.strain * 100) + "%";
     });
   };
+  var campParty = () => {
+    const r = me(), a = CAMP_PRIZE, has = !!r.train.camp;
+    const lk = prizeLook(r, a), stars = HEROES.map((q) => [q.tag, q.look]);
+    startParty({
+      label: "Altitude camp party",
+      words: (has ? `${r.name} finished the altitude camp, and won the ${a.name} and the ${a.outfit} outfit.` : `Preview only. Finish the altitude camp to win the ${a.name} and the ${a.outfit} outfit.`) + " This is a make-believe party for the game.",
+      leave: "Asante sana! Goodbye",
+      tune: "party",
+      draw: (t, beat) => drawParty($("finCv"), t, r.name, lk, stars, beat, has)
+    });
+  };
   var campEnd = (g, still) => {
-    if (g.master) return masterEnd(g, still);
-    hushBand();
-    const r = S.runners[g.id];
+    const r = raceOver(g, still);
     if (!r) return;
-    const e = g.e, ok = e.end === "done", p = profileOf(r), before = fitness(r), el = $("trEnd"), won1 = ok && !g.fun && !r.train.camp;
-    if (won1) {
-      r.train.camp = 1;
-      delete r.owedCamp;
-      offerKit(r, CAMP_PRIZE);
-      save(r);
-    }
+    const e = g.e, ok = still || e.end === "done", p = profileOf(r), before = fitness(r);
+    const won1 = ok && winPrize(g, r);
+    if (won1) save(r);
     if (ok && !g.practice && !still) {
       r.campTop = Math.max(r.campTop || 0, Math.round(e.score() * 100));
       save(r);
     }
     const km = (Math.min(1, e.at / CAMP.secs) * CAMP.km).toFixed(1);
-    $("trCard").hidden = $("ltPad").hidden = $("trStop").hidden = true;
-    el.innerHTML = ok ? `${still ? "" : scoreLine(e.score())}<h2>${still ? "Altitude camp done!" : "You stayed with the marathon stars!"}</h2><p>${CAMP.km} km at ${KENYA.name}, 2,400 metres above sea level.${still ? "" : ` Your score is how much of the run you spent in the green zone. You took all ${e.offered} drinks.`}</p>${won1 ? `<div class="big pb">Conditioning boosted!</div>${chTable(p, r)}<p>You are ${secsWord(before - fitness(r))} faster in every race from now on.</p><p><b>You also won the ${CAMP_PRIZE.name} and the ${CAMP_PRIZE.outfit} outfit.</b> The badge is in your awards on the Progress page, and the outfit is under Prizes in the shop.</p>` : `<p><b>${g.practice ? "That was practice, so nothing has changed." : "That one was for fun, so your fitness stays the same."}</b>${g.practice && !r.train.camp ? ` To get the fitness boost, finish the camp from the shop${campOpen(r) ? "" : `. It unlocks when you break ${GOAL / 60} minutes at a parkrun`}.` : ""}</p>`}` : `<h2>${e.end === "ill" ? "Too fast! You were ill" : e.end === "dry" ? "Dehydrated! You missed a drink" : "Dropped by the leaders"}</h2><p>You reached <b>${km} of ${CAMP.km} km</b>. ${e.end === "ill" ? "The air at 2,400 metres is thin, so going too hard catches you out quickly. Rest, drink some water and try again." : e.end === "dry" ? "It is hot and dry on this road, so missing a drink means you have to stop. Have a rest and plenty of water, then try again." : "The leaders got too far ahead, so the training was not finished."}</p><p>${g.practice ? "" : "<b>No boost this time.</b> "}${g.fun ? "You can try again for free." : "You have already paid, so you can try again for free."}</p><p class="small">${e.end === "ill" ? "Tip: when you see an uphill sign, tap Ease off three or four times." : e.end === "dry" ? `Tip: listen for the two beeps and look for the blue sign. You have ${CAMP.drink.stay} seconds to press Drink.` : "Tip: when the leaders speed up or the road goes downhill, tap Push five or six times."}</p>`;
-    el.innerHTML += `<div class="row" style="justify-content:center">${ok ? `<button class="go" id="trParty">${r.train.camp ? "Go to the party" : "See the finish party"}</button>` : ""}${ok && !g.practice ? "" : `<button ${ok ? "" : 'class="go" '}id="trAgain">${ok ? "Practise again" : "Try again"}</button>`}<button id="trOut">${g.practice ? "Back to settings" : "Back to the shop"}</button></div>`;
-    el.style.pointerEvents = "none";
-    setTimeout(() => el.style.pointerEvents = "", 1e3);
-    el.hidden = false;
     if (ok) beep([523, 659, 784, 1047, 1319]);
-    $("trShout").textContent = ok ? "High fives with the marathon stars. Asante sana! That means thank you very much." : "Even champions have bad days. Tomorrow is a new run.";
-    el.scrollIntoView({ block: "nearest", behavior: calm ? "auto" : "smooth" });
-    if (ok) $("trParty").onclick = party;
-    if (won1) {
-      party();
-      setBackTo($("trParty"));
-    }
-    if ($("trAgain")) $("trAgain").onclick = () => openCamp(g.practice);
-    $("trOut").onclick = () => go(g.practice ? "settings" : "shop");
+    endPage(g, {
+      won: ok,
+      html: ok ? `${still ? "" : scoreLine(e.score())}<h2>${still ? "Altitude camp done!" : "You stayed with the marathon stars!"}</h2><p>${CAMP.km} km at ${KENYA.name}, 2,400 metres above sea level.${still ? "" : ` Your score is how much of the run you spent in the green zone. You took all ${e.offered} drinks.`}</p>${won1 ? `<div class="big pb">Conditioning boosted!</div>${chTable(p, r)}<p>You are ${secsWord(before - fitness(r))} faster in every race from now on.</p><p><b>You also won the ${CAMP_PRIZE.name} and the ${CAMP_PRIZE.outfit} outfit.</b> The badge is in your awards on the Progress page, and the outfit is under Prizes in the shop.</p>` : `<p><b>${g.practice ? "That was practice, so nothing has changed." : "That one was for fun, so your fitness stays the same."}</b>${g.practice && !r.train.camp ? ` To get the fitness boost, finish the camp from the shop${campOpen(r) ? "" : `. It unlocks when you break ${GOAL / 60} minutes at a parkrun`}.` : ""}</p>`}` : `<h2>${e.end === "ill" ? "Too fast! You were ill" : e.end === "dry" ? "Dehydrated! You missed a drink" : "Dropped by the leaders"}</h2><p>You reached <b>${km} of ${CAMP.km} km</b>. ${e.end === "ill" ? "The air at 2,400 metres is thin, so going too hard catches you out quickly. Rest, drink some water and try again." : e.end === "dry" ? "It is hot and dry on this road, so missing a drink means you have to stop. Have a rest and plenty of water, then try again." : "The leaders got too far ahead, so the training was not finished."}</p><p>${g.practice ? "" : "<b>No boost this time.</b> "}${freeAgain(g)}</p><p class="small">${e.end === "ill" ? "Tip: when you see an uphill sign, tap Ease off three or four times." : e.end === "dry" ? `Tip: listen for the two beeps and look for the blue sign. You have ${CAMP.drink.stay} seconds to press Drink.` : "Tip: when the leaders speed up or the road goes downhill, tap Push five or six times."}</p>`,
+      shout: ok ? "High fives with the marathon stars. Asante sana! That means thank you very much." : "Even champions have bad days. Tomorrow is a new run.",
+      again: ok && !g.practice ? null : ok ? "Practise again" : "Try again",
+      party: campParty,
+      toParty: r.train.camp ? "Go to the party" : "See the finish party",
+      now: won1
+    });
   };
 
   // src/challenges/needs.js
@@ -24270,370 +24010,162 @@
     return `<div class="needs"><h3>${k === "locked" ? "What you need to unlock it" : "Unlocked! What you need to start"}</h3><ul>${[...q.goals, [`${q.cost} points to enter${!q.flat && offOf(r, q.id) ? `, ${offOf(r, q.id)}% off${oneDay() ? " today" : ""}` : ""}`, q.paid ? "Already paid" : r.pts >= q.cost ? `You have ${r.pts}` : `You have ${r.pts}. Earn ${q.cost - r.pts} more by answering questions`, q.paid ? 1 : Math.min(1, r.pts / q.cost)]].map(row).join("")}</ul></div>`;
   };
 
-  // src/pages/soon.js
-  var SOON = [...LAUNCHES].sort((a, b) => opensAt(CHALLENGE[a].T) - opensAt(CHALLENGE[b].T));
-  var opensWhen = (T) => {
-    const d = new Date(opensAt(T)), n = Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5 - today()), h = d.getHours(), m = d.getMinutes();
-    if (!h && !m)
-      return n === 1 ? "Tonight at midnight" : `Midnight, ${d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}`;
-    return `${n === 0 ? "Today" : n === 1 ? "Tomorrow" : d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })} at ${h === 12 && !m ? "midday" : `${h % 12 || 12}${m ? `:${String(m).padStart(2, "0")}` : ""}${h < 12 ? "am" : "pm"}`}`;
+  // src/pages/profile.js
+  var nameShut = () => {
+    $("proNameForm").hidden = true;
+    $("proName").hidden = false;
   };
-  var opensOff = (k, T) => {
-    const d = new Date(opensAt(T)), day2 = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())).toISOString().slice(0, 10), p = RULES.days && RULES.days[day2];
-    return p && p.off[k] !== void 0 ? p.off[k] : T.intro ? T.intro.off : p ? p.all : 0;
+  $("proName").onclick = () => {
+    $("proNameMsg").textContent = "";
+    $("proNameForm").hidden = false;
+    $("proName").hidden = true;
+    $("proNameIn").value = me().name;
+    $("proNameIn").focus();
+    $("proNameIn").select();
   };
-  var soonList = () => SOON.filter((k) => !isDue(CHALLENGE[k].T));
-  var soonLeft = (T) => {
-    const s = Math.max(0, Math.ceil((opensAt(T) - Date.now()) / 1e3));
-    return [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60];
+  $("proNameNo").onclick = () => {
+    nameShut();
+    $("proNameMsg").textContent = "";
+    $("proName").focus();
   };
-  var soonCard = () => {
-    const el = $("soon"), list = soonList();
-    el.hidden = !list.length;
-    if (!list.length) return el.innerHTML = "";
-    const key = list.join() + today() + list.map((k) => opensOff(k, CHALLENGE[k].T)).join();
-    if (el.dataset.key !== key || !el.innerHTML) {
-      el.dataset.key = key;
-      el.innerHTML = `<h2>Coming soon!</h2><p>${list.length > 1 ? `${list.length > 2 ? "Three" : "Two"} brand new challenges are nearly here.` : "A brand new challenge is nearly here."} Earn your points now, and be ready at the start line.</p>${list.map((k) => {
-        const { T, name, launch } = CHALLENGE[k], off = opensOff(k, T);
-        return `<div class="soonOne"><div class="promoPic">${PLAY[k].scene()}<span>${opensWhen(T)}</span>${off ? `<b class="sale">${off}% off at launch</b>` : ""}</div><div class="soonIn"><h3>${name}</h3><p>${launch.soon}</p><div class="soonClock" role="timer" aria-live="off" data-soon="${k}">${["hours", "mins", "secs"].map((u) => `<span><b>00</b>${u}</span>`).join("")}</div></div></div>`;
-      }).join("")}`;
-    }
-    soonTick();
-  };
-  var soonTick = () => {
-    for (const q of $("soon").querySelectorAll("[data-soon]")) {
-      const t = soonLeft(CHALLENGE[q.dataset.soon].T);
-      q.querySelectorAll("b").forEach((b, i) => {
-        const s = String(t[i]).padStart(2, "0");
-        if (b.textContent !== s) b.textContent = s;
-      });
-    }
-  };
-  var soonAgain = () => {
-    if (view !== "home" || document.hidden || $("soon").hidden) return;
-    if (soonList().length !== $("soon").querySelectorAll("[data-soon]").length) {
-      soonCard();
-      newDay();
-    } else soonTick();
-  };
-  var newDay = () => {
-    if (LAUNCHES.some((k) => hiddenYet(k) && isDue(CHALLENGE[k].T)) && view === "home" && $("finale").hidden && !document.hidden && !(document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))
-      flush().then(() => location.reload());
-  };
-  var promoOff = -1;
-  var promoCard = (r) => {
-    const el = $("promo");
-    if (promoOff === today() || !RULES.ask.promo) return el.hidden = true;
-    const x = promoOf(r), [words2, label] = promoWords(r, x);
-    if (LAUNCHES.includes(x.k)) $("new-" + x.k).hidden = true;
-    el.hidden = false;
-    el.innerHTML = `<div class="promoPic">${PLAY[x.k].scene()}<span>Challenge of the day</span>${x.master ? "" : saleTag(r, x.k)}</div>${saleNews()}<div class="promoIn"><h2>${x.c.name}</h2><p><b>${x.master ? `${MASTER_CH[x.k].goal}.` : CHALLENGE[x.k].invite}</b></p>${x.state === "done" ? "" : chChips(r, x.master ? x.k + "2" : x.k)}<p>${words2}</p><div class="row"><button class="go" id="promoGo">${label}</button><button id="promoAll">See all challenges</button><button id="promoNo">Not today</button></div></div>`;
-    $("promoGo").onclick = () => promoGo(x);
-    $("promoAll").onclick = () => {
-      shopTabs.open = "goals";
-      go("shop");
+  $("proNameForm").onsubmit = (e) => {
+    e.preventDefault();
+    const r = me(), n = $("proNameIn").value.trim().replace(/\s+/g, " ").slice(0, 16), like = (x) => x.trim().toLowerCase() === n.toLowerCase(), say = (w) => {
+      $("proNameMsg").textContent = w;
     };
-    $("promoNo").onclick = () => {
-      promoOff = today();
-      el.hidden = true;
-      $("start").focus();
-    };
-  };
-
-  // src/pages/home.js
-  var masterMedals = (r, none) => {
-    const all = inOrder("medals").filter((k) => r.train[k + "2"] || !hiddenYet(k)), n = all.filter((k) => r.train[k + "2"]).length, mine = none === "To win";
-    return `<h3 class="mHead">${MASTER_STAR}Master level</h3><p class="small" style="margin:0">${n} of ${all.length} won. These are for the harder version of each challenge.</p><div class="medals">${all.map((k) => {
-      const has = r.train[k + "2"];
-      return `<div>${masterBadge(k, has)}<b>${MASTER_CH[k].short || CHALLENGE[k].short}</b><small>${has ? "Won" : mine && chState(r, masterQ(r, k)) === "locked" ? "Locked" : none}</small></div>`;
-    }).join("")}</div>`;
-  };
-  var medalsShow = (r, none = "To win") => `<div class="medals">${AWARDS.map((a) => {
-    const on = wonBy(r, a);
-    return `<div>${medalSvg(a, on)}<b>${a.n % 1 ? "" : "Sub "}${shortTime(a.n)}</b><small>${on ? "Won" : none}</small></div>`;
-  }).join("")}${inOrder("medals").filter((k) => IS_OPEN[k] || r.train[k]).map((k) => `<div>${PLAY[k].pic(r)}<b>${CHALLENGE[k].short}</b><small>${PLAY[k].medal(r) || none}</small></div>`).join("")}</div>${masterMedals(r, none)}`;
-  var home = () => {
-    $("keepMsg").textContent = "";
-    keep();
-    if (me() && me().rounds) holdOn();
-    const r = me(), c = course(r), b = best(r.races), last2 = r.races[r.races.length - 1];
-    $("hi").textContent = b ? b.t < GOAL ? `${r.name}, you broke ${shortTime(won(r).pop().n)}!` : `Ready to run, ${r.name}?` : `Welcome, ${r.name}`;
-    $("hiFace").innerHTML = facePic(r);
-    $("intro").textContent = r.ready ? `Your points are in. Next stop: ${c.name} parkrun. The forecast is ${sky(r).name.toLowerCase()}.` : r.cur ? `You stopped at question ${r.cur.n + 1}. Finish the round to earn your place on the start line.` : `${sized(SETS[setOf(r)].ask)} to earn points and a place at ${c.name} parkrun. ${last2 ? "" : "Beat 25 minutes to win your first medal."}`;
-    {
-      const n = streakNow(r), done = r.streak && r.streak.last >= today();
-      $("streakLine").textContent = n ? `Training streak: ${plural(n, "day")}. ${done ? "Come back tomorrow to keep it going." : `Play today to make it ${n + 1}!`}` : "Play today to start a training streak and win new kit.";
+    if (!n) return;
+    if (n === r.name) {
+      nameShut();
+      return say("");
     }
-    $("start").textContent = r.ready ? "Get race ready" : r.cur ? `Carry on with question ${r.cur.n + 1}` : `Start round ${r.rounds + 1}`;
-    $("nums").innerHTML = [
-      [b ? mmss(b.t) : "None yet", "5k personal best"],
-      [r.pts, "points to spend"],
-      [blk(sessions(r)), "training blocks"],
-      [stage(r), "fitness"]
-    ].map(([a, l]) => `<div><span class="big">${a}</span>${l}</div>`).join("");
-    $("homeBankN").textContent = SETS[setOf(r)].name;
-    abuseCard();
-    photoAsk();
-    noteCard();
-    dayCard(r);
-    readDays();
-    soonCard();
-    newCard(r);
-    promoCard(r);
-    readRules();
-    freshen();
-    newDay();
-    const next = nextAward(r);
-    $("homeCab").innerHTML = `<b>${r.tens || 0}</b> perfect ${r.tens === 1 ? "round" : "rounds"} and <b>${topRounds(r)}</b> of 9 or 10 out of 10`;
-    $("medals").innerHTML = `${medalsShow(r)}<p>${!next ? "You have broken every 5k time. What a runner!" : `Next medal: break ${minutes(next.n)}.${b ? ` That is ${mmss(b.t - next.t + 1)} faster than your best.` : ""}`}</p>`;
-    const others = Object.values(S.runners).filter((x) => x.id !== r.id);
-    $("who").innerHTML = others.map((x) => `<button data-r="${esc(x.id)}">${facePic(x, "tiny")}Switch to ${esc(x.name)}</button>`).join("") + "<button data-look>Change my look</button><button data-new>Add a runner</button><button data-move>Play on another device</button>";
-    jog($("homeCv"), r, c.id, 1.75, won(r).pop());
-  };
-  $("who").onclick = (e) => {
-    const b = e.target.closest("button");
-    if (!b) return;
-    if (b.dataset.r) {
-      S.active = b.dataset.r;
-      local();
-      go("home");
-    } else if ("look" in b.dataset) editLook("home");
-    else if ("move" in b.dataset) {
-      go("settings");
-      $("moveCard").scrollIntoView();
-      $("moveCard").focus({ preventScroll: true });
-    } else {
-      go("hello");
-      $("name").focus();
-    }
-  };
-  var useSet = (r, k) => {
-    const old = setOf(r), best2 = Math.max(r.lvl || 0, ...Object.values(r.side || {}).map((x) => x && x.lvl || 0));
-    if (!SETS[k] || k === old) return;
-    if (r.cur && !r.cur.done && !r.cur.tried.length) delete r.seen[r.cur.q];
-    const back = (r.side || {})[k] || {};
-    r.side = { ...r.side, [old]: { cur: r.cur, lvl: r.lvl } };
-    delete r.side[k];
-    r.set = k;
-    r.cur = back.cur || null;
-    r.lvl = didIn(r, k) < 20 ? Math.max(back.lvl || 0, Math.min(1.5, best2 * 0.6)) : back.lvl || 0;
-  };
-
-  // src/pages/bank.js
-  var BANK_GAP = 2 * 36e5;
-  var bankNow = (r) => {
-    S.lastQ = { ...S.lastQ, [r.id]: Date.now() };
-  };
-  var bankDue = (r) => !(Date.now() - ((S.lastQ || {})[r.id] || 0) < BANK_GAP);
-  var bankAsk = false;
-  var setBankAsk = (v) => bankAsk = v;
-  var bankCur = (r, k) => k === setOf(r) ? r.cur : ((r.side || {})[k] || {}).cur;
-  var bankCount = (r, set, topic) => {
-    const [ok, n] = (topic ? [topic] : KEYS[set]).reduce(
-      (a, t) => {
-        const x = r.st[t] || [0, 0];
-        return [a[0] + (x[0] || 0), a[1] + (x[1] || 0)];
-      },
-      [0, 0]
-    ), all = topic ? BANK[set].filter((q) => q.topic === topic) : BANK[set], u = bankCur(r, set);
-    return {
-      ok,
-      n,
-      size: all.length,
-      learnt: lapsOf(r)[set] ? all.length : all.filter((q) => r.seen[q.id] && !r.missed[q.id] && !(u && u.q === q.id && !u.done)).length
-    };
-  };
-  var bank = () => {
-    const r = me(), now = setOf(r), total = Object.keys(SETS).reduce((a, k) => a + didIn(r, k), 0), fresh = !total && !r.cur && !r.ready, tried = (k) => didIn(r, k) > 0 || !!bankCur(r, k), open = new Set([...$("sets").querySelectorAll("details[open]")].map((d) => d.dataset.k));
-    const start = (k) => {
-      const u = bankCur(r, k);
-      return r.ready ? k === now ? "Chosen for your next round" : "Choose for my next round" : u ? `Carry on with question ${u.n + 1}` : "Start a round";
-    };
-    $("bankH").textContent = bankAsk ? fresh ? "What would you like to answer?" : "Which questions today?" : "Question banks";
-    $("bankP").textContent = fresh ? "Choose a question bank to begin. You can change it whenever you like." : bankAsk ? `You were last on ${SETS[now].name}. Carry on with that, or pick something different below.` : `You have answered ${total.toLocaleString("en-GB")} ${total === 1 ? "question" : "questions"} so far. Your runner, points and races stay the same whichever bank you choose, and each one keeps your place.`;
-    $("bankGo").hidden = fresh;
-    $("bankGo").textContent = r.ready ? "Your parkrun is waiting. Get race ready" : `${r.cur ? "Carry on with" : "Start"} ${SETS[now].name}`;
-    const card = (k) => {
-      const s = SETS[k], c = bankCount(r, k), on = k === now && !fresh, topics = () => KEYS[k].map((t) => {
-        const x = bankCount(r, k, t);
-        return `<div class="bar"><div><span>${TOPIC[t].name}</span><span>${x.learnt} of ${x.size}</span></div><span class="meter"><i style="width:${x.learnt / x.size * 100}%"></i></span><small>${x.n ? `${x.n} answered, ${Math.round(x.ok / x.n * 100)}% right first time` : "Not tried yet"}</small></div>`;
-      }).join("");
-      return `<article class="card bankCard${on ? " on" : ""}"><h3>${s.name}${on ? " <span>Your current bank</span>" : ""}</h3><p>${s.about}</p>${tried(k) ? `<div class="bankN"><div><b>${c.n.toLocaleString("en-GB")}</b>answered</div><div><b>${c.n ? Math.round(c.ok / c.n * 100) + "%" : "None yet"}</b>right first time</div><div><b>${c.learnt} of ${c.size}</b>learnt</div></div><span class="meter"><i style="width:${c.learnt / c.size * 100}%"></i></span><details class="topicSet" data-k="${k}"${open.has(k) ? " open" : ""}><summary>See all ${KEYS[k].length} topics</summary>${topics()}</details>` : `<p class="small"><b>${c.size} questions in ${KEYS[k].length} topics.</b> Not tried yet.</p>`}<button data-set="${k}" aria-label="${s.name}: ${start(k)}"${r.ready && k === now ? " disabled" : ""}>${start(k)}</button></article>`;
-    };
-    const keys = Object.keys(SETS), mine = fresh ? [] : [now, ...keys.filter((k) => k !== now && tried(k)).sort((a, b) => didIn(r, b) - didIn(r, a))], rest = keys.filter((k) => !mine.includes(k));
-    $("sets").innerHTML = (mine.length ? `<h2>Your question banks</h2>${mine.map(card).join("")}` : "") + (rest.length ? `${mine.length ? "<h2>Something new</h2>" : ""}${rest.map(card).join("")}` : "");
-  };
-  var bankPick = (k) => {
-    const r = me();
-    bankNow(r);
-    if (k !== setOf(r)) {
-      useSet(r, k);
-      beep([523, 784]);
-    }
-    if (r.ready) {
-      save(r);
-      bank();
-      return scrollTo(0, 0);
-    }
-    if (!r.cur) startRound(r);
+    if (Object.values(S.runners).some((x) => x.id !== r.id && like(x.name)))
+      return say(`There is already a runner called ${n} on this device. Try another name.`);
+    if (boardAll().some(
+      (x) => !x.real && x.id !== r.id && x.fid !== r.id && x.id !== r.from && x.fid !== r.from && like(x.name)
+    ) || Object.entries(dayGot).some(([id, x]) => id !== r.id && id !== r.from && like(x.name)))
+      return say(
+        `Somebody on the leaderboard is already called ${n}. Add an initial, so that people can tell you apart.`
+      );
+    const was = r.name;
+    r.name = n;
+    r.named = Date.now();
     save(r);
-    go("quiz");
-  };
-  $("sets").onclick = (e) => {
-    const b = e.target.closest("[data-set]");
-    if (b) bankPick(b.dataset.set);
-  };
-  $("bankGo").onclick = () => {
-    const r = me();
-    if (r.ready) return go("shop");
-    bankPick(setOf(r));
-  };
-  $("homeBank").onclick = () => go("bank");
-  $("start").onclick = () => {
-    const r = me();
-    if (r.ready) return go("shop");
-    if (bankDue(r)) {
-      bankAsk = true;
-      return go("bank");
-    }
-    if (!r.cur) startRound(r);
-    go("quiz");
-  };
-
-  // src/pages/change.js
-  var CHANGE_TO = {
-    en: ["y6m", "sn", "es", "gk"],
-    y6m: ["en", "sn", "es", "gk"],
-    acc: ["fr", "geo", "es", "sn", "y9m"],
-    y9m: ["es", "geo", "sn", "acc"],
-    gk: ["sn", "geo", "es", "y9m"],
-    sn: ["geo", "gk", "es", "y6m"],
-    es: ["fr", "geo", "sn", "gk", "y9m"],
-    geo: ["es", "sn", "y9m", "gk"],
-    fr: ["acc", "gk", "geo", "es"]
-  };
-  var didIn = (r, k) => KEYS[k].reduce((n, t) => n + ((r.st[t] || [0, 0])[1] || 0), 0);
-  var roundsIn = (r, k) => Math.floor(didIn(r, k) / 10);
-  var changeTo = (r) => {
-    const now = setOf(r), first = CHANGE_TO[now] || [];
-    return Object.keys(SETS).filter((k) => k !== now).map((k) => [k, roundsIn(r, k), first.includes(k) ? first.indexOf(k) : 9]).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map((x) => x[0]);
-  };
-  var changeCard = (r) => {
-    const el = $("sumTry"), now = setOf(r), n = roundsIn(r, now), list = changeTo(r);
-    el.hidden = !RULES.ask.change || Math.floor(didIn(r, now) / 10 / RULES.ask.changeAfter) === Math.floor((didIn(r, now) - (last ? last.size : 10)) / 10 / RULES.ask.changeAfter) || !list.length;
-    if (el.hidden) return;
-    const rest = list.slice(3).map((k) => SETS[k].name);
-    el.innerHTML = `<h2>Fancy a change?</h2><p>Great work! You have done <b>${n} rounds of ${SETS[now].name}</b>. Why not try something different next?</p><ul class="tryList">${list.slice(0, 3).map(
-      (k) => `<li><b>${SETS[k].name}${roundsIn(r, k) ? "" : " <span>New to you</span>"}</b><p>${SETS[k].about}</p><button data-try="${k}">Try ${SETS[k].name}</button></li>`
-    ).join(
-      ""
-    )}</ul>${rest.length ? `<p class="small">There ${rest.length > 1 ? "are" : "is"} also ${listed(rest)}. You can switch at any time on the Questions page, and your place in ${SETS[now].name} is always kept.</p>` : ""}<p id="tryMsg" role="status" style="font-weight:700"></p>`;
-    el.querySelectorAll("[data-try]").forEach(
-      (b) => b.onclick = () => {
-        const k = b.dataset.try;
-        bankNow(r);
-        if (k !== setOf(r)) {
-          useSet(r, k);
-          save(r);
-          beep([523, 784]);
-        }
-        el.querySelectorAll("[data-try]").forEach((x) => {
-          const on = x === b;
-          x.setAttribute("aria-pressed", on);
-          x.textContent = on ? "Chosen" : `Try ${SETS[x.dataset.try].name}`;
-        });
-        $("tryMsg").textContent = `Great choice! Your next round will be ${SETS[k].name}.`;
-      }
+    beep([659, 880]);
+    nameShut();
+    profile();
+    say(
+      `Done! ${was} is now ${n}. All your results, medals and trophies have come with you, and the leaderboards will show your new name.`
     );
+    $("proName").focus({ preventScroll: true });
   };
-
-  // src/pages/cabinet.js
-  var topRounds = (r) => (r.tens || 0) + (r.nines || 0);
-  var CABINET = [
-    {
-      id: "ten",
-      name: "Perfect rounds",
-      score: "10 out of 10",
-      count: (r) => r.tens || 0,
-      one: "perfect round",
-      at: [1, 5, 10, 25, 50]
-    },
-    {
-      id: "top",
-      name: "Top rounds",
-      score: "9 or 10 out of 10",
-      count: topRounds,
-      one: "top round",
-      at: [1, 10, 25, 50, 100]
+  var band = (list, v) => list.filter((b) => v >= b[0]).pop()[1];
+  var dial = (v, lo, hi, list, text, label) => {
+    const at = (x, q) => {
+      const a = Math.PI * (1 - Math.min(1, Math.max(0, (x - lo) / (hi - lo))));
+      return `${(110 + q * Math.cos(a)).toFixed(1)} ${(108 - q * Math.sin(a)).toFixed(1)}`;
+    };
+    return `<svg class="dial" viewBox="0 0 220 122" role="img" aria-label="${label}: ${text}, ${band(list, v)}"><path d="M${at(lo, 88)}A88 88 0 0 1 ${at(hi, 88)}" stroke="#e6d8e0"/><path d="M${at(lo, 88)}A88 88 0 0 1 ${at(v, 88)}" stroke="#c4381d"/>${list.slice(1).map((b) => `<path d="M${at(b[0], 79)}L${at(b[0], 97)}" style="stroke:#fff;stroke-width:3"/>`).join(
+      ""
+    )}<text x="110" y="92" text-anchor="middle">${text}</text><text x="110" y="114" text-anchor="middle" class="b">${band(list, v)}</text></svg>`;
+  };
+  var hms = (s) => {
+    s = Math.round(s);
+    const h = Math.floor(s / 3600);
+    return h ? `${h}:${String(Math.floor(s % 3600 / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}` : mmss(s);
+  };
+  var trainingTab = (r) => {
+    const n = sessions(r), t = r.train;
+    const top = TRAINING.filter((x) => t[x.id] < topOf(t)).sort((a, c) => nextSaves(r, c.id) - nextSaves(r, a.id))[0], thin = ["lt", "vo2"].filter((k) => spare(t, k) > 0), next = inOrder("coach").find((k) => CHALLENGE[k].next && !hiddenYet(k) && !t[k] && PLAY[k].open(r));
+    $("proSys").innerHTML = stageLine(r) + TRAINING.map((x) => {
+      const wait = roadWait(t, x.id);
+      return `<div class="bar"><div><span>${x.sys}</span><span>${blk(t[x.id])} of ${MASTER.max} blocks${thin.includes(x.id) ? ", held back" : ""}</span></div>${roadBar(t[x.id])}${wait ? `<small class="wait">${LOCK}${wait}</small>` : ""}</div>`;
+    }).join("") + (Object.keys(BUILD.of).some((k) => doneOf(r)[k]) ? `<h3 style="margin:16px 0 6px">Built by challenges</h3><table><tr><th>Challenge</th><th>Off your 5k</th></tr>${CHALLENGES.filter(
+      (c) => doneOf(r)[c.id]
+    ).map((c) => {
+      const have = doneOf(r)[c.id];
+      return `<tr><td>${c.name}<br><small>${have < 1 ? `${shellsOf(r)} of ${BEACH.shells.length} shells. ` : ""}Builds ${buildsList(c.id)}</small></td><td class="t">${secsWord(chHas(r, c.id))}</td></tr>${t[c.id + "2"] ? `<tr><td>${MASTER_STAR}Master level: ${MASTER_CH[c.id].title}</td><td class="t">${secsWord(chHas(r, c.id + "2"))}</td></tr>` : ""}`;
+    }).join("")}</table>` : "") + `<p style="margin-top:14px"><b>Coach’s advice:</b> ${!top ? next ? `Every system is fully trained. Your next step is ${CHALLENGE[next].next}!` : ((x) => x ? `Every system is fully trained. Your next step is the master level: ${x.c.name}!` : "You have mastered everything in the game. Now go and race!")(promoMaster(r).find((x) => ["paid", "ready", "short"].includes(x.state))) : `${thin.length ? "Some hard training is held back because the base underneath is too small. " : ""}${((n2) => n2 >= 1 ? `${top.name} would help most next, saving about ${secsWord(n2)}.` : `${top.name} are nearly finished. You only need ${blk(topOf(t) - t[top.id])} of a block to reach ${topOf(t)}.`)(Math.round(nextSaves(r, top.id)))}`}</p>`;
+    const steps = [
+      ["Build the base", "Long and easy runs come first", t.long >= 4],
+      ["Raise the threshold", "Hold a faster pace for longer", t.long >= 4 && t.lt >= 4],
+      ["Sharpen VO2 max", "Add hard intervals on top", Math.min(t.long, t.lt, t.vo2) >= 4],
+      ["Develop all three", "9 blocks of each", Math.min(t.long, t.lt, t.vo2) >= 9],
+      ["Reach your peak", `${TRAIN_MAX} blocks of each`, Math.min(t.long, t.lt, t.vo2) >= TRAIN_MAX],
+      ["Join the elite", `${ELITE.max} blocks of each`, Math.min(t.long, t.lt, t.vo2) >= ELITE.max],
+      [
+        "Become a master",
+        `${MASTER.max} blocks of each, in master sessions`,
+        Math.min(t.long, t.lt, t.vo2) >= MASTER.max
+      ]
+    ], now = steps.findIndex((s) => !s[2]);
+    $("proSteps").innerHTML = steps.map(
+      (s, i) => `<li${i === now ? ' class="now"' : ""}><b>${s[0]}</b> <span>${s[2] ? "Done" : i === now ? "You are here" : "To come"}</span><br><small>${s[1]}</small></li>`
+    ).join("");
+    const log = r.log || [], rounds = [...new Set(log.map((x) => x[1]))].slice(-6).reverse();
+    $("proLog").innerHTML = `<p>${n ? `${blk(n)} ${blk(n) === 1 ? "block" : "blocks"}, or about ${Math.round(n * BLOCK_WEEKS)} weeks of training.` : "No training yet. Buy your first block in the shop."}</p>${rounds.length ? `<table><tr><th>After round</th><th>Training added</th></tr>${rounds.map(
+      (q) => `<tr><td>${q}</td><td>${TRAINING.map((x) => [x, log.filter((l) => l[1] === q && l[0] === x.id)]).filter((a) => a[1].length).map((a) => {
+        const got = a[1].filter((l) => l[2] != null).map((l) => l[2] + "%");
+        return `${a[0].sys}${a[1].length > 1 ? " x " + a[1].length : ""}${got.length ? ` (score ${got.join(", ")})` : ""}`;
+      }).join(", ")}</td></tr>`
+    ).join("")}</table>` : ""}`;
+  };
+  var fitnessTab = (r) => {
+    const p = profileOf(r);
+    $("proVo2").innerHTML = dial(p.vo2, 32, 76, VO2_BANDS, p.vo2.toFixed(1), "VO2 max");
+    $("proEnd").innerHTML = dial(p.endurance, 3400, 10400, END_BANDS, String(p.endurance), "Endurance score");
+    $("proLt").innerHTML = `<div class="big">${perKm(p.lt)} per km</div><p>${perKm(p.lt / 1.609344)} per mile. It uses about ${Math.round(p.share * 100)}% of ${esc(r.name)}’s VO2 max.</p>`;
+    $("proZones").innerHTML = `<table><tr><th>Zone</th><th>Pace per km</th></tr>${ZONES.map((z, i) => `<tr><td><i class="z z${i + 1}">${i + 1}</i><b>${z.name}</b><br><small>${z.use}</small></td><td class="t">${!z.from ? `Slower than ${perKm(p.lt * z.to)}` : z.to > 2 ? `Faster than ${perKm(p.lt * z.from)}` : `${perKm(p.lt * z.to)} to ${perKm(p.lt * z.from)}`}</td></tr>`).join("")}</table>`;
+    const V = r.races.filter((x2) => x2.vo2), el = $("proTrend");
+    if (V.length < 2) {
+      el.innerHTML = "<p>Your VO2 max will be plotted here once you have run two more races.</p>".replace(
+        "two more races",
+        V.length ? "one more race" : "two more races"
+      );
+      return;
     }
-  ];
-  var CUP_METAL = [
-    ["Bronze", "#e9a56b", "#8a4a1c"],
-    ["Silver", "#eef2f7", "#7d8794"],
-    ["Gold", "#ffd75a", "#b07a08"],
-    ["Ruby", "#ff8d98", "#94081f"],
-    ["Diamond", "#a8f4ff", "#1769c7"]
-  ];
-  var cupsWon = (r) => CABINET.flatMap((k) => k.at.map((n, i) => ({ id: k.id + n, shelf: k, n, i })).filter((x) => k.count(r) >= x.n));
-  var cupName = (x) => `${CUP_METAL[x.i][0]} ${x.shelf.id === "ten" ? "perfect cup" : "top round shield"}`;
-  var cupNo = 0;
-  var cupArt = (id, i, n, on) => {
-    const [, l, d] = CUP_METAL[i], e = on ? d : "#c9a98a", dash = on ? "" : 'stroke-dasharray="3 3"', g = `cg${++cupNo}`;
-    return `<svg viewBox="0 0 64 80" aria-hidden="true">${on ? `<defs><linearGradient id="${g}" x1="0" x2="1"><stop offset="0" stop-color="${d}"/><stop offset=".3" stop-color="${l}"/><stop offset=".55" stop-color="#fff"/><stop offset=".75" stop-color="${l}"/><stop offset="1" stop-color="${d}"/></linearGradient></defs>` : ""}<g fill="${on ? `url(#${g})` : "none"}" stroke="${e}" stroke-width="2" stroke-linejoin="round" ${dash}>${id === "ten" ? `<path d="M15 14H5c0 14 5 20 14 21M49 14h10c0 14-5 20-14 21" fill="none" stroke-width="${on ? 4 : 2}"/><path d="M14 8h36c0 24-5 36-18 38C19 44 14 32 14 8z"/><path d="M28 46h8l2 12H26z"/>` : '<path d="M32 5l24 7v20c0 14-10 22-24 27C18 54 8 46 8 32V12z"/>'}</g>${on ? '<path d="M16 73h32v-5H42l-3-9H25l-3 9h-6z" fill="#4a2c1a"/>' : ""}<text x="32" y="${id === "ten" ? 31 : 38}" text-anchor="middle" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="800" font-size="${n > 99 ? 18 : 21}" fill="${on ? "#24102f" : "#f0dcc4"}">${n}</text></svg>`;
+    const W = Math.max(250, el.clientWidth), H = 190, lo = Math.floor(Math.min(...V.map((x2) => x2.vo2)) / 5) * 5, hi = Math.ceil((Math.max(...V.map((x2) => x2.vo2)) + 0.1) / 5) * 5, x = (i) => 36 + i / (V.length - 1) * (W - 56), y = (v) => 14 + (hi - v) / (hi - lo) * (H - 44);
+    let s = "";
+    for (let v = lo; v <= hi; v += 5)
+      s += `<path d="M30 ${y(v)}H${W - 8}" stroke="#e6dbe2"/><text x="24" y="${y(v) + 5}" text-anchor="end" fill="#5f4d69">${v}</text>`;
+    s += `<path d="${V.map((q, i) => (i ? "L" : "M") + x(i) + " " + y(q.vo2)).join("")}" fill="none" stroke="#c4381d" stroke-width="2"/>` + V.map(
+      (q, i) => `<circle cx="${x(i)}" cy="${y(q.vo2)}" r="${V.length < 40 ? 4.5 : 2}" fill="#c4381d" stroke="#fff" stroke-width="${V.length < 40 ? 2 : 0}"><title>${q.vo2.toFixed(1)} at ${cname(q.c)}</title></circle>`
+    ).join("");
+    el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="VO2 max at each race, from ${V[0].vo2} to ${V[V.length - 1].vo2}">${s}<text x="36" y="${H - 6}" fill="#5f4d69">Older races</text><text x="${W - 8}" y="${H - 6}" text-anchor="end" fill="#5f4d69">Latest</text></svg>`;
   };
-  var cabinetShow = (r) => CABINET.map((k) => {
-    const n = k.count(r), next = k.at.find((x) => x > n);
-    return `<div class="shelfBox"><div class="plate"><b>${n}</b><span>${k.name}<small>${k.score}</small></span></div><div class="cups">${k.at.map((x, i) => `<div class="${n >= x ? "on" : ""}">${cupArt(k.id, i, x, n >= x)}<small>${CUP_METAL[i][0]}</small></div>`).join("")}</div><p>${next ? n ? `${plural(next - n, `more ${k.one}`)} to win the ${CUP_METAL[k.at.indexOf(next)][0].toLowerCase()} one.` : `Get ${k.score} right first time to win your first.` : "You have won every trophy on this shelf!"}</p></div>`;
-  }).join("");
-  var cheer = (r) => {
-    const a = r.tens || 0, b = topRounds(r);
-    return !b ? "It is waiting for your first trophy. Get 9 or 10 questions right first time in a round." : `Congratulations, ${r.name}! ${a ? `You have managed ${plural(a, "perfect round")}, and ` : "You have managed "}${a ? `${b} ${b === 1 ? "round" : "rounds"} of 9 or 10 out of 10 altogether` : `${plural(b, "round")} of 9 out of 10. A perfect ten is next`}!`;
+  var estimates = (r) => {
+    const p = profileOf(r), b = best(r.races);
+    $("proRaces").innerHTML = `<table><tr><th>Distance</th><th>Time</th><th>Per km</th></tr>${p.races.map(([a, d, s]) => `<tr${d === 5e3 ? ' class="me"' : ""}><td>${a}</td><td class="t">${hms(s)}</td><td class="t">${mmss(Math.round(s / d * 1e3))}</td></tr>`).join("")}</table><p class="small" style="margin-top:10px">${b ? `Personal best so far: ${mmss(b.t)} for 5k. ` : ""}These are for a flat course on a calm day, in your current shoes and kit.</p>`;
   };
-  var wellDone = (r) => {
-    if (last.all && !last.ten)
-      return `<div class="rec"><h3>All ${last.size} right first time!</h3><p>Superb, ${esc(r.name)}! Perfect rounds of ${PERFECT_FROM} or more count for your trophy cabinet, so keep going like this.</p></div>`;
-    if (!last.top) return "";
-    const ten = last.ten, n = topRounds(r), said = last.size !== ROUND ? Array(3).fill(
-      ten ? `${last.size} out of ${last.size}. You should be really proud of that!` : `${last.ok} out of ${last.size}, so close to perfect! That is a superb round.`
-    ) : ten ? [
-      "Every single one right first time. That is outstanding!",
-      "Flawless! All that reading and thinking is paying off.",
-      "Ten out of ten. You should be really proud of that!"
-    ] : [
-      "Nine right first time is a brilliant score. One more for a perfect ten!",
-      "So close to perfect! That is a superb round.",
-      "Nine out of ten is top marks in anybody’s book. Well done!"
-    ];
-    return `<div class="rec"><h3>Congratulations, ${esc(r.name)}!</h3><p>${said[n % 3]}</p><p>You now have <b>${plural(r.tens || 0, "perfect round")}</b> and <b>${plural(n, "round")} of 9 or 10</b>.</p>${(last.cups || []).length ? `<div class="newCups">${last.cups.map((x) => `<div>${cupArt(x.shelf.id, x.i, x.n, true)}<b>${cupName(x)}</b><small>${plural(x.n, x.shelf.one)}</small></div>`).join("")}</div><p><b>New in your trophy cabinet!</b></p>` : ""}<button id="toCab" style="margin-top:12px">See my trophy cabinet</button></div>`;
+  var profile = () => {
+    const r = me(), p = profileOf(r), five = p.races[2][2];
+    $("proH").textContent = `${r.name}’s runner profile`;
+    faceCard();
+    jog($("proCv"), r, course(r).id, 2, won(r).pop());
+    $("proN").innerHTML = [
+      [p.vo2.toFixed(1), "VO2 max"],
+      [perKm(p.lt), "threshold pace per km"],
+      [p.endurance, "endurance score"],
+      [mmss(Math.round(five)), "flat 5k estimate"]
+    ].map(([a, l]) => `<div><span class="big">${a}</span>${l}</div>`).join("");
+    {
+      const now = streakNow(r), done = r.streak && r.streak.last >= today(), top = bestStreak(r), next = nextGift(r), more = next && next.day - now, skin = look(r).skin || "#e8b48c";
+      $("proStreak").innerHTML = `<h2>Training streak</h2><div class="top2"><div class="count"><svg viewBox="0 0 58 74" aria-hidden="true"><path d="M29 72C6 72 4 48 17 32c1 6 4 8 7 8C21 24 28 10 40 3c-2 14 15 24 14 44-1 15-11 25-25 25z" fill="${now ? "#ff5a1f" : "#cfc4d4"}"/><path d="M29 72c-13 0-15-14-6-24 1 4 3 5 5 5 0-9 4-15 9-19 0 9 8 14 7 24-1 8-7 14-15 14z" fill="${now ? "#ffd23d" : "#f2e9ef"}"/></svg><b id="streakN">${now}</b><span>${now === 1 ? "day" : "days"} in a row<br><small>Longest: ${plural(top, "day")}</small></span></div>
+      <ol class="week" aria-label="The last seven days">${weekOf(r).map(
+        ([d, on], i) => `<li class="${on ? "on" : ""}${i === 6 ? " now" : ""}"><i>${on ? "✓" : ""}</i><span aria-hidden="true">${i === 6 ? "Today" : d}</span><span class="sr">${i === 6 ? "Today" : plural(6 - i, "day") + " ago"}: ${on ? "played" : "not played"}</span></li>`
+      ).join("")}</ol></div>
+      <p style="margin-top:12px">${done ? "You have played today. Come back tomorrow to keep your streak going." : now ? `Play today to make it ${now + 1} days!` : "Start a round, a training session or a race today to begin a streak."}</p>
+      ${next ? `<div class="next">${streakPic(next, skin)}<p><b>Next reward: ${next.name}</b><br>${plural(more, "more day")} in a row to win it.</p></div>` : '<p style="margin-top:12px"><b>You have won every streak reward!</b></p>'}<button id="proGifts" style="margin-top:14px">See all streak rewards</button>`;
+      $("proFit").onclick = () => {
+        repTabs.open = "fitness";
+        go("report");
+      };
+      $("proGifts").onclick = () => {
+        shopTabs.open = "prizes";
+        go("shop");
+        $("shopCard").scrollIntoView();
+      };
+    }
   };
-  var openCabinet = () => {
-    repTabs.open = "awards";
-    go("report");
-    document.querySelector("#rep-awards .cabinet").scrollIntoView({ block: "start" });
-  };
-  var learn = (ids) => ids.map((id) => Q[id]).filter(Boolean).map(
-    (q) => `<details><summary>${rich(q.topic === "reading" ? q.ask : q.line || q.ask)}</summary><p>${q.line ? rich(q.topic === "reading" ? q.line : q.ask) + "<br>" : ""}<b>${rich(q.a)}</b><br>${rich(q.why)}</p></details>`
-  ).join("");
-  var sum = () => {
-    if (!last) return go("home");
-    const r = me();
-    $("sumH").textContent = last.ten ? `Perfect ${last.size === 10 ? "ten" : "round"}, ${r.name}!` : last.all ? `All ${last.size} right, ${r.name}!` : last.ok > 0.6 * last.size ? `Strong round, ${r.name}` : `Round done, ${r.name}`;
-    $("sumP").textContent = `${last.ok} out of ${last.size} right first time${last.second ? `, and ${last.second} more on the second try` : ""}. You earned ${last.pts} points and have ${r.pts} to spend.`;
-    $("sumParty").hidden = !last.ten;
-    $("sumWell").innerHTML = wellDone(r);
-    if ($("toCab")) $("toCab").onclick = openCabinet;
-    $("sumDay").innerHTML = `<h2>Today’s quiz race</h2><p>${dayWords(r)}</p><div class="row"><button id="sumDayGo">See the race</button><button id="sumDayShare">Share it</button></div><p role="status" class="small" id="sumDayMsg"></p>`;
-    $("sumDayGo").onclick = openDay;
-    $("sumDayShare").onclick = () => shareDay($("sumDayMsg"));
-    readDays();
-    changeCard(r);
-    $("sumMiss").innerHTML = last.miss.length ? '<h2 style="margin-bottom:8px">Worth another look</h2>' + learn(last.miss) : "";
-  };
-  $("homeCabGo").onclick = openCabinet;
-  $("sumParty").onclick = () => perfectTen();
-  $("toShop").onclick = () => go("shop");
-  $("sumRace").onclick = () => go("plan");
 
   // src/pages/challenges.js
   var chalGot = [];
@@ -25271,162 +24803,370 @@
     $("start").click();
   };
 
-  // src/pages/profile.js
-  var nameShut = () => {
-    $("proNameForm").hidden = true;
-    $("proName").hidden = false;
+  // src/pages/soon.js
+  var SOON = [...LAUNCHES].sort((a, b) => opensAt(CHALLENGE[a].T) - opensAt(CHALLENGE[b].T));
+  var opensWhen = (T) => {
+    const d = new Date(opensAt(T)), n = Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5 - today()), h = d.getHours(), m = d.getMinutes();
+    if (!h && !m)
+      return n === 1 ? "Tonight at midnight" : `Midnight, ${d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}`;
+    return `${n === 0 ? "Today" : n === 1 ? "Tomorrow" : d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })} at ${h === 12 && !m ? "midday" : `${h % 12 || 12}${m ? `:${String(m).padStart(2, "0")}` : ""}${h < 12 ? "am" : "pm"}`}`;
   };
-  $("proName").onclick = () => {
-    $("proNameMsg").textContent = "";
-    $("proNameForm").hidden = false;
-    $("proName").hidden = true;
-    $("proNameIn").value = me().name;
-    $("proNameIn").focus();
-    $("proNameIn").select();
+  var opensOff = (k, T) => {
+    const d = new Date(opensAt(T)), day2 = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())).toISOString().slice(0, 10), p = RULES.days && RULES.days[day2];
+    return p && p.off[k] !== void 0 ? p.off[k] : T.intro ? T.intro.off : p ? p.all : 0;
   };
-  $("proNameNo").onclick = () => {
-    nameShut();
-    $("proNameMsg").textContent = "";
-    $("proName").focus();
+  var soonList = () => SOON.filter((k) => !isDue(CHALLENGE[k].T));
+  var soonLeft = (T) => {
+    const s = Math.max(0, Math.ceil((opensAt(T) - Date.now()) / 1e3));
+    return [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60];
   };
-  $("proNameForm").onsubmit = (e) => {
-    e.preventDefault();
-    const r = me(), n = $("proNameIn").value.trim().replace(/\s+/g, " ").slice(0, 16), like = (x) => x.trim().toLowerCase() === n.toLowerCase(), say = (w) => {
-      $("proNameMsg").textContent = w;
-    };
-    if (!n) return;
-    if (n === r.name) {
-      nameShut();
-      return say("");
+  var soonCard = () => {
+    const el = $("soon"), list = soonList();
+    el.hidden = !list.length;
+    if (!list.length) return el.innerHTML = "";
+    const key = list.join() + today() + list.map((k) => opensOff(k, CHALLENGE[k].T)).join();
+    if (el.dataset.key !== key || !el.innerHTML) {
+      el.dataset.key = key;
+      el.innerHTML = `<h2>Coming soon!</h2><p>${list.length > 1 ? `${list.length > 2 ? "Three" : "Two"} brand new challenges are nearly here.` : "A brand new challenge is nearly here."} Earn your points now, and be ready at the start line.</p>${list.map((k) => {
+        const { T, name, launch } = CHALLENGE[k], off = opensOff(k, T);
+        return `<div class="soonOne"><div class="promoPic">${PLAY[k].scene()}<span>${opensWhen(T)}</span>${off ? `<b class="sale">${off}% off at launch</b>` : ""}</div><div class="soonIn"><h3>${name}</h3><p>${launch.soon}</p><div class="soonClock" role="timer" aria-live="off" data-soon="${k}">${["hours", "mins", "secs"].map((u) => `<span><b>00</b>${u}</span>`).join("")}</div></div></div>`;
+      }).join("")}`;
     }
-    if (Object.values(S.runners).some((x) => x.id !== r.id && like(x.name)))
-      return say(`There is already a runner called ${n} on this device. Try another name.`);
-    if (boardAll().some(
-      (x) => !x.real && x.id !== r.id && x.fid !== r.id && x.id !== r.from && x.fid !== r.from && like(x.name)
-    ) || Object.entries(dayGot).some(([id, x]) => id !== r.id && id !== r.from && like(x.name)))
-      return say(
-        `Somebody on the leaderboard is already called ${n}. Add an initial, so that people can tell you apart.`
-      );
-    const was = r.name;
-    r.name = n;
-    r.named = Date.now();
-    save(r);
-    beep([659, 880]);
-    nameShut();
-    profile();
-    say(
-      `Done! ${was} is now ${n}. All your results, medals and trophies have come with you, and the leaderboards will show your new name.`
-    );
-    $("proName").focus({ preventScroll: true });
+    soonTick();
   };
-  var band = (list, v) => list.filter((b) => v >= b[0]).pop()[1];
-  var dial = (v, lo, hi, list, text, label) => {
-    const at = (x, q) => {
-      const a = Math.PI * (1 - Math.min(1, Math.max(0, (x - lo) / (hi - lo))));
-      return `${(110 + q * Math.cos(a)).toFixed(1)} ${(108 - q * Math.sin(a)).toFixed(1)}`;
-    };
-    return `<svg class="dial" viewBox="0 0 220 122" role="img" aria-label="${label}: ${text}, ${band(list, v)}"><path d="M${at(lo, 88)}A88 88 0 0 1 ${at(hi, 88)}" stroke="#e6d8e0"/><path d="M${at(lo, 88)}A88 88 0 0 1 ${at(v, 88)}" stroke="#c4381d"/>${list.slice(1).map((b) => `<path d="M${at(b[0], 79)}L${at(b[0], 97)}" style="stroke:#fff;stroke-width:3"/>`).join(
-      ""
-    )}<text x="110" y="92" text-anchor="middle">${text}</text><text x="110" y="114" text-anchor="middle" class="b">${band(list, v)}</text></svg>`;
-  };
-  var hms = (s) => {
-    s = Math.round(s);
-    const h = Math.floor(s / 3600);
-    return h ? `${h}:${String(Math.floor(s % 3600 / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}` : mmss(s);
-  };
-  var trainingTab = (r) => {
-    const n = sessions(r), t = r.train;
-    const top = TRAINING.filter((x) => t[x.id] < topOf(t)).sort((a, c) => nextSaves(r, c.id) - nextSaves(r, a.id))[0], thin = ["lt", "vo2"].filter((k) => spare(t, k) > 0), next = inOrder("coach").find((k) => CHALLENGE[k].next && !hiddenYet(k) && !t[k] && PLAY[k].open(r));
-    $("proSys").innerHTML = stageLine(r) + TRAINING.map((x) => {
-      const wait = roadWait(t, x.id);
-      return `<div class="bar"><div><span>${x.sys}</span><span>${blk(t[x.id])} of ${MASTER.max} blocks${thin.includes(x.id) ? ", held back" : ""}</span></div>${roadBar(t[x.id])}${wait ? `<small class="wait">${LOCK}${wait}</small>` : ""}</div>`;
-    }).join("") + (Object.keys(BUILD.of).some((k) => doneOf(r)[k]) ? `<h3 style="margin:16px 0 6px">Built by challenges</h3><table><tr><th>Challenge</th><th>Off your 5k</th></tr>${CHALLENGES.filter(
-      (c) => doneOf(r)[c.id]
-    ).map((c) => {
-      const have = doneOf(r)[c.id];
-      return `<tr><td>${c.name}<br><small>${have < 1 ? `${shellsOf(r)} of ${BEACH.shells.length} shells. ` : ""}Builds ${buildsList(c.id)}</small></td><td class="t">${secsWord(chHas(r, c.id))}</td></tr>${t[c.id + "2"] ? `<tr><td>${MASTER_STAR}Master level: ${MASTER_CH[c.id].title}</td><td class="t">${secsWord(chHas(r, c.id + "2"))}</td></tr>` : ""}`;
-    }).join("")}</table>` : "") + `<p style="margin-top:14px"><b>Coach’s advice:</b> ${!top ? next ? `Every system is fully trained. Your next step is ${CHALLENGE[next].next}!` : ((x) => x ? `Every system is fully trained. Your next step is the master level: ${x.c.name}!` : "You have mastered everything in the game. Now go and race!")(promoMaster(r).find((x) => ["paid", "ready", "short"].includes(x.state))) : `${thin.length ? "Some hard training is held back because the base underneath is too small. " : ""}${((n2) => n2 >= 1 ? `${top.name} would help most next, saving about ${secsWord(n2)}.` : `${top.name} are nearly finished. You only need ${blk(topOf(t) - t[top.id])} of a block to reach ${topOf(t)}.`)(Math.round(nextSaves(r, top.id)))}`}</p>`;
-    const steps = [
-      ["Build the base", "Long and easy runs come first", t.long >= 4],
-      ["Raise the threshold", "Hold a faster pace for longer", t.long >= 4 && t.lt >= 4],
-      ["Sharpen VO2 max", "Add hard intervals on top", Math.min(t.long, t.lt, t.vo2) >= 4],
-      ["Develop all three", "9 blocks of each", Math.min(t.long, t.lt, t.vo2) >= 9],
-      ["Reach your peak", `${TRAIN_MAX} blocks of each`, Math.min(t.long, t.lt, t.vo2) >= TRAIN_MAX],
-      ["Join the elite", `${ELITE.max} blocks of each`, Math.min(t.long, t.lt, t.vo2) >= ELITE.max],
-      [
-        "Become a master",
-        `${MASTER.max} blocks of each, in master sessions`,
-        Math.min(t.long, t.lt, t.vo2) >= MASTER.max
-      ]
-    ], now = steps.findIndex((s) => !s[2]);
-    $("proSteps").innerHTML = steps.map(
-      (s, i) => `<li${i === now ? ' class="now"' : ""}><b>${s[0]}</b> <span>${s[2] ? "Done" : i === now ? "You are here" : "To come"}</span><br><small>${s[1]}</small></li>`
-    ).join("");
-    const log = r.log || [], rounds = [...new Set(log.map((x) => x[1]))].slice(-6).reverse();
-    $("proLog").innerHTML = `<p>${n ? `${blk(n)} ${blk(n) === 1 ? "block" : "blocks"}, or about ${Math.round(n * BLOCK_WEEKS)} weeks of training.` : "No training yet. Buy your first block in the shop."}</p>${rounds.length ? `<table><tr><th>After round</th><th>Training added</th></tr>${rounds.map(
-      (q) => `<tr><td>${q}</td><td>${TRAINING.map((x) => [x, log.filter((l) => l[1] === q && l[0] === x.id)]).filter((a) => a[1].length).map((a) => {
-        const got = a[1].filter((l) => l[2] != null).map((l) => l[2] + "%");
-        return `${a[0].sys}${a[1].length > 1 ? " x " + a[1].length : ""}${got.length ? ` (score ${got.join(", ")})` : ""}`;
-      }).join(", ")}</td></tr>`
-    ).join("")}</table>` : ""}`;
-  };
-  var fitnessTab = (r) => {
-    const p = profileOf(r);
-    $("proVo2").innerHTML = dial(p.vo2, 32, 76, VO2_BANDS, p.vo2.toFixed(1), "VO2 max");
-    $("proEnd").innerHTML = dial(p.endurance, 3400, 10400, END_BANDS, String(p.endurance), "Endurance score");
-    $("proLt").innerHTML = `<div class="big">${perKm(p.lt)} per km</div><p>${perKm(p.lt / 1.609344)} per mile. It uses about ${Math.round(p.share * 100)}% of ${esc(r.name)}’s VO2 max.</p>`;
-    $("proZones").innerHTML = `<table><tr><th>Zone</th><th>Pace per km</th></tr>${ZONES.map((z, i) => `<tr><td><i class="z z${i + 1}">${i + 1}</i><b>${z.name}</b><br><small>${z.use}</small></td><td class="t">${!z.from ? `Slower than ${perKm(p.lt * z.to)}` : z.to > 2 ? `Faster than ${perKm(p.lt * z.from)}` : `${perKm(p.lt * z.to)} to ${perKm(p.lt * z.from)}`}</td></tr>`).join("")}</table>`;
-    const V = r.races.filter((x2) => x2.vo2), el = $("proTrend");
-    if (V.length < 2) {
-      el.innerHTML = "<p>Your VO2 max will be plotted here once you have run two more races.</p>".replace(
-        "two more races",
-        V.length ? "one more race" : "two more races"
-      );
-      return;
+  var soonTick = () => {
+    for (const q of $("soon").querySelectorAll("[data-soon]")) {
+      const t = soonLeft(CHALLENGE[q.dataset.soon].T);
+      q.querySelectorAll("b").forEach((b, i) => {
+        const s = String(t[i]).padStart(2, "0");
+        if (b.textContent !== s) b.textContent = s;
+      });
     }
-    const W = Math.max(250, el.clientWidth), H = 190, lo = Math.floor(Math.min(...V.map((x2) => x2.vo2)) / 5) * 5, hi = Math.ceil((Math.max(...V.map((x2) => x2.vo2)) + 0.1) / 5) * 5, x = (i) => 36 + i / (V.length - 1) * (W - 56), y = (v) => 14 + (hi - v) / (hi - lo) * (H - 44);
-    let s = "";
-    for (let v = lo; v <= hi; v += 5)
-      s += `<path d="M30 ${y(v)}H${W - 8}" stroke="#e6dbe2"/><text x="24" y="${y(v) + 5}" text-anchor="end" fill="#5f4d69">${v}</text>`;
-    s += `<path d="${V.map((q, i) => (i ? "L" : "M") + x(i) + " " + y(q.vo2)).join("")}" fill="none" stroke="#c4381d" stroke-width="2"/>` + V.map(
-      (q, i) => `<circle cx="${x(i)}" cy="${y(q.vo2)}" r="${V.length < 40 ? 4.5 : 2}" fill="#c4381d" stroke="#fff" stroke-width="${V.length < 40 ? 2 : 0}"><title>${q.vo2.toFixed(1)} at ${cname(q.c)}</title></circle>`
-    ).join("");
-    el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="VO2 max at each race, from ${V[0].vo2} to ${V[V.length - 1].vo2}">${s}<text x="36" y="${H - 6}" fill="#5f4d69">Older races</text><text x="${W - 8}" y="${H - 6}" text-anchor="end" fill="#5f4d69">Latest</text></svg>`;
   };
-  var estimates = (r) => {
-    const p = profileOf(r), b = best(r.races);
-    $("proRaces").innerHTML = `<table><tr><th>Distance</th><th>Time</th><th>Per km</th></tr>${p.races.map(([a, d, s]) => `<tr${d === 5e3 ? ' class="me"' : ""}><td>${a}</td><td class="t">${hms(s)}</td><td class="t">${mmss(Math.round(s / d * 1e3))}</td></tr>`).join("")}</table><p class="small" style="margin-top:10px">${b ? `Personal best so far: ${mmss(b.t)} for 5k. ` : ""}These are for a flat course on a calm day, in your current shoes and kit.</p>`;
+  var soonAgain = () => {
+    if (view !== "home" || document.hidden || $("soon").hidden) return;
+    if (soonList().length !== $("soon").querySelectorAll("[data-soon]").length) {
+      soonCard();
+      newDay();
+    } else soonTick();
   };
-  var profile = () => {
-    const r = me(), p = profileOf(r), five = p.races[2][2];
-    $("proH").textContent = `${r.name}’s runner profile`;
-    faceCard();
-    jog($("proCv"), r, course(r).id, 2, won(r).pop());
-    $("proN").innerHTML = [
-      [p.vo2.toFixed(1), "VO2 max"],
-      [perKm(p.lt), "threshold pace per km"],
-      [p.endurance, "endurance score"],
-      [mmss(Math.round(five)), "flat 5k estimate"]
-    ].map(([a, l]) => `<div><span class="big">${a}</span>${l}</div>`).join("");
+  var newDay = () => {
+    if (LAUNCHES.some((k) => hiddenYet(k) && isDue(CHALLENGE[k].T)) && view === "home" && $("finale").hidden && !document.hidden && !(document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))
+      flush().then(() => location.reload());
+  };
+  var promoOff = -1;
+  var promoCard = (r) => {
+    const el = $("promo");
+    if (promoOff === today() || !RULES.ask.promo) return el.hidden = true;
+    const x = promoOf(r), [words2, label] = promoWords(r, x);
+    if (LAUNCHES.includes(x.k)) $("new-" + x.k).hidden = true;
+    el.hidden = false;
+    el.innerHTML = `<div class="promoPic">${PLAY[x.k].scene()}<span>Challenge of the day</span>${x.master ? "" : saleTag(r, x.k)}</div>${saleNews()}<div class="promoIn"><h2>${x.c.name}</h2><p><b>${x.master ? `${MASTER_CH[x.k].goal}.` : CHALLENGE[x.k].invite}</b></p>${x.state === "done" ? "" : chChips(r, x.master ? x.k + "2" : x.k)}<p>${words2}</p><div class="row"><button class="go" id="promoGo">${label}</button><button id="promoAll">See all challenges</button><button id="promoNo">Not today</button></div></div>`;
+    $("promoGo").onclick = () => promoGo(x);
+    $("promoAll").onclick = () => {
+      shopTabs.open = "goals";
+      go("shop");
+    };
+    $("promoNo").onclick = () => {
+      promoOff = today();
+      el.hidden = true;
+      $("start").focus();
+    };
+  };
+
+  // src/pages/home.js
+  var masterMedals = (r, none) => {
+    const all = inOrder("medals").filter((k) => r.train[k + "2"] || !hiddenYet(k)), n = all.filter((k) => r.train[k + "2"]).length, mine = none === "To win";
+    return `<h3 class="mHead">${MASTER_STAR}Master level</h3><p class="small" style="margin:0">${n} of ${all.length} won. These are for the harder version of each challenge.</p><div class="medals">${all.map((k) => {
+      const has = r.train[k + "2"];
+      return `<div>${masterBadge(k, has)}<b>${MASTER_CH[k].short || CHALLENGE[k].short}</b><small>${has ? "Won" : mine && chState(r, masterQ(r, k)) === "locked" ? "Locked" : none}</small></div>`;
+    }).join("")}</div>`;
+  };
+  var medalsShow = (r, none = "To win") => `<div class="medals">${AWARDS.map((a) => {
+    const on = wonBy(r, a);
+    return `<div>${medalSvg(a, on)}<b>${a.n % 1 ? "" : "Sub "}${shortTime(a.n)}</b><small>${on ? "Won" : none}</small></div>`;
+  }).join("")}${inOrder("medals").filter((k) => IS_OPEN[k] || r.train[k]).map((k) => `<div>${PLAY[k].pic(r)}<b>${CHALLENGE[k].short}</b><small>${PLAY[k].medal(r) || none}</small></div>`).join("")}</div>${masterMedals(r, none)}`;
+  var home = () => {
+    $("keepMsg").textContent = "";
+    keep();
+    if (me() && me().rounds) holdOn();
+    const r = me(), c = course(r), b = best(r.races), last2 = r.races[r.races.length - 1];
+    $("hi").textContent = b ? b.t < GOAL ? `${r.name}, you broke ${shortTime(won(r).pop().n)}!` : `Ready to run, ${r.name}?` : `Welcome, ${r.name}`;
+    $("hiFace").innerHTML = facePic(r);
+    $("intro").textContent = r.ready ? `Your points are in. Next stop: ${c.name} parkrun. The forecast is ${sky(r).name.toLowerCase()}.` : r.cur ? `You stopped at question ${r.cur.n + 1}. Finish the round to earn your place on the start line.` : `${sized(SETS[setOf(r)].ask)} to earn points and a place at ${c.name} parkrun. ${last2 ? "" : "Beat 25 minutes to win your first medal."}`;
     {
-      const now = streakNow(r), done = r.streak && r.streak.last >= today(), top = bestStreak(r), next = nextGift(r), more = next && next.day - now, skin = look(r).skin || "#e8b48c";
-      $("proStreak").innerHTML = `<h2>Training streak</h2><div class="top2"><div class="count"><svg viewBox="0 0 58 74" aria-hidden="true"><path d="M29 72C6 72 4 48 17 32c1 6 4 8 7 8C21 24 28 10 40 3c-2 14 15 24 14 44-1 15-11 25-25 25z" fill="${now ? "#ff5a1f" : "#cfc4d4"}"/><path d="M29 72c-13 0-15-14-6-24 1 4 3 5 5 5 0-9 4-15 9-19 0 9 8 14 7 24-1 8-7 14-15 14z" fill="${now ? "#ffd23d" : "#f2e9ef"}"/></svg><b id="streakN">${now}</b><span>${now === 1 ? "day" : "days"} in a row<br><small>Longest: ${plural(top, "day")}</small></span></div>
-      <ol class="week" aria-label="The last seven days">${weekOf(r).map(
-        ([d, on], i) => `<li class="${on ? "on" : ""}${i === 6 ? " now" : ""}"><i>${on ? "✓" : ""}</i><span aria-hidden="true">${i === 6 ? "Today" : d}</span><span class="sr">${i === 6 ? "Today" : plural(6 - i, "day") + " ago"}: ${on ? "played" : "not played"}</span></li>`
-      ).join("")}</ol></div>
-      <p style="margin-top:12px">${done ? "You have played today. Come back tomorrow to keep your streak going." : now ? `Play today to make it ${now + 1} days!` : "Start a round, a training session or a race today to begin a streak."}</p>
-      ${next ? `<div class="next">${streakPic(next, skin)}<p><b>Next reward: ${next.name}</b><br>${plural(more, "more day")} in a row to win it.</p></div>` : '<p style="margin-top:12px"><b>You have won every streak reward!</b></p>'}<button id="proGifts" style="margin-top:14px">See all streak rewards</button>`;
-      $("proFit").onclick = () => {
-        repTabs.open = "fitness";
-        go("report");
-      };
-      $("proGifts").onclick = () => {
-        shopTabs.open = "prizes";
-        go("shop");
-        $("shopCard").scrollIntoView();
-      };
+      const n = streakNow(r), done = r.streak && r.streak.last >= today();
+      $("streakLine").textContent = n ? `Training streak: ${plural(n, "day")}. ${done ? "Come back tomorrow to keep it going." : `Play today to make it ${n + 1}!`}` : "Play today to start a training streak and win new kit.";
+    }
+    $("start").textContent = r.ready ? "Get race ready" : r.cur ? `Carry on with question ${r.cur.n + 1}` : `Start round ${r.rounds + 1}`;
+    $("nums").innerHTML = [
+      [b ? mmss(b.t) : "None yet", "5k personal best"],
+      [r.pts, "points to spend"],
+      [blk(sessions(r)), "training blocks"],
+      [stage(r), "fitness"]
+    ].map(([a, l]) => `<div><span class="big">${a}</span>${l}</div>`).join("");
+    $("homeBankN").textContent = SETS[setOf(r)].name;
+    abuseCard();
+    photoAsk();
+    noteCard();
+    dayCard(r);
+    readDays();
+    soonCard();
+    newCard(r);
+    promoCard(r);
+    readRules();
+    freshen();
+    newDay();
+    const next = nextAward(r);
+    $("homeCab").innerHTML = `<b>${r.tens || 0}</b> perfect ${r.tens === 1 ? "round" : "rounds"} and <b>${topRounds(r)}</b> of 9 or 10 out of 10`;
+    $("medals").innerHTML = `${medalsShow(r)}<p>${!next ? "You have broken every 5k time. What a runner!" : `Next medal: break ${minutes(next.n)}.${b ? ` That is ${mmss(b.t - next.t + 1)} faster than your best.` : ""}`}</p>`;
+    const others = Object.values(S.runners).filter((x) => x.id !== r.id);
+    $("who").innerHTML = others.map((x) => `<button data-r="${esc(x.id)}">${facePic(x, "tiny")}Switch to ${esc(x.name)}</button>`).join("") + "<button data-look>Change my look</button><button data-new>Add a runner</button><button data-move>Play on another device</button>";
+    jog($("homeCv"), r, c.id, 1.75, won(r).pop());
+  };
+  $("who").onclick = (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    if (b.dataset.r) {
+      S.active = b.dataset.r;
+      local();
+      go("home");
+    } else if ("look" in b.dataset) editLook("home");
+    else if ("move" in b.dataset) {
+      go("settings");
+      $("moveCard").scrollIntoView();
+      $("moveCard").focus({ preventScroll: true });
+    } else {
+      go("hello");
+      $("name").focus();
     }
   };
+  var useSet = (r, k) => {
+    const old = setOf(r), best2 = Math.max(r.lvl || 0, ...Object.values(r.side || {}).map((x) => x && x.lvl || 0));
+    if (!SETS[k] || k === old) return;
+    if (r.cur && !r.cur.done && !r.cur.tried.length) delete r.seen[r.cur.q];
+    const back = (r.side || {})[k] || {};
+    r.side = { ...r.side, [old]: { cur: r.cur, lvl: r.lvl } };
+    delete r.side[k];
+    r.set = k;
+    r.cur = back.cur || null;
+    r.lvl = didIn(r, k) < 20 ? Math.max(back.lvl || 0, Math.min(1.5, best2 * 0.6)) : back.lvl || 0;
+  };
+
+  // src/pages/bank.js
+  var BANK_GAP = 2 * 36e5;
+  var bankNow = (r) => {
+    S.lastQ = { ...S.lastQ, [r.id]: Date.now() };
+  };
+  var bankDue = (r) => !(Date.now() - ((S.lastQ || {})[r.id] || 0) < BANK_GAP);
+  var bankAsk = false;
+  var setBankAsk = (v) => bankAsk = v;
+  var bankCur = (r, k) => k === setOf(r) ? r.cur : ((r.side || {})[k] || {}).cur;
+  var bankCount = (r, set, topic) => {
+    const [ok, n] = (topic ? [topic] : KEYS[set]).reduce(
+      (a, t) => {
+        const x = r.st[t] || [0, 0];
+        return [a[0] + (x[0] || 0), a[1] + (x[1] || 0)];
+      },
+      [0, 0]
+    ), all = topic ? BANK[set].filter((q) => q.topic === topic) : BANK[set], u = bankCur(r, set);
+    return {
+      ok,
+      n,
+      size: all.length,
+      learnt: lapsOf(r)[set] ? all.length : all.filter((q) => r.seen[q.id] && !r.missed[q.id] && !(u && u.q === q.id && !u.done)).length
+    };
+  };
+  var bank = () => {
+    const r = me(), now = setOf(r), total = Object.keys(SETS).reduce((a, k) => a + didIn(r, k), 0), fresh = !total && !r.cur && !r.ready, tried = (k) => didIn(r, k) > 0 || !!bankCur(r, k), open = new Set([...$("sets").querySelectorAll("details[open]")].map((d) => d.dataset.k));
+    const start = (k) => {
+      const u = bankCur(r, k);
+      return r.ready ? k === now ? "Chosen for your next round" : "Choose for my next round" : u ? `Carry on with question ${u.n + 1}` : "Start a round";
+    };
+    $("bankH").textContent = bankAsk ? fresh ? "What would you like to answer?" : "Which questions today?" : "Question banks";
+    $("bankP").textContent = fresh ? "Choose a question bank to begin. You can change it whenever you like." : bankAsk ? `You were last on ${SETS[now].name}. Carry on with that, or pick something different below.` : `You have answered ${total.toLocaleString("en-GB")} ${total === 1 ? "question" : "questions"} so far. Your runner, points and races stay the same whichever bank you choose, and each one keeps your place.`;
+    $("bankGo").hidden = fresh;
+    $("bankGo").textContent = r.ready ? "Your parkrun is waiting. Get race ready" : `${r.cur ? "Carry on with" : "Start"} ${SETS[now].name}`;
+    const card = (k) => {
+      const s = SETS[k], c = bankCount(r, k), on = k === now && !fresh, topics = () => KEYS[k].map((t) => {
+        const x = bankCount(r, k, t);
+        return `<div class="bar"><div><span>${TOPIC[t].name}</span><span>${x.learnt} of ${x.size}</span></div><span class="meter"><i style="width:${x.learnt / x.size * 100}%"></i></span><small>${x.n ? `${x.n} answered, ${Math.round(x.ok / x.n * 100)}% right first time` : "Not tried yet"}</small></div>`;
+      }).join("");
+      return `<article class="card bankCard${on ? " on" : ""}"><h3>${s.name}${on ? " <span>Your current bank</span>" : ""}</h3><p>${s.about}</p>${tried(k) ? `<div class="bankN"><div><b>${c.n.toLocaleString("en-GB")}</b>answered</div><div><b>${c.n ? Math.round(c.ok / c.n * 100) + "%" : "None yet"}</b>right first time</div><div><b>${c.learnt} of ${c.size}</b>learnt</div></div><span class="meter"><i style="width:${c.learnt / c.size * 100}%"></i></span><details class="topicSet" data-k="${k}"${open.has(k) ? " open" : ""}><summary>See all ${KEYS[k].length} topics</summary>${topics()}</details>` : `<p class="small"><b>${c.size} questions in ${KEYS[k].length} topics.</b> Not tried yet.</p>`}<button data-set="${k}" aria-label="${s.name}: ${start(k)}"${r.ready && k === now ? " disabled" : ""}>${start(k)}</button></article>`;
+    };
+    const keys = Object.keys(SETS), mine = fresh ? [] : [now, ...keys.filter((k) => k !== now && tried(k)).sort((a, b) => didIn(r, b) - didIn(r, a))], rest = keys.filter((k) => !mine.includes(k));
+    $("sets").innerHTML = (mine.length ? `<h2>Your question banks</h2>${mine.map(card).join("")}` : "") + (rest.length ? `${mine.length ? "<h2>Something new</h2>" : ""}${rest.map(card).join("")}` : "");
+  };
+  var bankPick = (k) => {
+    const r = me();
+    bankNow(r);
+    if (k !== setOf(r)) {
+      useSet(r, k);
+      beep([523, 784]);
+    }
+    if (r.ready) {
+      save(r);
+      bank();
+      return scrollTo(0, 0);
+    }
+    if (!r.cur) startRound(r);
+    save(r);
+    go("quiz");
+  };
+  $("sets").onclick = (e) => {
+    const b = e.target.closest("[data-set]");
+    if (b) bankPick(b.dataset.set);
+  };
+  $("bankGo").onclick = () => {
+    const r = me();
+    if (r.ready) return go("shop");
+    bankPick(setOf(r));
+  };
+  $("homeBank").onclick = () => go("bank");
+  $("start").onclick = () => {
+    const r = me();
+    if (r.ready) return go("shop");
+    if (bankDue(r)) {
+      bankAsk = true;
+      return go("bank");
+    }
+    if (!r.cur) startRound(r);
+    go("quiz");
+  };
+
+  // src/pages/change.js
+  var CHANGE_TO = {
+    en: ["y6m", "sn", "es", "gk"],
+    y6m: ["en", "sn", "es", "gk"],
+    acc: ["fr", "geo", "es", "sn", "y9m"],
+    y9m: ["es", "geo", "sn", "acc"],
+    gk: ["sn", "geo", "es", "y9m"],
+    sn: ["geo", "gk", "es", "y6m"],
+    es: ["fr", "geo", "sn", "gk", "y9m"],
+    geo: ["es", "sn", "y9m", "gk"],
+    fr: ["acc", "gk", "geo", "es"]
+  };
+  var didIn = (r, k) => KEYS[k].reduce((n, t) => n + ((r.st[t] || [0, 0])[1] || 0), 0);
+  var roundsIn = (r, k) => Math.floor(didIn(r, k) / 10);
+  var changeTo = (r) => {
+    const now = setOf(r), first = CHANGE_TO[now] || [];
+    return Object.keys(SETS).filter((k) => k !== now).map((k) => [k, roundsIn(r, k), first.includes(k) ? first.indexOf(k) : 9]).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map((x) => x[0]);
+  };
+  var changeCard = (r) => {
+    const el = $("sumTry"), now = setOf(r), n = roundsIn(r, now), list = changeTo(r);
+    el.hidden = !RULES.ask.change || Math.floor(didIn(r, now) / 10 / RULES.ask.changeAfter) === Math.floor((didIn(r, now) - (last ? last.size : 10)) / 10 / RULES.ask.changeAfter) || !list.length;
+    if (el.hidden) return;
+    const rest = list.slice(3).map((k) => SETS[k].name);
+    el.innerHTML = `<h2>Fancy a change?</h2><p>Great work! You have done <b>${n} rounds of ${SETS[now].name}</b>. Why not try something different next?</p><ul class="tryList">${list.slice(0, 3).map(
+      (k) => `<li><b>${SETS[k].name}${roundsIn(r, k) ? "" : " <span>New to you</span>"}</b><p>${SETS[k].about}</p><button data-try="${k}">Try ${SETS[k].name}</button></li>`
+    ).join(
+      ""
+    )}</ul>${rest.length ? `<p class="small">There ${rest.length > 1 ? "are" : "is"} also ${listed(rest)}. You can switch at any time on the Questions page, and your place in ${SETS[now].name} is always kept.</p>` : ""}<p id="tryMsg" role="status" style="font-weight:700"></p>`;
+    el.querySelectorAll("[data-try]").forEach(
+      (b) => b.onclick = () => {
+        const k = b.dataset.try;
+        bankNow(r);
+        if (k !== setOf(r)) {
+          useSet(r, k);
+          save(r);
+          beep([523, 784]);
+        }
+        el.querySelectorAll("[data-try]").forEach((x) => {
+          const on = x === b;
+          x.setAttribute("aria-pressed", on);
+          x.textContent = on ? "Chosen" : `Try ${SETS[x.dataset.try].name}`;
+        });
+        $("tryMsg").textContent = `Great choice! Your next round will be ${SETS[k].name}.`;
+      }
+    );
+  };
+
+  // src/pages/cabinet.js
+  var topRounds = (r) => (r.tens || 0) + (r.nines || 0);
+  var CABINET = [
+    {
+      id: "ten",
+      name: "Perfect rounds",
+      score: "10 out of 10",
+      count: (r) => r.tens || 0,
+      one: "perfect round",
+      at: [1, 5, 10, 25, 50]
+    },
+    {
+      id: "top",
+      name: "Top rounds",
+      score: "9 or 10 out of 10",
+      count: topRounds,
+      one: "top round",
+      at: [1, 10, 25, 50, 100]
+    }
+  ];
+  var CUP_METAL = [
+    ["Bronze", "#e9a56b", "#8a4a1c"],
+    ["Silver", "#eef2f7", "#7d8794"],
+    ["Gold", "#ffd75a", "#b07a08"],
+    ["Ruby", "#ff8d98", "#94081f"],
+    ["Diamond", "#a8f4ff", "#1769c7"]
+  ];
+  var cupsWon = (r) => CABINET.flatMap((k) => k.at.map((n, i) => ({ id: k.id + n, shelf: k, n, i })).filter((x) => k.count(r) >= x.n));
+  var cupName = (x) => `${CUP_METAL[x.i][0]} ${x.shelf.id === "ten" ? "perfect cup" : "top round shield"}`;
+  var cupNo = 0;
+  var cupArt = (id, i, n, on) => {
+    const [, l, d] = CUP_METAL[i], e = on ? d : "#c9a98a", dash = on ? "" : 'stroke-dasharray="3 3"', g = `cg${++cupNo}`;
+    return `<svg viewBox="0 0 64 80" aria-hidden="true">${on ? `<defs><linearGradient id="${g}" x1="0" x2="1"><stop offset="0" stop-color="${d}"/><stop offset=".3" stop-color="${l}"/><stop offset=".55" stop-color="#fff"/><stop offset=".75" stop-color="${l}"/><stop offset="1" stop-color="${d}"/></linearGradient></defs>` : ""}<g fill="${on ? `url(#${g})` : "none"}" stroke="${e}" stroke-width="2" stroke-linejoin="round" ${dash}>${id === "ten" ? `<path d="M15 14H5c0 14 5 20 14 21M49 14h10c0 14-5 20-14 21" fill="none" stroke-width="${on ? 4 : 2}"/><path d="M14 8h36c0 24-5 36-18 38C19 44 14 32 14 8z"/><path d="M28 46h8l2 12H26z"/>` : '<path d="M32 5l24 7v20c0 14-10 22-24 27C18 54 8 46 8 32V12z"/>'}</g>${on ? '<path d="M16 73h32v-5H42l-3-9H25l-3 9h-6z" fill="#4a2c1a"/>' : ""}<text x="32" y="${id === "ten" ? 31 : 38}" text-anchor="middle" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="800" font-size="${n > 99 ? 18 : 21}" fill="${on ? "#24102f" : "#f0dcc4"}">${n}</text></svg>`;
+  };
+  var cabinetShow = (r) => CABINET.map((k) => {
+    const n = k.count(r), next = k.at.find((x) => x > n);
+    return `<div class="shelfBox"><div class="plate"><b>${n}</b><span>${k.name}<small>${k.score}</small></span></div><div class="cups">${k.at.map((x, i) => `<div class="${n >= x ? "on" : ""}">${cupArt(k.id, i, x, n >= x)}<small>${CUP_METAL[i][0]}</small></div>`).join("")}</div><p>${next ? n ? `${plural(next - n, `more ${k.one}`)} to win the ${CUP_METAL[k.at.indexOf(next)][0].toLowerCase()} one.` : `Get ${k.score} right first time to win your first.` : "You have won every trophy on this shelf!"}</p></div>`;
+  }).join("");
+  var cheer = (r) => {
+    const a = r.tens || 0, b = topRounds(r);
+    return !b ? "It is waiting for your first trophy. Get 9 or 10 questions right first time in a round." : `Congratulations, ${r.name}! ${a ? `You have managed ${plural(a, "perfect round")}, and ` : "You have managed "}${a ? `${b} ${b === 1 ? "round" : "rounds"} of 9 or 10 out of 10 altogether` : `${plural(b, "round")} of 9 out of 10. A perfect ten is next`}!`;
+  };
+  var wellDone = (r) => {
+    if (last.all && !last.ten)
+      return `<div class="rec"><h3>All ${last.size} right first time!</h3><p>Superb, ${esc(r.name)}! Perfect rounds of ${PERFECT_FROM} or more count for your trophy cabinet, so keep going like this.</p></div>`;
+    if (!last.top) return "";
+    const ten = last.ten, n = topRounds(r), said = last.size !== ROUND ? Array(3).fill(
+      ten ? `${last.size} out of ${last.size}. You should be really proud of that!` : `${last.ok} out of ${last.size}, so close to perfect! That is a superb round.`
+    ) : ten ? [
+      "Every single one right first time. That is outstanding!",
+      "Flawless! All that reading and thinking is paying off.",
+      "Ten out of ten. You should be really proud of that!"
+    ] : [
+      "Nine right first time is a brilliant score. One more for a perfect ten!",
+      "So close to perfect! That is a superb round.",
+      "Nine out of ten is top marks in anybody’s book. Well done!"
+    ];
+    return `<div class="rec"><h3>Congratulations, ${esc(r.name)}!</h3><p>${said[n % 3]}</p><p>You now have <b>${plural(r.tens || 0, "perfect round")}</b> and <b>${plural(n, "round")} of 9 or 10</b>.</p>${(last.cups || []).length ? `<div class="newCups">${last.cups.map((x) => `<div>${cupArt(x.shelf.id, x.i, x.n, true)}<b>${cupName(x)}</b><small>${plural(x.n, x.shelf.one)}</small></div>`).join("")}</div><p><b>New in your trophy cabinet!</b></p>` : ""}<button id="toCab" style="margin-top:12px">See my trophy cabinet</button></div>`;
+  };
+  var openCabinet = () => {
+    repTabs.open = "awards";
+    go("report");
+    document.querySelector("#rep-awards .cabinet").scrollIntoView({ block: "start" });
+  };
+  var learn = (ids) => ids.map((id) => Q[id]).filter(Boolean).map(
+    (q) => `<details><summary>${rich(q.topic === "reading" ? q.ask : q.line || q.ask)}</summary><p>${q.line ? rich(q.topic === "reading" ? q.line : q.ask) + "<br>" : ""}<b>${rich(q.a)}</b><br>${rich(q.why)}</p></details>`
+  ).join("");
+  var sum = () => {
+    if (!last) return go("home");
+    const r = me();
+    $("sumH").textContent = last.ten ? `Perfect ${last.size === 10 ? "ten" : "round"}, ${r.name}!` : last.all ? `All ${last.size} right, ${r.name}!` : last.ok > 0.6 * last.size ? `Strong round, ${r.name}` : `Round done, ${r.name}`;
+    $("sumP").textContent = `${last.ok} out of ${last.size} right first time${last.second ? `, and ${last.second} more on the second try` : ""}. You earned ${last.pts} points and have ${r.pts} to spend.`;
+    $("sumParty").hidden = !last.ten;
+    $("sumWell").innerHTML = wellDone(r);
+    if ($("toCab")) $("toCab").onclick = openCabinet;
+    $("sumDay").innerHTML = `<h2>Today’s quiz race</h2><p>${dayWords(r)}</p><div class="row"><button id="sumDayGo">See the race</button><button id="sumDayShare">Share it</button></div><p role="status" class="small" id="sumDayMsg"></p>`;
+    $("sumDayGo").onclick = openDay;
+    $("sumDayShare").onclick = () => shareDay($("sumDayMsg"));
+    readDays();
+    changeCard(r);
+    $("sumMiss").innerHTML = last.miss.length ? '<h2 style="margin-bottom:8px">Worth another look</h2>' + learn(last.miss) : "";
+  };
+  $("homeCabGo").onclick = openCabinet;
+  $("sumParty").onclick = () => perfectTen();
+  $("toShop").onclick = () => go("shop");
+  $("sumRace").onclick = () => go("plan");
 
   // src/shows/perfect.js
   var PERFECT_FLY = {
@@ -25713,33 +25453,13 @@
   };
 
   // src/pages/finale.js
-  var showFinFace = (r) => {
-    const u = faceOf(r.id), el = $("finFace");
-    el.hidden = true;
-    el.classList.remove("off");
-    el.innerHTML = u ? `<i class="rays"></i><i class="ring"></i><img src="${u}" alt="Photo of ${esc(r.name)}">${[0, 1, 2, 3, 4, 5].map((i) => `<b style="--a:${i * 60}deg"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1l2.7 5.8 6.3.8-4.6 4.4 1.2 6.3L10 15.2l-5.6 3.1 1.2-6.3L1 7.6l6.300-.8z"/></svg></b>`).join("")}` : "";
-    void el.offsetWidth;
-    el.hidden = !u;
-  };
-  var finFrame = 0;
-  var backTo = null;
   var waiting = [];
   var offer = null;
-  var setFinFrame = (v) => finFrame = v;
-  var setBackTo = (v) => backTo = v;
   var offerKit = (r, a, more = 0) => {
     offer = { id: r.id, a, more };
   };
   var askWear = () => {
-    const { a, more } = offer, r = me(), lk = { ...look(r), vest: a.vest };
-    lk.shorts = lk.shorts || SHORTS[0];
-    if (a.kit)
-      Object.assign(lk, {
-        shorts: a.kit.short,
-        socks: a.kit.sock,
-        hat: { style: a.kit.hat.style, c: a.kit.hat.c },
-        glasses: { style: a.kit.glass.style, c: a.kit.glass.c }
-      });
+    const { a, more } = offer, r = me(), lk = prizeLook(r, a);
     const v = $("wearPic"), c = v.getContext("2d");
     v.width = 560;
     v.height = 840;
@@ -25783,186 +25503,38 @@
   };
   var finale = (a) => {
     const r = me(), t0 = performance.now(), x = !a.master && wonBy(r, a), lv = a.master ? 9 : AWARDS.indexOf(a) + 1, top = a.master && r.train[a.master + "2s"];
-    if ($("finale").hidden) backTo = document.activeElement;
-    $("finale").hidden = false;
-    showFinFace(r);
-    $("finale").setAttribute("aria-label", a.name);
-    cancelAnimationFrame(finFrame);
-    $("finT").textContent = (a.master ? `${r.name} won the ${a.name} and ${winsOf(a)}, in ${a.title}.` : x ? `${r.name} ran 5k in ${mmss(x.t)} and won the ${a.medal[0]} medal and ${winsOf(a)}.` : `Preview only. Break ${minutes(a.n)} to win the ${a.medal[0]} medal and ${winsOf(a)}.`) + " This is a make-believe award for the game.";
-    $("finX").textContent = waiting.length ? `Next award: sub ${shortTime(waiting[0].n)}` : "Take a bow";
-    music(Math.min(5, lv));
-    const lk = { ...look(r), vest: a.vest, medal: a };
-    lk.shorts = lk.shorts || SHORTS[0];
-    if (a.kit)
-      Object.assign(lk, {
-        shorts: a.kit.short,
-        socks: a.kit.sock,
-        hat: { style: a.kit.hat.style, c: a.kit.hat.c },
-        glasses: { style: a.kit.glass.style, c: a.kit.glass.c }
-      });
-    const pop = () => performance.now() - t0 < 45e3 && bang(Math.min(5, lv)), show = (t) => drawFinale(
-      $("finCv"),
-      t,
-      r.name,
-      lk,
-      a,
-      lv,
-      a.master ? top ? MASTER_CH[a.master].word(top) : "" : x ? mmss(x.t) : "",
-      pop
+    openStage(
+      a.name,
+      (a.master ? `${r.name} won the ${a.name} and ${winsOf(a)}, in ${a.title}.` : x ? `${r.name} ran 5k in ${mmss(x.t)} and won the ${a.medal[0]} medal and ${winsOf(a)}.` : `Preview only. Break ${minutes(a.n)} to win the ${a.medal[0]} medal and ${winsOf(a)}.`) + " This is a make-believe award for the game.",
+      waiting.length ? `Next award: sub ${shortTime(waiting[0].n)}` : "Take a bow"
     );
-    const tick = (now) => {
-      if ($("finale").hidden) return;
-      show(calm ? 9 : Math.max(0, now - t0) / 1e3);
-      if (!calm) finFrame = requestAnimationFrame(tick);
-    };
-    document.fonts.ready.then(() => {
-      cancelAnimationFrame(finFrame);
-      finFrame = requestAnimationFrame(tick);
-    });
-    $("finX").focus();
-  };
-  var party = () => {
-    const r = me(), t0 = performance.now(), a = CAMP_PRIZE, has = !!r.train.camp, song = PARKSONGS.party, len = songLen(song);
-    if ($("finale").hidden) backTo = document.activeElement;
-    $("finale").hidden = false;
-    showFinFace(r);
-    $("finale").setAttribute("aria-label", "Altitude camp party");
-    cancelAnimationFrame(finFrame);
-    stopMusic();
-    hushBand(0.03);
-    $("finT").textContent = (has ? `${r.name} finished the altitude camp, and won the ${a.name} and the ${a.outfit} outfit.` : `Preview only. Finish the altitude camp to win the ${a.name} and the ${a.outfit} outfit.`) + " This is a make-believe party for the game.";
-    $("finX").textContent = "Asante sana! Goodbye";
-    const lk = {
-      ...look(r),
-      vest: a.vest,
-      shorts: a.kit.short,
-      socks: a.kit.sock,
-      hat: { style: a.kit.hat.style, c: a.kit.hat.c },
-      glasses: { style: a.kit.glass.style, c: a.kit.glass.c }
-    }, stars = HEROES.map((q) => [q.tag, q.look]);
-    if (!calm) tapeStart("race-party", true);
-    const tick = (now) => {
-      if ($("finale").hidden) return;
-      const t = calm ? 9 : Math.max(0, now - t0) / 1e3;
-      if (!calm) {
-        if (t < 90) keepPlaying("song", t, len, 9e3, 0.5, songBar("party"));
-        else hushBand(0.6);
-      }
-      drawParty($("finCv"), t, r.name, lk, stars, len / 4, has);
-      if (!calm) finFrame = requestAnimationFrame(tick);
-    };
-    document.fonts.ready.then(() => {
-      cancelAnimationFrame(finFrame);
-      finFrame = requestAnimationFrame(tick);
-    });
-    $("finX").focus();
-  };
-  var corkPop = () => {
-    if (S.mute || calm || !ac || ac.state !== "running") return;
-    try {
-      const t = ac.currentTime, out = ac.destination;
-      tone(out, 70, t, 0.07, 0.3, "sine", 45);
-      noise(out, t, 0.06, 0.25, 900);
-      noise(out, t + 0.05, 0.9, 0.07, 5e3, "highpass");
-    } catch {
-    }
-  };
-  var twoParty = (time) => {
-    const r = me(), t0 = performance.now(), a = TWO_PRIZE, has = !!r.train.two, song = PARKSONGS.twoparty, len = songLen(song), clock = hms(time || r.twoTop || TWO.goal - 1);
-    if ($("finale").hidden) backTo = document.activeElement;
-    $("finale").hidden = false;
-    showFinFace(r);
-    $("finale").setAttribute("aria-label", "Two-hour marathon award ceremony and party");
-    cancelAnimationFrame(finFrame);
-    stopMusic();
-    hushBand(0.03);
-    $("finT").textContent = (has ? `${r.name} helped to break two hours, and won the ${a.name} and the ${a.outfit} outfit.` : `Preview only. Break two hours at Monza to win the ${a.name} and the ${a.outfit} outfit.`) + " This is a make-believe party for the game.";
-    $("finX").textContent = "Ciao, Monza!";
-    const lk = {
-      ...look(r),
-      vest: a.vest,
-      shorts: a.kit.short,
-      socks: a.kit.sock,
-      hat: { style: a.kit.hat.style, c: a.kit.hat.c },
-      glasses: { style: a.kit.glass.style, c: a.kit.glass.c }
-    };
-    if (!calm) tapeStart("race-twoparty", true);
-    let popped2 = 0;
-    const tick = (now) => {
-      if ($("finale").hidden) return;
-      const t = calm ? 9 : Math.max(0, now - t0) / 1e3;
-      if (!calm) {
-        if (t < 90) keepPlaying("song", t, len, 9e3, 0.5, songBar("twoparty"));
-        else hushBand(0.6);
-      }
-      {
-        const d = twoDance(t / (len / 4) - Math.ceil(CEREMONY / (len / 4)));
-        $("finFace").classList.toggle("off", d.part === 4 && t >= CEREMONY);
-        if (d.part !== 4 || t < CEREMONY) popped2 = 0;
-        else if (popped2 < 5 && d.at >= popAt(popped2)) {
-          popped2++;
-          corkPop();
-        }
-      }
-      drawTwoParty($("finCv"), t, r.name, lk, len / 4, has, clock);
-      if (!calm) finFrame = requestAnimationFrame(tick);
-    };
-    document.fonts.ready.then(() => {
-      cancelAnimationFrame(finFrame);
-      finFrame = requestAnimationFrame(tick);
-    });
-    $("finX").focus();
-  };
-  var mileParty = () => {
-    const r = me(), t0 = performance.now(), a = MILE_PRIZE, has = !!r.train.mile, song = PARKSONGS.mileparty, len = songLen(song);
-    if ($("finale").hidden) backTo = document.activeElement;
-    $("finale").hidden = false;
-    showFinFace(r);
-    $("finale").setAttribute("aria-label", "World-class 1500m party");
-    cancelAnimationFrame(finFrame);
-    stopMusic();
-    hushBand(0.03);
-    $("finT").textContent = (has ? `${r.name} ran with the stars, and won the ${a.name} and the ${a.outfit} outfit.` : `Preview only. Finish the world-class 1500m to win the ${a.name} and the ${a.outfit} outfit.`) + " This is a make-believe party for the game.";
-    $("finX").textContent = "Goodbye, Oregon!";
-    const lk = {
-      ...look(r),
-      vest: a.vest,
-      shorts: a.kit.short,
-      socks: a.kit.sock,
-      hat: { style: a.kit.hat.style, c: a.kit.hat.c },
-      glasses: { style: a.kit.glass.style, c: a.kit.glass.c }
-    }, stars = MILERS.map((q) => [q.tag, q.look]);
-    if (!calm) tapeStart("race-mileparty", true);
-    const tick = (now) => {
-      if ($("finale").hidden) return;
-      const t = calm ? 9 : Math.max(0, now - t0) / 1e3;
-      if (!calm) {
-        if (t < 90) keepPlaying("song", t, len, 9e3, 0.5, songBar("mileparty"));
-        else hushBand(0.6);
-      }
-      drawMileParty($("finCv"), t, r.name, lk, stars, len / 4, has);
-      if (!calm) finFrame = requestAnimationFrame(tick);
-    };
-    document.fonts.ready.then(() => {
-      cancelAnimationFrame(finFrame);
-      finFrame = requestAnimationFrame(tick);
-    });
-    $("finX").focus();
+    music(Math.min(5, lv));
+    const lk = { ...prizeLook(r, a), medal: a };
+    const pop = () => performance.now() - t0 < 45e3 && bang(Math.min(5, lv));
+    startShow(
+      (t) => drawFinale(
+        $("finCv"),
+        t,
+        r.name,
+        lk,
+        a,
+        lv,
+        a.master ? top ? MASTER_CH[a.master].word(top) : "" : x ? mmss(x.t) : "",
+        pop
+      )
+    );
   };
   var perfectTen = (preview) => {
-    const r = me(), t0 = performance.now(), n = Math.max(1, r.tens || 0), lk = look(r), size = !preview && last && last.ten ? last.size : 10;
+    const r = me(), n = Math.max(1, r.tens || 0), lk = look(r), size = !preview && last && last.ten ? last.size : 10;
     let lit = 0, landed = false;
-    backTo = preview ? document.activeElement : $("toShop");
-    $("finale").hidden = false;
-    showFinFace(r);
-    $("finale").setAttribute("aria-label", "Perfect round");
-    cancelAnimationFrame(finFrame);
+    openStage(
+      "Perfect round",
+      preview ? "Preview only. Get all ten questions right first time to see this for real." : `${size === 10 ? "Ten out of ten" : `${size} out of ${size}`}, all right first time! ${n === 1 ? "That is your first perfect round." : `That is ${n} perfect rounds so far.`}${last && last.ten && (last.cups || []).length ? ` You won the ${last.cups.map((x) => cupName(x).toLowerCase()).join(" and the ")} for your trophy cabinet!` : ""}`,
+      preview ? "Close" : "Take a bow"
+    );
+    if (!preview) setBackTo($("toShop"));
     stopMusic();
-    $("finT").textContent = preview ? "Preview only. Get all ten questions right first time to see this for real." : `${size === 10 ? "Ten out of ten" : `${size} out of ${size}`}, all right first time! ${n === 1 ? "That is your first perfect round." : `That is ${n} perfect rounds so far.`}${last && last.ten && (last.cups || []).length ? ` You won the ${last.cups.map((x) => cupName(x).toLowerCase()).join(" and the ")} for your trophy cabinet!` : ""}`;
-    $("finX").textContent = preview ? "Close" : "Take a bow";
-    const tick = (now) => {
-      if ($("finale").hidden) return;
-      const t = calm ? 9 : Math.max(0, now - t0) / 1e3;
+    startShow((t) => {
       if (!calm) {
         while (lit < 10 && t >= PERFECT_STAR(lit))
           beep([523 * 2 ** ([0, 2, 4, 5, 7, 9, 11, 12, 14, 16][lit++] / 12)], "triangle", 0.12);
@@ -25973,26 +25545,20 @@
         }
       }
       drawPerfect($("finCv"), t, r.name, lk, setOf(r), preview ? r.tens || 0 : n, size);
-      if (!calm) finFrame = requestAnimationFrame(tick);
-    };
-    document.fonts.ready.then(() => {
-      cancelAnimationFrame(finFrame);
-      finFrame = requestAnimationFrame(tick);
     });
-    $("finX").focus();
   };
   var wearIt = null;
   var playDay = () => {
     const r = me(), x = r && $("finale").hidden && countDay(r);
     if (!x) return;
-    const t0 = performance.now(), { n, gift, points } = x, next = nextGift(r), more = next && next.day - n, week = weekOf(r), lk = look(r);
+    const { n, gift, points } = x, next = nextGift(r), more = next && next.day - n, week = weekOf(r), lk = look(r);
     wearIt = gift && gift.slot !== "colour" && !(gift.slot === "design" && !r.tier) ? gift : null;
-    backTo = view === "quiz" ? $("pick").firstElementChild : view === "plan" ? $("toLine") : $("trGo");
-    $("finale").hidden = false;
-    showFinFace(r);
-    $("finale").setAttribute("aria-label", "Training streak");
-    cancelAnimationFrame(finFrame);
-    $("finT").textContent = (x.back ? `Welcome back, ${r.name}! A new streak starts today. You keep everything you have won. ` : n === 1 ? `Well done for training today, ${r.name}! ` : gift ? `You won: ${gift.name}! ${gift.slot === "colour" ? "Use the new colours in the shop. " : gift.slot === "design" && !r.tier ? "It is ready for when you buy carbon shoes. " : ""}` : `${points} bonus points for training again today! `) + (next ? more === 1 ? `Play tomorrow to win: ${next.name}.` : `${more} more days in a row to win: ${next.name}.` : "You have won every streak reward!");
+    openStage(
+      "Training streak",
+      (x.back ? `Welcome back, ${r.name}! A new streak starts today. You keep everything you have won. ` : n === 1 ? `Well done for training today, ${r.name}! ` : gift ? `You won: ${gift.name}! ${gift.slot === "colour" ? "Use the new colours in the shop. " : gift.slot === "design" && !r.tier ? "It is ready for when you buy carbon shoes. " : ""}` : `${points} bonus points for training again today! `) + (next ? more === 1 ? `Play tomorrow to win: ${next.name}.` : `${more} more days in a row to win: ${next.name}.` : "You have won every streak reward!"),
+      view === "quiz" ? "On to the questions" : "Carry on"
+    );
+    setBackTo(view === "quiz" ? $("pick").firstElementChild : view === "plan" ? $("toLine") : $("trGo"));
     if (RULES.ask.promo && (view === "quiz" || view === "plan")) {
       const c = promoOf(r), [, label, quizFirst] = promoWords(r, c);
       $("finTry").hidden = false;
@@ -26000,24 +25566,16 @@
       if (!quizFirst)
         $("finTryGo").onclick = () => {
           waiting.length = 0;
-          backTo = null;
+          setBackTo(null);
           closeFinale();
           promoGo(c);
         };
     }
     $("finWear").hidden = !wearIt;
-    $("finX").textContent = view === "quiz" ? "On to the questions" : "Carry on";
     music(n > 29 ? 5 : n > 13 ? 4 : n > 6 ? 3 : n > 2 ? 2 : 1);
-    const tick = (now) => {
-      if ($("finale").hidden) return;
-      drawStreak($("finCv"), calm ? 9 : Math.max(0, now - t0) / 1e3, r.name, lk, n, gift, points, week);
-      if (!calm) finFrame = requestAnimationFrame(tick);
-    };
-    document.fonts.ready.then(() => {
-      cancelAnimationFrame(finFrame);
-      finFrame = requestAnimationFrame(tick);
+    startShow((t) => {
+      drawStreak($("finCv"), t, r.name, lk, n, gift, points, week);
     });
-    $("finX").focus();
   };
   $("finWear").onclick = () => {
     const r = me();
@@ -26033,7 +25591,7 @@
     stopMusic();
     hushBand();
     jakeHush();
-    cancelAnimationFrame(finFrame);
+    stopShow();
     if (offer && offer.id === S.active) return askWear();
     offer = null;
     finaleOver();
@@ -29459,37 +29017,19 @@ ${tame(p.backup.code)}`;
     chalOf,
     tidySave,
     makeSteam,
-    openSteam,
-    steamParty,
+    openChallenge,
     makeTube,
-    openTube,
-    tubeParty,
     makeHorse,
-    openHorse,
-    horseParty,
     makeUltra,
-    openUltra,
-    ultraParty,
     makeBeach,
-    openBeach,
     makeCross,
-    openCross,
-    crossParty,
     makeOly,
-    openOly,
-    olyParty,
     playDay,
     today,
     weekOf,
-    party,
-    twoParty,
     makeTwo,
-    openTwo,
-    mileParty,
     makeMile,
-    openMile,
     makeCamp,
-    openCamp,
     songBar,
     songLen,
     bandOut,

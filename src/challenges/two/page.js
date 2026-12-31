@@ -3,48 +3,49 @@
    There are three shifts of two laps each, with a break between them, as there was in 2017. */
 import { $, secsWord } from '../../core/tools.js';
 import { S, me, save } from '../../core/save.js';
-import { fitness, keepOld, profileOf } from '../../core/fitness.js';
+import { fitness, profileOf } from '../../core/fitness.js';
 import { look } from '../../core/looks.js';
 import { box, calm, fit } from '../../drawing/art.js';
-import { beep } from '../../sound/sound.js';
+import { ac, beep, noise, tone } from '../../sound/sound.js';
 import { hushBand, keepPlaying, songBar, songLen } from '../../sound/bands.js';
-import { makeTape } from '../../sound/songs.js';
-import { tapeStart, viaTape, warmUp } from '../../sound/voices.js';
-import { COUNT_SECS, countIn, drawCount } from '../../sound/countdown.js';
+import { COUNT_SECS, drawCount } from '../../sound/countdown.js';
 import { PARKSONGS } from '../../sound/tunes.js';
-import { animate, go, pct, session, setSession } from '../../pages/moving.js';
+import { animate, pct } from '../../pages/moving.js';
 import { hms } from '../../pages/profile.js';
-import { offerKit, setBackTo, twoParty } from '../../pages/finale.js';
-import { showPic } from '../../sessions/session.js';
-import { masterEnd } from '../master/page.js';
 import { campOpen, ltWords } from '../camp/page.js';
-import { chBuilds, chNeeds, chPic, chTable, fastGoal } from '../needs.js';
-import { drawMonza, drawRain, drawSwapSign, drawTriangle, drawTwoMap, drawTwoSign } from './show.js';
+import { chBuilds, chTable, fastGoal } from '../needs.js';
+import {
+  CEREMONY,
+  drawMonza,
+  drawRain,
+  drawSwapSign,
+  drawTriangle,
+  drawTwoMap,
+  drawTwoParty,
+  drawTwoSign,
+  popAt,
+  twoDance,
+} from './show.js';
+import { prizeLook, startParty } from '../../pages/stage.js';
+import { briefPage, endPage, freeAgain, lineUp, pressed, raceOver, shelfOf, startRace, winPrize } from '../steps.js';
 
 export const twoTime = r => (r.twoTop ? hms(r.twoTop) : '');
 export const twoShelf = r => {
-  const T = TWO,
-    open = campOpen(r),
-    did = r.train.two,
-    paid = r.owedTwo,
-    q = {
-      id: 'two',
-      open,
-      did,
-      paid,
-      cost: T.cost,
-      rule: `Break ${minutes(GOAL / 60)} in a 5k to unlock`,
-      goals: [fastGoal(r)],
-    };
-  return `<div class="shelf"><h2>The two-hour marathon at Monza</h2><p class="small">In May 2017 Eliud Kipchoge tried to run a marathon in under two hours, on a racing circuit in Italy. He missed it by 25 seconds. This time, you are one of his pacemakers.</p>${chBuilds(r, 'two')}${chNeeds(r, q)}<div class="items"><button class="whole" data-k="two" data-id="monza" ${open && (did || paid || r.pts >= T.cost) ? '' : 'disabled'}>${chPic(r, q, twoPic())}${did ? 'Pace him again' : 'Join the triangle'}<small>Hold your place in the triangle of six pacers, swap places on the signal, and shield him from the wind.</small><small class="good"><b>${did ? `Done! Your best team time is ${twoTime(r)}` : `Break two hours together to boost your fitness for good, and win a trophy badge, an outfit, an award ceremony and a party`}</b></small><small class="${paid && !did ? 'junk' : ''}">${!open ? '' : did ? 'Free' : paid ? '<b>Already paid for. Try again</b>' : T.cost + ' points'}</small></button></div></div>`;
-};
-export const openTwo = practice => {
-  const r = me();
-  if (!r || (!practice && (!campOpen(r) || (!r.train.two && !r.owedTwo && r.pts < TWO.cost)))) return;
-  const g = { practice, kind: 'two', id: r.id, fun: practice || !!r.train.two };
-  go('home');
-  setSession(g);
-  go('track');
+  const did = r.train.two;
+  return shelfOf(r, 'two', {
+    title: 'The two-hour marathon at Monza',
+    about:
+      'In May 2017 Eliud Kipchoge tried to run a marathon in under two hours, on a racing circuit in Italy. He missed it by 25 seconds. This time, you are one of his pacemakers.',
+    place: 'monza',
+    rule: `Break ${minutes(GOAL / 60)} in a 5k to unlock`,
+    goals: [fastGoal(r)],
+    start: ['Join the triangle', 'Pace him again'],
+    how: 'Hold your place in the triangle of six pacers, swap places on the signal, and shield him from the wind.',
+    win: did
+      ? `Done! Your best team time is ${twoTime(r)}`
+      : `Break two hours together to boost your fitness for good, and win a trophy badge, an outfit, an award ceremony and a party`,
+    after: '',
+  });
 };
 export const makeTwo = () => {
   const T = TWO,
@@ -190,20 +191,15 @@ export const twoPic = () => {
   return `<img src="${twoArt}" alt="" style="height:auto;max-width:440px;margin:0 auto;border-radius:10px">`;
 };
 export const twoBrief = (g, r) => {
-  const T = TWO,
-    free = g.fun || r.owedTwo;
+  const T = TWO;
   ltWords(['Too far back', 'In your place', 'Too far ahead', 'Shield gap']);
-  $('trCv').setAttribute(
-    'aria-label',
-    'Six pacers in a triangle in front of Eliud Kipchoge, behind a pace car on the Monza racing circuit',
-  );
-  $('trH').textContent = g.practice ? 'Two-hour marathon practice' : 'The two-hour marathon at Monza';
-  $('trWhere').textContent = 'Monza, Italy, 5:45am';
-  $('trShout').textContent = 'It is nearly dawn, 12°C, with light rain. The pace car is ready.';
-  $('trPad').hidden = $('trStop').hidden = $('trEnd').hidden = true;
-  $('trCard').hidden = false;
-  $('trCard').innerHTML =
-    `<h2>Help Eliud Kipchoge break two hours</h2><p style="margin:6px 0 12px">On 6 May 2017 three of the best runners in the world tried to run a marathon in under two hours. Six pacers at a time ran in a triangle in front of them, to keep the wind off. A car showed them the clock and drew green laser lines on the road. Eliud Kipchoge ran <b>2:00:25</b>. You have to find those 25 seconds, and one more.</p>${chBuilds(r, 'two', g.practice)}
+  briefPage(g, r, {
+    title: 'The two-hour marathon at Monza',
+    practice: 'Two-hour marathon practice',
+    sees: 'Six pacers in a triangle in front of Eliud Kipchoge, behind a pace car on the Monza racing circuit',
+    where: 'Monza, Italy, 5:45am',
+    shout: 'It is nearly dawn, 12°C, with light rain. The pace car is ready.',
+    card: `<h2>Help Eliud Kipchoge break two hours</h2><p style="margin:6px 0 12px">On 6 May 2017 three of the best runners in the world tried to run a marathon in under two hours. Six pacers at a time ran in a triangle in front of them, to keep the wind off. A car showed them the clock and drew green laser lines on the road. Eliud Kipchoge ran <b>2:00:25</b>. You have to find those 25 seconds, and one more.</p>${chBuilds(r, 'two', g.practice)}
     <table><tr><th>Runner</th><th>2017</th><th>What happened</th></tr>${TWO_STARS.map(q => `<tr><td style="overflow-wrap:normal">${q.name}<br><small>${q.from}</small></td><td class="t">${q.time}</td><td>${q.did}</td></tr>`).join('')}</table>
     <p class="small" style="margin:8px 0 12px">Your fellow pacers are ${TWO_PACERS.map(q => q.name)
       .join(', ')
@@ -217,12 +213,13 @@ export const twoBrief = (g, r) => {
     <p style="margin-top:10px"><b>Watch the signs.</b> Gusts push you back, and the car can speed up or slow down. On bends it depends on your place: the outside is further to run, so push, and the inside is shorter, so ease off.</p>
     <p style="margin-top:10px"><b>Mind the shield gap.</b> Out of place, you let the wind through. If the gap fills up, you have fallen out of the triangle.</p>
     <p style="margin-top:10px"><b>Watch the team’s finishing time.</b> It starts at 2:00:25. In your place it comes down, and out of it, it goes up. Get it under 2:00:00.</p></div>
-    <p style="margin-top:12px">${g.practice ? 'This is practice. It is free, and your fitness and points stay the same.' : g.fun ? `You have already broken two hours, so this is free. Your best team time is ${twoTime(r)}.` : `${r.owedTwo ? 'You have already paid, so this try is free.' : `It costs ${T.cost} points. If you do not make it, you can try again without paying twice.`}`}</p>
-    <div class="row" style="margin-top:16px"><button class="go" id="trGo" style="min-height:54px;font-size:19px">${free ? 'Start the attempt' : `Start the attempt for ${T.cost} points`}</button><button id="trBack">${g.practice ? 'Back to settings' : 'Back to the shop'}</button></div>`;
-  $('trBack').onclick = () => go(g.practice ? 'settings' : 'shop');
-  $('trGo').onclick = () => runTwo(g);
-  warmUp('race-two');
-  if (viaTape() && !S.mute) setTimeout(() => makeTape('race-two').then(() => warmUp('race-twoparty')), 500);
+    `,
+    free: () => `You have already broken two hours, so this is free. Your best team time is ${twoTime(r)}.`,
+    once: '. If you do not make it, you can try again without paying twice.',
+    kept: 'your fitness and points stay the same',
+    start: ['Start the attempt', 'Start the attempt'],
+    run: runTwo,
+  });
   const lk = { ...look(r), vest: TWO_PACER };
   animate(t => {
     const { c, w } = fit($('trCv'));
@@ -248,24 +245,10 @@ const TWO_SAYS = {
   slow: ['CAR SLOWER', 'The car is slowing. Ease off, or you will hit the lights!'],
 };
 const runTwo = g => {
+  const e = startRace(g, makeTwo, twoEnd);
+  if (!e) return;
   const r = me(),
     T = TWO;
-  if (g !== session || g.over || g.tap) return;
-  if (!g.fun && !r.owedTwo) {
-    if (!campOpen(r) || r.pts < T.cost) return go('shop');
-    keepOld(r);
-    r.pts -= T.cost;
-    r.owedTwo = 1;
-    save(r);
-  }
-  const e = (g.e = makeTwo());
-  if (calm) {
-    g.over = true;
-    e.end = 'done';
-    e.team = T.goal - 1;
-    return twoEnd(g, true);
-  }
-  tapeStart('race-two');
   const song = PARKSONGS.two,
     lk = { ...look(r), vest: TWO_PACER, track: {} },
     feet = { L: $('ltEase'), R: $('ltPush'), D: $('ltDrink') };
@@ -274,8 +257,6 @@ const runTwo = g => {
     off = 0,
     legs = 0,
     was = 0,
-    said = '',
-    hush = 0,
     stop = 0,
     warned = '',
     last = '',
@@ -286,18 +267,9 @@ const runTwo = g => {
     gone = 9,
     told = '',
     out = 0;
-  $('trCard').hidden = true;
-  $('ltPad').hidden = $('trStop').hidden = false;
-  $('ltPad').focus({ preventScroll: true });
-  showPic();
-  const say = (words, secs = 0) => {
-    if (words !== said) $('trShout').textContent = said = words;
-    hush = t + secs;
-  };
-  const count = countIn(words => say(words, words === 'Go!' ? 0.9 : 0));
+  const { say, quiet, count } = lineUp(g, () => t);
   g.tap = foot => {
-    feet[foot].classList.add('down');
-    setTimeout(() => feet[foot].classList.remove('down'), 90);
+    pressed(feet[foot]);
     if (state !== 'run') return;
     if (foot === 'D') {
       if (e.swap()) {
@@ -384,15 +356,15 @@ const runTwo = g => {
         beep([240, 200], 'triangle', 0.12);
         say(`Missed the swap! The team loses ${T.swap.miss} seconds.`, 1.8);
       }
-      if (e.shift === 1 && e.u > 3 && t > hush)
+      if (e.shift === 1 && e.u > 3 && quiet())
         drop(1, 'Zersenay Tadese has dropped back. Eliud Kipchoge is on his own now.');
-      if (e.shift === 2 && e.u > 7 && t > hush && !told.includes('k')) {
+      if (e.shift === 2 && e.u > 7 && quiet() && !told.includes('k')) {
         told += 'k';
         say('Kipchoge is smiling. He always smiles when it hurts!', 2.4);
       }
-      if (t > hush) {
+      if (quiet()) {
         if (e.hole > 0.55) say('The wind is getting through! Back to your green spot!', 1.4);
-        else if (e.where() === 'in' && t > hush + 1.2)
+        else if (e.where() === 'in' && quiet(-1.2))
           say(
             e.team < T.goal
               ? `On course to break ${g.master ? hms(T.goal) : 'two hours'}. Hold this!`
@@ -541,52 +513,75 @@ const runTwo = g => {
     $('ltLacN').textContent = Math.round(e.hole * 100) + '%';
   });
 };
+const corkPop = () => {
+  if (S.mute || calm || !ac || ac.state !== 'running') return;
+  try {
+    const t = ac.currentTime,
+      out = ac.destination;
+    tone(out, 70, t, 0.07, 0.3, 'sine', 45);
+    noise(out, t, 0.06, 0.25, 900);
+    noise(out, t + 0.05, 0.9, 0.07, 5000, 'highpass');
+  } catch {}
+};
+/* the award ceremony and party. time: the team's time, or nothing for the best so far. */
+export const twoParty = time => {
+  const r = me(),
+    a = TWO_PRIZE,
+    has = !!r.train.two,
+    clock = hms(time || r.twoTop || TWO.goal - 1);
+  const lk = prizeLook(r, a);
+  let popped = 0;
+  startParty({
+    label: 'Two-hour marathon award ceremony and party',
+    words:
+      (has
+        ? `${r.name} helped to break two hours, and won the ${a.name} and the ${a.outfit} outfit.`
+        : `Preview only. Break two hours at Monza to win the ${a.name} and the ${a.outfit} outfit.`) +
+      ' This is a make-believe party for the game.',
+    leave: 'Ciao, Monza!',
+    tune: 'twoparty',
+    draw: (t, beat) => {
+      /* the sound of each cork */ const d = twoDance(t / beat - Math.ceil(CEREMONY / beat));
+      $('finFace').classList.toggle('off', d.part === 4 && t >= CEREMONY);
+      if (d.part !== 4 || t < CEREMONY) popped = 0;
+      else if (popped < 5 && d.at >= popAt(popped)) {
+        popped++;
+        corkPop();
+      }
+      drawTwoParty($('finCv'), t, r.name, lk, beat, has, clock);
+    },
+  });
+};
 const twoEnd = (g, still) => {
-  if (g.master) return masterEnd(g, still);
-  hushBand();
-  const r = S.runners[g.id];
+  const r = raceOver(g, still);
   if (!r) return;
   const T = TWO,
     e = g.e,
-    ok = e.end === 'done',
-    time = Math.ceil(e.team),
+    ok = still || e.end === 'done',
+    time = still ? T.goal - 1 : Math.ceil(e.team),
     p = profileOf(r),
     before = fitness(r),
-    el = $('trEnd'),
-    won1 = ok && !g.fun && !r.train.two,
     old = r.twoTop || 0;
+  const won1 = ok && winPrize(g, r);
   if (ok && !g.practice) {
     r.twoTop = old ? Math.min(old, time) : time;
-    if (won1) {
-      r.train.two = 1;
-      delete r.owedTwo;
-      offerKit(r, TWO_PRIZE);
-    }
     save(r);
   }
   g.time = time;
-  $('trCard').hidden = $('ltPad').hidden = $('trStop').hidden = true;
   $('ltPad').classList.remove('wait');
   const how = still
     ? ''
     : `<table><tr><th>How you did</th><th></th></tr><tr><td>Time in your place</td><td class="t">${pct(e.score())}</td></tr><tr><td>Swaps on time</td><td class="t">${e.swaps} of ${e.asked}</td></tr></table>`;
-  el.innerHTML =
-    e.end === 'lost'
-      ? `<h2>You fell out of the triangle</h2><p>The team reached <b>${e.km().toFixed(1)} of ${T.km} km</b> together. With a hole in the shield, the wind got through and the attempt was over.</p>${g.practice ? '' : '<p><b>No prize this time.</b></p>'}<p>${g.fun ? 'You can try again for free.' : 'You have already paid, so you can try again for free.'}</p><p class="small">Tip: tap Push about once a second just to hold your place. When a gust or an outside bend comes, tap it four or five times more.</p>`
-      : `<p>Eliud Kipchoge’s time</p><div class="big time">${hms(time)}</div><h2>${ok ? 'Together, you broke two hours!' : `So close! ${secsWord(time - T.goal + 1)} too slow`}</h2>${how}${ok ? `<p>In 2017 he ran 2:00:25 here at Monza. With you in the triangle, he was ${secsWord(T.from - time)} faster.</p>` : `<p>That is still a great run. To break two hours, stay in your place for about ${pct((T.from - T.goal + 1 + T.lose) / (T.gain + T.lose))} of the time and make every swap.</p>`}${won1 ? `<div class="big pb">You won the trophy!</div>${chTable(p, r)}<p>You are ${secsWord(before - fitness(r))} faster in every race from now on. You also won the <b>${TWO_PRIZE.name}</b> and the <b>${TWO_PRIZE.outfit} outfit</b>, which is under Prizes in the shop.</p>` : g.practice ? `<p><b>That was practice, so nothing has changed.</b>${r.train.two || !ok ? '' : campOpen(r) ? ' To win the trophy, do it from the shop.' : ` The real one in the shop unlocks when you break ${GOAL / 60} minutes at a parkrun.`}</p>` : ok ? `<p>${old && time < old ? `A new best team time! It was ${hms(old)}.` : `Your best team time is ${twoTime(r)}.`}</p>` : `<p>${g.fun ? 'You can try again for free.' : 'You have already paid, so you can try again for free.'}</p>`}${ok ? '<p class="small">The true story: in Vienna in October 2019, Eliud Kipchoge tried again with a new team of pacers and ran 1:59:40. In London in April 2026, Sabastian Sawe ran 1:59:30, the first time under two hours that counts as an official record.</p>' : ''}`;
-  el.innerHTML += `<div class="row" style="justify-content:center">${ok ? '<button class="go" id="trParty">Go to the award ceremony</button>' : ''}<button ${ok ? '' : 'class="go" '}id="trAgain">${ok ? 'Pace him again' : 'Try again'}</button><button id="trOut">${g.practice ? 'Back to settings' : 'Back to the shop'}</button></div>`;
-  el.style.pointerEvents = 'none';
-  setTimeout(() => (el.style.pointerEvents = ''), 1000);
-  el.hidden = false;
-  $('trShout').textContent = ok
-    ? 'High fives all round the triangle!'
-    : 'Eliud Kipchoge did not give up after 2017, and nor should you.';
-  el.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
-  if (ok) $('trParty').onclick = () => twoParty(time);
-  if (won1) {
-    twoParty(time);
-    setBackTo($('trParty'));
-  }
-  $('trAgain').onclick = () => openTwo(g.practice);
-  $('trOut').onclick = () => go(g.practice ? 'settings' : 'shop');
+  endPage(g, {
+    won: ok,
+    html:
+      e.end === 'lost'
+        ? `<h2>You fell out of the triangle</h2><p>The team reached <b>${e.km().toFixed(1)} of ${T.km} km</b> together. With a hole in the shield, the wind got through and the attempt was over.</p>${g.practice ? '' : '<p><b>No prize this time.</b></p>'}<p>${freeAgain(g)}</p><p class="small">Tip: tap Push about once a second just to hold your place. When a gust or an outside bend comes, tap it four or five times more.</p>`
+        : `<p>Eliud Kipchoge’s time</p><div class="big time">${hms(time)}</div><h2>${ok ? 'Together, you broke two hours!' : `So close! ${secsWord(time - T.goal + 1)} too slow`}</h2>${how}${ok ? `<p>In 2017 he ran 2:00:25 here at Monza. With you in the triangle, he was ${secsWord(T.from - time)} faster.</p>` : `<p>That is still a great run. To break two hours, stay in your place for about ${pct((T.from - T.goal + 1 + T.lose) / (T.gain + T.lose))} of the time and make every swap.</p>`}${won1 ? `<div class="big pb">You won the trophy!</div>${chTable(p, r)}<p>You are ${secsWord(before - fitness(r))} faster in every race from now on. You also won the <b>${TWO_PRIZE.name}</b> and the <b>${TWO_PRIZE.outfit} outfit</b>, which is under Prizes in the shop.</p>` : g.practice ? `<p><b>That was practice, so nothing has changed.</b>${r.train.two || !ok ? '' : campOpen(r) ? ' To win the trophy, do it from the shop.' : ` The real one in the shop unlocks when you break ${GOAL / 60} minutes at a parkrun.`}</p>` : ok ? `<p>${old && time < old ? `A new best team time! It was ${hms(old)}.` : `Your best team time is ${twoTime(r)}.`}</p>` : `<p>${freeAgain(g)}</p>`}${ok ? '<p class="small">The true story: in Vienna in October 2019, Eliud Kipchoge tried again with a new team of pacers and ran 1:59:40. In London in April 2026, Sabastian Sawe ran 1:59:30, the first time under two hours that counts as an official record.</p>' : ''}`,
+    shout: ok ? 'High fives all round the triangle!' : 'Eliud Kipchoge did not give up after 2017, and nor should you.',
+    again: ok ? 'Pace him again' : 'Try again',
+    party: () => twoParty(time),
+    toParty: 'Go to the award ceremony',
+    now: won1,
+  });
 };

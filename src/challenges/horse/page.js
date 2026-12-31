@@ -2,21 +2,18 @@
    22 miles over the Welsh hills against three horses. Pick the clear line, get out of the way of the horses, and choose when to surge. The race is worked out by makeHorse in horse.js. Anybody can enter. Until HORSE.from it is only in the practice list on the settings page. */
 import { $, esc, mmss, plural, secsWord } from '../../core/tools.js';
 import { S, me, save } from '../../core/save.js';
-import { fitness, keepOld, profileOf } from '../../core/fitness.js';
+import { fitness, profileOf } from '../../core/fitness.js';
 import { IS_OPEN } from '../../core/opening.js';
 import { look } from '../../core/looks.js';
 import { box, calm, drawSweat, fit } from '../../drawing/art.js';
-import { beep, stopMusic } from '../../sound/sound.js';
+import { beep } from '../../sound/sound.js';
 import { hushBand } from '../../sound/bands.js';
 import { SONG_FILES, makeTape, playSong, songReady, songWords } from '../../sound/songs.js';
-import { tapeStart, viaTape, warmUp } from '../../sound/voices.js';
-import { COUNT_SECS, countIn, drawCount } from '../../sound/countdown.js';
-import { animate, go, pct, session, setSession } from '../../pages/moving.js';
+import { viaTape } from '../../sound/voices.js';
+import { COUNT_SECS, drawCount } from '../../sound/countdown.js';
+import { animate, pct } from '../../pages/moving.js';
 import { hms } from '../../pages/profile.js';
-import { finFrame, offerKit, setBackTo, setFinFrame, showFinFace } from '../../pages/finale.js';
-import { showPic } from '../../sessions/session.js';
-import { masterEnd } from '../master/page.js';
-import { TICK, chBuilds, chNeeds, chPic, chTable } from '../needs.js';
+import { TICK, chBuilds, chTable } from '../needs.js';
 import {
   HO_ART,
   HO_FONT,
@@ -30,51 +27,41 @@ import {
   hoWay,
   hoX,
   horseBadge,
-  horsePic,
   makeHorse,
 } from './race.js';
 import { OLY_TEXT, olyNth } from '../olympic/race.js';
+import { prizeLook, startParty } from '../../pages/stage.js';
+import { briefPage, endPage, freeAgain, lineUp, pressed, raceOver, shelfOf, startRace, winPrize } from '../steps.js';
 
 export const horseTime = r => (r.horseBest ? hms(r.horseBest) : '');
 export const horseShelf = r => {
-  const T = HORSE,
-    did = r.train.horse,
-    paid = r.owedHorse,
-    q = {
-      id: 'horse',
-      open: true,
-      did,
-      paid,
-      cost: T.cost,
-      rule: '',
-      goals: [],
-      pass: [`${TICK} Open to everybody`, 'You only need the points to enter'],
-    };
-  return `<div class="shelf"><h2>Man v Horse</h2><p class="small">Can a runner beat a horse? You get a 15 minute start in a ${T.miles} mile race over the Welsh hills. Then three horses come after you. It is based on a real race that has been held in Wales since 1980.</p>${chBuilds(r, 'horse')}${chNeeds(r, q)}<div class="items"><button class="whole" data-k="horse" data-id="wales" ${did || paid || r.pts >= T.cost ? '' : 'disabled'}>${chPic(r, q, horsePic())}${did ? 'Race the horses again' : 'Race the horses'}<small>Find the best line through bogs, rivers and rocks, get out of the way when you hear hooves, and save your surges for the right moment.</small><small class="good"><b>${did ? `You beat all three horses!${r.horseBest ? ` Your best time is ${horseTime(r)}` : ''}` : `Beat all three horses to boost your fitness for good, and win the golden horseshoe, a racing outfit with horse ears, and a jackpot of ${horsePot(r)} points`}</b></small>${!did && r.horseTop ? `<small>${horseSoFar(r)}</small>` : ''}<small class="${paid && !did ? 'junk' : ''}">${did ? 'Free' : paid ? '<b>Already paid for. Try again</b>' : T.cost + ' points, and then every try is free'}</small></button></div></div>`;
+  const did = r.train.horse,
+    T = HORSE;
+  return shelfOf(r, 'horse', {
+    about: `Can a runner beat a horse? You get a 15 minute start in a ${T.miles} mile race over the Welsh hills. Then three horses come after you. It is based on a real race that has been held in Wales since 1980.`,
+    place: 'wales',
+    pass: [`${TICK} Open to everybody`, 'You only need the points to enter'],
+    start: ['Race the horses', 'Race the horses again'],
+    how: 'Find the best line through bogs, rivers and rocks, get out of the way when you hear hooves, and save your surges for the right moment.',
+    win: did
+      ? `You beat all three horses!${r.horseBest ? ` Your best time is ${horseTime(r)}` : ''}`
+      : `Beat all three horses to boost your fitness for good, and win the golden horseshoe, a racing outfit with horse ears, and a jackpot of ${horsePot(r)} points`,
+    more: !did && r.horseTop ? `<small>${horseSoFar(r)}</small>` : '',
+  });
 };
 export const horseSoFar = r =>
   r.horseTop === 4 ? 'Best so far: all three horses got away' : `Best so far: beat ${4 - r.horseTop} of the 3 horses`;
-export const openHorse = practice => {
-  const r = me();
-  if (!r || (!practice && (!IS_OPEN.horse || (!r.train.horse && !r.owedHorse && r.pts < HORSE.cost)))) return;
-  const g = { practice, kind: 'horse', id: r.id, fun: practice || !!r.train.horse };
-  go('home');
-  setSession(g);
-  go('track');
-};
 export const horseBrief = (g, r) => {
   const T = HORSE,
-    free = g.fun || r.owedHorse,
     k = (f, n) =>
       `<span><canvas width="120" height="96" data-ho="${f}" aria-hidden="true"></canvas><em>${n}</em></span>`;
-  $('trCv').setAttribute('aria-label', 'Your runner on a hill path in Wales, with horses and riders');
-  $('trH').textContent = g.practice ? 'Man v Horse practice' : 'Man v Horse';
-  $('trWhere').textContent = 'Llanwrtyd Wells, Wales';
-  $('trShout').textContent = 'The square is packed. Behind you, three horses are waiting.';
-  $('trPad').hidden = $('trStop').hidden = $('trEnd').hidden = true;
-  $('trCard').hidden = false;
-  $('trCard').innerHTML =
-    `<h2>You against three horses</h2><p style="margin:6px 0 12px">You get a <b>15 minute start</b> in a ${T.miles} mile race. Then the horses set off after you. Get home before all three of them to win. It takes about two minutes to play.</p>${chBuilds(r, 'horse', g.practice)}
+  briefPage(g, r, {
+    title: 'Man v Horse',
+    practice: 'Man v Horse practice',
+    sees: 'Your runner on a hill path in Wales, with horses and riders',
+    where: 'Llanwrtyd Wells, Wales',
+    shout: 'The square is packed. Behind you, three horses are waiting.',
+    card: `<h2>You against three horses</h2><p style="margin:6px 0 12px">You get a <b>15 minute start</b> in a ${T.miles} mile race. Then the horses set off after you. Get home before all three of them to win. It takes about two minutes to play.</p>${chBuilds(r, 'horse', g.practice)}
     <div class="keyTip"><h3>Look ahead and pick your line</h3><p>There are <b>three lines</b> to run on, and one of them is always clear. Move early, before you reach the trouble.</p><p><b>Red HORSE! sign:</b> a horse is coming up behind you <b>on your line</b>. Get out of the way, or it will knock you off your stride.</p></div>
     <div class="how"><p><b>1. Use Up and Down to change lines.</b><span class="byKey"> Keys: <kbd>↑</kbd> and <kbd>↓</kbd>.</span></p><div class="hoKey">${k('rock', 'Trips you')}${k('gorse', 'Trips you')}${k('sheep', 'Trips you')}${k('log', 'Trips you')}</div><p>Bog and deep water halve your speed. In the rivers, stay on the stepping stones.</p>
     <p style="margin-top:10px"><b>2. Press Surge for a burst of speed.</b><span class="byKey"> Key: <kbd>→</kbd> or the space bar.</span> Each surge uses up some of your legs, so do not waste one in a bog. The dots on the button show how many you have left.</p><div class="hoKey">${k('black', '<b>Black bucket:</b> for runners. Fresh legs!')}${k('yellow', '<b>Yellow bucket:</b> for the horses. No use to you')}</div>
@@ -83,8 +70,13 @@ export const horseBrief = (g, r) => {
     <p style="margin-top:8px"><b>Your jackpot grows too.</b> ${r.train.horse ? 'You have already won it!' : `It stands at <b>${horsePot(r)} points</b>, and goes up by ${T.pot[1]} each time the horses beat you, up to ${T.pot[2]}.`}${g.practice ? ' Practice does not count.' : ''}</p>
     <p class="small" style="margin:12px 0 0">In the real race, each time counts from when that runner or horse sets off. Here it is simpler: the first one home wins. The horses, the riders and the exact course are made up, and the race is not connected with the game. </p>
     <p style="margin:12px 0 0"><b>Song:</b> “Feed the Beasts” by <b>Hakim Mendjeli</b>, made with Suno.</p>
-    <p style="margin-top:12px">${g.practice ? 'This is practice. It is free, and nothing you win here is kept.' : g.fun ? `You have already beaten the horses, so this is free.${r.horseBest ? ` Your best time is ${horseTime(r)}. Can you beat it?` : ''}` : r.owedHorse ? 'You have already paid, so this try is free.' : `It costs ${T.cost} points once, and after that every try is free.`}</p>
-    <div class="row" style="margin-top:16px"><button class="go" id="trGo" style="min-height:54px;font-size:19px">${free ? 'Go to the start line' : `Enter the race for ${T.cost} points`}</button><button id="trBack">${g.practice ? 'Back to settings' : 'Back to the shop'}</button></div>`;
+    `,
+    free: () =>
+      `You have already beaten the horses, so this is free.${r.horseBest ? ` Your best time is ${horseTime(r)}. Can you beat it?` : ''}`,
+    start: ['Go to the start line', 'Enter the race'],
+    run: runHorse,
+    later: true,
+  });
   $('trCard')
     .querySelectorAll('[data-ho]')
     .forEach(v => {
@@ -93,9 +85,6 @@ export const horseBrief = (g, r) => {
       c.lineCap = c.lineJoin = 'round';
       HO_ART[v.dataset.ho](c, 30, 41, 0.95, 1, 4);
     });
-  $('trBack').onclick = () => go(g.practice ? 'settings' : 'shop');
-  $('trGo').onclick = () => runHorse(g);
-  warmUp('race-horse');
   songReady('horse');
   const lk = look(r),
     e = makeHorse();
@@ -132,22 +121,10 @@ const HORSE_SAYS = {
     field: 'The home fields! Give it everything you have left!',
   };
 const runHorse = g => {
+  const e = startRace(g, makeHorse, horseEnd);
+  if (!e) return;
   const r = me(),
     T = HORSE;
-  if (g !== session || g.over || g.tap || (!g.practice && !IS_OPEN.horse)) return;
-  if (!g.fun && !r.owedHorse) {
-    if (r.pts < T.cost) return go('shop');
-    keepOld(r);
-    r.pts -= T.cost;
-    r.owedHorse = 1;
-    save(r);
-  }
-  const e = (g.e = makeHorse());
-  if (calm) {
-    g.over = true;
-    return horseEnd(g, true);
-  }
-  tapeStart('race-horse');
   const lk = { ...look(r), track: {} },
     feet = { U: $('hoUp'), N: $('hoDown'), D: $('hoGo') },
     pips = $('hoPips').children;
@@ -155,8 +132,6 @@ const runHorse = g => {
     t = -COUNT_SECS,
     legs = 0,
     was = 0,
-    said = '',
-    hush = 0,
     stop = 0,
     last = '',
     place = 0,
@@ -166,19 +141,11 @@ const runHorse = g => {
     ahead = 1,
     wants = null,
     lastPip = -1;
-  $('trCard').hidden = $('trWhere').hidden = true;
-  $('hoPad').hidden = $('trStop').hidden = false;
-  $('hoPad').focus({ preventScroll: true });
-  showPic();
-  const say = (words, secs = 0) => {
-      if (words !== said) $('trShout').textContent = said = words;
-      hush = t + secs;
-    },
-    count = countIn(words => say(words, words === 'Go!' ? 0.9 : 0));
+  $('trWhere').hidden = true;
+  const { say, quiet, count } = lineUp(g, () => t);
   g.tap = foot => {
     if (!feet[foot]) return;
-    feet[foot].classList.add('down');
-    setTimeout(() => feet[foot].classList.remove('down'), 90);
+    pressed(feet[foot]);
     if (state !== 'run') return;
     if (foot === 'D') {
       const k = e.go();
@@ -236,16 +203,16 @@ const runHorse = g => {
           say('You did not get out of the way! That cost you time.', 1.8);
         } else if (q === 'bog') {
           beep([130, 100], 'sine', 0.1);
-          if (t > hush) say('You are in the bog! Get back on the grass.', 1);
+          if (quiet()) say('You are in the bog! Get back on the grass.', 1);
         } else if (q === 'water') {
           beep([300, 240, 360], 'sine', 0.04);
-          if (t > hush) say('Splash! Get back on the stones.', 1);
+          if (quiet()) say('Splash! Get back on the stones.', 1);
         } else if (q === 'black') {
           beep([660, 880, 1100], 'sine', 0.05);
           say('A cold sponge. Fresh legs!', 1.2);
         } else if (q === 'yellow') {
           beep([330, 300], 'sine', 0.06);
-          if (t > hush) say('That yellow bucket is for the horses!', 1.2);
+          if (quiet()) say('That yellow bucket is for the horses!', 1.2);
         } else if (q === 'flow') {
           beep([784, 988, 1175], 'sine', 0.05);
           say(`${e.run} clean in a row! That saves your legs.`, 1.4);
@@ -254,7 +221,7 @@ const runHorse = g => {
       }
       const p = e.place();
       if (e.off && p !== ahead && e.me.d > 200) {
-        if (t > hush - 0.6)
+        if (quiet(0.6))
           say(
             p < ahead
               ? p === 1
@@ -272,7 +239,7 @@ const runHorse = g => {
         hoof = t + (by < 200 ? 0.36 : 0.5);
         beep(by < 200 ? [92, 74, 84] : [74, 62], 'triangle', 0.07);
       }
-      if (t > hush && t - told > 6) {
+      if (quiet() && t - told > 6) {
         told = t;
         const fr = e.horses.filter(h => !h.done && h.d > e.me.d).length;
         say(
@@ -397,69 +364,36 @@ const runHorse = g => {
 };
 export const horseParty = () => {
   const r = me(),
-    t0 = performance.now(),
     a = HORSE_PRIZE,
     has = !!r.train.horse;
-  if ($('finale').hidden) setBackTo(document.activeElement);
-  $('finale').hidden = false;
-  showFinFace(r);
-  $('finale').setAttribute('aria-label', 'Man v Horse feast in the square');
-  cancelAnimationFrame(finFrame);
-  stopMusic();
-  hushBand(0.03);
-  songReady('horseparty');
-  $('finT').textContent =
-    (has
-      ? `${r.name} beat three horses over ${HORSE.miles} miles, and won the golden horseshoe. Now it is time to feed the beasts!`
-      : 'Preview only. Beat all three horses in Man v Horse to win the golden horseshoe.') +
-    ' This is a make-believe feast for the game. Song: “Feed the Beasts” by Hakim Mendjeli.';
-  $('finX').textContent = 'Leave the feast';
-  const lk = {
-      ...look(r),
-      vest: a.vest,
-      shorts: a.kit.short,
-      socks: a.kit.sock,
-      hat: { style: a.kit.hat.style, c: a.kit.hat.c },
-      glasses: null,
-    },
-    beat = 60 / 96.9;
-  if (!calm) tapeStart('race-horseparty', true);
-  let from = null;
-  const tick = now => {
-    if ($('finale').hidden) return;
-    const f = SONG_FILES.horseparty;
-    /* the feast waits a moment for the song */ if (
-      from === null &&
-      (calm || S.mute || f.buf || viaTape() || now - t0 > 3500)
-    )
-      from = now;
-    const t = calm ? 9 : from === null ? 0 : Math.max(0, now - from) / 1000;
-    if (!calm && from !== null) {
-      if (t < f.len + 60) playSong('horseparty', t);
+  const lk = { ...prizeLook(r, a), glasses: null };
+  /* the feast waits a moment for the song. from: when the song began. */
+  let from = null,
+    sung = 0;
+  startParty({
+    label: 'Man v Horse feast in the square',
+    words:
+      (has
+        ? `${r.name} beat three horses over ${HORSE.miles} miles, and won the golden horseshoe. Now it is time to feed the beasts!`
+        : 'Preview only. Beat all three horses in Man v Horse to win the golden horseshoe.') +
+      ' This is a make-believe feast for the game. Song: “Feed the Beasts” by Hakim Mendjeli.',
+    leave: 'Leave the feast',
+    tune: 'horseparty',
+    ready: () => songReady('horseparty'),
+    music: t => {
+      const f = SONG_FILES.horseparty;
+      if (from === null && (S.mute || f.buf || viaTape() || t > 3.5)) from = t;
+      if (from === null) return;
+      sung = t - from;
+      if (sung < f.len + 60) playSong('horseparty', sung);
       else hushBand(0.6);
-    }
-    drawHorseParty(
-      $('finCv'),
-      calm ? 9 : (now - t0) / 1000,
-      r.name,
-      lk,
-      beat,
-      has,
-      calm ? '' : songWords('horseparty', t),
-      calm,
-    );
-    if (!calm) setFinFrame(requestAnimationFrame(tick));
-  };
-  document.fonts.ready.then(() => {
-    cancelAnimationFrame(finFrame);
-    setFinFrame(requestAnimationFrame(tick));
+    },
+    draw: t =>
+      drawHorseParty($('finCv'), t, r.name, lk, 60 / 96.9, has, calm ? '' : songWords('horseparty', sung), calm),
   });
-  $('finX').focus();
 };
 const horseEnd = (g, still) => {
-  if (g.master) return masterEnd(g, still);
-  hushBand();
-  const r = S.runners[g.id];
+  const r = raceOver(g, still);
   if (!r) return;
   const T = HORSE,
     e = g.e,
@@ -467,24 +401,19 @@ const horseEnd = (g, still) => {
     won = place === 1,
     time = e.clock(),
     p = profileOf(r),
-    el = $('trEnd'),
-    won1 = won && !g.practice && !r.train.horse,
     pot = horsePot(r),
     old = r.horseBest || 0,
     n = e.count;
+  const won1 = won && winPrize(g, r);
   if (!g.practice) {
     r.horseTop = Math.min(r.horseTop || 4, place);
     if (won && !still) r.horseBest = old ? Math.min(old, time) : time;
     if (won1) {
-      r.train.horse = 1;
-      delete r.owedHorse;
       r.pts += pot;
       r.earned += pot;
-      offerKit(r, HORSE_PRIZE);
     } else if (!won && !r.train.horse) r.horseTries = (r.horseTries || 0) + 1;
     save(r);
   }
-  $('trCard').hidden = $('hoPad').hidden = $('trStop').hidden = true;
   const table = still ? null : e.table(),
     first = table && table.find(q => !q.me),
     gapS = table ? Math.abs(first.t - table.find(q => q.me).t) : 0;
@@ -498,22 +427,17 @@ const horseEnd = (g, still) => {
           : n.surges < 9
             ? `you only used ${plural(n.surges, 'surge')}. Your legs come back slowly all the time, so do not save them for too long`
             : 'you were very close! Surge on the rocky descent and in the home fields, and pick up more black buckets';
-  el.innerHTML = `${won ? `<div class="olyMedal">${horseBadge(true)}</div>` : ''}<h2>${won ? 'You beat the horses!' : place === 4 ? 'The horses won this time' : `You beat ${place === 2 ? 'two horses' : 'one horse'}!`}</h2>${still ? '' : `<p>${won ? `${esc(r.name)} got home <b>${mmss(gapS)}</b> before ${HO_LOOKS[first.who].name}, in <b>${hms(time)}</b>.` : `${HO_LOOKS[first.who].name} got home <b>${mmss(gapS)}</b> before you. You need to beat all three to win.`}</p><table class="olyTable"><tr><th>Place</th><th></th><th>Time</th></tr>${table.map((q, i) => `<tr${q.me ? ' class="mine"' : ''}><td>${i + 1}</td><td>${q.me ? esc(r.name) : HO_LOOKS[q.who].name}<br><small>${q.me ? 'Runner' : 'Horse and rider'}</small></td><td class="t">${hms(Math.round(q.t))}</td></tr>`).join('')}</table><table><tr><td>Clean running</td><td class="t">${pct(e.clean())}</td></tr><tr><td>Best clean run</td><td class="t">${e.best} in a row</td></tr><tr><td>Trips and bumps</td><td class="t">${n.trips + n.bumps}</td></tr><tr><td>Surges</td><td class="t">${n.surges}</td></tr><tr><td>Black buckets</td><td class="t">${n.black}</td></tr></table>`}
-    ${g.practice ? `<p><b>That was practice, so nothing has changed.</b>${IS_OPEN.horse ? (r.train.horse ? '' : ' The real one is in the shop.') : ` The real race opens on ${new Date(T.from + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}.`}</p>` : won1 ? `<div class="big pb">You won the ${pot} point jackpot!</div>${chTable(p, r)}<p>You are ${secsWord(p.T - fitness(r))} faster in every race from now on. You also won the <b>golden horseshoe</b> and a <b>racing outfit with horse ears</b>. It is under Prizes in the shop.</p>` : won ? `<p>${old && time < old ? `A new best time! It was ${hms(old)}.` : `Your best time is ${horseTime(r)}.`}</p>` : r.train.horse ? '' : `<p><b>The jackpot has grown to ${horsePot(r)} points.</b></p>`}${won || still ? '' : `<p><b>What to try next time:</b> ${tip}.</p><p>${g.practice || g.fun ? 'You can try again for free.' : 'You have already paid, so you can try again for free.'}</p>`}
-    <div class="row" style="justify-content:center">${won ? '<button class="go" id="trParty">Go to the feast</button>' : ''}<button ${won ? '' : 'class="go" '}id="trAgain">${won ? 'Race again' : 'Try again'}</button><button id="trOut">${g.practice ? 'Back to settings' : 'Back to the shop'}</button></div>`;
-  el.style.pointerEvents = 'none';
-  setTimeout(() => (el.style.pointerEvents = ''), 1000);
-  el.hidden = false;
-  $('trShout').textContent = won
-    ? 'What a race! The whole town is cheering.'
-    : 'A pat on the nose for the horses. You will get them next time.';
-  el.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
-  $('trAgain').onclick = () => openHorse(g.practice);
-  $('trOut').onclick = () => go(g.practice ? 'settings' : 'shop');
-  if (won) {
-    $('trParty').onclick = horseParty;
-    if (viaTape() && !S.mute) makeTape('race-horseparty');
-    horseParty();
-    setBackTo($('trParty'));
-  }
+  if (viaTape() && !S.mute) makeTape('race-horseparty');
+  endPage(g, {
+    won,
+    html: `${won ? `<div class="olyMedal">${horseBadge(true)}</div>` : ''}<h2>${won ? 'You beat the horses!' : place === 4 ? 'The horses won this time' : `You beat ${place === 2 ? 'two horses' : 'one horse'}!`}</h2>${still ? '' : `<p>${won ? `${esc(r.name)} got home <b>${mmss(gapS)}</b> before ${HO_LOOKS[first.who].name}, in <b>${hms(time)}</b>.` : `${HO_LOOKS[first.who].name} got home <b>${mmss(gapS)}</b> before you. You need to beat all three to win.`}</p><table class="olyTable"><tr><th>Place</th><th></th><th>Time</th></tr>${table.map((q, i) => `<tr${q.me ? ' class="mine"' : ''}><td>${i + 1}</td><td>${q.me ? esc(r.name) : HO_LOOKS[q.who].name}<br><small>${q.me ? 'Runner' : 'Horse and rider'}</small></td><td class="t">${hms(Math.round(q.t))}</td></tr>`).join('')}</table><table><tr><td>Clean running</td><td class="t">${pct(e.clean())}</td></tr><tr><td>Best clean run</td><td class="t">${e.best} in a row</td></tr><tr><td>Trips and bumps</td><td class="t">${n.trips + n.bumps}</td></tr><tr><td>Surges</td><td class="t">${n.surges}</td></tr><tr><td>Black buckets</td><td class="t">${n.black}</td></tr></table>`}
+    ${g.practice ? `<p><b>That was practice, so nothing has changed.</b>${IS_OPEN.horse ? (r.train.horse ? '' : ' The real one is in the shop.') : ` The real race opens on ${new Date(T.from + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}.`}</p>` : won1 ? `<div class="big pb">You won the ${pot} point jackpot!</div>${chTable(p, r)}<p>You are ${secsWord(p.T - fitness(r))} faster in every race from now on. You also won the <b>golden horseshoe</b> and a <b>racing outfit with horse ears</b>. It is under Prizes in the shop.</p>` : won ? `<p>${old && time < old ? `A new best time! It was ${hms(old)}.` : `Your best time is ${horseTime(r)}.`}</p>` : r.train.horse ? '' : `<p><b>The jackpot has grown to ${horsePot(r)} points.</b></p>`}${won || still ? '' : `<p><b>What to try next time:</b> ${tip}.</p><p>${freeAgain(g)}</p>`}
+    `,
+    shout: won
+      ? 'What a race! The whole town is cheering.'
+      : 'A pat on the nose for the horses. You will get them next time.',
+    again: won ? 'Race again' : 'Try again',
+    party: horseParty,
+    toParty: 'Go to the feast',
+  });
 };

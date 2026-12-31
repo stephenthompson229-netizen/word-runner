@@ -9,17 +9,17 @@ const PLAYERS = fs.readFileSync(path.join(__dirname, 'players.js'), 'utf8');
 const LONGEST = 60000; /* a session takes from 5 to 30 seconds here */
 const GOES = 12; /* the expert wins only about half of the Olympic finals, so with six goes the test failed by bad luck once in 140 times */
 
-/* how to open each challenge, what is saved for somebody who has not finished it, and the flag for one that is paid for */
+/* what is saved for somebody who has not finished it, and the flag for one that is paid for */
 const CHALLENGES = {
-  camp: { open: 'openCamp', paid: 'owedCamp' },
-  two: { open: 'openTwo', paid: 'owedTwo', fresh: { twoTop: undefined } },
-  ultra: { open: 'openUltra', paid: 'owedUltra' },
-  horse: { open: 'openHorse', paid: 'owedHorse', fresh: { horseTop: undefined } },
-  tube: { open: 'openTube', paid: 'owedTube' },
-  steam: { open: 'openSteam', paid: 'owedSteam' },
-  mile: { open: 'openMile', paid: 'owedMile', fresh: { mileTop: undefined } },
-  oly: { open: 'openOly', paid: 'owedOly', fresh: { olyTop: undefined } },
-  cross: { open: 'openCross', paid: 'owedCross', fresh: { crossTop: undefined } },
+  camp: { paid: 'owedCamp' },
+  two: { paid: 'owedTwo', fresh: { twoTop: undefined } },
+  ultra: { paid: 'owedUltra' },
+  horse: { paid: 'owedHorse', fresh: { horseTop: undefined } },
+  tube: { paid: 'owedTube' },
+  steam: { paid: 'owedSteam' },
+  mile: { paid: 'owedMile', fresh: { mileTop: undefined } },
+  oly: { paid: 'owedOly', fresh: { olyTop: undefined } },
+  cross: { paid: 'owedCross', fresh: { crossTop: undefined } },
 };
 
 /* a new phone with a runner on it, ready for the simulated players */
@@ -27,7 +27,7 @@ const phone = async (game, blocks, more) => {
   const p = await game.open({ fast: true });
   await p.runner(blocks, more);
   await p.evaluate(PLAYERS);
-  p.challenge = k => p.evaluate(f => WR[f](false), CHALLENGES[k].open);
+  p.challenge = k => p.evaluate(k => WR.openChallenge(k, false), k);
   p.training = k => p.evaluate(k => WR.openTrack(false, k), k);
   p.points = () => p.me(r => r.pts);
   /* presses Start. who: a kind of simulated player, or nothing for somebody who never touches a button. */
@@ -180,7 +180,7 @@ const beach = async (game, blocks, open) => {
   return p;
 };
 const beachRun = async game => {
-  const p = await beach(game, 18, () => WR.openBeach(false));
+  const p = await beach(game, 18, () => WR.openChallenge('beach', false));
   const read = () => p.me(r => [r.pts, r.beachTop || 0, r.beachRuns || 0]);
   const [before] = await read();
   /* one leg held still: the run is soon over */
@@ -206,7 +206,7 @@ const beachRun = async game => {
   return p;
 };
 const beachStop = async game => {
-  const p = await beach(game, 18, () => WR.openBeach(false));
+  const p = await beach(game, 18, () => WR.openChallenge('beach', false));
   await p.begin('beach', 'expert');
   /* pressed from inside the page, because the clock is so quick that the run could be over first. Everybody gets a metre. */
   const far = await p.evaluate(

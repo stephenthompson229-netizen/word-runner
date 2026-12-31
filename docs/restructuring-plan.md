@@ -122,7 +122,7 @@ The second line below was a mistake in the plan. GitHub Pages marks every file a
 
 `challenges.js` has one entry for each challenge, with its facts, and `PLAY` in `game.js` has one with what it does. `master.js` has the harder level. The shop, the medals, the prizes, the leaderboards, the owner's page, the practice buttons, the coach's advice, the keys and the lists that join two saves all come from these. A test says what is missing from an entry that is not finished.
 
-It was compared with the live version on 38 players and dates, and every page said exactly the same. The panels in the shop and the pages before and after each challenge are still written out one by one. Step 7 is about those.
+It was compared with the live version on 38 players and dates, and every page said exactly the same.
 
 
 One entry for each challenge holds its name, price, unlock rule, prize, outfit, saved fields, master level, pictures and how to open it. The 30 hand-kept lines read from it, and are replaced a few at a time.
@@ -138,7 +138,7 @@ One table lists every saved field: what is allowed, and how two copies join (kee
 
 *Risk: the highest here, because it touches players' progress. That is why it is alone and compared.*
 
-### Step 6. Split up `game.js` (large): done, the second part waiting to be released
+### Step 6. Split up `game.js` (large): done
 
 `game.js` is now made from 65 files in `src`, joined up by esbuild. The split was done by a program and checked by another: every one of the 823 things made in the old file is in the new one, word for word, except for the listeners, which now have names and are started in one place in `src/main.js`. Because that could be proved, it was one release and not many.
 
@@ -169,7 +169,15 @@ tests/
 - Phones that are already open look for `game.js?v=` in the page to notice a new version. That has to keep working, and the last release's files have to stay for a while.
 - `core` comes out first, then one page or challenge in each release.
 
-### Step 7. Share the steps of a session (large, one challenge at a time)
+### Step 7. Share the steps of a session (large): done
+
+`src/challenges/steps.js` has the panel in the shop, the page before the start, paying, lining up and counting in, the result, the prize and the buttons after it. `src/pages/stage.js` has the award nights and the parties. All ten challenges use them, and what is left in each folder is its own rules, drawings and words. About 600 lines went.
+
+- Every challenge was played in the old and new versions with the same clock and the same luck: won, lost, stopped, practised, at master level, and with reduced motion. The pictures, words, buttons, music and saves were compared all the way through, about 34,000 times, and were the same. That is why all ten went in one release.
+- The beach run is different, because it can be run again and again and has no trophy. It shares the paying, the page before the start and the page after.
+- What happens during a race is still in each challenge. The races are too different for one piece of code to do them all clearly.
+
+The plan was:
 
 One piece of code does the paying, counting in, buttons, stopping, result and prize. Each challenge keeps its own rules, drawing and words. Start with steam, tube and horse, which have the best tests.
 

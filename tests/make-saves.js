@@ -64,32 +64,24 @@ const play = async (game, ref, hand) => {
         if (await tab.isVisible()) await tab.click();
       }
     }
-    for (const f of [
-      'openCamp',
-      'openTwo',
-      'openUltra',
-      'openHorse',
-      'openTube',
-      'openSteam',
-      'openMile',
-      'openOly',
-      'openCross',
-    ]) {
+    for (const k of ['camp', 'two', 'ultra', 'horse', 'tube', 'steam', 'mile', 'oly', 'cross']) {
       if (
-        !(await p.evaluate(f => {
+        !(await p.evaluate(k => {
           const r = WR.S().runners[WR.S().active];
           r.pts = Math.max(r.pts, 3000);
-          if (!WR[f]) return false;
-          WR[f](false);
+          /* older versions had a function for each challenge */
+          const one = WR['open' + k[0].toUpperCase() + k.slice(1)];
+          if (WR.openChallenge) WR.openChallenge(k, false);
+          else if (one) one(false);
           return !!WR.session();
-        }, f))
+        }, k))
       )
         continue;
       if (!(await p.isVisible('#trGo'))) continue;
       await p.click('#trGo');
       await p.waitForTimeout(300);
       await shut();
-      did.push(f);
+      did.push(k);
     }
     if (await p.evaluate(() => !!WR.openMaster)) {
       await p.evaluate(() => Object.assign(WR.S().runners[WR.S().active].train, { long: 20.4, lt: 20, vo2: 20 }));

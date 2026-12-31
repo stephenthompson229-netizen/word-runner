@@ -175,11 +175,11 @@ const phones = {
     await b.waitForFunction(() => WR.S().active);
     await b.synced();
     site.down = true;
-    await win(a, 'openHorse', false);
+    await win(a, 'openChallenge', 'horse', false);
     await win(a, 'openMaster', 'cross');
     await race(a);
-    await win(b, 'openSteam', false);
-    await win(b, 'openTube', false);
+    await win(b, 'openChallenge', 'steam', false);
+    await win(b, 'openChallenge', 'tube', false);
     await round(b);
     await round(b);
     await race(b);
@@ -271,7 +271,7 @@ const phones = {
       p = await site.phone({ save: JSON.stringify(x.save) });
     await p.synced();
     site.down = true;
-    await win(p, 'openSteam', false);
+    await win(p, 'openChallenge', 'steam', false);
     await p.waitForTimeout(1800);
     assert.match(await p.textContent('#cloud'), /Saved on this device/);
     await p.reload();
@@ -325,7 +325,7 @@ const phones = {
       x = midway(),
       p = await site.phone({ save: JSON.stringify(x.save) });
     await p.synced();
-    await win(p, 'openSteam', false);
+    await win(p, 'openChallenge', 'steam', false);
     await p.synced();
     const [c] = await site.db.look('select data from wr.copies');
     assert.ok(c && !c.data.train.steam);
@@ -479,7 +479,7 @@ const live = liveRef(),
           await a.reload();
           assert.deepEqual(await mine(a), was, 'just after the release');
           await a.synced();
-          await win(a, 'openSteam', false);
+          await win(a, 'openChallenge', 'steam', false);
           await win(a, 'openMaster', 'cross');
           await race(a);
           await a.synced();

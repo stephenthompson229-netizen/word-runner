@@ -9,7 +9,7 @@ import { beep } from '../../sound/sound.js';
 import { hushBand } from '../../sound/bands.js';
 import { faceBit } from '../../online/photos.js';
 import { go } from '../../pages/moving.js';
-import { finale, offerKit, setBackTo } from '../../pages/finale.js';
+import { finale, offerKit } from '../../pages/finale.js';
 import { nameTap } from '../../pages/person.js';
 import { chalPeople } from '../../pages/challenges.js';
 import { masterNote } from '../../sessions/master.js';
@@ -17,6 +17,7 @@ import { LOCK, TICK, chGain, chNeeds, chState, chTable, gainTimes } from '../nee
 import { PLAY, blocksDone, chalOf } from '../play.js';
 import { MASTER_NOTES, MASTER_STAR, masterBadge } from './rules.js';
 import { MASTER_CH, MASTER_PRIZES, masterPrize } from '../../core/master.js';
+import { setBackTo } from '../../pages/stage.js';
 
 export const masterWord = (r, k) => (r.train[k + '2s'] ? MASTER_CH[k].word(r.train[k + '2s']) : '');
 const masterFirst = (r, k) => chalOf(k).did(r),

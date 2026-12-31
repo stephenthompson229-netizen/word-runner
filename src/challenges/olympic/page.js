@@ -1,21 +1,16 @@
 /* THE OLYMPIC 1500M FINAL, for runners who have finished the Oregon 1500m
    Hold the pace, find a way through the pack, and then sprint. The race is worked out by makeOly in olympic.js. */
 import { $, esc, secsWord } from '../../core/tools.js';
-import { S, me, save } from '../../core/save.js';
-import { fitness, keepOld, profileOf } from '../../core/fitness.js';
+import { me, save } from '../../core/save.js';
+import { fitness, profileOf } from '../../core/fitness.js';
 import { look } from '../../core/looks.js';
-import { box, calm, drawSweat, fit, limb, rnd } from '../../drawing/art.js';
-import { beep, stopMusic } from '../../sound/sound.js';
+import { box, drawSweat, fit, limb, rnd } from '../../drawing/art.js';
+import { beep } from '../../sound/sound.js';
 import { hushBand, keepPlaying, songBar, songLen } from '../../sound/bands.js';
-import { makeTape } from '../../sound/songs.js';
-import { tapeStart, viaTape, warmUp } from '../../sound/voices.js';
-import { COUNT_SECS, countIn, drawCount } from '../../sound/countdown.js';
+import { COUNT_SECS, drawCount } from '../../sound/countdown.js';
 import { PARKSONGS } from '../../sound/tunes.js';
-import { animate, go, pct, session, setSession } from '../../pages/moving.js';
-import { finFrame, offerKit, setBackTo, setFinFrame, showFinFace } from '../../pages/finale.js';
-import { showPic } from '../../sessions/session.js';
-import { masterEnd } from '../master/page.js';
-import { chBuilds, chNeeds, chPic, chTable } from '../needs.js';
+import { animate, pct } from '../../pages/moving.js';
+import { chBuilds, chTable } from '../needs.js';
 import { mileOpen } from '../mile/page.js';
 import {
   OLYMPIANS,
@@ -29,9 +24,10 @@ import {
   olyBadge,
   olyBend,
   olyNth,
-  olyPic,
   olyRow,
 } from './race.js';
+import { startParty } from '../../pages/stage.js';
+import { briefPage, endPage, freeAgain, lineUp, pressed, raceOver, shelfOf, startRace, winPrize } from '../steps.js';
 
 export const olyOpen = r => !!r.train.mile,
   olyPlace = r => (r.train.oly ? r.olyTop : 0);
@@ -51,59 +47,50 @@ const olyGoals = r => [
   ],
 ];
 export const olyShelf = r => {
-  const T = OLY,
-    open = olyOpen(r),
-    did = r.train.oly,
-    paid = r.owedOly,
-    q = {
-      id: 'oly',
-      open,
-      did,
-      paid,
-      cost: T.cost,
-      rule: 'Finish the World-class 1500m in Oregon to unlock',
-      goals: olyGoals(r),
-    };
-  return `<div class="shelf"><h2>Olympic 1500m final in London</h2><p class="small">The biggest race of all, in front of 80,000 people. Line up against nine of the best 1500m runners in the world, including Josh Kerr, Jakob Ingebrigtsen and Cole Hocker. Only the first three win a medal. This is the hardest challenge in the game.</p>${chBuilds(r, 'oly')}${chNeeds(r, q)}<div class="items"><button class="whole" data-k="oly" data-id="london" ${open && (did || paid || r.pts >= T.cost) ? '' : 'disabled'}>${chPic(r, q, olyPic())}${did ? 'Race the final again' : 'Race for an Olympic medal'}<small>Hold your pace, find a way through the pack, and kick for home at just the right moment.</small><small class="good"><b>${did ? `You have won ${OLY_MEDALS[r.olyTop].name.toLowerCase()}.${r.olyTop > 1 ? ' A better medal wins you more points' : ' You are the Olympic champion'}` : `Win a medal to boost your fitness for good, and get an outfit, a medal ceremony and the national anthem. Gold wins ${T.medals[2]} points, silver ${T.medals[1]} and bronze ${T.medals[0]}`}</b></small>${!did && r.olyTop ? `<small>Your best so far: ${olyNth(r.olyTop)}</small>` : ''}<small class="${paid && !did ? 'junk' : ''}">${!open ? '' : did ? 'Free' : paid ? '<b>Already paid for. Try again</b>' : T.cost + ' points'}</small></button></div></div>`;
-};
-export const openOly = practice => {
-  const r = me();
-  if (!r || (!practice && (!olyOpen(r) || (!r.train.oly && !r.owedOly && r.pts < OLY.cost)))) return;
-  const g = { practice, kind: 'oly', id: r.id, fun: practice || !!r.train.oly };
-  go('home');
-  setSession(g);
-  go('track');
+  const did = r.train.oly,
+    T = OLY;
+  return shelfOf(r, 'oly', {
+    title: 'Olympic 1500m final in London',
+    about:
+      'The biggest race of all, in front of 80,000 people. Line up against nine of the best 1500m runners in the world, including Josh Kerr, Jakob Ingebrigtsen and Cole Hocker. Only the first three win a medal. This is the hardest challenge in the game.',
+    place: 'london',
+    rule: 'Finish the World-class 1500m in Oregon to unlock',
+    goals: olyGoals(r),
+    start: ['Race for an Olympic medal', 'Race the final again'],
+    how: 'Hold your pace, find a way through the pack, and kick for home at just the right moment.',
+    win: did
+      ? `You have won ${OLY_MEDALS[r.olyTop].name.toLowerCase()}.${r.olyTop > 1 ? ' A better medal wins you more points' : ' You are the Olympic champion'}`
+      : `Win a medal to boost your fitness for good, and get an outfit, a medal ceremony and the national anthem. Gold wins ${T.medals[2]} points, silver ${T.medals[1]} and bronze ${T.medals[0]}`,
+    more: !did && r.olyTop ? `<small>Your best so far: ${olyNth(r.olyTop)}</small>` : '',
+    after: '',
+  });
 };
 export const olyTime = t => {
   const n = Math.round(t * 100);
   return `${Math.floor(n / 6000)}:${String(Math.floor(n / 100) % 60).padStart(2, '0')}.${String(n % 100).padStart(2, '0')}`;
 };
 export const olyBrief = (g, r) => {
-  const T = OLY,
-    free = g.fun || r.owedOly;
-  $('trCv').setAttribute(
-    'aria-label',
-    'Your runner in the Olympic 1500m final, in a packed stadium in London, with nine of the world’s best 1500m runners',
-  );
-  $('trH').textContent = g.practice ? 'Olympic 1500m final practice' : 'The Olympic 1500m final';
-  $('trWhere').textContent = 'London';
-  $('trShout').textContent = 'The stadium is full, and the crowd is roaring for the final!';
-  $('trPad').hidden = $('trStop').hidden = $('trEnd').hidden = true;
-  $('trCard').hidden = false;
-  $('trCard').innerHTML =
-    `<h2>Three medals. Ten runners.</h2><p style="margin:6px 0 12px">Three and three quarter laps, and just over a minute to play. You always reach the finish, but you have to be in the <b>first three</b> to win a medal.</p>${chBuilds(r, 'oly', g.practice)}
+  briefPage(g, r, {
+    title: 'The Olympic 1500m final',
+    practice: 'Olympic 1500m final practice',
+    sees: 'Your runner in the Olympic 1500m final, in a packed stadium in London, with nine of the world’s best 1500m runners',
+    where: 'London',
+    shout: 'The stadium is full, and the crowd is roaring for the final!',
+    card: `<h2>Three medals. Ten runners.</h2><p style="margin:6px 0 12px">Three and three quarter laps, and just over a minute to play. You always reach the finish, but you have to be in the <b>first three</b> to win a medal.</p>${chBuilds(r, 'oly', g.practice)}
     <div class="how"><p><b>1. Hold your pace.</b> Use <b>Push</b> and <b>Ease off</b> to stay in the green. Tuck in behind somebody to save energy. Running in front, out wide or too fast uses it up.<span class="byKey"> Keys: <kbd>→</kbd> and <kbd>←</kbd>.</span></p>
     <p style="margin-top:10px"><b>2. Find your racing line.</b> You cannot run through people. Use <b>Move in</b> and <b>Move out</b> to change lanes.<span class="byKey"> Keys: <kbd>↑</kbd> and <kbd>↓</kbd>.</span> The little map shows everyone from above, with a green box where there is room. The inside lane is the shortest way round, but you can get boxed in there. Find some space before the last lap.</p>
     <p style="margin-top:10px"><b>3. Kick for home.</b> The <b>Kick</b> button opens at the bell, with 400 metres to go.<span class="byKey"> Key: <kbd>K</kbd> or the space bar.</span> You can only kick once. Then tap <b>Left</b> and <b>Right</b> in turn as fast as you can, and keep changing lanes to get past people.</p>
     <p style="margin-top:10px"><b>When should you kick?</b> Kick too early and your energy runs out before the line. Kick too late and there is not enough track left to catch them. The more energy you have saved, the earlier you can go.</p></div>
     <h3 style="margin:16px 0 6px">The other finalists</h3><table><tr><th>Runner</th><th>What he did</th></tr>${OLY_FIELD.map(q => `<tr><td style="overflow-wrap:normal">${q.name}<br><small>${q.from}</small></td><td>${q.did}</td></tr>`).join('')}</table>
     <p class="small" style="margin:8px 0 12px">This race is make-believe. None of these runners is connected with the game, and neither are the Olympic Games.</p>
-    <p style="margin-top:12px">${g.practice ? 'This is practice. It is free, and your fitness and points stay the same.' : g.fun ? `You have already won ${OLY_MEDALS[r.olyTop].name.toLowerCase()}, so this is free. ${r.olyTop > 1 ? 'Win a better medal and you get the difference in points.' : 'Can you win it again?'}` : `${r.owedOly ? 'You have already paid, so this try is free.' : `It costs ${T.cost} points. If you do not win a medal, you can try again without paying twice.`}`}</p>
-    <div class="row" style="margin-top:16px"><button class="go" id="trGo" style="min-height:54px;font-size:19px">${free ? 'Go to the start line' : `Enter the final for ${T.cost} points`}</button><button id="trBack">${g.practice ? 'Back to settings' : 'Back to the shop'}</button></div>`;
-  $('trBack').onclick = () => go(g.practice ? 'settings' : 'shop');
-  $('trGo').onclick = () => runOly(g);
-  warmUp('race-oly');
-  if (viaTape() && !S.mute) setTimeout(() => makeTape('race-oly').then(() => warmUp('race-olyparty')), 500);
+    `,
+    free: () =>
+      `You have already won ${OLY_MEDALS[r.olyTop].name.toLowerCase()}, so this is free. ${r.olyTop > 1 ? 'Win a better medal and you get the difference in points.' : 'Can you win it again?'}`,
+    once: '. If you do not win a medal, you can try again without paying twice.',
+    kept: 'your fitness and points stay the same',
+    start: ['Go to the start line', 'Enter the final'],
+    run: runOly,
+  });
   const lk = look(r),
     e = makeOly();
   animate(t => {
@@ -122,22 +109,10 @@ export const olyBrief = (g, r) => {
   });
 };
 const runOly = g => {
+  const e = startRace(g, makeOly, olyEnd);
+  if (!e) return;
   const r = me(),
     T = OLY;
-  if (g !== session || g.over || g.tap || (!g.practice && !olyOpen(r))) return;
-  if (!g.fun && !r.owedOly) {
-    if (r.pts < T.cost) return go('shop');
-    keepOld(r);
-    r.pts -= T.cost;
-    r.owedOly = 1;
-    save(r);
-  }
-  const e = (g.e = makeOly());
-  if (calm) {
-    g.over = true;
-    return olyEnd(g, true);
-  }
-  tapeStart('race-oly');
   const song = PARKSONGS.oly,
     lk = { ...look(r), track: {} },
     feet = { L: $('olEase'), R: $('olPush'), I: $('olIn'), O: $('olOut'), D: $('olKick') },
@@ -148,8 +123,6 @@ const runOly = g => {
     t = -COUNT_SECS,
     legs = 0,
     was = 0,
-    said = '',
-    hush = 0,
     stop = 0,
     lap = 0,
     last = '',
@@ -158,22 +131,13 @@ const runOly = g => {
     tiedSaid = false,
     place = 0,
     boxAt = -9;
-  $('trCard').hidden = true;
-  $('olPad').hidden = $('trStop').hidden = false;
   $('olPad').classList.remove('sprint');
   label('L', 'Ease off');
   label('R', 'Push');
   label('D', 'Kick');
-  $('olPad').focus({ preventScroll: true });
-  showPic();
-  const say = (words, secs = 0) => {
-    if (words !== said) $('trShout').textContent = said = words;
-    hush = t + secs;
-  };
-  const count = countIn(words => say(words, words === 'Go!' ? 0.9 : 0));
+  const { say, quiet, count } = lineUp(g, () => t);
   g.tap = foot => {
-    feet[foot].classList.add('down');
-    setTimeout(() => feet[foot].classList.remove('down'), 90);
+    pressed(feet[foot]);
     if (state !== 'run') return;
     if (foot === 'D') {
       if (e.kicked) return;
@@ -194,7 +158,7 @@ const runOly = g => {
       if (e.steer(foot === 'I' ? -1 : 1)) beep([520], 'sine', 0.04);
       else {
         beep([190], 'sine', 0.07);
-        if (t > hush - 0.6)
+        if (quiet(0.6))
           say(
             foot === 'I' && e.me.want < 0.5
               ? 'You are already on the inside.'
@@ -262,15 +226,15 @@ const runOly = g => {
         beep([240, 200], 'triangle', 0.12);
         say(e.kicked ? 'Your legs have run out of energy. Hang on!' : 'You have used up all your energy!', 2.4);
       }
-      if (e.box === 2 && t - boxAt > 5 && t > hush) {
+      if (e.box === 2 && t - boxAt > 5 && quiet()) {
         boxAt = t;
         say('You are boxed in! Ease off a little, or wait for a gap.', 1.8);
-      } else if (e.box === 1 && t - boxAt > 2.4 && (e.kicked || t > hush) && t > 3) {
+      } else if (e.box === 1 && t - boxAt > 2.4 && (e.kicked || quiet()) && t > 3) {
         boxAt = t;
         say('Somebody is in your way. Move out!', 1.5);
       }
       if (t > 1 && t < 1.2) say('Push until you reach the green, and keep pushing.', 2.2);
-      else if (t > hush && !e.kicked) {
+      else if (quiet() && !e.kicked) {
         if (e.x > T.zone[1] + 8) say('Too fast! You are burning your energy.', 1.4);
         else if (e.x < T.zone[0] - 10) say('You are dropping back. Push!', 1.4);
         else if (e.me.d > 100 && e.me.d < T.bell)
@@ -387,45 +351,25 @@ export const olyPodium = (r, place, men, a = OLY_PRIZE, field = OLYMPIANS) => {
 };
 export const olyParty = (place, men) => {
   const r = me(),
-    t0 = performance.now(),
     had = olyPlace(r),
     at = place || had || 1,
-    song = PARKSONGS.olyparty,
-    len = songLen(song),
     podium = olyPodium(r, at, men || [0, 1]);
-  if ($('finale').hidden) setBackTo(document.activeElement);
-  $('finale').hidden = false;
-  showFinFace(r);
-  $('finale').setAttribute('aria-label', 'Olympic medal ceremony');
-  cancelAnimationFrame(finFrame);
-  stopMusic();
-  hushBand(0.03);
-  $('finT').textContent =
-    place || had
-      ? `${r.name} won ${OLY_MEDALS[at].name.toLowerCase()} in the Olympic 1500m final. This is a make-believe ceremony for the game.`
-      : 'Preview only. Finish in the top three of the Olympic 1500m final to win a medal.';
-  $('finX').textContent = 'Leave the podium';
-  if (!calm) tapeStart('race-olyparty', true);
-  const tick = now => {
-    if ($('finale').hidden) return;
-    const t = calm ? 27 : Math.max(0, now - t0) / 1000;
-    if (!calm) {
-      if (t < 110) keepPlaying('song', t, len, 9000, 0.55, songBar('olyparty'));
-      else hushBand(0.6);
-    }
-    drawOlyParty($('finCv'), t, r.name, at, podium);
-    if (!calm) setFinFrame(requestAnimationFrame(tick));
-  };
-  document.fonts.ready.then(() => {
-    cancelAnimationFrame(finFrame);
-    setFinFrame(requestAnimationFrame(tick));
+  startParty({
+    label: 'Olympic medal ceremony',
+    words:
+      place || had
+        ? `${r.name} won ${OLY_MEDALS[at].name.toLowerCase()} in the Olympic 1500m final. This is a make-believe ceremony for the game.`
+        : 'Preview only. Finish in the top three of the Olympic 1500m final to win a medal.',
+    leave: 'Leave the podium',
+    tune: 'olyparty',
+    loud: 0.55,
+    secs: 110,
+    still: 27,
+    draw: t => drawOlyParty($('finCv'), t, r.name, at, podium),
   });
-  $('finX').focus();
 };
 const olyEnd = (g, still) => {
-  if (g.master) return masterEnd(g, still);
-  hushBand();
-  const r = S.runners[g.id];
+  const r = raceOver(g, still);
   if (!r) return;
   const T = OLY,
     e = g.e,
@@ -435,9 +379,8 @@ const olyEnd = (g, still) => {
     worth = p => (p > 0 && p < 4 ? T.medals[3 - p] : 0),
     old = r.olyTop || 0,
     p = profileOf(r),
-    before = fitness(r),
-    won1 = won && !g.practice && !r.train.oly,
-    el = $('trEnd');
+    before = fitness(r);
+  const won1 = won && winPrize(g, r);
   let got = 0;
   /* the others in the order they finished, for the podium */ const men = still
     ? [0, 1]
@@ -448,15 +391,9 @@ const olyEnd = (g, still) => {
     r.olyTop = old ? Math.min(old, place) : place;
     r.pts += got;
     r.earned += got;
-    if (won1) {
-      r.train.oly = 1;
-      delete r.owedOly;
-      offerKit(r, OLY_PRIZE);
-    }
     save(r);
   }
   const m = OLY_MEDALS[place];
-  $('trCard').hidden = $('olPad').hidden = $('trStop').hidden = true;
   const why = still
     ? ''
     : e.tied && e.kicked && e.tiedAt < T.metres - 25
@@ -477,17 +414,12 @@ const olyEnd = (g, still) => {
       : won
         ? `<p>Your best is still ${r.olyTop === place ? 'the same medal' : OLY_MEDALS[r.olyTop].name.toLowerCase()}, so there are no extra points this time.</p>`
         : '';
-  el.innerHTML = `${won ? `<div class="olyMedal">${olyBadge(place)}</div>` : ''}<h2>${won ? (place === 1 ? 'Olympic champion!' : `${m.name} medal!`) : `${olyNth(place)} in the Olympic final`}</h2>${still ? '' : `<p>${e.men.length + 1} runners, and ${esc(r.name)} finished <b>${olyNth(place)}</b> in <b>${olyTime(e.me.done * T.clock)}</b>.</p>`}${news}${won1 ? `${chTable(p, r)}<p>You are ${secsWord(before - fitness(r))} faster in every race from now on.</p><p><b>You also won the ${OLY_PRIZE.outfit} outfit.</b> It is under Prizes in the shop.</p>` : ''}${won || still ? '' : `<p><b>What to try next time:</b> ${why}</p><p>${g.practice || g.fun ? 'You can try again for free.' : 'You have already paid, so you can try again for free.'}</p>`}${table ? `<table class="olyTable"><tr><th>Place</th><th>Runner</th><th>Time</th></tr>${table.map((q, i) => `<tr${q.me ? ' class="mine"' : ''}><td>${i + 1}</td><td>${q.me ? esc(r.name) : OLY_FIELD[q.who].name}<br><small>${q.me ? 'You' : OLY_FIELD[q.who].from}</small></td><td class="t">${olyTime(q.t)}</td></tr>`).join('')}</table>` : ''}
-    <div class="row" style="justify-content:center">${won ? '<button class="go" id="trParty">Watch the medal ceremony</button>' : ''}<button ${won ? '' : 'class="go" '}id="trAgain">${won ? 'Race again' : 'Try again'}</button><button id="trOut">${g.practice ? 'Back to settings' : 'Back to the shop'}</button></div>`;
-  el.style.pointerEvents = 'none';
-  setTimeout(() => (el.style.pointerEvents = ''), 1000);
-  el.hidden = false;
-  el.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
-  $('trAgain').onclick = () => openOly(g.practice);
-  $('trOut').onclick = () => go(g.practice ? 'settings' : 'shop');
-  if (won) {
-    $('trParty').onclick = () => olyParty(place, men);
-    olyParty(place, men);
-    setBackTo($('trParty'));
-  }
+  endPage(g, {
+    won,
+    html: `${won ? `<div class="olyMedal">${olyBadge(place)}</div>` : ''}<h2>${won ? (place === 1 ? 'Olympic champion!' : `${m.name} medal!`) : `${olyNth(place)} in the Olympic final`}</h2>${still ? '' : `<p>${e.men.length + 1} runners, and ${esc(r.name)} finished <b>${olyNth(place)}</b> in <b>${olyTime(e.me.done * T.clock)}</b>.</p>`}${news}${won1 ? `${chTable(p, r)}<p>You are ${secsWord(before - fitness(r))} faster in every race from now on.</p><p><b>You also won the ${OLY_PRIZE.outfit} outfit.</b> It is under Prizes in the shop.</p>` : ''}${won || still ? '' : `<p><b>What to try next time:</b> ${why}</p><p>${freeAgain(g)}</p>`}${table ? `<table class="olyTable"><tr><th>Place</th><th>Runner</th><th>Time</th></tr>${table.map((q, i) => `<tr${q.me ? ' class="mine"' : ''}><td>${i + 1}</td><td>${q.me ? esc(r.name) : OLY_FIELD[q.who].name}<br><small>${q.me ? 'You' : OLY_FIELD[q.who].from}</small></td><td class="t">${olyTime(q.t)}</td></tr>`).join('')}</table>` : ''}
+    `,
+    again: won ? 'Race again' : 'Try again',
+    party: () => olyParty(place, men),
+    toParty: 'Watch the medal ceremony',
+  });
 };
