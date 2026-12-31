@@ -48,7 +48,7 @@ export const SONG_FILES = {
       [95.1, 'Having all the fun!'],
     ],
   },
-  /* “Feed the Beasts” by Hakim Mendjeli, made with Suno for Man v Horse, at 96.9 beats a minute with one line of words to a bar. The race plays it from the start, and the feast goes on from the third verse. Every other parkrun has it too: see raceTune in src/core/fitness.js. */
+  /* “Feed the Beasts” by Hakim Mendjeli, made with Suno for Man v Horse, at 96.9 beats a minute with one line of words to a bar. The race plays it from the start, and the feast goes on from the third verse. Half of the parkruns have it too: see raceTune in src/core/fitness.js. */
   horse: {
     file: 'horse.mp3?v=1',
     len: 183.4,

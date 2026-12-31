@@ -78,13 +78,27 @@ test('the next race is at the parkrun that has been run least, in the order of t
   }
 });
 
-test('every other parkrun has the song from Man v Horse, and the rest have their own tune', () => {
-  const r = runner();
-  for (let i = 0; i < 40; i++) {
-    const { id } = course(r);
-    assert.equal(raceTune(r), i % 2 ? 'horse' : id, `race ${i + 1}`);
-    r.races.push({ id: 'race' + i, c: id, t: 1000, at: 1 });
+test('half of the parkruns have the song from Man v Horse, in a random order', () => {
+  const at = Object.fromEntries(COURSES.map(c => [c.id, 0]));
+  const orders = new Set();
+  for (let k = 0; k < 200; k++) {
+    const r = runner({}, { id: 'player' + k });
+    let order = '';
+    for (let i = 0; i < 40; i++) {
+      const { id } = course(r),
+        tune = raceTune(r);
+      assert.ok(tune === 'horse' || tune === id, `${tune} at ${id}`);
+      assert.equal(raceTune(JSON.parse(JSON.stringify(r))), tune, 'closing the game does not change it');
+      if (tune === 'horse') at[id]++;
+      order += tune === 'horse' ? 'H' : '-';
+      r.races.push({ id: 'race' + i, c: id, t: 1000, at: 1 });
+    }
+    for (const two of order.match(/../g)) assert.match(two, /H-|-H/, 'one of each in every two races');
+    orders.add(order);
   }
+  assert.ok(orders.size > 190, `only ${orders.size} different orders for 200 players`);
+  /* so every parkrun keeps its own tune about half the time */
+  for (const [id, n] of Object.entries(at)) assert.ok(n > 320 && n < 480, `${id} had the song ${n} times out of 800`);
 });
 
 test('closing the game does not change the weather for the next race', () => {

@@ -39,6 +39,15 @@ const loudness = (p, url, from, to) =>
     },
     [url, from, to],
   );
+/* opens the plan for the runner's next parkrun that has the song from Man v Horse, or for the next one that does not */
+const planWith = (p, song) =>
+  p.evaluate(song => {
+    const r = WR.S().runners[WR.S().active];
+    while ((WR.raceTune(r) === 'horse') !== song)
+      r.races.push({ id: 'race' + r.races.length, c: WR.course(r).id, t: 1100, at: Date.now() });
+    r.ready = true;
+    WR.go('plan');
+  }, song);
 /* starts the steam train race, and waits until it is under way */
 const startSteam = async p => {
   await p.evaluate(() => WR.openChallenge('steam', false));
@@ -182,7 +191,7 @@ for (const [who, apple] of PHONES)
   });
 
 for (const [who, apple] of PHONES)
-  test(`every other parkrun has the song from Man v Horse, on ${who}`, async ({ game }) => {
+  test(`the song from Man v Horse is played at the parkruns that have it, on ${who}`, async ({ game }) => {
     const site = await game.site();
     const p = await game.open({ site, apple, live: true });
     await p.runner(18, { races: [] });
@@ -190,11 +199,8 @@ for (const [who, apple] of PHONES)
     await p.click('header b');
     await listen(p);
     for (const song of [false, true, false]) {
-      await p.evaluate(() => {
-        heard.length = 0;
-        WR.S().runners[WR.S().active].ready = true;
-        WR.go('plan');
-      });
+      await p.evaluate(() => (heard.length = 0));
+      await planWith(p, song);
       assert.equal(/Feed the Beasts/.test(await p.words('#sky')), song, 'the plan says which song it is');
       /* the player reads the page for a while, and the song is got ready */
       if (song && !apple) await p.waitForFunction(() => WR.songs.horse.buf, null, { timeout: 20000 });
@@ -221,12 +227,7 @@ test('a parkrun goes on without the song if it cannot be fetched', async ({ game
   const p = await game.open({ site, live: true });
   await p.runner(18);
   await p.click('header b');
-  await p.evaluate(() => {
-    const r = WR.S().runners[WR.S().active];
-    r.races = r.races.slice(0, 1);
-    r.ready = true;
-    WR.go('plan');
-  });
+  await planWith(p, true);
   await p.click('#toLine');
   await p.waitForTimeout(COUNTDOWN);
   assert.ok(!(await p.evaluate(() => WR.songs.horse.buf)), 'the song never came');

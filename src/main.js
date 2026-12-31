@@ -5,7 +5,7 @@ import { BANK, Q, setOf } from './questions/bank.js';
 import { S, me } from './core/save.js';
 import { cloudOn } from './online/saving.js';
 import { arrive, backOnline, boardAgain, cloudAway, findCopies, otherTab, pull, settle } from './online/devices.js';
-import { course, fitness, nextSaves, predict, profileOf, sky, trained, weatherCost } from './core/fitness.js';
+import { course, fitness, nextSaves, predict, profileOf, raceTune, sky, trained, weatherCost } from './core/fitness.js';
 import { weekOf, won } from './core/awards.js';
 import { look } from './core/looks.js';
 import { ac, player, setAc, setHiss } from './sound/sound.js';
@@ -199,6 +199,7 @@ window.WR = {
   setOf,
   predict,
   sky,
+  raceTune,
   weatherCost,
   newRunner,
   course,

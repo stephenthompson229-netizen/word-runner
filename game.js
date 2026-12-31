@@ -536,7 +536,10 @@
     const n = COURSES.map((c) => r.races.filter((x) => x.c === c.id).length);
     return COURSES[n.indexOf(Math.min(...n))];
   };
-  var raceTune = (r) => r.races.length % 2 ? CHALLENGE.horse.tune : course(r).id;
+  var raceTune = (r) => {
+    const n = r.races.length, first = parseInt(hash(`${n >> 1} song ${r.id}`), 36) % 100 < 50;
+    return first === !(n % 2) ? CHALLENGE.horse.tune : course(r).id;
+  };
   var predict = (r, c) => fitness(r) - kitSaves(r) - FUEL.reduce((s, f) => s + (r.fuel[f.id] ? f.saves : 0), 0) + c.hill;
   var sky = (r) => {
     let n = parseInt(hash(r.id + " weather " + r.races.length), 36) % 100;
@@ -8992,7 +8995,7 @@
         [95.1, "Having all the fun!"]
       ]
     },
-    /* “Feed the Beasts” by Hakim Mendjeli, made with Suno for Man v Horse, at 96.9 beats a minute with one line of words to a bar. The race plays it from the start, and the feast goes on from the third verse. Every other parkrun has it too: see raceTune in src/core/fitness.js. */
+    /* “Feed the Beasts” by Hakim Mendjeli, made with Suno for Man v Horse, at 96.9 beats a minute with one line of words to a bar. The race plays it from the start, and the feast goes on from the third verse. Half of the parkruns have it too: see raceTune in src/core/fitness.js. */
     horse: {
       file: "horse.mp3?v=1",
       len: 183.4,
@@ -29132,6 +29135,7 @@ ${tame(p.backup.code)}`;
     setOf,
     predict,
     sky,
+    raceTune,
     weatherCost,
     newRunner,
     course,
