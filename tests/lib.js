@@ -145,6 +145,9 @@ const quickClock = () => {
 const noTracks = () => {
   HTMLMediaElement.prototype.play = () => Promise.resolve();
   Object.defineProperty(HTMLMediaElement.prototype, 'src', { get: () => '', set() {} });
+  window.Audio = function () {
+    return document.createElement('audio');
+  };
 };
 
 /* start() gives { open, site, stop }. site() gives a site of its own, and open() gives a new phone with the game open on it.
