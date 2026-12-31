@@ -131,6 +131,70 @@ test('somebody who lost their link can carry on from a backup, and joins up when
   );
 });
 
+test('an old copy stays off the leaderboards, even when the original has beaten every result that they shared', async ({
+  online,
+}) => {
+  const site = await online(),
+    x = hand(),
+    a = await site.phone({ save: JSON.stringify(x.save) });
+  await a.synced();
+  const was = await mine(a),
+    b = await site.phone();
+  await bring(b, x.code);
+  await b.waitForSelector('#hereCard:not([hidden])');
+  await b.click('#hereSkip');
+  await b.waitForFunction(() => WR.S().active);
+  await b.synced();
+  const spare = await mine(b);
+  assert.equal(spare.from, was.id);
+  /* who is in each list that other players see. An id is there once for each runner. */
+  const lists = async () => {
+    const out = {};
+    for (const [name, args] of [
+      ['wr_board', {}],
+      ['wr_quiz', {}],
+      ['wr_challenges', {}],
+      ['wr_course', { p_course: was.races[0].c }],
+    ]) {
+      const [, got] = await site.db.call(name, args);
+      out[name] = [...new Set(got.filter(row => row[1]).map(row => row[0]))].sort();
+    }
+    return out;
+  };
+  const all = (...ids) =>
+    Object.fromEntries(['wr_board', 'wr_quiz', 'wr_challenges', 'wr_course'].map(k => [k, [...ids].sort()]));
+  assert.deepEqual(await lists(), all(was.id), 'the copy is new');
+  /* the original gets faster at every parkrun, and runs ten more */
+  await a.evaluate(() => {
+    const S = WR.S(),
+      r = S.runners[S.active],
+      places = [...new Set(r.races.map(x => x.c))];
+    for (let i = 0; i < places.length + 10; i++)
+      r.races.push({ id: 'faster' + i, c: places[i % places.length], t: 600 + i, at: Date.now() - 1e6 + i });
+    r.rounds += 5;
+    r.rev++;
+    localStorage.setItem('word-runner-save', JSON.stringify(S));
+  });
+  await a.reload();
+  await a.synced();
+  const ids = async id => (await stored(site, id)).results.map(x => x[0]),
+    old = await ids(spare.id);
+  assert.ok(old.length && !(await ids(was.id)).some(id => old.includes(id)), 'they share no result any more');
+  assert.deepEqual(await lists(), all(was.id), 'the copy is old');
+  assert.deepEqual((await stored(site, spare.id)).data, spare, 'it is only left out, and has not been changed');
+  /* somebody who chose to be hidden is not shown by their copy either */
+  await site.db.run(`update wr.runners set hidden = true where id = '${was.id}'`);
+  assert.deepEqual(await lists(), all(), 'the original is hidden');
+  await site.db.run(`update wr.runners set hidden = false where id = '${was.id}'`);
+  /* a copy that has got further than the original is shown, and so is another runner who shares no race with it */
+  const change = more =>
+    site.db.run(`update wr.runners set data = data || '${JSON.stringify(more)}' where id = '${spare.id}'`);
+  await change({ rounds: was.rounds + 50 });
+  assert.deepEqual(await lists(), all(was.id, spare.id), 'the copy has got further');
+  await change({ rounds: 1, races: spare.races.map(x => ({ ...x, id: 'x' + x.id })) });
+  assert.deepEqual(await lists(), all(was.id, spare.id), 'it is somebody else');
+});
+
 test('a code that cannot be opened says why, and changes nothing', async ({ online }) => {
   const site = await online(),
     p = await site.phone(),
