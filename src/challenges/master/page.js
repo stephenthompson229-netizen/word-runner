@@ -20,7 +20,7 @@ import { MASTER_CH, MASTER_PRIZES, masterPrize } from '../../core/master.js';
 import { setBackTo } from '../../pages/stage.js';
 
 export const masterWord = (r, k) => (r.train[k + '2s'] ? MASTER_CH[k].word(r.train[k + '2s']) : '');
-const masterFirst = (r, k) => chalOf(k).did(r),
+export const masterFirst = (r, k) => chalOf(k).did(r),
   masterBlocks = k => ELITE.max + MASTER_CH[k].gate,
   masterPaid = (r, k) => !!(r.owed2 && r.owed2[k]);
 /* the training that a master level needs, as [what, how it is going, share done] */
@@ -54,7 +54,7 @@ const masterNeed = (r, k) => {
     .map(x => x[0])
     .join(', and ');
 };
-/* under each challenge in the shop. It is one line until the challenge has been finished. */
+/* on the page of each challenge in the shop. It is one line until the challenge has been finished. */
 export const masterShelf = (r, k) => {
   const M = MASTER_CH[k],
     a = masterPrize(k),
@@ -71,21 +71,6 @@ export const masterShelf = (r, k) => {
     .join('')}</ul>
   <ul class="wins"><li>${TICK}<span>${a.name}, your second trophy for this challenge</span></li><li>${TICK}<span>The ${a.outfit} outfit</span></li><li>${TICK}<span>${secs} faster over 5k, for good: ${t1} to <b>${t2}</b></span></li></ul>${chNeeds(r, q)}
   <button class="go" data-k="master" data-id="${k}" ${['locked', 'short'].includes(s) ? 'disabled' : ''}>${{ locked: 'Locked', short: `You need ${plural(q.cost - r.pts, 'more point')}`, ready: `Try the master level for ${q.cost} points`, paid: 'Already paid for. Try again', done: 'Play it again for free' }[s]}</button>${q.did && masterWord(r, k) ? `<p class="small">Your best: <b>${masterWord(r, k)}</b></p>` : ''}</div>`;
-};
-/* all the trophies at the top of the Challenges tab. Each one goes to its challenge. */
-export const trophyMap = (r, keys) => {
-  const one = keys.filter(k => masterFirst(r, k)).length,
-    two = keys.filter(k => r.train[k + '2']).length,
-    elite = masterOpen(r.train);
-  return `<div class="shelf"><h2>Your trophies</h2><p class="small">Every challenge has two trophies. Finish the challenge to win the first one. ${elite ? 'Then win the master level, which is much harder, for the second.' : `The second is for the master level, which is much harder. It opens when you have finished the challenge and all ${ELITE.max} blocks of each kind of training.`}</p><p><b>${one} of ${keys.length}</b> first trophies, and <b>${two} of ${keys.length}</b> master trophies.</p><div class="tMap">${keys
-    .map(k => {
-      const c = chalOf(k),
-        q = masterQ(r, k),
-        s = chState(r, q),
-        did = masterFirst(r, k);
-      return `<button data-k="jump" data-id="${k}"><span class="tTwo">${c.pic(r)}${masterBadge(k, q.did)}</span><b>${c.name}</b><small class="${s === 'done' ? '' : did && s !== 'locked' ? 'good' : ''}">${!did ? (c.open(r) ? 'Ready for the first trophy' : 'Locked') : s === 'done' ? 'Both trophies won!' : s === 'locked' ? `Master level: needs ${masterBlocks(k)} blocks of each` : 'Master level is open!'}</small></button>`;
-    })
-    .join('')}</div></div>`;
 };
 export let asMaster = false;
 export const openMaster = k => {

@@ -37,7 +37,7 @@ const olyGoals = r => [
     olyOpen(r)
       ? 'Done'
       : mileOpen(r)
-        ? 'It is open now. You can find it just above this one'
+        ? 'It is open now. You can find it in the list of challenges'
         : `To open that one, finish all ${TRAIN_MAX} blocks of all 3 kinds of training`,
     olyOpen(r)
       ? 1

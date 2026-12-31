@@ -20,7 +20,7 @@ import {
 import { PRIZES, bestStreak, hasGift, hasPrize, howTo, newColours, streakNow, won, wonBy } from '../core/awards.js';
 import { IS_OPEN, LAUNCHES, hiddenYet, trophyOf } from '../core/opening.js';
 import { PARTS, look, pieceOf, wearAll, wearsAll } from '../core/looks.js';
-import { TAU, calm, drawRunner, fit, prizePic, shoePic, wearPic } from '../drawing/art.js';
+import { TAU, drawRunner, fit, prizePic, shoePic, wearPic } from '../drawing/art.js';
 import { beep } from '../sound/sound.js';
 import { roundSize } from '../online/rules.js';
 import { OWED, blk, go, jog, nextRoute } from './moving.js';
@@ -28,7 +28,8 @@ import { offOf, promoKeys, saleDay, saleNews, saleNow } from './today.js';
 import { makeTabs } from './tabs.js';
 import { report } from './progress.js';
 import { openTrack } from '../sessions/session.js';
-import { masterShelf, openMaster, trophyMap } from '../challenges/master/page.js';
+import { chalDetails, chalList, choose, chosen } from '../challenges/list.js';
+import { openMaster } from '../challenges/master/page.js';
 import { LOCK } from '../challenges/needs.js';
 import { PLAY } from '../challenges/play.js';
 import { streakPic } from '../shows/streak.js';
@@ -97,7 +98,10 @@ export const shopTabs = makeTabs(
     ['prizes', 'Prizes'],
   ],
   () => 'shelves',
-  () => shop(),
+  () => {
+    choose(''); // so the Challenges tab always goes back to the list
+    shop();
+  },
   'shopCard',
 );
 export const repTabs = makeTabs(
@@ -186,13 +190,8 @@ export const shop = () => {
       const all = promoKeys(),
         k = saleNow(),
         top = k && (offOf(r, k) || saleDay().star === k) ? k : '';
-      return (
-        trophyMap(r, all) +
-        saleNews() +
-        [...(top ? [top] : []), ...all.filter(x => x !== top)]
-          .map(x => `<div id="ch-${x}">${PLAY[x].shelf(r)}${masterShelf(r, x)}</div>`)
-          .join('')
-      );
+      if (all.includes(chosen)) return chalDetails(r, chosen);
+      return saleNews() + chalList(r, [...(top ? [top] : []), ...all.filter(x => x !== top)]);
     },
     race: () => `<div class="shelf"><h2>Race pacers</h2><p class="small">Choose one to run your next race with you. A pacer also cuts the time you lose if your race plan does not suit the day, and the stars cut it most. Changed your mind? Tap again to get the points back, or tap another pacer to swap.</p><div class="items pacers">${PACERS.map(
       f => {
@@ -300,17 +299,35 @@ export const shop = () => {
     });
   jog($('shopCv'), r, c.id, 2.2);
 };
+/* the page of one challenge comes to the top of the screen, under the tabs */
+export const showChosen = () => {
+  const el = $('ch-' + chosen);
+  if (!el) return;
+  el.scrollIntoView({ block: 'start' });
+  el.focus({ preventScroll: true });
+};
+/* back to the list. Gives the challenge that was open. */
+const closeChosen = () => {
+  const was = chosen;
+  choose('');
+  shop();
+  return was;
+};
 $('shelves').onclick = e => {
   const b = e.target.closest('button');
   if (!b || b.disabled) return;
   const r = me(),
     { k, id } = b.dataset,
     pay = n => r.pts >= n && ((r.pts -= n), true);
-  if (k === 'jump') {
-    const el = $('ch-' + id);
-    el.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' });
-    el.tabIndex = -1;
-    return el.focus({ preventScroll: true });
+  if (k === 'chal') {
+    choose(id);
+    shop();
+    return showChosen();
+  }
+  if (k === 'chalBack') {
+    const was = $('shelves').querySelector(`[data-id="${closeChosen()}"]`);
+    was.scrollIntoView({ block: 'center' });
+    return was.focus({ preventScroll: true });
   }
   if (k === 'master') return openMaster(id);
   if (CHALLENGE[k]) return PLAY[k].start(false);

@@ -3,7 +3,7 @@
    The second part goes through every challenge, and checks that it is in each place that has a list of them. Adding a challenge means adding it in many places, and forgetting one has broken the game before. */
 const assert = require('assert/strict');
 const { test } = require('./test.js');
-const { mine, calm } = require('./moves.js');
+const { challengesWith, mine, calm } = require('./moves.js');
 
 const go = (p, view) => p.evaluate(v => WR.go(v), view);
 /* what the page copies, kept where a test can read it */
@@ -515,15 +515,24 @@ test('the shop has every challenge, with its master level and its outfits', asyn
   ]) {
     const p = await game.open();
     await p.runner(blocks, more);
-    await p.page('shop', '#tab-goals');
-    for (const k of TEN) {
-      assert.equal(await p.locator('#ch-' + k).count(), 1, `${k} is not under Challenges`);
-      assert.equal(await p.locator(`#shelves [data-k=jump][data-id=${k}]`).count(), 1, `${k} is not in the trophies`);
-      if (blocks)
-        assert.equal(await p.locator(`#shelves [data-k=master][data-id=${k}]`).count(), 1, `${k} has no master level`);
+    /* in the list, and on the page of each one */
+    const starts = await challengesWith(p, k => `[data-k=${k}]`);
+    assert.deepEqual(
+      [...starts].sort(),
+      [...TEN].sort(),
+      'not all of them are under Challenges, with a button to start',
+    );
+    const list = await p.words('#shelves');
+    assert.doesNotMatch(list, /undefined|NaN/);
+    if (blocks) {
+      assert.deepEqual((await challengesWith(p, () => '[data-k=master]')).sort(), [...TEN].sort(), 'the master levels');
+      assert.match(list, /10 of 10 first trophies, and 10 of 10 master trophies/);
     }
-    assert.doesNotMatch(await p.words('#shelves'), /undefined|NaN/);
-    if (blocks) assert.match(await p.words('#shelves'), /10 of 10 first trophies, and 10 of 10 master trophies/);
+    for (const k of TEN) {
+      await p.click(`#shelves [data-k=chal][data-id=${k}]`);
+      assert.doesNotMatch(await p.words('#shelves'), /undefined|NaN/, `the page of ${k}`);
+      await p.locator('#shelves [data-k=chalBack]').last().click();
+    }
     await p.page('shop', '#tab-prizes');
     const prizes = (await p.words('#shelves')).toLowerCase();
     const outfits = await p.evaluate(() =>

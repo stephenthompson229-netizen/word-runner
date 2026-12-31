@@ -1584,32 +1584,100 @@ sup {
   scroll-margin-top: 170px;
   outline: none;
 }
-.tMap {
+.chList {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
   gap: 10px;
-  margin-top: 10px;
 }
-.tMap button {
+.chRow {
   display: grid;
-  gap: 4px;
-  justify-items: center;
-  align-content: start;
-  text-align: center;
-  padding: 10px 8px;
+  grid-template-columns: 96px 1fr;
+  gap: 12px;
+  align-items: center;
+  padding: 10px;
+  text-align: left;
+  font-weight: 400;
 }
-.tMap small {
+.chRow small {
+  display: block;
+  line-height: 1.3;
+}
+.chThumb {
+  position: relative;
+  height: 84px;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.chThumb > img {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  object-fit: cover;
   display: block;
 }
-.tTwo {
-  display: flex;
-  gap: 4px;
-  justify-content: center;
+.chRow.locked .chThumb > img {
+  filter: grayscale(0.85) brightness(0.6);
 }
-.tTwo img {
-  width: 60px;
-  height: 60px;
+.chThumb > svg {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 28px;
+  height: 30px;
+  color: var(--vis);
+}
+.chWords > b {
+  display: block;
+  font-size: 18px;
+  line-height: 1.15;
+}
+.chWords .good {
+  color: var(--good);
+  font-weight: 700;
+}
+.chCost {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin-top: 2px;
+}
+.chCost .sale {
+  font-size: 13px;
+  padding: 2px 7px;
+}
+.chWon {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  display: flex;
+}
+.chWon img {
+  width: 42px;
+  height: 42px;
   object-fit: contain;
+  filter: drop-shadow(0 1px 2px #0009);
+}
+.chBack {
+  margin-bottom: 14px;
+}
+.shelf .items:has(> .chStart) {
+  margin: 10px 0 14px;
+}
+.chGo {
+  display: block;
+  margin: 8px auto 2px;
+  padding: 12px 18px;
+  border-radius: 10px;
+  font-size: 20px;
+  font-weight: 700;
+  background: var(--vis);
+  color: var(--ink);
+}
+.chStart:disabled .chGo {
+  background: none;
+  padding: 0;
+  font-size: 17px;
 }
 @media (max-width: 360px) {
   .card .medals b {

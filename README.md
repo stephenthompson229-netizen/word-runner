@@ -7,7 +7,7 @@ A running game: answer ten questions, train your runner, then race a 5k against 
   - `src/core` has the sums and the saving: how fast a runner is, awards, what they wear. It needs nothing from the other folders, except to save online.
   - `src/online` sends and fetches, `src/sound` has the music and voices, and `src/pages` has a file for each page.
   - `src/sessions` has the training, and `src/questions` the rounds of questions.
-  - `src/challenges` has a folder for each big challenge. `race.js` or `show.js` is its rules, drawings, music and party, and `page.js` is what the player does: its part of the shop, and the pages before, during and after. `steps.js` has the steps that they all share: the shop, paying, lining up, the result and the prize.
+  - `src/challenges` has a folder for each big challenge. `race.js` or `show.js` is its rules, drawings, music and party, and `page.js` is what the player does: its part of the shop, and the pages before, during and after. `list.js` has the list of them in the shop, and `steps.js` the steps that they all share: the page in the shop, paying, lining up, the result and the prize.
   - `src/drawing` has the runner and the places, and `src/shows` the celebrations. `src/pages/stage.js` has what every award night and party shares.
 - The scripts next to `game.js` share their names with everything: `settings.js` has the numbers to change, `challenges.js` the facts about the challenges, and the rest are the questions.
 - Progress saves by itself to Supabase. Nobody needs an account: each runner has a personal link.

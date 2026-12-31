@@ -980,7 +980,7 @@
   };
   var drawParty = (cv, t, name, look2, stars, beat, won2) => {
     const q = cv.getBoundingClientRect(), { c, w, h } = fit(cv, 640 * Math.max(1, q.height / Math.max(320, q.width) / 1.25)), foot = cv.nextElementSibling ? cv.nextElementSibling.offsetHeight : 0, fl = h - Math.max(110, (foot + 40) * h / Math.max(1, q.height)), mid = w / 2, b = t / beat, hop = (z2) => Math.abs(Math.sin(z2 * Math.PI)), GO = [FLAG.g, FLAG.r, "#ffffff", "#ffd23d", FLAG.k];
-    const back = fl - 128, g = c.createLinearGradient(0, 0, 0, back);
+    const back2 = fl - 128, g = c.createLinearGradient(0, 0, 0, back2);
     [
       [0, "#1d1145"],
       [0.45, "#7a2a6b"],
@@ -993,31 +993,31 @@
       disc(
         c,
         rnd(i) * w,
-        rnd(i + 99) * back * 0.5,
+        rnd(i + 99) * back2 * 0.5,
         1 + rnd(i + 7),
         `rgba(255,255,255,${0.35 + 0.35 * Math.sin(t * 2 + i)})`
       );
-    disc(c, w * 0.8, back - 26, 74, "#ffd98030");
-    disc(c, w * 0.8, back - 26, 46, "#ffe9a8");
+    disc(c, w * 0.8, back2 - 26, 74, "#ffd98030");
+    disc(c, w * 0.8, back2 - 26, 46, "#ffe9a8");
     [
       [70, 170, "#6b2d63", 3],
       [38, 120, "#4a2352", 8]
     ].forEach(([up, wide2, k, s]) => {
       c.beginPath();
-      c.moveTo(0, back + 30);
+      c.moveTo(0, back2 + 30);
       for (let x = 0; x <= w + 20; x += 20)
-        c.lineTo(x, back - up * (0.5 + 0.3 * Math.sin(x / wide2 + s) + 0.2 * Math.sin(x / wide2 * 2.3 + s)));
-      c.lineTo(w + 20, back + 30);
+        c.lineTo(x, back2 - up * (0.5 + 0.3 * Math.sin(x / wide2 + s) + 0.2 * Math.sin(x / wide2 * 2.3 + s)));
+      c.lineTo(w + 20, back2 + 30);
       c.closePath();
       c.fillStyle = k;
       c.fill();
     });
-    box(c, 0, back, w, h, "#8a4527");
+    box(c, 0, back2, w, h, "#8a4527");
     for (let i = 0; i < 40; i++)
-      disc(c, rnd(i + 3) * w, back + 10 + rnd(i + 44) * (h - back), 9 + rnd(i) * 16, "#7a3b20", 2.5);
+      disc(c, rnd(i + 3) * w, back2 + 10 + rnd(i + 44) * (h - back2), 9 + rnd(i) * 16, "#7a3b20", 2.5);
     disc(c, mid, fl - 24, Math.min(w * 0.62, 420), "#b0603650", 96);
-    acacia(c, w * 0.06, back + 14, 1.7);
-    acacia(c, w * 0.95, back + 8, 1.35);
+    acacia(c, w * 0.06, back2 + 14, 1.7);
+    acacia(c, w * 0.95, back2 + 8, 1.35);
     for (let j = 0; j < 4; j++) {
       const u = t / 2.6 + j * 0.27, n = Math.floor(u), k = u % 1;
       if (k > 0.12)
@@ -1046,7 +1046,7 @@
         f(mid - px + 2 * px * k, y + 4 * sag2 * k * (1 - k), i);
       }
     }, top = h * 0.33;
-    [-1, 1].forEach((d) => box(c, mid + d * px - 4, top - 14, 8, back + 40 - top, "#4a2c1a", 3));
+    [-1, 1].forEach((d) => box(c, mid + d * px - 4, top - 14, 8, back2 + 40 - top, "#4a2c1a", 3));
     const text = (s, x, y, z2, f, max) => {
       c.textAlign = "center";
       c.font = `800 ${z2}px "Barlow Condensed","Arial Narrow",sans-serif`;
@@ -1315,11 +1315,11 @@
         );
     if (id === "tiedye") RAINBOW.forEach((k, i) => box(c, -8 + i * 3.8, -8, 3.9, 14, k));
   };
-  var drawWrist = (c, el, hd, q, back) => {
+  var drawWrist = (c, el, hd, q, back2) => {
     if (q.style === "bands") {
-      limb(c, mix(el, hd, 0.62), mix(el, hd, 0.8), 7.6, back ? tint(q.c, 0.8) : q.c);
+      limb(c, mix(el, hd, 0.62), mix(el, hd, 0.8), 7.6, back2 ? tint(q.c, 0.8) : q.c);
       limb(c, mix(el, hd, 0.71), mix(el, hd, 0.711), 7.8, q.d);
-    } else if (!back) {
+    } else if (!back2) {
       const p = mix(el, hd, 0.74);
       limb(c, mix(el, hd, 0.66), mix(el, hd, 0.8), 7.2, q.c);
       disc(c, ...p, 4.4, q.d);
@@ -1788,9 +1788,9 @@
       c.restore();
     }
     curve(c, [-6.1, -0.6], [-6.5, -3.2], [-4.6, -4.4], 0.9, tier ? "rgba(22,18,28,.75)" : "#7d7585");
-    const back = [-7, -9, -10, -11, -10.5, -13.5][tier];
+    const back2 = [-7, -9, -10, -11, -10.5, -13.5][tier];
     c.beginPath();
-    c.moveTo(tier ? back + 1 : -8, 3);
+    c.moveTo(tier ? back2 + 1 : -8, 3);
     c.lineTo(12, 3);
     c.quadraticCurveTo(16, 2.4, 12.4, 3 + th * 0.8);
     if (tier === 4) {
@@ -1802,7 +1802,7 @@
       c.lineTo(2.6, 3 + th * 0.6);
       c.lineTo(-0.4, 3 + th);
       c.lineTo(-8, 3 + th);
-      c.quadraticCurveTo(-9, 3 + th * 0.5, back, 3 + th * 0.35);
+      c.quadraticCurveTo(-9, 3 + th * 0.5, back2, 3 + th * 0.35);
     } else c.lineTo(-7, 3 + th);
     c.closePath();
     {
@@ -2635,8 +2635,8 @@
     const cloth = look2.shorts ? look2.shorts.c : "#3a3a44", dim = "#" + [1, 3, 5].map(
       (i) => Math.round(parseInt(cloth.slice(i, i + 2), 16) * 0.72).toString(16).padStart(2, "0")
     ).join(""), shoeC = look2.tier ? look2.shoe : "#9a9a9a";
-    const drawLeg = (g, back) => {
-      const sk = back ? dark : skin, sc = back && hip ? dim : cloth;
+    const drawLeg = (g, back2) => {
+      const sk = back2 ? dark : skin, sc = back2 && hip ? dim : cloth;
       if (hip) limb(c, [-hip * 0.3, 0], mix([0, 0], g.kn, 0.55), tw + hip * 0.9, sk);
       if (shape === "curvy")
         [
@@ -2644,7 +2644,7 @@
           [0.66, 0.85],
           [0.82, 0.5]
         ].forEach(([k2, n]) => limb(c, [-hip * 0.3, 0], mix([0, 0], g.kn, k2), tw + hip * n, sk));
-      const k = tw / 10.4, tone2 = back ? [skin, dark, deep] : [lit, skin, dark];
+      const k = tw / 10.4, tone2 = back2 ? [skin, dark, deep] : [lit, skin, dark];
       disc(c, ...g.kn, 4.1 * k, sk);
       const hi = flesh(
         c,
@@ -2674,14 +2674,14 @@
         ...tone2,
         k
       );
-      if (!back && fine) {
+      if (!back2 && fine) {
         curve(c, hi(0.5, 1.6), hi(0.75, 1), hi(0.92, 2.4), 0.7, INK);
         curve(c, lo(-0.02, 3.2), lo(0.1, 1.6), lo(0.1, 3.4), 0.8, INK);
         curve(c, lo(0.14, -1.4), lo(0.38, -1.2), lo(0.6, -2.6), 0.7, INK);
         curve(c, lo(0.1, 2.6), lo(0.4, 2.2), lo(0.7, 1.3), 0.9, "rgba(255,255,255,.16)");
       }
       const cotton = (from, col, P) => {
-        const q = back ? tint(col, 0.72) : col;
+        const q = back2 ? tint(col, 0.72) : col;
         flesh(c, mix(g.kn, g.an, from), g.an, P, tint(q, 1.2), q, tint(q, 0.74), k);
       };
       if (look2.socks) {
@@ -2691,14 +2691,14 @@
           [0.7, 2.8, 3.1],
           [1.1, 2.7, 2.8]
         ]);
-        if (!back) trim(c, g.kn, g.an, 0.34, 0.9, tw / 2 - 1.2, look2.socks);
+        if (!back2) trim(c, g.kn, g.an, 0.34, 0.9, tw / 2 - 1.2, look2.socks);
       } else {
         cotton(0.78, "#f4f4f8", [
           [-0.06, 3, 3.2],
           [0.5, 2.9, 3],
           [1.2, 2.8, 2.9]
         ]);
-        if (!back && fine)
+        if (!back2 && fine)
           [0.82, 0.86].forEach((z2) => curve(c, lo(z2, 2.6), lo(z2 + 0.02, 0), lo(z2, -2.8), 0.4, "rgba(60,60,80,.35)"));
       }
       const end = look2.shorts ? 0.5 : 0.84, z = ((look2.shorts ? tw + 4.4 : tw + 6.4) + hip * 0.6) / 2, leg2 = mix([0, 0], g.kn, end), sh2 = flesh(
@@ -2712,11 +2712,11 @@
           [0.9, z * 1.1, z * 1.12],
           [1.02, z * 1.06, z * 1.08]
         ],
-        tint(sc, back ? 1.04 : 1.2),
+        tint(sc, back2 ? 1.04 : 1.2),
         sc,
         tint(sc, 0.62)
       );
-      if (!back && fine) {
+      if (!back2 && fine) {
         curve(c, sh2(0.94, z * 0.98), sh2(1, 0), sh2(0.94, -z), 0.7, "rgba(255,255,255,.28)");
         [
           [0.1, 0.7, 0.7, 0.3],
@@ -2727,7 +2727,7 @@
         );
       }
       if (look2.shorts && look2.shorts.long) {
-        const q = back ? tint(cloth, 0.7) : cloth, j = 1.12 * k, tn = [tint(q, 1.22), q, tint(q, 0.68)];
+        const q = back2 ? tint(cloth, 0.7) : cloth, j = 1.12 * k, tn = [tint(q, 1.22), q, tint(q, 0.68)];
         disc(c, ...g.kn, 5.6 * k, q);
         const th = flesh(
           c,
@@ -2755,7 +2755,7 @@
           ...tn,
           j
         );
-        if (!back)
+        if (!back2)
           [
             [1.2, look2.shorts.d, 2.6],
             [-1.6, look2.shorts.e, 1.3]
@@ -2766,12 +2766,12 @@
       }
       if (hip) {
         const a = [-hip * 0.5, 1], b = mix([0, 0], g.kn, shape === "curvy" ? 0.3 : 0.22), wide2 = tw + 5 + hip * (shape === "curvy" ? 1.1 : 1.3), q = c.createLinearGradient(wide2 / 2, 0, -wide2 / 2 - hip * 0.5, 0);
-        q.addColorStop(0, tint(sc, back ? 1.04 : 1.2));
+        q.addColorStop(0, tint(sc, back2 ? 1.04 : 1.2));
         q.addColorStop(0.4, sc);
         q.addColorStop(1, tint(sc, 0.62));
         limb(c, a, b, wide2, q);
       }
-      if (back && !hip) {
+      if (back2 && !hip) {
         c.globalAlpha *= 0.3;
         flesh(
           c,
@@ -2803,15 +2803,15 @@
           [-13, -4, 2.6]
         ].forEach(([a, b, q]) => {
           limb(c, [-3, -3], [a, b], q + 1.2, "#b58a1c");
-          limb(c, [-3, -3], [a, b], q, back ? "#d9d3e6" : "#fff");
+          limb(c, [-3, -3], [a, b], q, back2 ? "#d9d3e6" : "#fff");
         });
       c.restore();
     };
     const sh = [35 * Math.sin(lean), -35 * Math.cos(lean)];
-    const drawArm = (p, back) => {
-      const holds = look2.flag && !back, sips = look2.sip && !back, u = rag ? rag.arm[back ? 1 : 0] : sips ? 1.36 : holds ? 1.1 + 0.05 * Math.sin(p * 2) : win ? back ? 2.5 : 2.75 : rest ? -0.35 * Math.sin(p) - 0.05 : -(0.35 + 0.55 * A) * Math.sin(p) * 1.35 - 0.15, e = rag ? u + rag.elbow : sips ? 3.37 : holds ? 2.6 : u + (win ? 0.25 : rest ? 0.35 : 1.55), sk = back ? dark : skin;
+    const drawArm = (p, back2) => {
+      const holds = look2.flag && !back2, sips = look2.sip && !back2, u = rag ? rag.arm[back2 ? 1 : 0] : sips ? 1.36 : holds ? 1.1 + 0.05 * Math.sin(p * 2) : win ? back2 ? 2.5 : 2.75 : rest ? -0.35 * Math.sin(p) - 0.05 : -(0.35 + 0.55 * A) * Math.sin(p) * 1.35 - 0.15, e = rag ? u + rag.elbow : sips ? 3.37 : holds ? 2.6 : u + (win ? 0.25 : rest ? 0.35 : 1.55), sk = back2 ? dark : skin;
       const el = [sh[0] + 17 * Math.sin(u), sh[1] + 3 + 17 * Math.cos(u)], hd = [el[0] + 16 * Math.sin(e), el[1] + 16 * Math.cos(e)];
-      const top2 = [sh[0], sh[1] + 3], k = (7 + bulk * 0.7) / 7, tone2 = back ? [skin, dark, deep] : [lit, skin, dark];
+      const top2 = [sh[0], sh[1] + 3], k = (7 + bulk * 0.7) / 7, tone2 = back2 ? [skin, dark, deep] : [lit, skin, dark];
       disc(c, ...el, 2.9 * k, sk);
       const up = flesh(
         c,
@@ -2839,7 +2839,7 @@
         ...tone2,
         k
       );
-      if (!back && fine) {
+      if (!back2 && fine) {
         curve(c, up(0.18, -1.6), up(0.42, -0.2), up(0.7, -1.4), 0.6, INK);
         curve(c, fo(0.08, 0.4), fo(0.35, 1), fo(0.6, 0.2), 0.6, INK);
       }
@@ -2861,7 +2861,7 @@
         c.lineTo(-3, 1.9);
         c.closePath();
         c.fill();
-        if (!back && fine) {
+        if (!back2 && fine) {
           [
             [-1.5, 4.7],
             [-0.1, 5],
@@ -2873,7 +2873,7 @@
         c.restore();
       }
       if (look2.vest && look2.vest.long) {
-        const q = back ? tint(look2.vest.c, 0.7) : look2.vest.c, tn = [tint(q, 1.24), q, tint(q, 0.7)];
+        const q = back2 ? tint(look2.vest.c, 0.7) : look2.vest.c, tn = [tint(q, 1.24), q, tint(q, 0.7)];
         disc(c, ...el, 4 * k, q);
         const u2 = flesh(
           c,
@@ -2900,14 +2900,14 @@
           ...tn,
           k
         );
-        if (!back) {
+        if (!back2) {
           curve(c, u2(-0.1, 0), u2(0.5, 0), u2(1, 0), 2.2, look2.vest.d);
           curve(c, f2(0, 0), f2(0.5, 0), f2(0.9, 0), 2.2, look2.vest.d);
         }
       }
-      if (look2.wrist) drawWrist(c, el, hd, look2.wrist, back);
+      if (look2.wrist) drawWrist(c, el, hd, look2.wrist, back2);
       if (!look2.vest) {
-        const q = back ? "#7f8590" : "#a7adb8", at = flesh(
+        const q = back2 ? "#7f8590" : "#a7adb8", at = flesh(
           c,
           top2,
           mix(top2, el, 0.62),
@@ -2922,7 +2922,7 @@
           tint(q, 0.74),
           k
         );
-        if (!back) curve(c, at(0.9, 4.9), at(0.98, 0), at(0.9, -4.9), 0.6, "rgba(255,255,255,.4)");
+        if (!back2) curve(c, at(0.9, 4.9), at(0.98, 0), at(0.9, -4.9), 0.6, "rgba(255,255,255,.4)");
       }
       return hd;
     };
@@ -7276,10 +7276,10 @@
           q.v = Math.max(0.35, q.v - dt * 0.5);
           continue;
         }
-        const [back, lane2] = SLOTS[q.slot];
+        const [back2, lane2] = SLOTS[q.slot];
         let v2;
         if (q.d < q.kick) {
-          v2 = P + Math.max(-0.05, Math.min(0.05, (front + back - q.d) * 0.014));
+          v2 = P + Math.max(-0.05, Math.min(0.05, (front + back2 - q.d) * 0.014));
           if (q.d > 40 && q.want !== lane2 && room(q, q.want + Math.sign(lane2 - q.want)))
             q.want += Math.sign(lane2 - q.want);
         } else {
@@ -7511,9 +7511,9 @@
       v.height = 200;
       const c = v.getContext("2d");
       c.scale(2, 2);
-      for (let row = 0; row < 7; row++)
+      for (let row2 = 0; row2 < 7; row2++)
         for (let i = 0; i < 42; i++) {
-          const n = row * 61 + i, x = (i * 11.9 + row % 2 * 6) % 500, y = 8 + row * 14 + (rnd(n + k * 77) > 0.6 ? -2.6 : 0);
+          const n = row2 * 61 + i, x = (i * 11.9 + row2 % 2 * 6) % 500, y = 8 + row2 * 14 + (rnd(n + k * 77) > 0.6 ? -2.6 : 0);
           disc(
             c,
             x,
@@ -7709,15 +7709,15 @@
     });
   };
   var drawOlyMap = (c, x, y, wide, e, t) => {
-    const row = 12, h = row * 4, me2 = e.me, sx = (wide - 14) / 38, at = (d) => x + 7 + (d - me2.d + 13) * sx, ly = (l) => y + 6 + row * (l + 0.5);
+    const row2 = 12, h = row2 * 4, me2 = e.me, sx = (wide - 14) / 38, at = (d) => x + 7 + (d - me2.d + 13) * sx, ly = (l) => y + 6 + row2 * (l + 0.5);
     box(c, x, y, wide, h + 12, "#150a1bd8", 10);
     box(c, x + 5, y + 6, wide - 10, h, "#a83c26", 3);
-    for (let i = 1; i < 4; i++) box(c, x + 5, y + 6 + row * i - 0.5, wide - 10, 1, "#ffffff90");
+    for (let i = 1; i < 4; i++) box(c, x + 5, y + 6 + row2 * i - 0.5, wide - 10, 1, "#ffffff90");
     if (OLY.metres - me2.d < 24) box(c, at(OLY.metres), y + 6, 3, h, "#fff");
     [-1, 1].forEach((z) => {
       if (e.room(z)) {
         const l = Math.round(me2.want) + z;
-        box(c, at(me2.d - 3.3), y + 7 + row * l, 6.6 * sx, row - 2, "#2bff8866", 3);
+        box(c, at(me2.d - 3.3), y + 7 + row2 * l, 6.6 * sx, row2 - 2, "#2bff8866", 3);
       }
     });
     e.men.forEach((q) => {
@@ -8501,9 +8501,9 @@
       v.height = 130;
       const c = v.getContext("2d");
       c.scale(2, 2);
-      for (let row = 0; row < 2; row++)
+      for (let row2 = 0; row2 < 2; row2++)
         for (let i = 0; i < 34; i++) {
-          const n = row * 57 + i, x = (i * 14.7 + row * 7) % 500, y = 28 + row * 9 - (rnd(n + k * 41) > 0.55 ? 3 : 0);
+          const n = row2 * 57 + i, x = (i * 14.7 + row2 * 7) % 500, y = 28 + row2 * 9 - (rnd(n + k * 41) > 0.55 ? 3 : 0);
           disc(
             c,
             x,
@@ -10141,1242 +10141,6 @@
   };
   $("proLook").onclick = () => editLook("profile");
 
-  // src/pages/tabs.js
-  var makeTabs = (id, pre, list, panel, render, box2) => {
-    const el = $(id), q = {
-      open: list[0][0],
-      draw: () => {
-        const held2 = el.contains(document.activeElement);
-        el.innerHTML = list.map(
-          ([k, n]) => `<button role="tab" id="${pre}-${k}" data-tab="${k}" aria-controls="${panel(k)}" aria-selected="${k === q.open}" tabindex="${k === q.open ? 0 : -1}">${n}</button>`
-        ).join("");
-        if (held2) $(`${pre}-${q.open}`).focus({ preventScroll: true });
-      },
-      show: (k) => {
-        q.open = k;
-        render();
-        const at = box2 === id ? $(box2).previousElementSibling.getBoundingClientRect().bottom + 16 : $(box2).getBoundingClientRect().top;
-        if (at < 0) scrollTo(0, scrollY + at);
-        $(`${pre}-${k}`).focus({ preventScroll: true });
-      }
-    };
-    el.onclick = (e) => {
-      const b = e.target.closest("button");
-      if (b) q.show(b.dataset.tab);
-    };
-    el.onkeydown = (e) => {
-      const i = list.findIndex((x) => x[0] === q.open), n = list.length, to = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: n - 1 }[e.key];
-      if (to === void 0) return;
-      e.preventDefault();
-      q.show(list[(to + n) % n][0]);
-    };
-    return q;
-  };
-
-  // src/sessions/crew.js
-  var CREW = [
-    [176, 347, "m", "short", "#1d1614", 3],
-    [128, 381, "f", "pony", "#94592b", 0],
-    [92, 351, "m", "fade", "#1d1614", 2],
-    [52, 386, "f", "braids", "#1d1614", 3],
-    [-46, 350, "n", "curly", "#b5481d", 1],
-    [-84, 383, "m", "bald", "#5a3420", 0],
-    [-128, 353, "f", "bun", "#d9a441", 1]
-  ].map(([dx, y, g, style, hair, k], i) => {
-    const skin = ["#e8b48c", "#f6d3b8", "#a8714a", "#55362a"][k];
-    return {
-      dx,
-      y,
-      look: {
-        vest: CLUB.vest,
-        shorts: SHORTS[[0, 1, 0, 5, 0, 1, 0][i]],
-        tier: 1 + i % 5,
-        shoe: SHOE_COLOURS[i * 5 % 12][0],
-        design: DESIGNS[i % 8],
-        fit: 0.75,
-        g,
-        style,
-        hair,
-        skin,
-        skinD: shade(skin),
-        h: ["tall", "mid", "mid", "short", "mid", "tall", "mid"][i],
-        shape: ["slim", "mid", "strong", "slim"][i % 4],
-        age: i === 5 ? "older" : "adult",
-        beard: i === 2 ? "short" : "none",
-        hips: "slim",
-        bust: "small"
-      }
-    };
-  });
-
-  // src/sessions/track.js
-  var trackPlan = (rep, secs2) => {
-    const j = () => (Math.random() - 0.5) * 0.05, flip = Math.random() < 0.5, list = (TRACK.more ? [
-      [
-        [0, "steady"],
-        [0.16 + j(), "surge"],
-        [0.3 + j(), "float"],
-        [0.45 + j(), "steady"],
-        [0.6 + j(), "surge"],
-        [0.74 + j(), "float"],
-        [0.87, "steady"]
-      ],
-      flip ? [
-        [0, "steady"],
-        [0.15 + j(), "float"],
-        [0.29 + j(), "surge"],
-        [0.44 + j(), "float"],
-        [0.58 + j(), "surge"],
-        [0.72 + j(), "steady"],
-        [0.86, "float"]
-      ] : [
-        [0, "steady"],
-        [0.15 + j(), "surge"],
-        [0.29 + j(), "steady"],
-        [0.44 + j(), "surge"],
-        [0.58 + j(), "float"],
-        [0.72 + j(), "surge"],
-        [0.86, "float"]
-      ],
-      flip ? [
-        [0, "steady"],
-        [0.14 + j(), "surge"],
-        [0.28 + j(), "float"],
-        [0.42 + j(), "surge"],
-        [0.56 + j(), "float"],
-        [0.69 + j(), "steady"],
-        [0.82, "kick"]
-      ] : [
-        [0, "steady"],
-        [0.14 + j(), "float"],
-        [0.28 + j(), "steady"],
-        [0.42 + j(), "surge"],
-        [0.56 + j(), "steady"],
-        [0.69 + j(), "float"],
-        [0.82, "kick"]
-      ]
-    ] : [
-      [
-        [0, "steady"],
-        [0.4 + j(), "surge"],
-        [0.58 + j(), "steady"]
-      ],
-      flip ? [
-        [0, "steady"],
-        [0.2 + j(), "surge"],
-        [0.36 + j(), "float"],
-        [0.52 + j(), "steady"],
-        [0.7 + j(), "surge"],
-        [0.86 + j(), "steady"]
-      ] : [
-        [0, "steady"],
-        [0.2 + j(), "float"],
-        [0.36 + j(), "surge"],
-        [0.53 + j(), "steady"],
-        [0.68 + j(), "float"],
-        [0.82 + j(), "surge"]
-      ],
-      flip ? [
-        [0, "steady"],
-        [0.18 + j(), "float"],
-        [0.33 + j(), "surge"],
-        [0.5 + j(), "float"],
-        [0.64 + j(), "steady"],
-        [0.82, "kick"]
-      ] : [
-        [0, "steady"],
-        [0.2 + j(), "surge"],
-        [0.36 + j(), "steady"],
-        [0.52 + j(), "float"],
-        [0.68 + j(), "steady"],
-        [0.82, "kick"]
-      ]
-    ])[rep].map(([p, k]) => [p * secs2, k]);
-    const mean = list.reduce((s, [t, k], n) => s + ((list[n + 1] || [secs2])[0] - t) * TRACK.pace[k][0], 0) / secs2, at = (t) => {
-      let n = 0;
-      while (list[n + 1] && list[n + 1][0] <= t) n++;
-      return n;
-    };
-    return {
-      list,
-      at: (t) => {
-        const n = at(t), next = list[n + 1];
-        return {
-          n,
-          kind: list[n][1],
-          since: t - list[n][0],
-          next: next && next[1],
-          wait: next ? next[0] - t : 99,
-          share: (t - list[n][0]) / ((next ? next[0] : secs2) - list[n][0]),
-          speed: TRACK.pace[list[n][1]][0] / mean,
-          need: TRACK.need[rep] * TRACK.pace[list[n][1]][1],
-          hard: TRACK.pace[list[n][1]][2]
-        };
-      }
-    };
-  };
-  var makeSession = () => {
-    const T = TRACK, e = {
-      cad: 0,
-      legs: 0,
-      effort: 0.15,
-      maxed: false,
-      foot: null,
-      good: -9,
-      oops: -9,
-      count: 0,
-      v: 0,
-      marks: 0,
-      time: 0,
-      chain: 0,
-      best: 0,
-      steps: 0,
-      smooth: 0,
-      breaths: [],
-      air: 0,
-      airs: 0,
-      done: 0,
-      burst: 0
-    }, taps = [];
-    let step = 60 / T.need[0], easy = true;
-    e.grade = (dt, now) => {
-      easy = now.since < (now.n ? T.grace : 1.5);
-      if (easy) return;
-      const off = Math.abs(e.cad / now.need - 1);
-      e.time += dt;
-      e.marks += dt * Math.min(1, Math.max(0, 1 - (off - T.zone) / 0.28));
-    };
-    e.parts = () => ({
-      rhythm: e.time ? e.marks / e.time : 1,
-      smooth: e.steps ? Math.min(1, e.smooth / e.steps / 0.9) : 1,
-      air: e.done ? e.air / e.done : 1
-    });
-    e.score = () => {
-      const p = e.parts(), [a, b, c] = T.share;
-      return p.rhythm * a + p.smooth * b + p.air * c;
-    };
-    e.flow = () => e.chain >= T.flow && !e.maxed;
-    e.tap = (now, foot) => {
-      if (now - e.good < 1.5 && foot === e.foot || now - e.good < 0.05) {
-        e.oops = now;
-        e.chain = Math.max(0, Math.min(e.chain, T.flow + T.slip) - T.slip);
-        return false;
-      }
-      const gap = now - e.good;
-      e.foot = foot;
-      e.good = now;
-      e.oops = -9;
-      e.count++;
-      taps.push(now);
-      if (taps.length > 7) taps.shift();
-      if (!easy) {
-        const ok = Math.abs(gap / step - 1) < T.even;
-        e.steps++;
-        if (ok) {
-          e.smooth++;
-          e.best = Math.max(e.best, ++e.chain);
-        } else e.chain = Math.max(0, Math.min(e.chain, T.flow + T.slip) - T.slip);
-      }
-      return true;
-    };
-    e.run = (dt, clock, rep, gap, now) => {
-      step = 60 / now.need;
-      if (clock - e.good > 1.1) e.chain = 0;
-      e.cad += (tapRate(taps, clock) - e.cad) * Math.min(1, dt * (e.cad < 120 ? 8 : 4.5));
-      const q = e.cad / now.need;
-      let v = e.cad < 40 ? 0.4 : Math.min(1.15, 0.5 + 0.5 * q);
-      if (e.maxed) v = Math.min(v, 0.62);
-      else if (gap < 40 && q > 0.88 && q < 1.15) v = 1 + Math.max(-0.12, Math.min(0.12, gap * 0.025));
-      const top = 0.95 + 0.06 * rep / (T.reps - 1), goal = (v < 1 ? 0.3 + (v - 0.4) / 0.6 * (top - 0.3) : top + 3 * (v - 1)) + now.hard - (e.flow() ? T.ease : 0);
-      e.effort += (goal - e.effort) * dt / (e.maxed ? 4 : goal > e.effort ? T.rise : T.fall);
-      if (e.effort >= 1) {
-        e.effort = 1;
-        e.maxed = true;
-        e.chain = 0;
-        e.burst++;
-      } else if (e.maxed && e.effort < T.warn) e.maxed = false;
-      e.legs += ((e.cad > 40 ? Math.min(430, Math.max(110, e.cad)) : 100) - e.legs) * Math.min(1, dt * 8);
-      return e.v = v;
-    };
-    e.recover = (secs2) => {
-      e.breaths = [];
-      for (let t = T.breath.first; t < secs2 - 0.3; t += T.breath.every) e.breaths.push({ t, ok: null });
-      e.airs += e.breaths.length;
-    };
-    e.breathe = (t) => {
-      const b = e.breaths.find((b2) => b2.ok === null && Math.abs(t - b2.t) < T.breath.every / 2);
-      if (!b) return null;
-      b.ok = Math.abs(t - b.t) <= T.breath.near;
-      e.done++;
-      if (b.ok) e.air++;
-      return b.ok;
-    };
-    e.rest = (dt, t) => {
-      taps.length = 0;
-      e.cad = 0;
-      e.foot = null;
-      e.maxed = false;
-      e.chain = 0;
-      easy = true;
-      if (t !== void 0) {
-        for (const b of e.breaths)
-          if (b.ok === null && t > b.t + T.breath.near) {
-            b.ok = false;
-            e.done++;
-          }
-      }
-      const n = e.breaths.length, hit = e.breaths.filter((b) => b.ok).length;
-      e.effort += ((n ? 0.46 - 0.36 * hit / n : 0.15) - e.effort) * dt / 3;
-    };
-    return e;
-  };
-  var repTime = (r) => TRACK.metres / (profileOf(r).lt * 1.09) * 60;
-  var runTrack = (g) => {
-    const r = me(), T = TRACK;
-    if (g !== session || g.over || g.tap) return;
-    if (!payFor(g, r)) return go("shop");
-    if (!calm) tapeStart("vo2");
-    const e = g.e = makeSession(), goal = repTime(r), secs2 = T.secs[0] + (T.secs[1] - T.secs[0]) * look(r).fit, lk = { ...look(r), vest: CLUB.vest, track: {} }, times = g.times = [], groups = T.push.map((p) => goal / p), plans2 = T.push.map((_, i) => trackPlan(i, secs2));
-    if (calm) {
-      times.push(...groups);
-      g.over = true;
-      return trackEnd(g, groups);
-    }
-    let crewLegs = 0, state = "set", rep = 0, left = COUNT_SECS, mine = 0, group = 0, spent = 0, late = 0, off = 0, from = 0, lines = [0, 400 * PX, 800 * PX], legs = 0, was = 0, walk = 0, shown = 0, said = "", hush = 0, topped = false, done = null, piece = "", since = 0, plan2 = plans2[0].at(0), was2 = 0, told = -1, beat = 0, hitAt = 0, flowing = false, puff = -9, puffOk = true;
-    const WALK = 250, rest = () => Math.max(T.rest * 0.6, T.rest - late), feet = { L: $("trL"), R: $("trR") };
-    $("trCard").hidden = $("trWhere").hidden = true;
-    $("trPad").hidden = $("trStop").hidden = false;
-    $("trPad").focus({ preventScroll: true });
-    showPic();
-    const say = (words2, secs3 = 0) => {
-      if (words2 !== said) $("trShout").textContent = said = words2;
-      hush = was + secs3;
-    };
-    const pips2 = () => {
-      $("trPips").innerHTML = groups.map((_, i) => `<i class="${i < times.length ? "on" : i === rep && state !== "rest" ? "now" : ""}"></i>`).join("");
-    };
-    pips2();
-    const count2 = countIn((words2) => say(words2, words2 === "Go!" ? 0.9 : 0));
-    g.tap = (foot) => {
-      feet[foot].classList.add("down");
-      setTimeout(() => feet[foot].classList.remove("down"), 70);
-      if (state === "rest") {
-        const ok = e.breathe(walk);
-        if (ok !== null) {
-          puff = was;
-          puffOk = ok;
-          beep([ok ? 523 : 196], "sine", 0.1);
-        }
-      } else if (state === "run" && e.tap(performance.now() / 1e3, foot)) {
-        hitAt = Math.round(beat);
-        beat += (hitAt - beat) * 0.5;
-        beep([(foot === "L" ? 150 : 185) * (e.flow() ? 1.5 : 1)], "sine", 0.04);
-      }
-    };
-    g.peek = () => ({
-      plan: plan2,
-      walk,
-      breaths: e.breaths,
-      foot: e.foot,
-      chain: e.chain,
-      best: e.best,
-      burst: e.burst,
-      parts: e.parts(),
-      score: e.score(),
-      beat,
-      state,
-      rep,
-      mine,
-      group,
-      effort: e.effort,
-      cad: e.cad,
-      left,
-      maxed: e.maxed,
-      times
-    });
-    const coach = (gap) => e.maxed ? "Your legs are full of lactate! Ease off until the scale drops." : gap > 25 ? "The group is getting away. Lift your rhythm and close the gap!" : gap > 5 ? "You are slipping off the back. Quicker feet!" : gap < -8 ? "You are ahead of the group. Save something for the next rep." : e.effort > 0.9 ? "This is VO2 max work. Hang on to those light blue vests!" : mine > 640 ? "Into the last bend. Strong arms, tall and relaxed." : mine > 400 ? "One lap to go. Hold your place in the group." : e.flow() ? "You are flowing! Smooth and strong." : rep === TRACK.reps - 1 ? "The last rep, and the group is pushing on!" : "Good. Settle into the middle of the pack.";
-    const CALL = {
-      surge: "Surge! Quicker feet, go with them!",
-      float: "The group eases off. Slow your feet and recover.",
-      steady: "Back to a steady rhythm.",
-      kick: "Kick for home! Everything you have left!"
-    }, SOON2 = {
-      surge: "Get ready to surge...",
-      float: "Easing off soon...",
-      steady: "Steady again soon...",
-      kick: "Get ready to kick for the line..."
-    };
-    animate((tm) => {
-      if (g.over) return false;
-      const dt = Math.min(0.1, tm - was), now = performance.now() / 1e3;
-      was = tm;
-      count2(tm);
-      let gap = group - mine, pose = "run", speed2 = 1;
-      if (state === "set") {
-        left -= dt;
-        e.rest(dt);
-        pose = "rest";
-        speed2 = 0;
-        if (rep && left < 1.1) say("Get set...");
-        if (left <= 0) {
-          state = "run";
-          spent = late = mine = group = 0;
-          plan2 = plans2[rep].at(0);
-          was2 = 0;
-          told = -1;
-          beat = hitAt = 0;
-          if (rep) {
-            say(`Rep ${rep + 1} of ${T.reps}. Go!`, 2);
-            beep([988], "square", 0.25);
-          }
-          pips2();
-        }
-      } else if (state === "run") {
-        plan2 = plans2[rep].at(Math.min(spent, secs2 - 0.01));
-        beat += dt * plan2.need / 60;
-        e.run(dt, now, rep, gap, plan2);
-        e.grade(dt, plan2);
-        mine += dt * e.v * plan2.speed * 800 / secs2;
-        if (group < 800) group = Math.min(800, group + dt * plan2.speed * 800 / secs2 * Math.min(1, 0.4 + spent * 0.4));
-        else late += dt;
-        if (plan2.n !== was2) {
-          was2 = plan2.n;
-          if (!e.maxed) say(CALL[plan2.kind], 1.5);
-          beep(plan2.kind === "float" ? [587, 440] : plan2.kind === "steady" ? [523] : [587, 784, 988], "triangle", 0.09);
-        } else if (plan2.next && plan2.wait < 1.3 && told !== plan2.n) {
-          told = plan2.n;
-          if (!e.maxed) say(SOON2[plan2.next], 1.3);
-        }
-        if (e.flow() !== flowing) {
-          flowing = e.flow();
-          if (flowing) beep([784, 988, 1175], "sine", 0.08);
-        }
-        spent += dt;
-        gap = group - mine;
-        speed2 = e.v;
-        legs += stride(e, legs, dt, now - e.good, true);
-        if (e.cad < 40) pose = "rest";
-        if (e.maxed && !topped) {
-          topped = true;
-          beep([300, 240, 190], "triangle", 0.18);
-          say(coach(gap), 1.6);
-        }
-        if (!e.maxed) topped = false;
-        if (mine >= 800) {
-          mine = 800;
-          times.push(spent / (secs2 + 0.45) * groups[rep]);
-          const d = times[rep] - groups[rep];
-          walk = 0;
-          from = off = from + 800 * PX;
-          shown = gap = group - 800;
-          late = Math.max(0, late);
-          beep([784, 988]);
-          if (++rep === T.reps) {
-            state = "end";
-            done = tm;
-            say("That is the session. Superb work!");
-            $("trPad").hidden = $("trStop").hidden = true;
-          } else {
-            state = "rest";
-            left = rest();
-            e.recover(left - 1.6);
-            lines = [off, off + WALK + 24, off + WALK + 24 + 400 * PX, off + WALK + 24 + 800 * PX];
-            say(
-              d < groups[rep - 1] * 0.015 ? `${mmss(times[rep - 1])}. You stayed with the group! Now breathe.` : `${mmss(times[rep - 1])}. That was ${secsWord(d)} behind the group. Now breathe!`,
-              2.2
-            );
-          }
-          pips2();
-        } else {
-          off = from + mine * PX - 24 * Math.max(0, 1 - mine / 40);
-          if (tm > hush) say(coach(gap), 1.6);
-        }
-      } else {
-        walk += dt;
-        e.rest(dt, walk);
-        pose = "rest";
-        speed2 = 0.4 * Math.exp(-walk / 1.3);
-        off = from + WALK * (1 - Math.exp(-walk / 1.3));
-        shown *= Math.exp(-dt * 1.4);
-        gap = shown;
-        if (state === "rest") {
-          left -= dt;
-          if (tm > hush)
-            say(
-              left > 2.6 ? "Breathe! Tap each time the ring fills the circle." : `Rep ${rep + 1} of ${T.reps} is next. Back to the line...`
-            );
-          if (left <= 1.6) {
-            state = "set";
-            left = 1.6;
-            off = lines[1] - 24;
-            mine = group = 0;
-            beep([440, 440], "square", 0.5);
-          }
-        } else if (tm - done > 2.6) {
-          g.over = true;
-          trackEnd(g, groups);
-        }
-      }
-      if (pose === "rest") {
-        if (speed2 > 0.05) legs += dt * 5.4;
-        else legs += (Math.round(legs / Math.PI) * Math.PI - legs) * Math.min(1, dt * 6);
-      }
-      const step = 60 / T.need[Math.min(T.reps - 1, rep)], now2 = state + rep;
-      if (now2 !== piece) {
-        piece = now2;
-        since = tm;
-      }
-      if (state === "run") keepPlaying("dance" + rep, spent, step * 8, 9e3, 0.5, danceBar(step, rep));
-      else if (state === "set") keepPlaying("build" + rep, tm - since, 99, 5e3, 0.5, buildBar(left));
-      else if (state === "rest") keepPlaying("float" + rep, tm - since, step * 8, 3e3, 0.55, floatBar(step, rep));
-      else hushBand(0.5);
-      const { c, w } = fit($("trCv")), X = Math.min(w * 0.42, 380), q = (state === "run" ? mine : 0) % 400 / 100, bend = q % 2 < 1 ? Math.sin(Math.PI * q % Math.PI) : 0;
-      if (state === "set") off = lines.length > 3 ? lines[1] - 24 : -24;
-      if (state === "set") from = off + 24;
-      drawTrack(c, w, off, tm, g.night, bend, X, lines);
-      lines.forEach((z) => {
-        const x = X + z - off - 34;
-        if (x > -40 && x < w + 40) {
-          people(c, x, 318 + sag(x, X, bend), 1, state === "run" ? tm : 0);
-        }
-      });
-      const moving = state === "run" && group < 800;
-      crewLegs += dt * 10.4 * plan2.need / T.need[Math.min(T.reps - 1, rep)];
-      const crew = CREW.map((k, i) => {
-        const x = X + k.dx + gap * PX;
-        return [
-          k.y,
-          () => {
-            if (x > -60 && x < w + 60)
-              drawRunner(
-                c,
-                x,
-                k.y + sag(x, X, bend),
-                1.12,
-                moving ? crewLegs + i * 1.7 : speed2 > 0.05 && state !== "set" ? tm * 5.4 + i : Math.PI * i,
-                k.look,
-                moving ? "run" : "rest"
-              );
-          }
-        ];
-      });
-      crew.push([
-        367,
-        () => {
-          lk.mood = e.maxed || state !== "run" && e.effort > 0.7 ? "weary" : null;
-          drawRunner(c, X, 367, 1.3, legs, lk, state === "end" && tm - done > 0.8 ? "win" : pose);
-        }
-      ]);
-      crew.sort((a, b) => a[0] - b[0]).forEach((k) => k[1]());
-      if (tm < COUNT_SECS + 0.9) drawCount(c, w, tm);
-      if (state === "run" && e.flow()) drawFlow(c, X, tm, Math.min(1, (e.chain - T.flow) / 20));
-      if (state === "run") drawPaceSign(c, plan2);
-      if (state === "rest") drawBreath(c, w, e.breaths, walk, tm - puff, puffOk);
-      const m = lk.track.mouth.map((z) => z / ($("trCv").height / 420));
-      if (e.effort > 0.8) drawSweat(c, m[0], m[1], tm);
-      const top = 178 + Math.sin(tm * 5) * 3 + Math.min(0, m[1] - 225);
-      poly(
-        c,
-        [
-          [X - 9, top - 12],
-          [X + 9, top - 12],
-          [X, top]
-        ],
-        "#eaff3d"
-      );
-      c.lineWidth = 2;
-      c.strokeStyle = "#24102f";
-      c.stroke();
-      const clock = state === "run" ? spent / (secs2 + 0.45) * groups[rep] : state === "end" ? times[T.reps - 1] : state === "rest" ? Math.max(0, (left - 1.6) / (T.rest - 1.6) * T.jog) : 0;
-      drawMap(c, w - 104, 58, 46, 38, state === "run" ? mine : 0, state === "run" ? group : 0, [
-        mmss(clock),
-        state === "rest" ? "recovery" : `rep ${Math.min(T.reps, rep + (state === "end" ? 0 : 1))} of ${T.reps}`
-      ]);
-      $("trNeedle").style.left = e.effort * 100 + "%";
-      const beatIs = e.cad / plan2.need, oops = now - e.oops < 0.7, next = e.foot === "L" ? "R" : "L", where = (n) => Math.min(100, Math.max(0, (n - 70) / 2.6)), run = state === "run", inZone = run && Math.abs(beatIs - 1) <= T.zone;
-      {
-        const a = where(plan2.need * (1 - T.zone)), b = where(plan2.need * (1 + T.zone)), z = $("trZone");
-        z.style.left = a + "%";
-        z.style.width = b - a + "%";
-        z.className = run ? inZone ? "in" : "" : "off";
-        $("trBeat").style.left = where(e.cad) + "%";
-      }
-      $("trWord").textContent = state !== "run" ? state === "rest" ? puff > was - 0.7 ? puffOk ? "Lovely breath!" : "Not quite. Watch the ring" : "Breathe with the ring" : "Get ready" : oops ? `Now the ${next === "L" ? "left" : "right"} foot!` : e.maxed ? "Too much! Ease off" : e.cad < 40 ? "Left, right!" : beatIs < 1 - T.zone ? plan2.kind === "surge" || plan2.kind === "kick" ? "Quicker! Go with them" : "A bit quicker" : beatIs > 1 + T.zone ? plan2.kind === "float" ? "Slow your feet" : "A bit slower" : gap > 5 ? "Good. Close the gap" : e.flow() ? `Flow! ${e.chain} smooth steps` : "Perfect rhythm!";
-      $("trWord").classList.toggle("warn", run && (oops || e.maxed || gap > 25));
-      $("trRate").textContent = run && e.chain && !e.flow() ? `${e.chain} smooth ${e.chain === 1 ? "step" : "steps"}. ${T.flow} for flow` : `Score so far ${pct(e.score())}`;
-      if (state === "set" && !rep) $("trRate").textContent = "Watch the feet light up";
-      $("trDist").style.width = (state === "run" ? mine / 8 : state === "rest" ? 100 : 0) + "%";
-      $("trDistN").textContent = state === "run" ? `${Math.floor(mine / 10) * 10}m of 800m` : state === "rest" ? "800m done" : "0m of 800m";
-      $("trGap").textContent = state !== "run" ? "With the group" : Math.abs(gap) < 3 ? "In the group" : gap > 0 ? `${Math.round(gap)}m behind` : `${Math.round(-gap)}m ahead`;
-      for (const f in feet) {
-        const k = feet[f].classList;
-        k.toggle("flat", state !== "run" && state !== "rest");
-        k.toggle("bad", state === "run" && e.maxed);
-        k.toggle("due", state === "run" && oops && f === next);
-        k.toggle("dim", state === "run" && !e.maxed && !oops);
-        k.toggle("lit", state === "run" && !e.maxed && f === next && Math.floor(beat) > hitAt && beat % 1 < 0.5);
-        k.toggle("air", state === "rest");
-        feet[f].querySelector("b").textContent = state === "rest" ? "Breathe" : f === "L" ? "Left" : "Right";
-      }
-    });
-  };
-  var trackEnd = (g, groups) => {
-    hushBand();
-    const r = S.runners[g.id];
-    if (!r) return;
-    const kept = g.times.filter((t, i) => t < groups[i] * 1.015).length, was = profileOf(r).vo2, before = fitness(r);
-    const q = calm ? null : g.e.score(), p = calm ? null : g.e.parts(), got = earned(g, r, q);
-    const el = $("trEnd"), vo2 = profileOf(r).vo2;
-    $("trCard").hidden = $("trPad").hidden = $("trStop").hidden = true;
-    el.innerHTML = `${scoreLine(q)}<h2>${kept === TRACK.reps ? "You stayed with the group on every rep!" : kept ? `You stayed with the group on ${kept} of ${TRACK.reps} reps` : "Session done. All three reps finished!"}</h2>
-    <table><tr><th>Rep</th><th>Your time</th><th>Group</th><th>Gap</th></tr>${g.times.map((t, i) => {
-      const d = Math.round(t) - Math.round(groups[i]);
-      return `<tr><td>${i + 1}</td><td class="t">${mmss(Math.round(t))}</td><td class="t">${mmss(Math.round(groups[i]))}</td><td>${d > 0 ? `${secsWord(d)} behind` : d < 0 ? `${secsWord(-d)} ahead` : "Together"}</td></tr>`;
-    }).join("")}</table>
-    ${g.practice ? `<p><b>That was practice, so nothing has changed.</b> VO2 max is still ${was.toFixed(1)}. To get the training boost, run the session from the shop.</p>${boostLine(g, r, q, got)}` : `${boostLine(g, r, q, got)}<p>VO2 max: ${was.toFixed(1)} before, <b>${vo2.toFixed(1)} now</b>. ${fasterLine(r, before)}</p>`}
-    ${p ? `<table class="parts"><tr><th>Skill</th><th>How you did</th></tr><tr><td>Rhythm of the group</td><td><b>${pct(p.rhythm)}</b></td></tr><tr><td>Smooth steps</td><td><b>${pct(p.smooth)}</b>, best run of ${g.e.best}</td></tr><tr><td>Breathing</td><td><b>${g.e.air} of ${g.e.airs}</b> on time</td></tr></table><p class="small">Tip: ${g.e.burst ? "your effort hit the maximum. Slow right down when the group eases off, and save something for the surges." : p.air < Math.min(p.rhythm, p.smooth) ? "in the recovery, tap just as the ring reaches the edge of the circle." : p.smooth < p.rhythm ? "tap evenly, as if you were drumming. Let the lights on the feet set the beat." : p.rhythm < 0.9 ? "the signs tell you what is next. Change your rhythm as soon as the group does." : "that was superb running. Can you build an even longer flow?"}</p>` : ""}
-    <div class="row" style="justify-content:center">${g.practice ? '<button class="go" id="trAgain">Practise again</button><button id="trOut">Back to settings</button>' : '<button class="go" id="trOut">Back to the shop</button>'}</div>`;
-    el.style.pointerEvents = "none";
-    setTimeout(() => el.style.pointerEvents = "", 1e3);
-    el.hidden = false;
-    beep([523, 659, 784, 1047]);
-    $("trShout").textContent = "High fives all round. See you next week!";
-    el.scrollIntoView({ block: "nearest", behavior: calm ? "auto" : "smooth" });
-    if (g.practice) $("trAgain").onclick = () => openTrack(true);
-    $("trOut").onclick = () => go(g.practice ? "settings" : "shop");
-  };
-
-  // src/sessions/long.js
-  var makeLong = () => {
-    const L = LONG, e = {
-      t: 0,
-      rhythm: 1,
-      fuel: 1,
-      judged: 0,
-      beats: 0,
-      hits: 0,
-      offered: 0,
-      sips: 0,
-      sign: null,
-      v: 1,
-      word: "",
-      at: -9,
-      marks: 0,
-      missed: 0,
-      shown: -9,
-      clear: -9
-    };
-    const rest = (k) => k * L.beat >= e.shown && (!!e.sign || k * L.beat < e.clear);
-    e.resting = () => rest(Math.floor((e.t + L.early) / L.beat));
-    const reds = /* @__PURE__ */ new Set();
-    if (L.red) for (let k = 4; k < 200; k += L.red[0] + Math.floor(Math.random() * L.red[1])) reds.add(k);
-    e.red = (k) => reds.has(k);
-    e.score = () => (1 - L.drinks) * (e.beats ? e.marks / e.beats : 1) + L.drinks * (e.sips + e.missed ? e.sips / (e.sips + e.missed) : 1);
-    const mark2 = (k, ok, word) => {
-      e.judged = k;
-      e.beats++;
-      e.word = word;
-      e.at = e.t;
-      if (ok) e.hits++;
-      e.rhythm = Math.min(1, Math.max(0, e.rhythm + (ok ? L.gain : -L.lose)));
-      return ok;
-    };
-    e.run = () => {
-      const k = Math.floor((e.t + L.early) / L.beat), d = e.t - k * L.beat;
-      if (rest(k) || d > L.late && rest(k + 1)) return null;
-      if (d <= L.late) {
-        if (k <= e.judged) return null;
-        if (e.red(k)) return mark2(k, false, "red");
-        const far = d < 0 ? Math.max(0, -d - 0.12) / (L.early - 0.12) : Math.max(0, d - L.full) / (L.late - L.full);
-        e.marks += 1 - 0.4 * far;
-        return mark2(k, true, "ok");
-      }
-      if (d < L.beat / 2 || k + 1 <= e.judged || e.t < 1) {
-        e.word = "late";
-        e.at = e.t;
-        return null;
-      }
-      return mark2(k + 1, false, "early");
-    };
-    e.drink = () => {
-      if (!e.sign) {
-        e.word = "nosign";
-        e.at = e.t;
-        return false;
-      }
-      e.took = e.sign.gel ? "gel" : "water";
-      e.sign = null;
-      e.clear = e.t + L.breath;
-      e.sips++;
-      e.fuel = Math.min(1, e.fuel + L.sip);
-      e.word = "sip";
-      e.at = e.t;
-      return true;
-    };
-    e.step = (dt, gap, near) => {
-      e.t += dt;
-      const k = Math.floor((e.t - L.late) / L.beat);
-      if (k > e.judged) {
-        if (rest(k)) e.judged = k;
-        else if (e.red(k)) {
-          e.marks++;
-          mark2(k, true, "held");
-        } else mark2(k, false, "miss");
-      }
-      e.fuel = Math.max(0, e.fuel - dt / L.dry);
-      if (e.sign && e.t > e.sign.until) {
-        e.sign = null;
-        e.clear = e.t + L.breath;
-        e.missed++;
-        e.word = "dry";
-        e.at = e.t;
-      }
-      if (!near && !e.sign && e.t >= L.first + e.offered * L.every) {
-        e.shown = e.t;
-        e.sign = { gel: e.offered % 2 === 1, until: e.t + L.stay };
-        e.offered++;
-      }
-      e.v = 0.55 + 0.45 * e.rhythm;
-      if (e.rhythm > 0.9 && gap > 0.5) e.v = 1.14;
-      if (!e.fuel) e.v *= 0.8;
-      return e.v;
-    };
-    e.lit = () => e.t >= L.beat - 0.05 && e.t % L.beat < 0.45 && !e.resting() && !e.red(Math.floor(e.t / L.beat));
-    e.stop = () => {
-      const k = Math.floor((e.t + 1.1) / L.beat);
-      return e.red(k) && k > e.judged && e.t < k * L.beat + L.late && !rest(k);
-    };
-    return e;
-  };
-  var longKm = (r) => LONG.mins * profileOf(r).lt * 0.83 / 1e3;
-  var MATES = [
-    [CREW[0], 104, 349],
-    [CREW[3], 50, 386],
-    [CREW[5], -78, 351]
-  ].map(([q, dx, y]) => ({ dx, y, look: q.look }));
-  var longBrief = (g, r) => {
-    const R = g.route, km = longKm(r), paid = r.owedLong;
-    $("trH").textContent = `${g.practice ? "Long run practice" : "Long run"}: ${R.name}`;
-    $("trWhere").textContent = R.name;
-    $("trCv").setAttribute(
-      "aria-label",
-      `Your runner on a long run at ${R.name} with three clubmates in light blue vests`
-    );
-    $("trShout").textContent = "Your three clubmates are ready for an easy run.";
-    $("trPad").hidden = $("trStop").hidden = $("trEnd").hidden = true;
-    $("trCard").hidden = false;
-    $("trCard").innerHTML = `<h2>${LONG.mins} minutes with ${CLUB.name}</h2><p style="margin:6px 0 12px">A long, easy run builds endurance. You will cover about <b>${km.toFixed(1)} km</b> at ${esc(r.name)}’s easy pace of ${mmss(LONG.mins * 60 / km)} per km. It takes about a minute to play.</p>
-    <div class="how"><p><b>Run (right button).</b> A green light flashes every ${LONG.beat} seconds. Press once each time it flashes to stay with the group.<span class="byKey"> You can use <kbd>→</kbd> or <kbd>J</kbd>.</span></p>
-    <p style="margin-top:10px"><b>Drink (left button).</b> When the blue drink sign appears, press once before it goes. You will take some water or a running gel. The green light stops while the sign is up, so you only press one button at a time.<span class="byKey"> You can use <kbd>←</kbd> or <kbd>F</kbd>.</span></p>
-    <p style="margin-top:10px"><b>Take it easy.</b> Pressing too often breaks your rhythm. Miss your drinks and your energy runs out. If you drop back, get back on the beat and you will catch up.</p></div>
-    ${g.practice ? `<p style="margin-top:14px"><b>Choose a route to practise</b></p><div class="row" id="routes" style="margin-top:6px">${ROUTES.map((x) => `<button data-id="${x.id}" aria-pressed="${x === R}">${x.name}</button>`).join("")}</div>` : ""}
-    <p style="margin-top:12px">${g.practice ? "This is practice. It is free, and your fitness and points stay the same. You will get a score for how well you match the green lights and drink signs." : paid ? "You have already paid for this run. Finish it to get the training boost. " + SCORED() : `Finish the run to get the training boost. ${SCORED()} It costs ${TRAIN_COST} points. If you stop early, you can run it again without paying twice.`}</p>
-    <div class="row" style="margin-top:16px"><button class="go" id="trGo" style="min-height:54px;font-size:19px">${g.practice || paid ? "Start the run" : `Start the run for ${TRAIN_COST} points`}</button><button id="trBack">${g.practice ? "Back to settings" : "Back to the shop"}</button></div>`;
-    $("trBack").onclick = () => go(g.practice ? "settings" : "shop");
-    $("trGo").onclick = () => runLong(g);
-    warmUp("long");
-    if (g.practice)
-      $("routes").onclick = (e) => {
-        const b = e.target.closest("button");
-        if (!b) return;
-        openTrack(
-          true,
-          "long",
-          ROUTES.find((x) => x.id === b.dataset.id)
-        );
-        $("routes").querySelector(`[data-id="${b.dataset.id}"]`).focus({ preventScroll: true });
-      };
-    const lk = { ...look(r), vest: CLUB.vest };
-    animate((t) => {
-      const { c, w } = fit($("trCv")), X = Math.min(w * 0.36, 380);
-      drawRoute(c, w, R, t * 150, t, 0.5 / R.marks.length + t % 60 / 60 * (1 - 1 / R.marks.length));
-      longPack(c, w, X, 0, t * 7.2, lk, t * 7.4, "run", null);
-    });
-  };
-  var longPack = (c, w, X, ahead, ph, lk, legs, pose, sip) => [
-    ...MATES.map((q, i) => [
-      q.y,
-      () => {
-        const x = X + q.dx + ahead;
-        if (x > -60 && x < w + 60)
-          drawRunner(c, x, q.y, 1.16, pose === "rest" ? Math.PI * i : ph + i * 1.9, { ...q.look, sip }, pose);
-      }
-    ]),
-    [367, () => drawRunner(c, X, 367, 1.3, legs, lk, pose)]
-  ].sort((a, b) => a[0] - b[0]).forEach((q) => q[1]());
-  var runLong = (g) => {
-    const r = me();
-    if (g !== session || g.over || g.tap) return;
-    if (!payFor(g, r)) return go("shop");
-    if (!calm) tapeStart("long");
-    const R = g.route, L = LONG, km = longKm(r), e = g.e = makeLong(), lk = { ...look(r), vest: CLUB.vest, track: {} };
-    if (calm) {
-      g.over = true;
-      return longEnd(g, km, true);
-    }
-    let state = "set", left = COUNT_SECS, done = 0, gap = 0, off = 0, legs = 0, was = 0, sipAt = -9, sipOf = null, mateSip = -9, mateOf = null, said = "", hush = 0, stop = 0, seen = -1, beat = 0, dryAt = false, signed = false;
-    const feet = { L: $("lrDrink"), R: $("lrRun") };
-    $("trCard").hidden = true;
-    $("lrPad").hidden = $("trStop").hidden = false;
-    $("lrPad").focus({ preventScroll: true });
-    showPic();
-    const say = (words2, secs2 = 0) => {
-      if (words2 !== said) $("trShout").textContent = said = words2;
-      hush = was + secs2;
-    };
-    const count2 = countIn((words2) => say(words2, words2 === "Go!" ? 0.9 : 0));
-    g.tap = (foot) => {
-      feet[foot].classList.add("down");
-      setTimeout(() => feet[foot].classList.remove("down"), 90);
-      if (state !== "run") return;
-      if (foot === "R") {
-        if (e.run()) beep([200], "sine", 0.06);
-      } else if (e.drink()) {
-        sipAt = e.t;
-        sipOf = e.took;
-        beep([520, 660], "sine", 0.08);
-        say(
-          sipOf === "gel" ? "A running gel. Quick energy for tired legs!" : "A good drink of water. Perfect timing.",
-          2.4
-        );
-      }
-    };
-    g.peek = () => ({
-      state,
-      done,
-      gap,
-      t: e.t,
-      fuel: e.fuel,
-      rhythm: e.rhythm,
-      hits: e.hits,
-      beats: e.beats,
-      sips: e.sips,
-      offered: e.offered,
-      sign: !!e.sign,
-      lit: e.lit()
-    });
-    const WORDS = {
-      ok: "On the beat!",
-      early: "Too soon!",
-      late: "A bit late",
-      miss: "Missed one!",
-      sip: "Refreshed!",
-      nosign: "No sign yet",
-      dry: "Missed drink!",
-      red: "That was red!",
-      held: "Well held!"
-    };
-    animate((tm) => {
-      if (g.over) return false;
-      const dt = Math.min(0.1, tm - was);
-      was = tm;
-      count2(tm);
-      let pose = "run", v = 1;
-      if (state === "set") {
-        left -= dt;
-        pose = "rest";
-        v = 0;
-        if (left <= 0) {
-          state = "run";
-        }
-      } else if (state === "run") {
-        v = e.step(dt, gap, done > 0.94);
-        done += dt * v / L.secs;
-        gap = Math.min(L.wait, Math.max(0, gap + (1 - v) * dt * 24));
-        const k = Math.floor(e.t / L.beat);
-        if (k > beat) {
-          beat = k;
-          if (!e.resting()) beep([e.red(k) ? 300 : 1040], "sine", 0.05);
-        }
-        if (e.sign && !signed) {
-          mateSip = e.t + 0.9;
-          mateOf = e.sign.gel ? "gel" : "water";
-          beep([784, 784], "triangle", 0.1);
-          say(e.sign.gel ? "Drink sign! Press Drink to take a gel." : "Drink sign! Press Drink for some water.", 2.2);
-        }
-        signed = !!e.sign;
-        if (!e.fuel && !dryAt) say("Out of energy! Your legs feel heavy. Take the next drink.", 3);
-        dryAt = !e.fuel;
-        if (e.t > 0.9 && e.t < 1.1) say("Off you go. Press Run on each green light.", 1.8);
-        const m2 = Math.round(markAt(R, done) - 0.06);
-        if (m2 > seen && R.marks[m2] && tm > hush) {
-          seen = m2;
-          say(R.marks[m2][1], 4);
-        } else if (tm > hush) {
-          if (gap >= L.wait - 1) say("The group is waiting for you. Press on each green light.", 2.5);
-          else if (gap > 14) say("You are dropping back. Find the beat again.", 2.5);
-        }
-        if (done >= 1) {
-          done = 1;
-          stop = tm;
-          state = "end";
-          e.sign = null;
-          say("That is the long run done. Great company, great legs!");
-          beep([523, 659, 784]);
-          $("lrPad").hidden = $("trStop").hidden = true;
-        }
-      } else {
-        v = Math.exp(-(tm - stop) / 0.8);
-        pose = tm - stop > 1.2 ? "win" : "run";
-        gap *= Math.exp(-dt * 1.6);
-        if (tm - stop > 3) {
-          g.over = true;
-          return longEnd(g, km), false;
-        }
-      }
-      if (state === "run") keepPlaying("pop", e.t, L.beat, 4200, 0.6, popBar);
-      else if (state === "end") hushBand(0.7);
-      off += dt * v * 190;
-      legs += dt * (pose === "run" ? 7.6 * (0.55 + 0.45 * v) : 0);
-      const { c, w } = fit($("trCv")), X = Math.min(w * 0.36, 380), drinking = e.t - sipAt < 1.7, mates = state === "run" && e.t > mateSip && e.t < mateSip + 1.7;
-      lk.sip = drinking && state === "run" ? sipOf : null;
-      lk.mood = !e.fuel && state === "run" ? "weary" : null;
-      drawRoute(c, w, R, off, tm, done);
-      longPack(c, w, X, gap * PX, state === "end" ? legs : tm * 7.6, lk, legs, pose, mates ? mateOf : null);
-      const m = lk.track.mouth.map((z) => z / ($("trCv").height / 420)), top = 178 + Math.sin(tm * 5) * 3 + Math.min(0, m[1] - 225);
-      if (lk.mood) drawSweat(c, m[0], m[1], tm);
-      poly(
-        c,
-        [
-          [X - 9, top - 12],
-          [X + 9, top - 12],
-          [X, top]
-        ],
-        "#eaff3d"
-      );
-      c.lineWidth = 2;
-      c.strokeStyle = "#24102f";
-      c.stroke();
-      box(c, w - 142, 12, 130, 62, "#150a1be0", 12);
-      c.fillStyle = "#eaff3d";
-      c.textAlign = "center";
-      c.font = '800 38px "Barlow Condensed","Arial Narrow",sans-serif';
-      c.fillText(mmss(e.t / L.secs * L.mins * 60), w - 77, 46);
-      c.fillStyle = "#fff";
-      c.font = '700 14px "Atkinson Hyperlegible",sans-serif';
-      c.fillText(`${(done * km).toFixed(1)} of ${km.toFixed(1)} km`, w - 77, 64);
-      if (tm < COUNT_SECS + 0.9) drawCount(c, w, tm);
-      if (e.sign) drawDrinkSign(c, Math.min(w - 62, X + 250), 140, (e.sign.until - e.t) / L.stay, e.sign.gel, tm);
-      const lit = state === "run" && e.lit(), fresh = e.t - e.at < 1.1 && e.word, bad = fresh && !["ok", "sip", "held"].includes(e.word), halt = state === "run" && e.stop();
-      $("lrLamp").classList.toggle("on", lit);
-      $("lrLamp").classList.toggle("red", halt);
-      feet.R.classList.toggle("lit", lit);
-      feet.L.classList.toggle("lit", !!e.sign);
-      feet.L.classList.toggle("due", !!e.sign);
-      $("lrWord").textContent = state !== "run" ? "Get ready" : fresh ? WORDS[e.word] : e.sign ? "Drink now!" : "Run on green";
-      if (halt) $("lrWord").textContent = "Red! Do not press";
-      $("lrWord").classList.toggle("warn", !!bad || halt);
-      $("lrRate").textContent = state !== "run" ? "One press for each flash" : `Score ${pct(e.score())}. ${gap < 2 ? "With the group" : `${Math.round(gap)}m behind`}`;
-      $("lrDist").style.width = done * 100 + "%";
-      $("lrDistN").textContent = `${(done * km).toFixed(1)} of ${km.toFixed(1)} km`;
-      $("lrFuel").style.width = e.fuel * 100 + "%";
-      $("lrFuel").className = e.fuel < 0.3 ? "low" : "";
-      $("lrFuelN").textContent = Math.round(e.fuel * 100) + "%";
-    });
-  };
-  var longEnd = (g, km, still) => {
-    hushBand();
-    const r = S.runners[g.id];
-    if (!r) return;
-    const e = g.e, was = profileOf(r).endurance, before = fitness(r), share = e.beats ? e.hits / e.beats : 0, all = e.sips === e.offered, q = still ? null : e.score(), got = earned(g, r, q);
-    const next = nextRoute(r), el = $("trEnd"), now = profileOf(r).endurance;
-    $("trCard").hidden = $("lrPad").hidden = $("trStop").hidden = true;
-    el.innerHTML = `${scoreLine(q)}<h2>${still || q < 0.5 ? "Long run done!" : q >= 0.95 ? "A perfectly paced long run!" : q >= 0.8 ? "A strong, steady long run!" : "Long run done, and you kept at it!"}</h2><p>${g.route.name}, ${km.toFixed(1)} km with ${CLUB.name}.</p>
-    ${still ? "" : `<table><tr><th>Your run</th><th>Result</th></tr><tr><td>Green lights on the beat</td><td class="t">${e.hits} of ${e.beats}</td></tr><tr><td>Drinks and gels taken</td><td class="t">${e.sips} of ${e.offered}</td></tr></table>`}
-    ${g.practice ? "<p><b>That was practice, so nothing has changed.</b> To get the training boost, start the long run from the shop.</p>" + boostLine(g, r, q, got) : `${boostLine(g, r, q, got)}<p>Endurance score: ${was} before, <b>${now} now</b>. ${fasterLine(r, before)}</p>${r.train.long < topOf(r.train) ? `<p>Next long run: ${next.name}.</p>` : ""}`}
-    ${!still && !all ? '<p class="small">Tip: look for the blue sign. Every drink you take keeps your energy up.</p>' : !still && share < 0.8 ? '<p class="small">Tip: press once on each green light, then wait for the next. Slow and steady is the whole idea.</p>' : ""}
-    <div class="row" style="justify-content:center">${g.practice ? '<button class="go" id="trAgain">Try the next route</button><button id="trOut">Back to settings</button>' : '<button class="go" id="trOut">Back to the shop</button>'}</div>`;
-    el.style.pointerEvents = "none";
-    setTimeout(() => el.style.pointerEvents = "", 1e3);
-    el.hidden = false;
-    beep([523, 659, 784, 1047]);
-    $("trShout").textContent = "Time for a stretch and a snack with the group.";
-    el.scrollIntoView({ block: "nearest", behavior: calm ? "auto" : "smooth" });
-    if (g.practice)
-      $("trAgain").onclick = () => openTrack(true, "long", ROUTES[(ROUTES.indexOf(g.route) + 1) % ROUTES.length]);
-    $("trOut").onclick = () => go(g.practice ? "settings" : "shop");
-  };
-
-  // src/sessions/threshold.js
-  var makeThresh = () => {
-    const T = THRESH, [lo, hi] = T.zone, e = { push: T.start, x: T.start, lac: 0, stuck: 0, marks: 0, time: 0, reps: [], hill: 0 };
-    const near = () => Math.max(0, 1 - Math.max(0, lo - e.x, e.x - hi) / T.soft);
-    e.slope = (rep, t) => T.hills[rep].reduce((s, [a, b, by]) => s + by * Math.max(0, Math.min(1, t - a, b + 1 - t)), 0);
-    e.press = (way) => {
-      if (e.stuck > 0) return false;
-      e.push = Math.min(100, Math.max(0, e.push + way * T.press));
-      return true;
-    };
-    e.begin = () => {
-      e.push = e.x = T.start;
-      e.hill = 0;
-      e.stuck = 0;
-      e.reps.push([0, 0]);
-    };
-    e.step = (dt, rep, t) => {
-      e.push = Math.max(0, e.push - T.tire * dt);
-      if (e.stuck > 0) {
-        e.stuck -= dt;
-        e.push = 22;
-      }
-      e.hill = e.slope(rep, t);
-      const to = Math.min(100, Math.max(0, e.push + e.hill));
-      e.x += (to - e.x) * Math.min(1, dt * 6);
-      e.lac = Math.max(0, e.lac + dt * (e.x > hi ? 0.08 + (e.x - hi) / 90 : e.x < lo ? -0.12 : -0.03));
-      if (e.lac >= 1) {
-        e.lac = 0.55;
-        e.stuck = 1.8;
-        e.burnt = true;
-      }
-      if (t > 2.2) {
-        const q = e.stuck > 0 ? 0 : near(), me2 = e.reps[rep];
-        e.time += dt;
-        e.marks += dt * q;
-        me2[0] += dt * q;
-        me2[1] += dt;
-      }
-    };
-    e.rest = (dt) => {
-      e.x += (24 - e.x) * Math.min(1, dt * 2);
-      e.push = e.x;
-      e.hill *= Math.exp(-dt * 3);
-      e.lac = Math.max(0, e.lac - dt * 0.14);
-      e.stuck = 0;
-    };
-    e.where = () => e.stuck > 0 ? "stuck" : e.x < lo ? "low" : e.x > hi ? "high" : "in";
-    e.score = () => e.time ? e.marks / e.time : 1;
-    return e;
-  };
-  var threshKm = (r) => THRESH.mins * profileOf(r).lt / 1e3;
-  var threshBrief = (g, r) => {
-    const T = THRESH, km = threshKm(r), paid = r.owedLt;
-    $("trCv").setAttribute(
-      "aria-label",
-      "Your runner on the hills of Oxleas Wood with three clubmates in light blue vests"
-    );
-    $("trH").textContent = g.practice ? "Threshold run practice" : "Lactate threshold run";
-    $("trWhere").textContent = HILLS.name;
-    $("trShout").textContent = "Your three clubmates are warmed up and ready for the hills.";
-    $("trPad").hidden = $("trStop").hidden = $("trEnd").hidden = true;
-    $("trCard").hidden = false;
-    $("trCard").innerHTML = `<h2>${T.reps} x ${T.mins} minutes with ${CLUB.name}</h2><p style="margin:6px 0 12px">Your threshold is the fastest pace your body can hold while still clearing lactate from your legs. It should feel comfortably hard. For ${esc(r.name)} that is <b>${paces(r).lt} per km</b>, or about ${km.toFixed(1)} km in each rep. It takes about a minute to play.</p>
-    <div class="how"><p><b>Stay in the green.</b> Keep the white marker in the green zone in the middle of the scale.</p>
-    <p style="margin-top:10px"><b>Push (right button)</b> when it feels too easy. <b>Ease off (left button)</b> when it feels too hard. Each press moves the marker a little.<span class="byKey"> You can use <kbd>→</kbd> or <kbd>J</kbd> to push, and <kbd>←</kbd> or <kbd>F</kbd> to ease off.</span></p>
-    <p style="margin-top:10px"><b>Watch for hills.</b> Uphill feels harder, so ease off. Downhill feels easier, so push. A sign warns you before each one.</p>
-    <p style="margin-top:10px"><b>Mind the lactate.</b> It builds up when you run too hard. If it fills up, your legs give way for a moment.</p></div>
-    <p style="margin-top:12px">${g.practice ? "This is practice. It is free, and your fitness and points stay the same. You will get a score for how well you stay in the green zone." : paid ? "You have already paid for this session. Finish all three reps to get the training boost. " + SCORED() : `Finish all three reps to get the training boost. ${SCORED()} It costs ${TRAIN_COST} points. If you stop early, you can run it again without paying twice.`}</p>
-    <div class="row" style="margin-top:16px"><button class="go" id="trGo" style="min-height:54px;font-size:19px">${g.practice || paid ? "Start the session" : `Start the session for ${TRAIN_COST} points`}</button><button id="trBack">${g.practice ? "Back to settings" : "Back to the shop"}</button></div>`;
-    $("trBack").onclick = () => go(g.practice ? "settings" : "shop");
-    $("trGo").onclick = () => runThresh(g);
-    warmUp("lt");
-    const lk = { ...look(r), vest: CLUB.vest };
-    animate((t) => {
-      const { c, w } = fit($("trCv")), X = Math.min(w * 0.36, 380), n = HILLS.marks.length;
-      drawRoute(c, w, HILLS, t * 170, t, 0.5 / n + t % 50 / 50 * (1 - 1 / n));
-      longPack(c, w, X, 0, t * 8.4, lk, t * 8.6, "run", null);
-    });
-  };
-  var runThresh = (g) => {
-    const r = me(), T = THRESH;
-    if (g !== session || g.over || g.tap) return;
-    if (!payFor(g, r)) return go("shop");
-    if (!calm) tapeStart("lt");
-    const e = g.e = makeThresh(), km = threshKm(r), lk = { ...look(r), vest: CLUB.vest, track: {} }, feet = { L: $("ltEase"), R: $("ltPush") }, all = T.reps * T.secs + (T.reps - 1) * T.rest;
-    if (calm) {
-      g.over = true;
-      return threshEnd(g, km, true);
-    }
-    const early = COUNT_SECS - T.set;
-    let state = "set", rep = 0, t = -early, clock = -early, gone = 0, gap = 0, off = 0, legs = 0, was = 0, tilt = 0, said = "", hush = 0, stop = 0, seen = -1, warned = -1, last2 = "";
-    $("trCard").hidden = true;
-    $("ltPad").hidden = $("trStop").hidden = false;
-    $("ltPad").focus({ preventScroll: true });
-    showPic();
-    const say = (words2, secs2 = 0) => {
-      if (words2 !== said) $("trShout").textContent = said = words2;
-      hush = clock + secs2;
-    };
-    const count2 = countIn((words2) => say(words2, words2 === "Go!" ? 0.9 : 0));
-    g.tap = (foot) => {
-      feet[foot].classList.add("down");
-      setTimeout(() => feet[foot].classList.remove("down"), 90);
-      if (state === "run" && e.press(foot === "R" ? 1 : -1)) beep([foot === "R" ? 260 : 180], "sine", 0.05);
-    };
-    g.peek = () => ({ state, rep, t, x: e.x, push: e.push, hill: e.hill, lac: e.lac, where: e.where(), gap, clock });
-    const WORDS = {
-      in: "Right on threshold!",
-      low: "Too easy. Push!",
-      high: "Too hard. Ease off!",
-      stuck: "Heavy legs!"
-    };
-    animate((tm) => {
-      if (g.over) return false;
-      const dt = Math.min(0.1, tm - was);
-      was = tm;
-      t += dt;
-      clock += dt;
-      count2(tm);
-      let pose = "run", v = 1, sign = null;
-      if (state === "set") {
-        pose = "rest";
-        v = 0;
-        if (t >= T.set) {
-          state = "run";
-          t -= T.set;
-          e.begin();
-        }
-      } else if (state === "run") {
-        e.step(dt, rep, t);
-        gone += dt;
-        v = 1 + (e.x - e.hill - 50) * 4e-3;
-        const at2 = e.where();
-        gap = at2 === "in" ? gap * Math.exp(-dt * 0.9) : Math.min(
-          30,
-          Math.max(-9, gap + dt * (at2 === "high" ? -2.4 : 3 + (T.zone[0] - Math.min(T.zone[0], e.x)) * 0.22))
-        );
-        T.hills[rep].forEach((h, i) => {
-          if (t > h[0] - 1.5 && t < h[0] + 0.8) {
-            sign = h[2] > 0;
-            if (warned !== rep * 9 + i) {
-              warned = rep * 9 + i;
-              beep([587, 587], "triangle", 0.1);
-              say(
-                sign ? "Uphill ahead! Ease off to stay in the green." : "Downhill ahead! Push on to stay in the green.",
-                2.6
-              );
-            }
-          }
-        });
-        if (!rep && t > 0.9 && t < 1.1) say("Push until you reach the green zone.", 2);
-        if (e.burnt) {
-          e.burnt = false;
-          beep([300, 240, 190], "triangle", 0.16);
-          say("Too much lactate! Your legs need a moment.", 2.2);
-        }
-        const m2 = Math.round(markAt(HILLS, gone / all) - 0.06);
-        if (m2 > seen && HILLS.marks[m2] && clock > hush) {
-          seen = m2;
-          say(HILLS.marks[m2][1], 3.4);
-        } else if (clock > hush && gap > 14) say("The group is getting away. Push back into the green.", 2.4);
-        if (t >= T.secs) {
-          t -= T.secs;
-          e.reps[rep][2] = 1;
-          if (++rep === T.reps) {
-            state = "end";
-            stop = clock;
-            say("That is the session. Strong, steady running!");
-            beep([523, 659, 784]);
-            $("ltPad").hidden = $("trStop").hidden = true;
-          } else {
-            state = "rest";
-            beep([784, 988]);
-            say(
-              `Rep ${rep} done: ${pct(e.reps[rep - 1][0] / e.reps[rep - 1][1])}. Jog easily and let the lactate clear.`,
-              3
-            );
-          }
-        }
-      } else if (state === "rest") {
-        e.rest(dt);
-        gone += dt;
-        v = 0.6;
-        gap *= Math.exp(-dt * 1.5);
-        if (t >= T.rest) {
-          state = "run";
-          t -= T.rest;
-          e.begin();
-          say(`Rep ${rep + 1} of ${T.reps}. Push back up to the green!`, 2.2);
-          beep([660, 880]);
-        }
-      } else {
-        e.rest(dt);
-        v = Math.exp(-(clock - stop) / 0.8);
-        pose = clock - stop > 1.1 ? "win" : "run";
-        gap *= Math.exp(-dt * 1.6);
-        if (clock - stop > 2.6) {
-          g.over = true;
-          return threshEnd(g, km), false;
-        }
-      }
-      if (state === "end") hushBand(0.6);
-      else if (clock >= 0) keepPlaying("drive", clock, T.bar, 8e3, 0.5, driveBar);
-      off += dt * v * 235;
-      legs += dt * (pose === "run" ? 9 * (0.5 + 0.5 * v) : 0);
-      tilt += (e.hill / 23 * 0.075 - tilt) * Math.min(1, dt * 5);
-      lk.mood = e.stuck > 0 || e.lac > 0.8 ? "weary" : null;
-      const { c, w } = fit($("trCv")), X = Math.min(w * 0.36, 380);
-      c.fillStyle = HILLS.sky[0];
-      c.fillRect(0, 0, w, 210);
-      c.fillStyle = HILLS.verge;
-      c.fillRect(0, 210, w, 210);
-      c.save();
-      c.transform(1, -tilt, 0, 1, 0, tilt * X);
-      drawRoute(c, w, HILLS, off, tm, gone / all);
-      longPack(c, w, X, gap * PX, state === "end" ? legs : tm * 9, lk, legs, pose, null);
-      c.restore();
-      const m = lk.track.mouth.map((z) => z / ($("trCv").height / 420)), top = 178 + Math.sin(tm * 5) * 3 + Math.min(0, m[1] - 225);
-      if (lk.mood) drawSweat(c, m[0], m[1], tm);
-      poly(
-        c,
-        [
-          [X - 9, top - 12],
-          [X + 9, top - 12],
-          [X, top]
-        ],
-        "#eaff3d"
-      );
-      c.lineWidth = 2;
-      c.strokeStyle = "#24102f";
-      c.stroke();
-      const on = state === "run", part = on ? t / T.secs : state === "set" ? 0 : 1;
-      box(c, w - 142, 12, 130, 62, "#150a1be0", 12);
-      c.fillStyle = "#eaff3d";
-      c.textAlign = "center";
-      c.font = '800 38px "Barlow Condensed","Arial Narrow",sans-serif';
-      c.fillText(mmss(part * T.mins * 60), w - 77, 46);
-      c.fillStyle = "#fff";
-      c.font = '700 14px "Atkinson Hyperlegible",sans-serif';
-      c.fillText(state === "rest" ? "recovery jog" : `rep ${Math.min(rep + 1, T.reps)} of ${T.reps}`, w - 77, 64);
-      if (tm < COUNT_SECS + 0.9) drawCount(c, w, tm);
-      if (sign !== null) drawHillSign(c, Math.min(w - 66, X + 250), 132, sign, tm);
-      const at = on ? e.where() : "";
-      $("ltNeedle").style.left = Math.min(98, Math.max(2, e.x)) + "%";
-      feet.R.classList.toggle("lit", at === "low");
-      feet.L.classList.toggle("lit", at === "high");
-      const word = on ? WORDS[at] : state === "rest" ? "Recover" : "Get ready";
-      if (word !== last2) {
-        $("ltWord").textContent = last2 = word;
-        $("ltWord").classList.toggle("warn", at === "high" || at === "stuck");
-      }
-      $("ltRate").textContent = e.time ? `Score ${pct(e.score())}. ${gap > 2 ? `${Math.round(gap)}m behind` : gap < -2 ? `${Math.round(-gap)}m ahead` : "With the group"}` : "Keep the marker in the green";
-      $("ltDist").style.width = part * 100 + "%";
-      $("ltDistN").textContent = `${(part * km).toFixed(1)} of ${km.toFixed(1)} km`;
-      $("ltLac").style.width = Math.min(1, e.lac) * 100 + "%";
-      $("ltLac").className = e.lac > 0.65 ? "high" : "";
-      $("ltLacN").textContent = Math.round(Math.min(1, e.lac) * 100) + "%";
-    });
-  };
-  var threshEnd = (g, km, still) => {
-    hushBand();
-    const r = S.runners[g.id];
-    if (!r) return;
-    const e = g.e, was = paces(r).lt, before = fitness(r), q = still ? null : e.score(), got = earned(g, r, q), el = $("trEnd");
-    $("trCard").hidden = $("ltPad").hidden = $("trStop").hidden = true;
-    el.innerHTML = `${scoreLine(q)}<h2>${still || q < 0.5 ? "Threshold session done!" : q >= 0.95 ? "Perfect threshold running!" : q >= 0.8 ? "Strong, controlled running!" : "Session done, and you kept at it!"}</h2><p>${THRESH.reps} x ${THRESH.mins} minutes at ${HILLS.name} with ${CLUB.name}, about ${(km * THRESH.reps).toFixed(1)} km of hard running.</p>
-    ${still ? "" : `<table><tr><th>Rep</th><th>Score</th></tr>${e.reps.map((x, i) => `<tr><td>Rep ${i + 1}</td><td class="t">${pct(x[0] / x[1])}</td></tr>`).join("")}</table>`}
-    ${g.practice ? "<p><b>That was practice, so nothing has changed.</b> To get the training boost, start the threshold run from the shop.</p>" + boostLine(g, r, q, got) : `${boostLine(g, r, q, got)}<p>Threshold pace: ${was} per km before, <b>${paces(r).lt} now</b>. ${fasterLine(r, before)}</p>`}
-    ${!still && q < 0.8 ? '<p class="small">Tip: get ready when you see a hill sign. Uphill, ease off. Downhill, push. Then do the opposite when the hill ends.</p>' : ""}
-    <div class="row" style="justify-content:center">${g.practice ? '<button class="go" id="trAgain">Practise again</button><button id="trOut">Back to settings</button>' : '<button class="go" id="trOut">Back to the shop</button>'}</div>`;
-    el.style.pointerEvents = "none";
-    setTimeout(() => el.style.pointerEvents = "", 1e3);
-    el.hidden = false;
-    beep([523, 659, 784, 1047]);
-    $("trShout").textContent = "High fives all round. Time for a warm-down jog.";
-    el.scrollIntoView({ block: "nearest", behavior: calm ? "auto" : "smooth" });
-    if (g.practice) $("trAgain").onclick = () => openTrack(true, "lt");
-    $("trOut").onclick = () => go(g.practice ? "settings" : "shop");
-  };
-
   // src/challenges/two/show.js
   var twoLook = (q, i) => ({
     vest: q.vest || TWO_PACER,
@@ -11709,7 +10473,7 @@
     if (q.rest) put(at(q.slot)[1], () => drawRunner(c, ...at(q.slot), 1.02, tm * 9.6 + 4, TWO_CREW[1], "run"));
     TWO_BEHIND.forEach(([z, y], i) => {
       if (i >= q.men && !(i === q.men && q.gone < 3)) return;
-      const back = i === q.men ? q.gone * 70 : 0, x = i ? X + z * s - back - peel * 60 : Math.min(X + z * s + peel * peel * 46, Math.max(X + z * s, w * 0.68));
+      const back2 = i === q.men ? q.gone * 70 : 0, x = i ? X + z * s - back2 - peel * 60 : Math.min(X + z * s + peel * peel * 46, Math.max(X + z * s, w * 0.68));
       if (x < -70 || x > w + 70) return;
       put(y, () => {
         drawRunner(
@@ -11718,7 +10482,7 @@
           y,
           1.08,
           tm * 9.7 + i * 1.7,
-          back ? { ...TWO_MEN[i], mood: "weary" } : TWO_MEN[i],
+          back2 ? { ...TWO_MEN[i], mood: "weary" } : TWO_MEN[i],
           peel > 2.2 && !i ? "win" : "run"
         );
         tag(x, y - 168 - (i ? 6 : 0), TWO_STARS[i].tag);
@@ -11957,7 +10721,7 @@
     c.globalAlpha = 1;
   };
   var drawTwoParty = (cv, t, name, look2, beat, won2, time) => {
-    const q = cv.getBoundingClientRect(), { c, w, h } = fit(cv, 640 * Math.max(1, q.height / Math.max(320, q.width) / 1.25)), foot = cv.nextElementSibling ? cv.nextElementSibling.offsetHeight : 0, fl = h - Math.max(110, (foot + 40) * h / Math.max(1, q.height)), mid = w / 2, b = t / beat, hop = (z) => Math.abs(Math.sin(z * Math.PI)), GO = ["#2bff88", "#ffd23d", "#ffffff", "#ff5a3c", "#4fd6ff"], back = fl - 120, B0 = Math.ceil(CEREMONY / beat), show = b < B0, big = Math.min(1.3, Math.max(1.05, w / 480));
+    const q = cv.getBoundingClientRect(), { c, w, h } = fit(cv, 640 * Math.max(1, q.height / Math.max(320, q.width) / 1.25)), foot = cv.nextElementSibling ? cv.nextElementSibling.offsetHeight : 0, fl = h - Math.max(110, (foot + 40) * h / Math.max(1, q.height)), mid = w / 2, b = t / beat, hop = (z) => Math.abs(Math.sin(z * Math.PI)), GO = ["#2bff88", "#ffd23d", "#ffffff", "#ff5a3c", "#4fd6ff"], back2 = fl - 120, B0 = Math.ceil(CEREMONY / beat), show = b < B0, big = Math.min(1.3, Math.max(1.05, w / 480));
     const text = (s, x, y, z, f, max, line) => {
       c.textAlign = "center";
       c.lineJoin = "round";
@@ -11980,7 +10744,7 @@
       c.textAlign = "center";
       c.fillText(s, x, y + 16);
     };
-    const g = c.createLinearGradient(0, 0, 0, back);
+    const g = c.createLinearGradient(0, 0, 0, back2);
     [
       [0, "#16205a"],
       [0.5, "#8a4a86"],
@@ -11989,12 +10753,12 @@
     ].forEach(([a, k]) => g.addColorStop(a, k));
     c.fillStyle = g;
     c.fillRect(0, 0, w, h);
-    disc(c, w * 0.2, back - 70, 60, "#fff0b830");
-    disc(c, w * 0.2, back - 70, 36, "#fff3c4");
+    disc(c, w * 0.2, back2 - 70, 60, "#fff0b830");
+    disc(c, w * 0.2, back2 - 70, 36, "#fff3c4");
     if (!show) {
       const n0 = Math.floor(b), place = (n) => {
         const side = n & 1 ? 1 : -1;
-        return [mid + side * w * (0.12 + 0.32 * rnd(n)), by0 + (back - 110 - by0) * (0.12 + 0.6 * rnd(n + 40))];
+        return [mid + side * w * (0.12 + 0.32 * rnd(n)), by0 + (back2 - 110 - by0) * (0.12 + 0.6 * rnd(n + 40))];
       }, by0 = h * 0.1 + 140;
       for (let j = 3; j >= 0; j--) {
         const n = n0 - j, k = (b - n) / 3.6;
@@ -12005,7 +10769,7 @@
         if (k < 0.1) disc(c, x, y, large ? 90 : 56, "#ffffff30");
       }
       {
-        const [x, y] = place(n0 + 1), k = b % 1, yy = back - 60 + (y - back + 60) * k;
+        const [x, y] = place(n0 + 1), k = b % 1, yy = back2 - 60 + (y - back2 + 60) * k;
         for (let i = 0; i < 7; i++)
           disc(c, x + Math.sin(i * 2 + t * 30) * 1.5, yy + i * 9, 3 - i * 0.35, i ? "#ffd23d90" : "#fff");
       }
@@ -12017,7 +10781,7 @@
           disc(
             c,
             x + Math.sin(z) * r,
-            back - 78 - Math.cos(z) * r + 40 * k * k,
+            back2 - 78 - Math.cos(z) * r + 40 * k * k,
             3.2 - 1.6 * k,
             i % 3 ? GO[f] : "#fff6c9"
           );
@@ -12025,25 +10789,25 @@
         c.globalAlpha = 1;
       }
     }
-    box(c, 0, back - 84, w, 88, "#39436b");
-    for (let row = 0; row < 4; row++)
+    box(c, 0, back2 - 84, w, 88, "#39436b");
+    for (let row2 = 0; row2 < 4; row2++)
       for (let i = 0; i * 17 < w + 17; i++) {
-        const n = row * 97 + i, x = i * 17 + row % 2 * 8, y = back - 68 + row * 19 - hop(b * 0.5 + rnd(n)) * 5;
+        const n = row2 * 97 + i, x = i * 17 + row2 % 2 * 8, y = back2 - 68 + row2 * 19 - hop(b * 0.5 + rnd(n)) * 5;
         disc(c, x, y + 8, 7, GO[Math.floor(rnd(n) * 5)] + "b0", 7);
         disc(c, x, y - 2, 4.4, ["#e8b48c", "#8a5a3c", "#c98f68", "#5c3a28"][n % 4]);
         if (rnd(n + 5) > 0.8 && Math.sin(t * 7 + n * 3) > 0.9) disc(c, x, y - 8, 10, "#fffffff0");
       }
-    box(c, 0, back, w, h, "#4a4f5e");
-    box(c, 0, back, w, 12, "#fff");
-    for (let i = 0; i * 48 < w; i++) box(c, i * 48, back, 24, 12, "#d3202f");
+    box(c, 0, back2, w, h, "#4a4f5e");
+    box(c, 0, back2, w, 12, "#fff");
+    for (let i = 0; i * 48 < w; i++) box(c, i * 48, back2, 24, 12, "#d3202f");
     [
       [0, 1],
       [1, 0]
     ].forEach(([r, o]) => {
-      for (let i = 0; i * 26 < w + 26; i++) if (i % 2 === o) box(c, i * 26, back + 24 + r * 13, 26, 13, "#ffffffb0");
+      for (let i = 0; i * 26 < w + 26; i++) if (i % 2 === o) box(c, i * 26, back2 + 24 + r * 13, 26, 13, "#ffffffb0");
     });
     const bw = Math.min(w - 36, 560), by = h * 0.1, shown = t > 1.2 || !won2;
-    [-1, 1].forEach((d) => box(c, mid + d * (bw / 2 - 8) - 7, by + 60, 14, back - by - 50, "#24102f"));
+    [-1, 1].forEach((d) => box(c, mid + d * (bw / 2 - 8) - 7, by + 60, 14, back2 - by - 50, "#24102f"));
     box(c, mid - bw / 2 - 4, by - 4, bw + 8, 100, "#ffd23d", 10);
     box(c, mid - bw / 2, by, bw, 92, "#0d1f18", 8);
     text(shown ? time : "2:00:00", mid, by + 71, 78, shown ? "#2bff88" : "#ff8a5a", bw - 40);
@@ -12083,7 +10847,7 @@
         [-0.62, 3],
         [0.62, 4]
       ].forEach(([a2, i]) => {
-        const x = mid + a2 * wide * 1.02, y = back + (i > 2 ? 46 : 66), clap = t > 5.6;
+        const x = mid + a2 * wide * 1.02, y = back2 + (i > 2 ? 46 : 66), clap = t > 5.6;
         drawRunner(
           c,
           x,
@@ -12116,14 +10880,14 @@
         for (let i = 0; i < 5; i++) {
           const u = (t * 1.7 + i * 0.37) % 1;
           if (u < 0.14)
-            disc(c, w * rnd(i + Math.floor(t * 1.7 + i * 0.37)), back - 30 + rnd(i + 8) * 40, 34, "#ffffff66");
+            disc(c, w * rnd(i + Math.floor(t * 1.7 + i * 0.37)), back2 - 30 + rnd(i + 8) * 40, 34, "#ffffff66");
         }
     } else {
       const carX = mid + (w > 700 ? 250 : 40);
-      drawPaceCar(c, carX, back + 26, time, 0);
+      drawPaceCar(c, carX, back2 + 26, time, 0);
       for (let i = 0; i < 7; i++) {
         const a = Math.sin(b * Math.PI / 4 + i) * 0.9;
-        limb(c, [mid, back + 30], [mid + Math.sin(a + i - 3) * w * 0.6, fl + 40], 2.4, "#2bff8866");
+        limb(c, [mid, back2 + 30], [mid + Math.sin(a + i - 3) * w * 0.6, fl + 40], 2.4, "#2bff8866");
       }
       const { part, at: into } = twoDance(b - B0), dance = (x, y, s, i, lk) => {
         let up = 0, lean = 0, flip = 1, pose = "win", ph = b * Math.PI;
@@ -12217,694 +10981,406 @@
       }
   };
 
-  // src/pages/stage.js
-  var showing = 0;
-  var backTo = null;
-  var setBackTo = (v) => backTo = v;
-  var stopShow = () => cancelAnimationFrame(showing);
-  var showFinFace = (r) => {
-    const u = faceOf(r.id), el = $("finFace");
-    el.hidden = true;
-    el.classList.remove("off");
-    el.innerHTML = u ? `<i class="rays"></i><i class="ring"></i><img src="${u}" alt="Photo of ${esc(r.name)}">${[0, 1, 2, 3, 4, 5].map((i) => `<b style="--a:${i * 60}deg"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1l2.7 5.8 6.3.8-4.6 4.4 1.2 6.3L10 15.2l-5.6 3.1 1.2-6.3L1 7.6l6.300-.8z"/></svg></b>`).join("")}` : "";
-    void el.offsetWidth;
-    el.hidden = !u;
-  };
-  var prizeLook = (r, a) => {
-    const lk = { ...look(r), vest: a.vest };
-    lk.shorts = lk.shorts || SHORTS[0];
-    if (a.kit)
-      Object.assign(lk, {
-        shorts: a.kit.short,
-        socks: a.kit.sock,
-        hat: { style: a.kit.hat.style, c: a.kit.hat.c },
-        glasses: { style: a.kit.glass.style, c: a.kit.glass.c }
-      });
-    return lk;
-  };
-  var openStage = (label, words2, leave) => {
-    if ($("finale").hidden) backTo = document.activeElement;
-    $("finale").hidden = false;
-    showFinFace(me());
-    $("finale").setAttribute("aria-label", label);
-    stopShow();
-    $("finT").textContent = words2;
-    $("finX").textContent = leave;
-  };
-  var startShow = (draw, still = 9) => {
-    const t0 = performance.now();
-    const tick = (now) => {
-      if ($("finale").hidden) return;
-      draw(calm ? still : Math.max(0, now - t0) / 1e3);
-      if (!calm) showing = requestAnimationFrame(tick);
-    };
-    document.fonts.ready.then(() => {
-      stopShow();
-      showing = requestAnimationFrame(tick);
-    });
-    $("finX").focus();
-  };
-  var startParty = ({ label, words: words2, leave, tune, loud: loud2 = 0.5, secs: secs2 = 90, ready, music: music2, draw, still }) => {
-    const song = PARKSONGS[tune], len = song && songLen(song);
-    openStage(label, words2, leave);
-    stopMusic();
-    hushBand(0.03);
-    if (ready) ready();
-    if (!calm) tapeStart("race-" + tune, true);
-    startShow((t) => {
-      if (!calm) {
-        if (music2) music2(t);
-        else if (t < secs2) keepPlaying("song", t, len, 9e3, loud2, songBar(tune));
-        else hushBand(0.6);
-      }
-      draw(t, len / 4);
-    }, still);
-  };
-
-  // src/challenges/steps.js
-  var tapeOf = (k) => "race-" + CHALLENGE[k].tune;
-  var partyTape = (k) => k === "camp" ? "race-party" : tapeOf(k) + "party";
-  var outOf = (g) => () => go(g.practice ? "settings" : "shop");
-  var outWords = (g) => g.practice ? "Back to settings" : "Back to the shop";
-  var shelfOf = (r, k, {
-    title,
-    about,
-    place,
-    rule = "",
-    goals = [],
-    pass,
-    start,
-    how,
-    win,
-    more = "",
-    after = ", and then every try is free"
-  }) => {
-    const { T, name } = CHALLENGE[k], open = PLAY[k].open(r), did = r.train[k], paid = r[owedOf(k)], q = { id: k, open, did, paid, cost: T.cost, rule, goals, pass };
-    return `<div class="shelf"><h2>${title || name}</h2><p class="small">${about}</p>${chBuilds(r, k)}${chNeeds(r, q)}<div class="items"><button class="whole" data-k="${k}" data-id="${place}" ${open && (did || paid || r.pts >= T.cost) ? "" : "disabled"}>${chPic(r, q, PLAY[k].scene())}${start[did ? 1 : 0]}<small>${how}</small><small class="good"><b>${win}</b></small>${more}<small class="${paid && !did ? "junk" : ""}">${!open ? "" : did ? "Free" : paid ? "<b>Already paid for. Try again</b>" : `${T.cost} points${after}`}</small></button></div></div>`;
-  };
-  var openChallenge = (k, practice) => {
-    const r = me();
-    if (!r) return;
-    const P = PLAY[k];
-    if (!practice && (!IS_OPEN[k] || !P.open(r) || !P.paid(r) && r.pts < CHALLENGE[k].T.cost)) return;
-    const g = { practice, kind: k, id: r.id, fun: practice || P.free(r) };
-    go("home");
-    setSession(g);
-    go("track");
-  };
-  var briefPage = (g, r, {
-    title,
-    practice,
-    sees,
-    where,
-    shout,
-    card,
-    free,
-    once = " once, and after that every try is free.",
-    kept = "nothing you win here is kept",
-    start,
-    foot = "",
-    run,
-    later
-  }) => {
-    const k = g.kind, { cost } = CHALLENGE[k].T, paid = r[owedOf(k)];
-    $("trCv").setAttribute("aria-label", sees);
-    $("trH").textContent = g.practice ? practice : title;
-    $("trWhere").textContent = where;
-    $("trShout").textContent = shout;
-    $("trPad").hidden = $("trStop").hidden = $("trEnd").hidden = true;
-    $("trCard").hidden = false;
-    $("trCard").innerHTML = `${card}<p style="margin-top:12px">${g.practice ? `This is practice. It is free, and ${kept}.` : g.fun ? free() : paid ? "You have already paid, so this try is free." : `It costs ${cost} points${once}`}</p>
-    <div class="row" style="margin-top:16px"><button class="go" id="trGo" style="min-height:54px;font-size:19px">${g.fun || paid ? start[0] : `${start[1]} for ${cost} points`}</button><button id="trBack">${outWords(g)}</button></div>${foot}`;
-    $("trBack").onclick = outOf(g);
-    $("trGo").onclick = () => run(g);
-    warmUp(tapeOf(k));
-    if (!later && viaTape() && !S.mute) setTimeout(() => makeTape(tapeOf(k)).then(() => warmUp(partyTape(k))), 500);
-  };
-  var payEntry = (g, r) => {
-    const { T } = CHALLENGE[g.kind], P = PLAY[g.kind];
-    if (g.practice || g.master || P.paid(r)) return true;
-    if (r.pts < T.cost) return false;
-    keepOld(r);
-    r.pts -= T.cost;
-    P.pay(r);
-    save(r);
-    return true;
-  };
-  var startRace = (g, make, end) => {
-    const r = me();
-    if (g !== session || g.over || g.tap || !g.practice && !(IS_OPEN[g.kind] && PLAY[g.kind].open(r))) return null;
-    if (!payEntry(g, r)) {
-      go("shop");
-      return null;
+  // src/challenges/mile/show.js
+  var MILERS = MILE_STARS.map((q, i) => ({
+    ...q,
+    look: {
+      vest: q.vest,
+      shorts: SHORTS[0],
+      tier: 5,
+      shoe: SHOE_COLOURS[(i * 5 + 2) % 12][0],
+      design: DESIGNS[(i + 2) % 8],
+      fit: 1,
+      g: "m",
+      style: q.hair[0],
+      hair: q.hair[1],
+      skin: q.skin,
+      skinD: q.skinD,
+      h: i % 2 ? "mid" : "tall",
+      shape: "slim",
+      age: "adult",
+      beard: "none",
+      hips: "slim",
+      bust: "small",
+      ...{ kerr: KERR_LOOK, hocker: HOCKER_LOOK }[q.more]
     }
-    g.e = make();
-    if (calm) {
-      g.over = true;
-      end(g, true);
-      return null;
+  }));
+  PARKSONGS.mile = {
+    key: 57,
+    steps: 200,
+    lead: "synth",
+    chordal: "synth",
+    scale: MAJOR,
+    chords: "64156455",
+    kick: "x...x...x...x.x.",
+    snare: "....x.......x...",
+    hat: "x.xxx.xxx.xxx.xx",
+    low: "1.1.8.1.1.8.1.8.",
+    comp: "x..x..x...x..x..",
+    tune: [
+      "a.a.c.a.b.a.6.5.",
+      "6.6.a.6.c.b.a.6.",
+      "5.a.c.e.d.c.b.a.",
+      "b.b.d.b.c.b.7.5.",
+      "c.c.e.c.d.c.b.a.",
+      "6.a.c.a.d.c.a.6.",
+      "7.b.d.b.e.d.c.b.",
+      "d.d.b.b.d-e-d---"
+    ]
+  };
+  PARKSONGS.mileparty = {
+    key: 65,
+    steps: 248,
+    lead: "brass",
+    chordal: "synth",
+    scale: MAJOR,
+    chords: "14561455",
+    kick: "x...x...x...x...",
+    snare: "....x.......x.xx",
+    hat: "..x...x...x...x.",
+    low: "1.8.1.8.1.8.1.8.",
+    comp: "..x..x....x..x..",
+    tune: [
+      "5.5.a-..5.a.c-..",
+      "d.c.a.6.a--.....",
+      "b.b.d-..b.d.f-..",
+      "e.d.c.b.c--.....",
+      "c.c.e-..c.a.5-..",
+      "6.a.c.d.c-a-....",
+      "b.c.d.b.7.b.d.f.",
+      "e-d-b-7-a---5..."
+    ]
+  };
+  var drawMileBadge = (c, x, y, r, turn = 1, won2 = true) => {
+    c.save();
+    c.translate(x, y);
+    c.scale(Math.max(0.08, Math.abs(turn)), 1);
+    c.textAlign = "center";
+    const word = (s, yy, z, f) => {
+      c.font = `800 ${z}px "Barlow Condensed","Arial Narrow",sans-serif`;
+      c.fillStyle = f;
+      c.fillText(s, 0, yy);
+    }, ring = (a, wide, f) => {
+      c.beginPath();
+      c.roundRect(-a, -a * 0.56, 2 * a, a * 1.12, a * 0.56);
+      c.lineWidth = wide;
+      c.strokeStyle = f;
+      c.stroke();
+    };
+    if (!won2) {
+      disc(c, 0, 0, r * 0.96, "#fff");
+      c.setLineDash([r * 0.14, r * 0.14]);
+      c.lineWidth = r * 0.07;
+      c.strokeStyle = "#8d7599";
+      c.beginPath();
+      c.arc(0, 0, r * 0.92, 0, TAU);
+      c.stroke();
+      c.setLineDash([]);
+      ring(r * 0.66, r * 0.1, "#cfc4d4");
+      word("1500", r * 0.16, r * 0.46, "#5f4d69");
+      return c.restore();
     }
-    tapeStart(tapeOf(g.kind));
-    return g.e;
-  };
-  var lineUp = (g, clock) => {
-    const pad = $(CHALLENGE[g.kind].pad);
-    let said = "", until = 0;
-    $("trCard").hidden = true;
-    pad.hidden = $("trStop").hidden = false;
-    pad.focus({ preventScroll: true });
-    showPic();
-    const say = (words2, secs2 = 0) => {
-      if (words2 !== said) $("trShout").textContent = said = words2;
-      until = clock() + secs2;
-    };
-    return {
-      say,
-      quiet: (early = 0) => clock() > until - early,
-      count: countIn((words2) => say(words2, words2 === "Go!" ? 0.9 : 0))
-    };
-  };
-  var pressed = (button, ms = 90) => {
-    button.classList.add("down");
-    setTimeout(() => button.classList.remove("down"), ms);
-  };
-  var raceOver = (g, still) => {
-    if (g.master) return void masterEnd(g, still);
-    hushBand();
-    return S.runners[g.id];
-  };
-  var winPrize = (g, r) => {
-    const k = g.kind;
-    if (g.practice || r.train[k]) return false;
-    r.train[k] = 1;
-    delete r[owedOf(k)];
-    offerKit(r, CHALLENGE[k].prize);
-    return true;
-  };
-  var freeAgain = (g) => g.fun ? "You can try again for free." : "You have already paid, so you can try again for free.";
-  var showEnd = (html, wait = 1e3) => {
-    const el = $("trEnd");
-    el.innerHTML = html;
-    el.style.pointerEvents = "none";
-    setTimeout(() => el.style.pointerEvents = "", wait);
-    el.hidden = false;
-    el.scrollIntoView({ block: "nearest", behavior: calm ? "auto" : "smooth" });
-  };
-  var endPage = (g, { won: won2, html, shout, again, party, toParty, now = won2 }) => {
-    $("trCard").hidden = $(CHALLENGE[g.kind].pad).hidden = $("trStop").hidden = true;
-    if (shout) $("trShout").textContent = shout;
-    showEnd(
-      `${html}<div class="row" style="justify-content:center">${won2 ? `<button class="go" id="trParty">${toParty}</button>` : ""}${again ? `<button ${won2 ? "" : 'class="go" '}id="trAgain">${again}</button>` : ""}<button id="trOut">${outWords(g)}</button></div>`
-    );
-    if (again) $("trAgain").onclick = () => openChallenge(g.kind, g.practice);
-    $("trOut").onclick = outOf(g);
-    if (!won2) return;
-    $("trParty").onclick = party;
-    if (now) {
-      party();
-      setBackTo($("trParty"));
+    for (let i = 0; i < 24; i++) {
+      const z = i / 24 * TAU;
+      disc(c, Math.cos(z) * r * 0.93, Math.sin(z) * r * 0.93, r * 0.1, "#e0a91c");
     }
+    disc(c, 0, 0, r * 0.93, "#ffd75a");
+    disc(c, 0, 0, r * 0.82, "#8a5a08");
+    disc(c, 0, 0, r * 0.79, MILE_PRIZE.vest.c);
+    ring(r * 0.62, r * 0.2, MILE_PRIZE.vest.d);
+    ring(r * 0.62, r * 0.03, "#fff");
+    ring(r * 0.71, r * 0.03, "#fff");
+    word("1500", r * 0.16, r * 0.5, "#fff");
+    word("OREGON", r * 0.66, r * 0.22, "#ffd75a");
+    star(c, 0, -r * 0.58, r * 0.14, "#ffd75a");
+    star(c, 0, -r * 0.93, r * 0.17, "#fff");
+    c.restore();
   };
-
-  // src/challenges/two/page.js
-  var twoTime = (r) => r.twoTop ? hms(r.twoTop) : "";
-  var twoShelf = (r) => {
-    const did = r.train.two;
-    return shelfOf(r, "two", {
-      title: "The two-hour marathon at Monza",
-      about: "In May 2017 Eliud Kipchoge tried to run a marathon in under two hours, on a racing circuit in Italy. He missed it by 25 seconds. This time, you are one of his pacemakers.",
-      place: "monza",
-      rule: `Break ${minutes(GOAL / 60)} in a 5k to unlock`,
-      goals: [fastGoal(r)],
-      start: ["Join the triangle", "Pace him again"],
-      how: "Hold your place in the triangle of six pacers, swap places on the signal, and shield him from the wind.",
-      win: did ? `Done! Your best team time is ${twoTime(r)}` : `Break two hours together to boost your fitness for good, and win a trophy badge, an outfit, an award ceremony and a party`,
-      after: ""
-    });
+  var mileBadges = {};
+  var mileBadge = (won2) => {
+    if (!mileBadges[won2]) {
+      const v = document.createElement("canvas");
+      v.width = v.height = 240;
+      const c = v.getContext("2d");
+      c.lineCap = c.lineJoin = "round";
+      drawMileBadge(c, 120, 122, 108, 1, won2);
+      const u = v.toDataURL();
+      if (!document.fonts.check('800 20px "Barlow Condensed"')) return `<img src="${u}" alt="">`;
+      mileBadges[won2] = u;
+    }
+    return `<img src="${mileBadges[won2]}" alt="">`;
   };
-  var makeTwo = () => {
-    const T = TWO, [lo, hi] = T.zone, all = T.shifts.length * (T.secs - T.easy), some = ([a, b]) => a + Math.random() * (b - a), e = {
-      shift: 0,
-      u: 0,
-      push: T.start,
-      x: T.start,
-      hole: 0,
-      team: T.from,
-      time: 0,
-      marks: 0,
-      feel: 0,
-      end: "",
-      sign: null,
-      swaps: 0,
-      asked: 0,
-      last: -9,
-      slot: 4,
-      was: 4,
-      side: 0,
-      clock: 0
-    };
-    e.begin = (n) => {
-      e.shift = n;
-      e.u = 0;
-      e.push = e.x = T.start;
-      e.hole = Math.min(e.hole, 0.2);
-      e.sign = null;
-      e.calls = T.swap.when.map(some);
-    };
-    e.begin(0);
-    e.swap = () => {
-      if (e.end) return false;
-      if (e.sign) {
-        e.was = e.slot;
-        e.slot = e.sign.to;
-        e.sign = null;
-        e.swaps++;
-        e.last = e.clock;
-        return true;
-      }
-      if (e.clock - e.last > 1) {
-        e.hole = Math.min(0.95, e.hole + 0.15);
-        e.last = e.clock;
-        e.early = true;
-      }
-      return false;
-    };
-    e.press = (way) => {
-      if (e.end) return false;
-      e.push = Math.min(100, Math.max(0, e.push + way * T.press));
-      return true;
-    };
-    e.pull = (kind, slot = e.slot) => kind === "bend" ? [-12, 20, -20, 24, -12, -24][slot] : kind === "gust" ? [-30, -24, -24, -20, -20, -20][slot] : kind === "fast" ? -24 : 22;
-    e.step = (dt) => {
-      if (e.end) return;
-      e.clock += dt;
-      e.u += dt;
-      const u = e.u;
-      if (!e.sign && u >= e.calls[0]) {
-        e.calls.shift();
-        let to;
-        do
-          to = Math.floor(Math.random() * 6);
-        while (to === e.slot);
-        e.sign = { until: u + T.swap.stay, to };
-        e.asked++;
-      }
-      if (e.sign && u > e.sign.until) {
-        e.sign = null;
-        e.missed = true;
-        e.hole += T.swap.hole;
-        e.team += T.swap.miss;
-      }
-      const goal = T.shifts[e.shift].moves.reduce(
-        (s, m) => s + e.pull(m[2]) * Math.max(0, Math.min(1, u - m[0], m[1] + 1 - u)),
-        0
-      );
-      e.feel += (goal - e.feel) * Math.min(1, dt * 5);
-      e.push = Math.max(0, e.push - T.tire * T.shifts[e.shift].hard * dt);
-      e.x += (Math.min(100, Math.max(0, e.push + e.feel)) - e.x) * Math.min(1, dt * 6);
-      const ok = e.x >= lo && e.x <= hi, far = ok ? 0 : e.x < lo ? lo - e.x : e.x - hi;
-      if (u > T.easy) {
-        e.time += dt;
-        if (ok) e.marks += dt;
-        e.team += dt / all * (ok ? -T.gain : T.lose);
-        e.hole = Math.max(0, e.hole + dt * (ok ? -0.4 : 0.1 + far / 70));
-      }
-      if (e.hole >= 1) {
-        e.hole = 1;
-        e.end = "lost";
-        return;
-      }
-      if (u >= T.secs) {
-        if (e.shift === T.shifts.length - 1) e.end = Math.ceil(e.team) < T.goal ? "done" : "late";
-        else e.off = true;
-      }
-    };
-    e.where = () => e.x < lo ? "low" : e.x > hi ? "high" : "in";
-    e.score = () => e.time ? e.marks / e.time : 1;
-    e.km = () => {
-      const q = T.shifts[e.shift].km;
-      return q[0] + (q[1] - q[0]) * Math.min(1, e.u / T.secs);
-    };
-    return e;
+  var mileBend = (d) => {
+    const q = (d + 100) % 400 / 100;
+    return q % 2 < 1 ? Math.sin(Math.PI * (q % 1)) : 0;
   };
-  var twoArt = "";
-  var twoPic = () => {
-    if (!twoArt) {
+  var MILE_LINES = [0, 300, 700, 1100, 1500].map((m) => m * PXM);
+  var milePack = (c, w, X, ahead, ph, me2, bend, pose = "run") => [
+    ...MILERS.map((q, i) => [
+      q.y,
+      () => {
+        const x = X + Math.min(1, w / 700) * q.dx * PXM + ahead * PXM, up = sag(x, X, bend);
+        if (x < -60 || x > w + 60) return;
+        drawRunner(c, x, q.y + up, 1.24, pose === "rest" ? Math.PI * i : ph + i * 1.7, q.look, pose);
+        c.font = '800 15px "Barlow Condensed","Arial Narrow",sans-serif';
+        const k = c.measureText(q.tag).width + 14, y = 184 - i % 2 * 24 + up;
+        box(c, x - k / 2, y, k, 20, "#150a1be0", 6);
+        c.fillStyle = "#fff";
+        c.textAlign = "center";
+        c.fillText(q.tag, x, y + 15);
+      }
+    ]),
+    [367, me2]
+  ].sort((a, b) => a[0] - b[0]).forEach((q) => q[1]());
+  var mileArt = "";
+  var milePic = () => {
+    if (!mileArt) {
       const v = document.createElement("canvas");
       v.width = 840;
       v.height = 420;
       const c = v.getContext("2d");
       c.lineCap = c.lineJoin = "round";
-      drawMonza(c, 840, 900, 1, 0.5);
-      drawTriangle(c, 840, 0.8, {
-        slot: 4,
-        from: 4,
-        move: 1,
-        off: 0,
-        legs: 0,
-        men: 3,
-        gone: 9,
-        ok: true,
-        clock: "1:59:59",
-        rest: true
-      });
-      twoArt = v.toDataURL("image/jpeg", 0.85);
+      drawTrack(c, 840, 500, 1, true, 0, 400, [], MILE.board);
+      milePack(c, 840, 390, 0, 0.8, () => {
+      }, 0);
+      mileArt = v.toDataURL("image/jpeg", 0.85);
     }
-    return `<img src="${twoArt}" alt="" style="height:auto;max-width:440px;margin:0 auto;border-radius:10px">`;
+    return `<img src="${mileArt}" alt="" style="height:auto;max-width:440px;margin:0 auto;border-radius:10px">`;
   };
-  var twoBrief = (g, r) => {
-    const T = TWO;
-    ltWords(["Too far back", "In your place", "Too far ahead", "Shield gap"]);
-    briefPage(g, r, {
-      title: "The two-hour marathon at Monza",
-      practice: "Two-hour marathon practice",
-      sees: "Six pacers in a triangle in front of Eliud Kipchoge, behind a pace car on the Monza racing circuit",
-      where: "Monza, Italy, 5:45am",
-      shout: "It is nearly dawn, 12°C, with light rain. The pace car is ready.",
-      card: `<h2>Help Eliud Kipchoge break two hours</h2><p style="margin:6px 0 12px">On 6 May 2017 three of the best runners in the world tried to run a marathon in under two hours. Six pacers at a time ran in a triangle in front of them, to keep the wind off. A car showed them the clock and drew green laser lines on the road. Eliud Kipchoge ran <b>2:00:25</b>. You have to find those 25 seconds, and one more.</p>${chBuilds(r, "two", g.practice)}
-    <table><tr><th>Runner</th><th>2017</th><th>What happened</th></tr>${TWO_STARS.map((q) => `<tr><td style="overflow-wrap:normal">${q.name}<br><small>${q.from}</small></td><td class="t">${q.time}</td><td>${q.did}</td></tr>`).join("")}</table>
-    <p class="small" style="margin:8px 0 12px">Your fellow pacers are ${TWO_PACERS.map((q) => q.name).join(", ").replace(
-        /, ([^,]+)$/,
-        " and $1"
-      )}, who all paced on the real day. This run is make-believe, and none of these runners is connected with the game.</p>
-    <div class="how"><p><b>Three shifts of two laps.</b> The real pacers ran two laps, had a 30-minute break, and came back. You run at the start, in the middle and at the finish. It takes about a minute.</p>
-    <p style="margin-top:10px"><b>Stay on your green spot.</b> Press <b>Push (right button)</b> to move forward and <b>Ease off (left button)</b> to drop back.<span class="byKey"> You can use <kbd>→</kbd> or <kbd>J</kbd> to push, and <kbd>←</kbd> or <kbd>F</kbd> to ease off.</span> You drift back all the time, and faster in each shift.</p>
-    <p style="margin-top:10px"><b>Swap when you see the purple sign.</b> Press <b>Swap</b><span class="byKey"> (<kbd>↑</kbd> or <kbd>D</kbd>)</span> within ${T.swap.stay} seconds to change places in the triangle. Miss it and the team loses ${T.swap.miss} seconds.</p>
-    <p style="margin-top:10px"><b>Watch the signs.</b> Gusts push you back, and the car can speed up or slow down. On bends it depends on your place: the outside is further to run, so push, and the inside is shorter, so ease off.</p>
-    <p style="margin-top:10px"><b>Mind the shield gap.</b> Out of place, you let the wind through. If the gap fills up, you have fallen out of the triangle.</p>
-    <p style="margin-top:10px"><b>Watch the team’s finishing time.</b> It starts at 2:00:25. In your place it comes down, and out of it, it goes up. Get it under 2:00:00.</p></div>
-    `,
-      free: () => `You have already broken two hours, so this is free. Your best team time is ${twoTime(r)}.`,
-      once: ". If you do not make it, you can try again without paying twice.",
-      kept: "your fitness and points stay the same",
-      start: ["Start the attempt", "Start the attempt"],
-      run: runTwo
+  var drawWindSign = (c, x, y, head, t) => {
+    const s = 1 + 0.05 * Math.sin(t * 9), d = head ? -1 : 1;
+    c.save();
+    c.translate(x, y);
+    c.scale(s, s);
+    disc(c, 0, -4, 44, "#fff");
+    disc(c, 0, -4, 38, head ? "#1f5fa8" : "#0b7a45");
+    [-20, -4, 12].forEach((k, i) => {
+      limb(c, [-20 * d, k], [(12 + i % 2 * 6) * d, k], 5, "#fff");
+      poly(
+        c,
+        [
+          [(12 + i % 2 * 6) * d, k - 8],
+          [(24 + i % 2 * 6) * d, k],
+          [(12 + i % 2 * 6) * d, k + 8]
+        ],
+        "#fff"
+      );
     });
-    const lk = { ...look(r), vest: TWO_PACER };
-    animate((t) => {
-      const { c, w } = fit($("trCv"));
-      drawMonza(c, w, t * 170, t, 0.1);
-      drawTriangle(c, w, t * 0.85, {
-        slot: 4,
-        from: 4,
-        move: 1,
-        off: 0,
-        legs: t * 8,
-        look: lk,
-        men: 3,
-        gone: 9,
-        ok: true,
-        clock: "0:00:00"
-      });
-      drawRain(c, w, t, t * 170);
-    });
+    box(c, -50, 43, 100, 24, "#24102f", 6);
+    c.fillStyle = "#fff";
+    c.textAlign = "center";
+    c.font = '800 20px "Barlow Condensed","Arial Narrow",sans-serif';
+    c.fillText(head ? "HEADWIND" : "TAILWIND", 0, 62);
+    c.restore();
   };
-  var TWO_SAYS = {
-    gust: ["GUST", "A gust of wind! Push to hold the shield."],
-    fast: ["CAR FASTER", "The car is speeding up! Push to stay on the laser line."],
-    slow: ["CAR SLOWER", "The car is slowing. Ease off, or you will hit the lights!"]
+  var drawKickSign = (c, x, y, k, t) => {
+    const s = 1 + 0.08 * Math.sin(t * 14);
+    c.save();
+    c.translate(x, y);
+    c.scale(s, s);
+    disc(c, 0, 0, 45, "#fff");
+    disc(c, 0, 0, 40, "#d3202f");
+    c.beginPath();
+    c.arc(0, 0, 45, -TAU / 4, -TAU / 4 + TAU * Math.max(0, k));
+    c.lineWidth = 7;
+    c.strokeStyle = "#eaff3d";
+    c.stroke();
+    poly(
+      c,
+      [
+        [4, -34],
+        [-16, -4],
+        [-3, -4],
+        [-8, 14],
+        [15, -14],
+        [2, -14],
+        [12, -34]
+      ],
+      "#ffd23d"
+    );
+    c.fillStyle = "#fff";
+    c.font = '800 23px "Barlow Condensed","Arial Narrow",sans-serif';
+    c.textAlign = "center";
+    c.fillText("KICK", 0, 33);
+    c.restore();
   };
-  var runTwo = (g) => {
-    const e = startRace(g, makeTwo, twoEnd);
-    if (!e) return;
-    const r = me(), T = TWO;
-    const song = PARKSONGS.two, lk = { ...look(r), vest: TWO_PACER, track: {} }, feet = { L: $("ltEase"), R: $("ltPush"), D: $("ltDrink") };
-    let state = "set", t = -COUNT_SECS, off = 0, legs = 0, was = 0, stop = 0, warned = "", last2 = "", move = 1, rest = 0, signed = false, men = 3, gone = 9, told = "", out = 0;
-    const { say, quiet, count: count2 } = lineUp(g, () => t);
-    g.tap = (foot) => {
-      pressed(feet[foot]);
-      if (state !== "run") return;
-      if (foot === "D") {
-        if (e.swap()) {
-          move = 0;
-          beep([520, 780], "square", 0.06);
-          say(`Smooth! You are now ${T.places[e.slot]}.`, 1.6);
-        } else if (e.early) {
-          e.early = false;
-          beep([200], "sine", 0.08);
-          say("Not yet! Wait for the purple sign.", 1.4);
-        }
-        return;
+  var drawMileParty = (cv, t, name, look2, stars, beat, won2) => {
+    const q = cv.getBoundingClientRect(), { c, w, h } = fit(cv, 640 * Math.max(1, q.height / Math.max(320, q.width) / 1.25)), foot = cv.nextElementSibling ? cv.nextElementSibling.offsetHeight : 0, fl = h - Math.max(110, (foot + 40) * h / Math.max(1, q.height)), mid = w / 2, b = t / beat, hop = (z) => Math.abs(Math.sin(z * Math.PI)), GO = ["#ff5a3c", "#ffd23d", "#ffffff", "#4fd6ff", "#eaff3d"], back2 = fl - 120;
+    const text = (s, x, y, z, f, max, line) => {
+      c.textAlign = "center";
+      c.lineJoin = "round";
+      c.font = `800 ${z}px "Barlow Condensed","Arial Narrow",sans-serif`;
+      const m = c.measureText(s).width;
+      if (m > max) c.font = `800 ${z * max / m}px "Barlow Condensed","Arial Narrow",sans-serif`;
+      if (line) {
+        c.lineWidth = z * 0.16;
+        c.strokeStyle = line;
+        c.strokeText(s, x, y);
       }
-      if (e.press(foot === "R" ? 1 : -1)) beep([foot === "R" ? 260 : 180], "sine", 0.05);
+      c.fillStyle = f;
+      c.fillText(s, x, y);
     };
-    g.peek = () => ({
-      state,
-      t,
-      shift: e.shift,
-      u: e.u,
-      x: e.x,
-      feel: e.feel,
-      hole: e.hole,
-      team: e.team,
-      end: e.end,
-      sign: !!e.sign,
-      slot: e.slot,
-      swaps: e.swaps,
-      asked: e.asked
+    const g = c.createLinearGradient(0, 0, 0, back2);
+    g.addColorStop(0, "#050a24");
+    g.addColorStop(1, "#23356e");
+    c.fillStyle = g;
+    c.fillRect(0, 0, w, h);
+    for (let i = 0; i < 60; i++)
+      disc(
+        c,
+        rnd(i) * w,
+        rnd(i + 99) * back2 * 0.55,
+        1 + rnd(i + 7),
+        `rgba(255,255,255,${0.4 + 0.35 * Math.sin(t * 2 + i)})`
+      );
+    for (let j = 0; j < 5; j++) {
+      const u = t / 2.3 + j * 0.23, n = Math.floor(u), k = u % 1;
+      if (k > 0.12)
+        burst(
+          c,
+          w * (0.08 + 0.84 * rnd(n * 7 + j)),
+          h * (0.06 + 0.26 * rnd(n * 3 + j + 50)),
+          (k - 0.12) / 0.88,
+          70 + 34 * rnd(n + j),
+          (n + j) % 4,
+          GO[(n + j) % 5],
+          "#ffd23d",
+          22,
+          ""
+        );
+    }
+    box(c, 0, back2 - 96, w, 100, "#141c45");
+    for (let row2 = 0; row2 < 5; row2++)
+      for (let i = 0; i * 17 < w + 17; i++) {
+        const n = row2 * 97 + i, x = i * 17 + row2 % 2 * 8, wave = Math.max(0, Math.sin(b * 0.8 - x / 150)) ** 4, y = back2 - 80 + row2 * 19 - wave * 13;
+        disc(c, x, y + 8, 7, GO[Math.floor(rnd(n) * 5)] + "b0", 7);
+        disc(c, x, y - 2, 4.4, ["#e8b48c", "#8a5a3c", "#c98f68", "#5c3a28"][n % 4]);
+        if (wave > 0.4) {
+          limb(c, [x - 5, y + 3], [x - 8, y - 11], 2.4, "#e8b48c");
+          limb(c, [x + 5, y + 3], [x + 8, y - 11], 2.4, "#c98f68");
+        }
+        if (rnd(n + 5) > 0.9 && Math.sin(t * 5 + n) > 0.8) disc(c, x, y - 6, 7, "#fffbe2cc");
+      }
+    [-1, 1].forEach((d) => {
+      const x = mid + d * Math.min(mid - 26, 420);
+      limb(c, [x, back2], [x, h * 0.3], 6, "#5b678f");
+      box(c, x - 26, h * 0.3 - 24, 52, 24, "#76838f", 3);
+      for (let k = 0; k < 8; k++) disc(c, x - 19 + k % 4 * 12.6, h * 0.3 - 18 + (k > 3 ? 11 : 0), 4.4, "#fffbe2");
     });
-    const WORDS = { in: "In your place!", low: "Too far back. Push!", high: "Too far ahead. Ease off!" }, drop = (n, words2) => {
-      if (told.includes(n)) return;
-      told += n;
-      men = n;
-      gone = 0;
-      say(words2, 3);
+    [0, 1, 2, 3].forEach((i) => {
+      const x = w * (i + 0.5) / 4, a = Math.sin(t * 0.9 + i * 1.7) * 0.5;
+      poly(
+        c,
+        [
+          [x - 5, back2],
+          [x + 5, back2],
+          [x + Math.sin(a) * h * 0.9 + 60, -10],
+          [x + Math.sin(a) * h * 0.9 - 60, -10]
+        ],
+        GO[i] + "1c"
+      );
+    });
+    box(c, 0, back2, w, h, "#a5381f");
+    [0, 26, 60, 104, 158].forEach((y, i) => box(c, 0, back2 + y, w, 1.6 + i * 0.5, "#ffffffb0"));
+    disc(c, mid, fl - 16, Math.min(w * 0.62, 420), "#ffcf7030", 90);
+    const bw = Math.min(w - 36, 560), by = h * 0.1, sway = Math.sin(t * 1.4) * 2;
+    c.save();
+    c.translate(0, sway);
+    box(c, mid - bw / 2 - 4, by - 4, bw + 8, 100, "#ffd23d", 10);
+    box(c, mid - bw / 2, by, bw, 92, MILE_PRIZE.vest.c, 8);
+    [10, 77].forEach((y) => box(c, mid - bw / 2, by + y, bw, 5, MILE_PRIZE.vest.d));
+    text(`World class, ${name}!`, mid, by + 65, 56, "#fff", bw - 40, "#0a1030");
+    c.restore();
+    text("1500m with the stars, Eugene, Oregon", mid, by + 124, 24, "#fff", w - 30);
+    const ry = h * 0.34;
+    limb(c, [mid, by + 134], [mid, ry - 24], 2, "#cfd6ea");
+    disc(c, mid, ry, 24, "#b9c6e6");
+    for (let i = 0; i < 26; i++) {
+      const a = t * 0.8 + i * 1.3, y = (i % 5 - 2) * 9, rr = Math.sqrt(576 - y * y);
+      if (Math.cos(a) > 0) box(c, mid + Math.sin(a) * rr * 0.88 - 3, ry + y - 3, 6, 6, GO[(i + Math.floor(b)) % 5]);
+    }
+    for (let i = 0; i < 16; i++) {
+      const a = i / 16 * TAU + t * 0.4;
+      disc(c, mid + Math.cos(a) * w * 0.42, fl - 20 + Math.sin(a) * 62, 8, GO[i % 5] + "66", 3.4);
+    }
+    const part = Math.floor(b / 8) % 4, big = Math.min(1.3, Math.max(1.05, w / 480)), wide = Math.min(w * 0.4, 270), s0 = big * 0.98, tag = (x, y, s) => {
+      c.font = '800 16px "Barlow Condensed","Arial Narrow",sans-serif';
+      const k = c.measureText(s).width + 14;
+      box(c, x - k / 2, y, k, 21, "#150a1be0", 6);
+      c.fillStyle = "#fff";
+      c.textAlign = "center";
+      c.fillText(s, x, y + 16);
     };
-    animate((tm) => {
-      if (g.over) return false;
-      const dt = Math.min(0.1, tm - was);
-      was = tm;
-      t += dt;
-      count2(tm);
-      let sign = null;
-      move += dt * 1.7;
-      gone += dt;
-      if (state === "set") {
-        if (t >= 0) {
-          state = "run";
-          say("And they are off! Push up to your green spot.", 2.4);
+    const dance = (x, y, s, i, lk, lap) => {
+      let up = 0, lean = 0, flip = 1, pose = "win", ph = b * Math.PI;
+      if (part === 0) {
+        up = hop(b + i % 2 * 0.5) * 15;
+        lean = Math.sin(b * Math.PI + i) * 0.09;
+      } else if (part === 1) {
+        if (lap) {
+          pose = "run";
+          ph = b * Math.PI + i;
+          flip = lap;
+          up = hop(b) * 4;
+        } else {
+          up = hop(b) * 20;
+          flip = Math.floor(b) & 1 ? -1 : 1;
         }
-      } else if (state === "run") {
-        e.step(dt);
-        T.shifts[e.shift].moves.forEach((m, i) => {
-          if (e.u > m[0] - 1.4 && e.u < m[0] + 0.9) {
-            const way = e.pull(m[2]) < 0 ? 1 : -1;
-            sign = m[2] === "bend" ? [
-              way,
-              "BEND",
-              way < 0 ? "A bend, and you are on the inside. Ease off!" : e.slot === 0 || e.slot === 4 ? "A bend! Push a little to hold the middle." : "A bend, and you are on the outside. Push!"
-            ] : [way, ...TWO_SAYS[m[2]]];
-            if (warned !== e.shift + "-" + i) {
-              warned = e.shift + "-" + i;
-              beep(way > 0 ? [659, 784] : [587, 440], "triangle", 0.1);
-              say(sign[2], 2.2);
-            }
-          }
-        });
-        if (e.sign && !signed) {
-          beep([988, 1318], "square", 0.07);
-          say(`Swap! Move to ${T.places[e.sign.to].replace(/^(at|on|in) /, "")}.`, 2);
-        }
-        signed = !!e.sign;
-        if (e.missed) {
-          e.missed = false;
-          beep([240, 200], "triangle", 0.12);
-          say(`Missed the swap! The team loses ${T.swap.miss} seconds.`, 1.8);
-        }
-        if (e.shift === 1 && e.u > 3 && quiet())
-          drop(1, "Zersenay Tadese has dropped back. Eliud Kipchoge is on his own now.");
-        if (e.shift === 2 && e.u > 7 && quiet() && !told.includes("k")) {
-          told += "k";
-          say("Kipchoge is smiling. He always smiles when it hurts!", 2.4);
-        }
-        if (quiet()) {
-          if (e.hole > 0.55) say("The wind is getting through! Back to your green spot!", 1.4);
-          else if (e.where() === "in" && quiet(-1.2))
-            say(
-              e.team < T.goal ? `On course to break ${g.master ? hms(T.goal) : "two hours"}. Hold this!` : "Good. The team’s time is coming down.",
-              2.2
-            );
-        }
-        if (e.off) {
-          e.off = false;
-          state = "rest";
-          rest = 0;
-          beep([784, 988]);
-          $("ltPad").classList.add("wait");
-          say(`Shift ${e.shift + 1} done. Three fresh pacers move in, and you take your 30-minute break.`, 3);
-          if (!e.shift) {
-            men = 2;
-            gone = 0;
-            told += 2;
-          }
-        }
-        if (e.end) {
-          state = e.end;
-          stop = tm;
-          $("ltPad").hidden = $("trStop").hidden = true;
-          if (state === "lost") {
-            say(`${r.name} has fallen out of the triangle, and the shield is broken.`);
-            beep([392, 330, 262], "triangle", 0.2);
-          } else {
-            say("The pacers peel away, and Eliud Kipchoge sprints for the line!");
-            beep([523, 659, 784]);
-          }
-        }
-      } else if (state === "rest") {
-        rest += dt;
-        if (rest > 1.7 && !e.shift && !told.includes("d")) {
-          told += "d";
-          say("Lelisa Desisa has dropped back. Two runners are left behind the triangle.", 2.4);
-        }
-        if (rest >= T.rest) {
-          e.begin(e.shift + 1);
-          state = "run";
-          $("ltPad").classList.remove("wait");
-          say(
-            e.shift === T.shifts.length - 1 ? "The last two laps! Push up to your spot, and give it everything!" : "You are back in! Push up to your green spot.",
-            2
-          );
-          beep([660, 880]);
-        }
+      } else if (part === 2) {
+        x += Math.sin(b * Math.PI / 2) * 20;
+        lean = Math.sin(b * Math.PI / 2) * 0.16;
+        pose = Math.floor(b / 2) & 1 ? "win" : "rest";
+        up = hop(b) * 7;
+      } else up = b % 4 < 3 ? hop(b) * 6 : hop(b % 4 - 3) * 50;
+      disc(c, x, y + 2, 26 * s * (1 - up / 110), "#00000040", 6 * s);
+      c.save();
+      c.translate(x, y - up);
+      c.rotate(lean);
+      c.scale(flip, 1);
+      drawRunner(c, 0, 0, s, ph, lk, pose);
+      c.restore();
+      return y - up;
+    };
+    const spots2 = [
+      [-0.52, -52],
+      [0.52, -52],
+      [-1, 2],
+      [1, 2],
+      [0, -74]
+    ], crowd = stars.map(([n, lk], i) => {
+      let [a, y] = spots2[i], x = mid + a * wide, yy = fl + y, lap = 0;
+      if (part === 1) {
+        const z = b / 8 % 1 * TAU + i / 5 * TAU, ease = Math.min(1, b % 8, 8 - b % 8);
+        x += (mid + Math.cos(z) * wide - x) * ease;
+        yy += (fl - 34 + Math.sin(z) * 40 - yy) * ease;
+        lap = Math.sin(z) > 0 ? -1 : 1;
       }
-      const after = stop ? tm - stop : 0;
-      if (state === "lost") {
-        out -= dt * 34;
-        if (after > 3.2) {
-          g.over = true;
-          return twoEnd(g), false;
-        }
-      } else if (stop && after > 5) {
-        g.over = true;
-        return twoEnd(g), false;
-      }
-      if (stop) hushBand(0.6);
-      else if (t >= 0) keepPlaying("song", t, songLen(song), 9e3, 0.5, songBar("two"));
-      const resting = state === "rest", a = T.shifts[e.shift].km[1], b = resting ? T.shifts[e.shift + 1].km[0] : a, km = resting ? a + (b - a) * Math.min(1, rest / T.rest) : stop && state !== "lost" ? T.km : e.km(), race = Math.max(0, km / T.km * e.team), fastest = resting ? 3 : 1;
-      off += dt * (state === "set" ? 0 : 250) * fastest * Math.exp(-Math.max(0, after - 1.9) * 2);
-      legs += state === "set" ? 0 : dt * 9.8;
-      const { c, w } = fit($("trCv")), ok = e.where() === "in", day2 = Math.min(1, 0.05 + km / T.km * 0.95);
-      lk.mood = state === "lost" || e.hole > 0.55 ? "weary" : null;
-      drawMonza(c, w, off, tm, day2);
-      drawTriangle(c, w, state === "set" ? 0.8 : tm, {
-        slot: e.slot,
-        from: e.was,
-        move,
-        off: stop && state !== "lost" ? 0 : e.x - 50 + out,
-        legs,
-        look: lk,
-        men,
-        gone,
-        ok,
-        rest: resting,
-        sprint: stop && state !== "lost" ? after : 0,
-        clock: hms(race)
-      });
-      drawRain(c, w, tm, off);
-      if (state === "lost" && after < 0.1) out = 0;
-      if (!resting && !stop) drawTwoMap(c, w - 74, 58, e.slot, ok, [hms(Math.ceil(e.team)), "team’s finish"]);
-      if (resting) {
-        box(c, w / 2 - 150, 104, 300, 62, "#150a1be0", 12);
-        c.fillStyle = "#eaff3d";
-        c.textAlign = "center";
-        c.font = '800 34px "Barlow Condensed","Arial Narrow",sans-serif';
-        c.fillText("30-MINUTE BREAK", w / 2, 137);
-        c.fillStyle = "#fff";
-        c.font = '700 14px "Atkinson Hyperlegible",sans-serif';
-        c.fillText(`The others pace on to ${km.toFixed(1)} km`, w / 2, 156);
-      }
-      if (stop && state !== "lost" && after > 1.8) {
-        const good = state === "done";
-        box(c, w / 2 - 130, 96, 260, 82, "#0d1f18f0", 12);
-        c.fillStyle = good ? "#2bff88" : "#ffb52e";
-        c.textAlign = "center";
-        c.font = '800 58px "Barlow Condensed","Arial Narrow",sans-serif';
-        c.fillText(hms(Math.ceil(e.team)), w / 2, 148);
-        c.fillStyle = "#fff";
-        c.font = '700 15px "Atkinson Hyperlegible",sans-serif';
-        c.fillText(good ? `${g.master ? hms(T.goal) : "Two hours"} is broken!` : "So close!", w / 2, 169);
-        if (told.indexOf("f") < 0) {
-          told += "f";
-          say(
-            good ? `They have done it! A marathon in under ${g.master ? hms(T.goal) : "two hours"}!` : `Just outside ${g.master ? hms(T.goal) : "two hours"}. What a brave attempt!`
-          );
-          beep(good ? [523, 659, 784, 1047, 1319] : [523, 494, 440]);
-        }
-      }
-      if (tm < COUNT_SECS + 0.9) drawCount(c, w, tm);
-      if (sign && !stop) drawTwoSign(c, w - 68, 158, sign[0], sign[1], tm);
-      if (e.sign && !stop) drawSwapSign(c, w - 184, 152, (e.sign.until - e.u) / T.swap.stay, tm);
-      feet.D.classList.toggle("lit", !!e.sign && !stop);
-      feet.D.classList.toggle("due", !!e.sign && !stop);
-      const on = state === "run", at = on ? e.where() : "";
-      $("ltNeedle").style.left = Math.min(98, Math.max(2, e.x)) + "%";
-      feet.R.classList.toggle("lit", at === "low");
-      feet.L.classList.toggle("lit", at === "high");
-      const word = on ? e.sign ? "Swap now!" : WORDS[at] : resting ? "Take a breather" : "Get ready";
-      if (word !== last2) {
-        $("ltWord").textContent = last2 = word;
-        $("ltWord").classList.toggle("warn", at === "high" || !!e.sign);
-      }
-      $("ltRate").textContent = `Shift ${e.shift + 1} of ${T.shifts.length}. ${e.team < T.goal ? `Under ${g.master ? hms(T.goal) : "two hours"}!` : `${Math.max(1, Math.ceil(e.team - T.goal + 0.01))} seconds to find`}`;
-      $("ltDist").style.width = km / T.km * 100 + "%";
-      $("ltDistN").textContent = `${km.toFixed(1)} of ${T.km} km`;
-      $("ltLac").style.width = e.hole * 100 + "%";
-      $("ltLac").className = e.hole > 0.55 ? "high" : "";
-      $("ltLacN").textContent = Math.round(e.hole * 100) + "%";
+      return [yy, () => tag(x, dance(x, yy, s0, i, lk, lap) - 152 * s0, n)];
     });
-  };
-  var corkPop = () => {
-    if (S.mute || calm || !ac || ac.state !== "running") return;
-    try {
-      const t = ac.currentTime, out = ac.destination;
-      tone(out, 70, t, 0.07, 0.3, "sine", 45);
-      noise(out, t, 0.06, 0.25, 900);
-      noise(out, t + 0.05, 0.9, 0.07, 5e3, "highpass");
-    } catch {
+    crowd.push([fl + 14, () => dance(mid, fl + 22, big * 1.18, 5, { ...look2, fit: 1 }, 0)]);
+    crowd.sort((a, z) => a[0] - z[0]).forEach((k) => k[1]());
+    if (won2) {
+      const fall = Math.max(0, 1 - t / 0.9);
+      drawMileBadge(c, mid + Math.min(wide * 0.5, 120), fl - 4 - fall * fall * h, 30, calm ? 1 : Math.cos(t * 1.6));
     }
-  };
-  var twoParty = (time) => {
-    const r = me(), a = TWO_PRIZE, has = !!r.train.two, clock = hms(time || r.twoTop || TWO.goal - 1);
-    const lk = prizeLook(r, a);
-    let popped2 = 0;
-    startParty({
-      label: "Two-hour marathon award ceremony and party",
-      words: (has ? `${r.name} helped to break two hours, and won the ${a.name} and the ${a.outfit} outfit.` : `Preview only. Break two hours at Monza to win the ${a.name} and the ${a.outfit} outfit.`) + " This is a make-believe party for the game.",
-      leave: "Ciao, Monza!",
-      tune: "twoparty",
-      draw: (t, beat) => {
-        const d = twoDance(t / beat - Math.ceil(CEREMONY / beat));
-        $("finFace").classList.toggle("off", d.part === 4 && t >= CEREMONY);
-        if (d.part !== 4 || t < CEREMONY) popped2 = 0;
-        else if (popped2 < 5 && d.at >= popAt(popped2)) {
-          popped2++;
-          corkPop();
-        }
-        drawTwoParty($("finCv"), t, r.name, lk, beat, has, clock);
+    [-1, 1].forEach((d) => {
+      const x = mid + d * Math.min(mid - 24, 330);
+      box(c, x - 9, fl + 22, 18, 16, "#24102f", 3);
+      for (let i = 0; i < 26; i++) {
+        const k = (t * 1.1 + rnd(i + d * 9)) % 1;
+        c.globalAlpha = 1 - k;
+        disc(c, x + (rnd(i + 3) - 0.5) * 90 * k, fl + 22 - 200 * k + 130 * k * k, 2.6, i % 3 ? "#ffd23d" : "#fff");
       }
+      c.globalAlpha = 1;
     });
-  };
-  var twoEnd = (g, still) => {
-    const r = raceOver(g, still);
-    if (!r) return;
-    const T = TWO, e = g.e, ok = still || e.end === "done", time = still ? T.goal - 1 : Math.ceil(e.team), p = profileOf(r), before = fitness(r), old = r.twoTop || 0;
-    const won1 = ok && winPrize(g, r);
-    if (ok && !g.practice) {
-      r.twoTop = old ? Math.min(old, time) : time;
-      save(r);
+    for (let i = 0; i < 100; i++) {
+      const y = (rnd(i) * h + t * (50 + rnd(i + 3) * 60)) % h;
+      c.save();
+      c.translate(rnd(i + 20) * w + Math.sin(t + i) * 14, y);
+      c.rotate(t * 3 + i);
+      box(c, -4, -2, 8, 4, GO[i % 5]);
+      c.restore();
     }
-    g.time = time;
-    $("ltPad").classList.remove("wait");
-    const how = still ? "" : `<table><tr><th>How you did</th><th></th></tr><tr><td>Time in your place</td><td class="t">${pct(e.score())}</td></tr><tr><td>Swaps on time</td><td class="t">${e.swaps} of ${e.asked}</td></tr></table>`;
-    endPage(g, {
-      won: ok,
-      html: e.end === "lost" ? `<h2>You fell out of the triangle</h2><p>The team reached <b>${e.km().toFixed(1)} of ${T.km} km</b> together. With a hole in the shield, the wind got through and the attempt was over.</p>${g.practice ? "" : "<p><b>No prize this time.</b></p>"}<p>${freeAgain(g)}</p><p class="small">Tip: tap Push about once a second just to hold your place. When a gust or an outside bend comes, tap it four or five times more.</p>` : `<p>Eliud Kipchoge’s time</p><div class="big time">${hms(time)}</div><h2>${ok ? "Together, you broke two hours!" : `So close! ${secsWord(time - T.goal + 1)} too slow`}</h2>${how}${ok ? `<p>In 2017 he ran 2:00:25 here at Monza. With you in the triangle, he was ${secsWord(T.from - time)} faster.</p>` : `<p>That is still a great run. To break two hours, stay in your place for about ${pct((T.from - T.goal + 1 + T.lose) / (T.gain + T.lose))} of the time and make every swap.</p>`}${won1 ? `<div class="big pb">You won the trophy!</div>${chTable(p, r)}<p>You are ${secsWord(before - fitness(r))} faster in every race from now on. You also won the <b>${TWO_PRIZE.name}</b> and the <b>${TWO_PRIZE.outfit} outfit</b>, which is under Prizes in the shop.</p>` : g.practice ? `<p><b>That was practice, so nothing has changed.</b>${r.train.two || !ok ? "" : campOpen(r) ? " To win the trophy, do it from the shop." : ` The real one in the shop unlocks when you break ${GOAL / 60} minutes at a parkrun.`}</p>` : ok ? `<p>${old && time < old ? `A new best team time! It was ${hms(old)}.` : `Your best team time is ${twoTime(r)}.`}</p>` : `<p>${freeAgain(g)}</p>`}${ok ? '<p class="small">The true story: in Vienna in October 2019, Eliud Kipchoge tried again with a new team of pacers and ran 1:59:40. In London in April 2026, Sabastian Sawe ran 1:59:30, the first time under two hours that counts as an official record.</p>' : ""}`,
-      shout: ok ? "High fives all round the triangle!" : "Eliud Kipchoge did not give up after 2017, and nor should you.",
-      again: ok ? "Pace him again" : "Try again",
-      party: () => twoParty(time),
-      toParty: "Go to the award ceremony",
-      now: won1
-    });
   };
 
   // src/challenges/ultra/race.js
@@ -13969,7 +12445,7 @@
     disc(c, x, y - 46 * s, 8 * s, "#e2321f");
   };
   var drawUltraParty = (cv, t, name, look2, beat, won2) => {
-    const q = cv.getBoundingClientRect(), { c, w, h } = fit(cv, 640 * Math.max(1, q.height / Math.max(320, q.width) / 1.25)), foot = cv.nextElementSibling ? cv.nextElementSibling.offsetHeight : 0, fl = h - Math.max(110, (foot + 40) * h / Math.max(1, q.height)) - 92, mid = w / 2, b = t / beat, hop = (z) => Math.abs(Math.sin(z * Math.PI)), GO = ["#e2321f", "#ffcf4a", "#ffffff", "#5fc8ff", "#ff9ac4"], back = fl - 130, big = Math.min(1.3, Math.max(1.05, w / 480));
+    const q = cv.getBoundingClientRect(), { c, w, h } = fit(cv, 640 * Math.max(1, q.height / Math.max(320, q.width) / 1.25)), foot = cv.nextElementSibling ? cv.nextElementSibling.offsetHeight : 0, fl = h - Math.max(110, (foot + 40) * h / Math.max(1, q.height)) - 92, mid = w / 2, b = t / beat, hop = (z) => Math.abs(Math.sin(z * Math.PI)), GO = ["#e2321f", "#ffcf4a", "#ffffff", "#5fc8ff", "#ff9ac4"], back2 = fl - 130, big = Math.min(1.3, Math.max(1.05, w / 480));
     const text = (s, x, y, z, f, max, line) => {
       c.textAlign = "center";
       c.lineJoin = "round";
@@ -13992,7 +12468,7 @@
       c.textAlign = "center";
       c.fillText(s, x, y + 16);
     };
-    const g = c.createLinearGradient(0, 0, 0, back);
+    const g = c.createLinearGradient(0, 0, 0, back2);
     [
       [0, "#1c1650"],
       [0.45, "#6a3a86"],
@@ -14005,20 +12481,20 @@
       disc(
         c,
         rnd(i) * w,
-        rnd(i + 99) * back * 0.5,
+        rnd(i + 99) * back2 * 0.5,
         1 + rnd(i + 7),
         `rgba(255,255,255,${0.35 + 0.35 * Math.sin(t * 2 + i)})`
       );
-    const by = h * 0.1, tall = Math.min(back - by - 190, w * 0.42, 250);
-    disc(c, mid + Math.min(w * 0.27, 200), back - tall * 0.72, 40, "#ff6a3c");
-    drawFuji(c, mid, back, tall, "#4a4a98", "#ffe3d8");
+    const by = h * 0.1, tall = Math.min(back2 - by - 190, w * 0.42, 250);
+    disc(c, mid + Math.min(w * 0.27, 200), back2 - tall * 0.72, 40, "#ff6a3c");
+    drawFuji(c, mid, back2, tall, "#4a4a98", "#ffe3d8");
     for (let j = 0; j < 4; j++) {
       const u = t / 2.6 + j * 0.27, n = Math.floor(u), k = u % 1;
       if (k > 0.12)
         burst(
           c,
           w * (0.08 + 0.84 * rnd(n * 7 + j)),
-          by + 150 + (back - by - 260) * rnd(n * 3 + j + 50),
+          by + 150 + (back2 - by - 260) * rnd(n * 3 + j + 50),
           (k - 0.12) / 0.88,
           60 + 30 * rnd(n + j),
           (n + j) % 4,
@@ -14028,21 +12504,21 @@
           ""
         );
     }
-    box(c, 0, back - 2, w, 60, "#5a4f9c");
+    box(c, 0, back2 - 2, w, 60, "#5a4f9c");
     for (let i = 0; i < 34; i++) {
-      const x = rnd(i) * w, y = back + 4 + rnd(i + 30) * 46;
+      const x = rnd(i) * w, y = back2 + 4 + rnd(i + 30) * 46;
       limb(c, [x + Math.sin(t + i) * 7, y], [x + 24 + Math.sin(t + i) * 7, y], 1.8, i % 3 ? "#ffb07a90" : "#ffffff80");
     }
     for (let i = 0; i < 6; i++) {
-      const x = (i * w / 5 + t * 9) % (w + 60) - 30, y = back + 16 + i % 3 * 12;
+      const x = (i * w / 5 + t * 9) % (w + 60) - 30, y = back2 + 16 + i % 3 * 12;
       disc(c, x, y + 6, 14, "#ffb04a40", 4);
       box(c, x - 6, y - 10, 12, 13, "#ffd98a", 2);
     }
-    box(c, 0, back + 48, w, h, "#7a5a48");
-    box(c, 0, back + 48, w, 6, "#a07a60");
-    drawTorii(c, mid, back + 62, Math.min(2.5, w / 200));
+    box(c, 0, back2 + 48, w, h, "#7a5a48");
+    box(c, 0, back2 + 48, w, 6, "#a07a60");
+    drawTorii(c, mid, back2 + 62, Math.min(2.5, w / 200));
     [-1, 1].forEach((d) => {
-      drawBlossom(c, mid + d * w * 0.46, back + 66, 1.7);
+      drawBlossom(c, mid + d * w * 0.46, back2 + 66, 1.7);
     });
     const bw = Math.min(w - 36, 560);
     box(c, mid - bw / 2 - 4, by - 4, bw + 8, 100, "#ffcf4a", 10);
@@ -14099,7 +12575,7 @@
       return y - up;
     };
     [-1, 1].forEach((d) => {
-      const x = mid + d * wide * 1.02, y = back + 96, hit = 1 - (b + (d > 0 ? 0.5 : 0)) % 1;
+      const x = mid + d * wide * 1.02, y = back2 + 96, hit = 1 - (b + (d > 0 ? 0.5 : 0)) % 1;
       c.save();
       c.translate(x + d * 34, y - 2);
       c.scale(-d, 1);
@@ -14132,7 +12608,7 @@
     if (part === 3) {
       const into = b % 8, k = Math.min(1, into * 2, (8 - into) * 2);
       UL_MENU.forEach((f, i) => {
-        const x = w * (w > 760 ? [0.08, 0.22, 0.78, 0.92][i] : (i + 0.5) / 4), y = by + 150 + (back - by - 150) * 0.55 - hop(b * 0.5 + i * 0.25) * 40;
+        const x = w * (w > 760 ? [0.08, 0.22, 0.78, 0.92][i] : (i + 0.5) / 4), y = by + 150 + (back2 - by - 150) * 0.55 - hop(b * 0.5 + i * 0.25) * 40;
         c.save();
         c.translate(x, y);
         c.rotate(Math.sin(b * Math.PI / 2 + i) * 0.16);
@@ -14176,400 +12652,6 @@
     skin,
     skinD
   }));
-
-  // src/challenges/ultra/page.js
-  var ultraOpen = (r) => r.train.long >= ULTRA.blocks;
-  var ultraTime = (r) => r.ultraBest ? hms(r.ultraBest) : "";
-  var ultraNeed = (r) => `${blk(Math.min(ULTRA.blocks, r.train.long))} of ${ULTRA.blocks} blocks done`;
-  var ultraArt = "";
-  var ultraPic = () => {
-    if (!ultraArt) {
-      const v = document.createElement("canvas");
-      v.width = 840;
-      v.height = 420;
-      const c = v.getContext("2d");
-      c.lineCap = c.lineJoin = "round";
-      drawJapan(c, 840, 94 * UL_PX, 1, 94);
-      drawRunner(c, 420, 352, 1.24, 0.9, UL_JAKE);
-      drawRunner(c, 270, 374, 1.36, 2.1, { ...look(me()), sip: "water" });
-      drawShout(c, 420, 116, ULTRA.shout, 1, 840);
-      ultraArt = v.toDataURL("image/jpeg", 0.85);
-    }
-    return `<img src="${ultraArt}" alt="" style="height:auto;max-width:440px;margin:0 auto;border-radius:10px">`;
-  };
-  var ultraShelf = (r) => {
-    const did = r.train.ultra, T = ULTRA;
-    return shelfOf(r, "ultra", {
-      about: `Run harder, not smarter! Run ${T.km} km from Tokyo to Mount Fuji with Jake Barraclough as your pacer. It takes many hours, so you have to look after yourself all the way. It builds your aerobic base.`,
-      place: "fuji",
-      rule: `Finish ${T.blocks} long run blocks to unlock`,
-      goals: [
-        [
-          `${T.blocks} blocks of long and easy runs, for a good aerobic base`,
-          ultraNeed(r),
-          Math.min(1, r.train.long / T.blocks)
-        ]
-      ],
-      start: [`Run ${T.km} km with Jake`, "Run it again"],
-      how: "Hold a steady pace, eat, drink, take salt and stop for the toilet. Run out of energy and you flat-line.",
-      win: did ? `Done!${r.ultraBest ? ` Your best time is ${ultraTime(r)}` : ""}` : `Finish it to boost your fitness for good, and win a medal, a samurai outfit with two swords, and a “Scran to Japan” feast`,
-      after: ""
-    });
-  };
-  var ultraPack = (c, w, look2, o) => {
-    const X = UL_X(w), jx = X + Math.min(118, w * 0.27) + (o.gap || 0);
-    if (jx < w + 60)
-      drawRunner(c, jx, 350, 1.2, o.jake, o.jakeSip ? { ...UL_JAKE, sip: "water" } : UL_JAKE, o.jakePose || "run");
-    if (o.cabin) drawCabin(c, X, 374, o.urgent);
-    else drawRunner(c, X, 371, 1.3, o.legs, look2, o.pose || "run");
-    return jx;
-  };
-  var ultraBrief = (g, r) => {
-    const T = ULTRA;
-    briefPage(g, r, {
-      title: "Ultra marathon with Ran to Japan",
-      practice: "Ultra marathon practice",
-      sees: "Your runner and Jake Barraclough running from Tokyo to Mount Fuji",
-      where: "Tokyo, 7:00am",
-      shout: "The sun is coming up, and Jake is ready.",
-      card: `<h2>Run harder, not smarter: ${T.km} km with Jake</h2><p style="margin:6px 0 12px">Your pacer is Jake Barraclough, the British runner known online as Ran to Japan. He moved to Tokyo to train, and some weeks he runs 300 km. Today you run from Tokyo to Mount Fuji together. It takes about two minutes to play.</p>${chBuilds(r, "ultra", g.practice)}
-    <div class="how"><p><b>Hold a steady pace.</b> Keep the white marker in the green zone. <b>Push (right button)</b> speeds you up, and <b>Ease off (left button)</b> slows you down.<span class="byKey"> You can use <kbd>→</kbd> or <kbd>J</kbd>, and <kbd>←</kbd> or <kbd>F</kbd>.</span> Ease off uphill, and push downhill.</p>
-    <p style="margin-top:10px"><b>Look after yourself.</b> Each button has its own meter. When one flashes, press it.</p>
-    <ul style="margin:8px 0 0;padding-left:22px;display:grid;gap:6px"><li><b>Water:</b> it runs out fastest, and faster still in the midday sun. Drinking too much washes out your salt.</li><li><b>Food:</b> Jake’s bag has ${T.foods.map((f) => `${f.name.toLowerCase().replace("gel", "a gel").replace("rice", "a rice").replace("banana", "a banana")} (${f.does})`).join(", ")}. The button shows which is next. Eat when you are already full and you get a tummy ache.</li><li><b>Salt:</b> you sweat it out. One tablet lasts a long time.</li><li><b>Toilet:</b> this meter fills up. Stop before it is full, or you will have to dash behind a bush, and that takes longer.</li></ul>
-    <p style="margin-top:10px"><b>Do not flat-line.</b> If your energy, water or salt is empty for about ${Math.round(T.flat)} seconds, the run is over. Fill it up quickly and you will recover.</p>
-    <p style="margin-top:10px"><b>Too fast?</b> You burn more energy and get tired. If the tiredness bar fills, you have to walk for a while.</p></div>
-    <p class="small" style="margin:12px 0 0">The race and the route are made up, and Jake Barraclough is not connected with the game. Real ultra runners are adults who train for years. Children should not run this far.</p>
-    `,
-      free: () => `You have already finished this ultra, so it is free.${r.ultraBest ? ` Your best time is ${ultraTime(r)}. Can you beat it?` : ""}`,
-      once: ". If you do not make it, you can try again without paying twice.",
-      kept: "your fitness and points stay the same",
-      start: ["Start the ultra", "Start the ultra"],
-      run: runUltra
-    });
-    songReady("ultra");
-    const lk = look(r);
-    animate((t) => {
-      const { c, w } = fit($("trCv")), km = t * 1.4 % 98;
-      drawJapan(c, w, km * UL_PX, t, km);
-      ultraPack(c, w, lk, { legs: t * 7.6, jake: t * 7.8 + 1.4 });
-    });
-  };
-  var cry = { el: null, urls: {}, bufs: {} };
-  var cryPlay = (url) => {
-    cry.el.src = url;
-    const q = cry.el.play();
-    if (q && q.catch) q.catch(() => {
-    });
-  };
-  var jakeReady = () => {
-    if (S.mute || calm || !viaTape()) return;
-    try {
-      if (!cry.el) {
-        cry.el = new Audio();
-        cry.el.setAttribute("playsinline", "");
-        cry.el.preload = "auto";
-      }
-      cryPlay(quietClip());
-    } catch {
-    }
-  };
-  var jakeCalls = (k = "run") => {
-    if (S.mute || calm) return;
-    const v = [voices.jake, voices.tube].find((v2) => v2 && v2.clips[k]);
-    if (!v) return;
-    try {
-      if (viaTape()) {
-        if (!cry.el) jakeReady();
-        return cryPlay(cry.urls[k] = cry.urls[k] || wavOf(voiceSound(v, k), v.rate));
-      }
-      wake();
-      if (!cry.bufs[k]) {
-        const x = voiceSound(v, k);
-        cry.bufs[k] = ac.createBuffer(1, x.length, v.rate);
-        cry.bufs[k].getChannelData(0).set(x);
-      }
-      const n = ac.createBufferSource(), g = ac.createGain();
-      n.buffer = cry.bufs[k];
-      g.gain.value = 0.9;
-      n.connect(g).connect(ac.destination);
-      n.start();
-      calling.push(n);
-    } catch {
-    }
-  };
-  var jakeHush = () => {
-    hushCount();
-    if (cry.el && !cry.el.paused) cry.el.pause();
-  };
-  var ULTRA_SAYS = {
-    water: "A good drink of water.",
-    slosh: "Too much! Your tummy is sloshing, and it has washed out some salt.",
-    ache: "You were still full. Now you have a tummy ache, so eat a bit later next time.",
-    salt: "Salt tablet taken. No cramps today!",
-    salty: "Too much salt! Now you are thirsty.",
-    noneed: "You do not need to go yet.",
-    loo: "A quick toilet stop. Jake jogs on the spot and waits."
-  };
-  var ULTRA_WANTS = {
-    water: "Drink some water!",
-    food: "You need to eat!",
-    salt: "Take some salt!",
-    loo: "You need the toilet!"
-  };
-  var ULTRA_EMPTY = { energy: "out of energy", water: "out of water", salt: "out of salt" };
-  var runUltra = (g) => {
-    const e = startRace(g, makeUltra, ultraEnd);
-    if (!e) return;
-    const r = me(), T = ULTRA;
-    const lk = { ...look(r), track: {} }, feet = { L: $("ulEase"), R: $("ulPush"), W: $("ulWater"), E: $("ulFood"), S: $("ulSalt"), T: $("ulLoo") }, CARE = { W: "water", E: "food", S: "salt", T: "loo" };
-    let state = "set", t = -COUNT_SECS, off = 0, legs = 0, was = 0, stop = 0, last2 = "", wanted = "", asked2 = -9, seen = -1, calls = 0, shoutAt = -9, sipAt = -9, sipOf = null, jakeSip = -9, wasFlat = false, hill = -1, gap = 0, where = "";
-    $("ulPad").classList.remove("wait");
-    $("ulFoodS").textContent = T.foods[0].name;
-    const { say, quiet, count: count2 } = lineUp(g, () => t);
-    const shout = () => {
-      shoutAt = was;
-      say(`Jake shouts: “${T.says}”`, 2.4);
-      jakeCalls();
-    };
-    g.tap = (foot) => {
-      if (!feet[foot]) return;
-      pressed(feet[foot]);
-      if (state !== "run") return;
-      if (!CARE[foot]) {
-        if (e.press(foot === "R" ? 1 : -1)) beep([foot === "R" ? 260 : 180], "sine", 0.05);
-        return;
-      }
-      const got = e.care(CARE[foot]);
-      if (!got) return;
-      const bad = ["slosh", "ache", "salty", "noneed"].includes(got);
-      beep(bad ? [220, 180] : [520, 700], "sine", 0.07);
-      if (got !== "noneed" && got !== "loo") {
-        sipAt = t;
-        sipOf = got === "food" || got === "ache" ? "gel" : "water";
-      }
-      say(got === "food" ? `${e.ate.name}: ${e.ate.does}.` : ULTRA_SAYS[got], bad ? 2.4 : 1.6);
-      $("ulFoodS").textContent = e.food().name;
-    };
-    g.peek = () => ({
-      state,
-      t,
-      km: e.km,
-      x: e.x,
-      energy: e.energy,
-      water: e.water,
-      salt: e.salt,
-      loo: e.loo,
-      flat: e.flat,
-      stop: e.stop,
-      strain: e.strain,
-      end: e.end,
-      food: e.food().name,
-      wants: e.wants(),
-      count: { ...e.count }
-    });
-    const WORDS = { in: "Steady pace", low: "Too slow. Push!", high: "Too fast. Ease off!" }, SHOUTS = [2.4, 12, 43.6, 75, 98.6];
-    animate((tm) => {
-      if (g.over) return false;
-      const dt = Math.min(0.1, tm - was);
-      was = tm;
-      t += dt;
-      count2(tm);
-      let sign = 0;
-      if (state === "set") {
-        if (t >= 0) {
-          state = "run";
-          say("Off you go. Keep the marker in the green.", 1.6);
-        }
-      } else if (state === "run") {
-        e.step(dt);
-        for (const n of e.news.splice(0)) {
-          if (n === "urgent") {
-            beep([420, 320, 240], "triangle", 0.12);
-            say("Emergency! You dash behind a bush. That takes longer.", 3);
-          }
-          if (n === "back") {
-            beep([660, 880]);
-            say("Much better! Back on the road.", 1.6);
-          }
-          if (n === "walk") {
-            beep([330, 262], "triangle", 0.16);
-            say("Too fast for too long. You have to walk until your legs come back.", 3);
-          }
-        }
-        if (calls < SHOUTS.length && t >= SHOUTS[calls]) {
-          calls++;
-          shout();
-        }
-        const flat2 = e.flat > 0 && (!e.energy || !e.water || !e.salt);
-        if (flat2 && !wasFlat) {
-          beep([300, 300, 300], "square", 0.09);
-          shout();
-          say(
-            `You are ${ULTRA_EMPTY[!e.energy ? "energy" : !e.water ? "water" : "salt"]} and starting to flat-line! ${ULTRA_WANTS[!e.energy ? "food" : !e.water ? "water" : "salt"]}`,
-            3
-          );
-        }
-        wasFlat = flat2;
-        const want = e.stop ? "" : e.wants();
-        if (want && (want !== wanted || t - asked2 > 5) && quiet(1)) {
-          asked2 = t;
-          beep([740, 740], "triangle", 0.08);
-          say(ULTRA_WANTS[want], 1.4);
-        }
-        wanted = want;
-        T.hills.forEach((m2, i) => {
-          if (e.km > m2[0] - 1.4 && e.km < m2[1] - 1) {
-            sign = m2[2];
-            if (hill !== i) {
-              hill = i;
-              if (quiet(0.5)) say(m2[2] > 0 ? "A hill! Ease off a little." : "Downhill. Push a little.", 1.4);
-            }
-          }
-        });
-        const m = UL_MARKS.filter((q) => q[0] <= e.km).length - 1;
-        if (m > seen && quiet()) {
-          seen = m;
-          say(UL_MARKS[m][1], 3);
-        }
-        if (e.end) {
-          state = e.end;
-          stop = tm;
-          $("ulPad").hidden = $("trStop").hidden = true;
-          if (state === "done") {
-            say(`100 KILOMETRES! ${r.name} has done it!`);
-            beep([523, 659, 784, 1047]);
-          } else {
-            say(`${r.name} is ${ULTRA_EMPTY[e.why]} and has flat-lined. Time to stop, with a blanket and some hot soup.`);
-            beep([392, 330, 262], "triangle", 0.2);
-          }
-        }
-      }
-      const after = stop ? tm - stop : 0;
-      if (stop && after > (state === "done" ? 3.6 : 3.8)) {
-        g.over = true;
-        return ultraEnd(g), false;
-      }
-      if (stop) hushBand(0.6);
-      else if (t >= 0) playSong("ultra", t);
-      const { c, w } = fit($("trCv")), v = state === "run" ? e.v : state === "done" ? Math.max(0, 1 - after / 1.4) : 0, km = e.km + off, stopped = e.stop > 0 && state === "run", flat = state === "flat" ? 1 : e.flat;
-      if (state === "done") off += dt * v * 0.8;
-      legs += dt * 7.8 * (v ? 0.5 + 0.5 * v : 0);
-      gap += ((stopped ? 0 : v < 0.7 && state === "run" ? 22 : 0) - gap) * Math.min(1, dt * 2);
-      lk.sip = t - sipAt < 1.2 && state === "run" && !stopped ? sipOf : null;
-      lk.mood = state === "flat" || flat > 0.1 || e.walk || e.ache ? "weary" : null;
-      if (state === "run" && Math.floor(t / 17) !== jakeSip) jakeSip = Math.floor(t / 17);
-      drawJapan(c, w, km * UL_PX, tm, km);
-      const jx = ultraPack(c, w, lk, {
-        legs,
-        gap,
-        jake: stopped ? tm * 8 : legs + 1.4,
-        jakeSip: t % 17 > 13 && t % 17 < 14.4 && !stopped,
-        jakePose: state === "set" || state === "flat" ? "rest" : state === "done" && after > 1.2 ? "win" : "run",
-        pose: state === "set" || state === "flat" ? "rest" : state === "done" && after > 1.2 ? "win" : "run",
-        cabin: stopped,
-        urgent: e.urgent
-      });
-      if (!stopped && (lk.mood || e.km > T.sun[0] && e.km < T.sun[1])) drawSweat(c, UL_X(w) + 8, 250, tm);
-      box(c, w - 142, 12, 130, 62, "#150a1be0", 12);
-      c.fillStyle = "#eaff3d";
-      c.textAlign = "center";
-      c.font = '800 33px "Barlow Condensed","Arial Narrow",sans-serif';
-      c.fillText(hms(e.clock()), w - 77, 44);
-      c.fillStyle = "#fff";
-      c.font = '700 14px "Atkinson Hyperlegible",sans-serif';
-      c.fillText(`${e.km.toFixed(1)} of ${T.km} km`, w - 77, 64);
-      drawPulse(c, w - 142, 80, 130, tm, flat);
-      {
-        const w1 = stop ? "" : songWords("ultra", t);
-        if (w1) {
-          c.font = '800 25px "Barlow Condensed","Arial Narrow",sans-serif';
-          const wide = Math.min(w - 20, c.measureText(w1).width + 40);
-          box(c, w / 2 - wide / 2, 376, wide, 34, "#eaff3d", 17);
-          c.fillStyle = "#24102f";
-          c.textAlign = "center";
-          c.fillText(w1, w / 2, 401, wide - 24);
-        }
-      }
-      if (sign && !stop && !stopped) drawHillSign(c, Math.max(54, UL_X(w) - 150), 176, sign > 0, tm);
-      if (tm - shoutAt < 2.8 && !stop) drawShout(c, jx, 96, T.shout, tm - shoutAt, w);
-      {
-        const m = Math.floor(420 + e.clock() / 60), here = `${UL_PLACES.filter((q) => q[0] <= e.km).pop()[1]}, ${(Math.floor(m / 60) + 11) % 12 + 1}:${String(m % 60 - m % 5).padStart(2, "0")}${m < 720 ? "am" : "pm"}`;
-        if (here !== where) $("trWhere").textContent = where = here;
-      }
-      if (tm < COUNT_SECS + 0.9) drawCount(c, w, tm);
-      const on = state === "run" && !stopped, at = on && !e.walk ? e.where() : "";
-      $("ulPad").classList.toggle("wait", stopped);
-      $("ulNeedle").style.left = Math.min(98, Math.max(2, e.x)) + "%";
-      feet.R.classList.toggle("lit", at === "low");
-      feet.L.classList.toggle("lit", at === "high");
-      for (const [k, val, bad] of [
-        ["W", e.water, e.water < T.low],
-        ["E", e.energy, e.energy < T.low],
-        ["S", e.salt, e.salt < T.low],
-        ["T", e.loo, e.loo > 1 - T.low]
-      ]) {
-        const i = $(feet[k].id + "N");
-        i.style.width = val * 100 + "%";
-        i.classList.toggle("low", bad);
-        feet[k].classList.toggle("due", bad && on);
-      }
-      const word = stopped ? "Toilet stop" : on ? flat > 0.05 && wasFlat ? "Flat-lining!" : e.walk ? "Walking" : wanted ? ULTRA_WANTS[wanted] : WORDS[at] : "Get ready";
-      if (word !== last2) {
-        $("ulWord").textContent = last2 = word;
-        $("ulWord").classList.toggle("warn", word !== WORDS.in && word !== "Get ready" && word !== "Toilet stop");
-      }
-      $("ulRate").textContent = e.ache ? "Tummy ache. It will pass" : on ? `${pct(e.score())} of the way at a steady pace${T.pass ? `. You need ${pct(T.pass)}` : ""}` : "Jake is right beside you";
-      $("ulDist").style.width = e.km + "%";
-      $("ulDistN").textContent = `${e.km.toFixed(1)} km`;
-      $("ulTired").style.width = e.strain * 100 + "%";
-      $("ulTiredN").textContent = Math.round(e.strain * 100) + "%";
-    });
-  };
-  var ultraParty = () => {
-    const r = me(), a = ULTRA_PRIZE, has = !!r.train.ultra;
-    const lk = prizeLook(r, a);
-    let called = -1;
-    startParty({
-      label: "Ultra marathon party at Mount Fuji",
-      words: (has ? `${r.name} ran ${ULTRA.km} km, and won the ${a.name} and the ${a.outfit} outfit. Time to eat!` : `Preview only. Finish the ultra marathon to win the ${a.name} and the ${a.outfit} outfit.`) + " This is a make-believe party for the game.",
-      leave: "Arigato! Goodbye",
-      tune: "ultraparty",
-      ready: jakeReady,
-      draw: (t, beat) => {
-        const b = t / beat, n = Math.floor(b / 16), at = b % 16;
-        if (!calm && t < 90 && n > called && at > (n % 2 ? 11 : 2)) {
-          called = n;
-          jakeCalls(n % 2 ? "run" : "scran");
-        }
-        drawUltraParty($("finCv"), t, r.name, lk, beat, has);
-      }
-    });
-  };
-  var ultraEnd = (g, still) => {
-    const r = raceOver(g, still);
-    if (!r) return;
-    const T = ULTRA, e = g.e, ok = still || e.end === "done", time = e.clock(), before = fitness(r), p = profileOf(r), old = r.ultraBest || 0, n = e.count;
-    const won1 = ok && winPrize(g, r);
-    if (ok && !g.practice) {
-      if (!still) r.ultraBest = old ? Math.min(old, time) : time;
-      save(r);
-    }
-    const tip = {
-      energy: "eat when the Food button flashes, and start early. It is much easier to stay full than to fill up from empty",
-      water: "water runs out fastest, and in the midday sun it runs out faster still. Drink as soon as the button flashes",
-      salt: "every drink washes out a little salt, so take a tablet when the Salt meter gets low"
-    };
-    const how = still ? "" : `<table><tr><th>How you did</th><th></th></tr><tr><td>Time at a steady pace</td><td class="t">${pct(e.score())}</td></tr><tr><td>Drinks</td><td class="t">${n.water}</td></tr><tr><td>Food from Jake’s bag</td><td class="t">${n.food}</td></tr><tr><td>Salt tablets</td><td class="t">${n.salt}</td></tr><tr><td>Toilet stops</td><td class="t">${n.loo}</td></tr></table>`;
-    endPage(g, {
-      won: ok,
-      html: ok ? `<div class="olyMedal">${ultraBadge(true)}</div>${still ? "" : `<p>Your time</p><div class="big time">${hms(time)}</div>`}<h2>You ran ${T.km} km to Mount Fuji!</h2>${how}${won1 ? `<div class="big pb">You won the medal!</div>${chTable(p, r)}<p>Your aerobic base is stronger, and you are ${secsWord(before - fitness(r))} faster in every race from now on. You also won the <b>${ULTRA_PRIZE.name}</b> and the <b>${ULTRA_PRIZE.outfit} outfit</b>, with two swords on your back. It is under Prizes in the shop.</p>` : g.practice ? `<p><b>That was practice, so nothing has changed.</b>${r.train.ultra ? "" : ultraOpen(r) ? " To win the medal, run it from the shop." : ` The real one in the shop unlocks after ${T.blocks} long run blocks.`}</p>` : still ? "" : `<p>${old && time < old ? `A new best time! It was ${hms(old)}.` : `Your best time is ${ultraTime(r)}.`}</p>`}` : `<h2>You flat-lined at ${Math.floor(e.km)} km</h2><p>You were ${ULTRA_EMPTY[e.why]} for too long. Jake got you a blanket and some hot soup, and you will be fine.</p>${how}<p><b>${g.practice ? "This was only practice." : "No prize this time."}</b> ${freeAgain(g)}</p><p class="small">Tip: ${tip[e.why]}.</p>`,
-      shout: ok ? "High five with Jake. What a day!" : "Rest up. You will get there next time.",
-      again: ok ? "Run it again" : "Try again",
-      party: ultraParty,
-      toParty: "Go to the “Scran to Japan” feast",
-      now: won1
-    });
-  };
 
   // src/challenges/horse/race.js
   var hoLong = HORSE.miles * HORSE.mile;
@@ -14870,9 +12952,9 @@
     return v;
   };
   var drawHorse = (c, x, y, s, ph, q, pose = "run", rider = true) => {
-    const run = pose === "run", dark = tint(q.coat, 0.72), lit = tint(q.coat, 1.18), leg = (hx, hy, p, back, f) => {
-      const a = run ? 0.78 * Math.sin(p) : back ? 0.04 : -0.02, b = run ? Math.max(0, Math.cos(p)) * (back ? 1.05 : 1.5) + 0.12 : 0.02, k = [hx + Math.sin(a) * 27, hy + Math.cos(a) * 27], e = [k[0] + Math.sin(a - b) * 27, k[1] + Math.cos(a - b) * 27];
-      limb(c, [hx, hy], k, back ? 13 : 11, f);
+    const run = pose === "run", dark = tint(q.coat, 0.72), lit = tint(q.coat, 1.18), leg = (hx, hy, p, back2, f) => {
+      const a = run ? 0.78 * Math.sin(p) : back2 ? 0.04 : -0.02, b = run ? Math.max(0, Math.cos(p)) * (back2 ? 1.05 : 1.5) + 0.12 : 0.02, k = [hx + Math.sin(a) * 27, hy + Math.cos(a) * 27], e = [k[0] + Math.sin(a - b) * 27, k[1] + Math.cos(a - b) * 27];
+      limb(c, [hx, hy], k, back2 ? 13 : 11, f);
       limb(c, k, e, 6.4, f);
       limb(c, mix(k, e, 0.55), e, 6.8, q.sock || f);
       c.save();
@@ -16091,8 +14173,8 @@
     skinD
   }));
   var drawHorseParty = (cv, t, name, look2, beat, won2, words2, quiet) => {
-    const q = cv.getBoundingClientRect(), { c, w, h } = fit(cv, 640 * Math.max(1, q.height / Math.max(320, q.width) / 1.25)), foot = cv.nextElementSibling ? cv.nextElementSibling.offsetHeight : 0, fl = h - Math.max(110, (foot + 40) * h / Math.max(1, q.height)) - 92, mid = w / 2, b = t / beat, hop = (z) => Math.abs(Math.sin(z * Math.PI)), back = fl - 118, big = Math.min(1.25, Math.max(1, w / 480)), by = h * 0.1, still = quiet ? 0 : 1;
-    const g = c.createLinearGradient(0, 0, 0, back);
+    const q = cv.getBoundingClientRect(), { c, w, h } = fit(cv, 640 * Math.max(1, q.height / Math.max(320, q.width) / 1.25)), foot = cv.nextElementSibling ? cv.nextElementSibling.offsetHeight : 0, fl = h - Math.max(110, (foot + 40) * h / Math.max(1, q.height)) - 92, mid = w / 2, b = t / beat, hop = (z) => Math.abs(Math.sin(z * Math.PI)), back2 = fl - 118, big = Math.min(1.25, Math.max(1, w / 480)), by = h * 0.1, still = quiet ? 0 : 1;
+    const g = c.createLinearGradient(0, 0, 0, back2);
     [
       [0, "#1b2a6b"],
       [0.5, "#7a4a96"],
@@ -16105,14 +14187,14 @@
       disc(
         c,
         rnd(i) * w,
-        rnd(i + 99) * back * 0.45,
+        rnd(i + 99) * back2 * 0.45,
         1 + rnd(i + 7),
         `rgba(255,255,255,${0.35 + 0.35 * Math.sin(t * 2 + i)})`
       );
     c.beginPath();
-    c.moveTo(0, back + 9);
-    for (let x = 0; x <= w + 20; x += 20) c.lineTo(x, back - 70 - 26 * Math.sin(x / 120 + 1) - 12 * Math.sin(x / 47));
-    c.lineTo(w + 20, back + 9);
+    c.moveTo(0, back2 + 9);
+    for (let x = 0; x <= w + 20; x += 20) c.lineTo(x, back2 - 70 - 26 * Math.sin(x / 120 + 1) - 12 * Math.sin(x / 47));
+    c.lineTo(w + 20, back2 + 9);
     c.closePath();
     c.fillStyle = "#54508a";
     c.fill();
@@ -16123,7 +14205,7 @@
           burst(
             c,
             w * (0.08 + 0.84 * rnd(n * 7 + j)),
-            by + 170 + (back - by - 320) * rnd(n * 3 + j + 50),
+            by + 170 + (back2 - by - 320) * rnd(n * 3 + j + 50),
             (k - 0.12) / 0.88,
             60 + 30 * rnd(n + j),
             (n + j) % 4,
@@ -16136,12 +14218,12 @@
     const inn = Math.min(1.5, Math.max(1.15, w / 420));
     [-1, 1].forEach((d) => {
       for (let i = 0; i < 4; i++)
-        drawCottage(c, mid + d * (92 * inn + 48 + i * 90), back + 8, i * 2 + (d > 0 ? 1 : 0), 84);
+        drawCottage(c, mid + d * (92 * inn + 48 + i * 90), back2 + 8, i * 2 + (d > 0 ? 1 : 0), 84);
     });
-    drawInn(c, mid, back + 10, inn, 1);
-    box(c, 0, back + 6, w, h, "#7d7680");
+    drawInn(c, mid, back2 + 10, inn, 1);
+    box(c, 0, back2 + 6, w, h, "#7d7680");
     for (let i = 0; i < 70; i++) {
-      const y = back + 14 + rnd(i) * (h - back);
+      const y = back2 + 14 + rnd(i) * (h - back2);
       disc(c, rnd(i + 80) * w, y, 13, i % 2 ? "#8d8690" : "#6f6873", 5);
     }
     {
@@ -16152,7 +14234,7 @@
       }
     }
     HO_LOOKS.forEach((k, i) => {
-      const x = w > 700 ? mid + [-0.4, 0.4, 0.3][i] * Math.min(w, 1e3) : [w * 0.12, w * 0.9, w * 0.56][i], y = back + [58, 52, 34][i], s = big * [0.9, 0.9, 0.74][i], f = x > mid ? -1 : 1;
+      const x = w > 700 ? mid + [-0.4, 0.4, 0.3][i] * Math.min(w, 1e3) : [w * 0.12, w * 0.9, w * 0.56][i], y = back2 + [58, 52, 34][i], s = big * [0.9, 0.9, 0.74][i], f = x > mid ? -1 : 1;
       if (i === 2 && w < 700) return;
       c.save();
       c.translate(x, y);
@@ -16276,320 +14358,6 @@
     chordal: "pluck"
   };
 
-  // src/challenges/horse/page.js
-  var horseTime = (r) => r.horseBest ? hms(r.horseBest) : "";
-  var horseShelf = (r) => {
-    const did = r.train.horse, T = HORSE;
-    return shelfOf(r, "horse", {
-      about: `Can a runner beat a horse? You get a 15 minute start in a ${T.miles} mile race over the Welsh hills. Then three horses come after you. It is based on a real race that has been held in Wales since 1980.`,
-      place: "wales",
-      pass: [`${TICK} Open to everybody`, "You only need the points to enter"],
-      start: ["Race the horses", "Race the horses again"],
-      how: "Find the best line through bogs, rivers and rocks, get out of the way when you hear hooves, and save your surges for the right moment.",
-      win: did ? `You beat all three horses!${r.horseBest ? ` Your best time is ${horseTime(r)}` : ""}` : `Beat all three horses to boost your fitness for good, and win the golden horseshoe, a racing outfit with horse ears, and a jackpot of ${horsePot(r)} points`,
-      more: !did && r.horseTop ? `<small>${horseSoFar(r)}</small>` : ""
-    });
-  };
-  var horseSoFar = (r) => r.horseTop === 4 ? "Best so far: all three horses got away" : `Best so far: beat ${4 - r.horseTop} of the 3 horses`;
-  var horseBrief = (g, r) => {
-    const T = HORSE, k = (f, n) => `<span><canvas width="120" height="96" data-ho="${f}" aria-hidden="true"></canvas><em>${n}</em></span>`;
-    briefPage(g, r, {
-      title: "Man v Horse",
-      practice: "Man v Horse practice",
-      sees: "Your runner on a hill path in Wales, with horses and riders",
-      where: "Llanwrtyd Wells, Wales",
-      shout: "The square is packed. Behind you, three horses are waiting.",
-      card: `<h2>You against three horses</h2><p style="margin:6px 0 12px">You get a <b>15 minute start</b> in a ${T.miles} mile race. Then the horses set off after you. Get home before all three of them to win. It takes about two minutes to play.</p>${chBuilds(r, "horse", g.practice)}
-    <div class="keyTip"><h3>Look ahead and pick your line</h3><p>There are <b>three lines</b> to run on, and one of them is always clear. Move early, before you reach the trouble.</p><p><b>Red HORSE! sign:</b> a horse is coming up behind you <b>on your line</b>. Get out of the way, or it will knock you off your stride.</p></div>
-    <div class="how"><p><b>1. Use Up and Down to change lines.</b><span class="byKey"> Keys: <kbd>↑</kbd> and <kbd>↓</kbd>.</span></p><div class="hoKey">${k("rock", "Trips you")}${k("gorse", "Trips you")}${k("sheep", "Trips you")}${k("log", "Trips you")}</div><p>Bog and deep water halve your speed. In the rivers, stay on the stepping stones.</p>
-    <p style="margin-top:10px"><b>2. Press Surge for a burst of speed.</b><span class="byKey"> Key: <kbd>→</kbd> or the space bar.</span> Each surge uses up some of your legs, so do not waste one in a bog. The dots on the button show how many you have left.</p><div class="hoKey">${k("black", "<b>Black bucket:</b> for runners. Fresh legs!")}${k("yellow", "<b>Yellow bucket:</b> for the horses. No use to you")}</div>
-    <p style="margin-top:10px"><b>3. Know where a runner can win.</b> Horses are much faster on open ground. You can gain on them in the <b>bogs</b>, in the <b>rivers</b> and on the <b>rocky descent</b>. They also have to stop halfway for a <b>vet check</b>, and that is your big chance.</p></div>
-    <h3 style="margin:16px 0 6px">It really happens</h3><p>The race began in 1980, after two men argued in a pub about whether a man could beat a horse over a long distance. No runner won until 2004. Then Huw Lobb beat every horse and won £25,000, because the prize grew by £1,000 every year that nobody did it. Runners have won only a few times since.</p>
-    <p style="margin-top:8px"><b>Your jackpot grows too.</b> ${r.train.horse ? "You have already won it!" : `It stands at <b>${horsePot(r)} points</b>, and goes up by ${T.pot[1]} each time the horses beat you, up to ${T.pot[2]}.`}${g.practice ? " Practice does not count." : ""}</p>
-    <p class="small" style="margin:12px 0 0">In the real race, each time counts from when that runner or horse sets off. Here it is simpler: the first one home wins. The horses, the riders and the exact course are made up, and the race is not connected with the game. </p>
-    <p style="margin:12px 0 0"><b>Song:</b> “Feed the Beasts” by <b>Hakim Mendjeli</b>, made with Suno.</p>
-    `,
-      free: () => `You have already beaten the horses, so this is free.${r.horseBest ? ` Your best time is ${horseTime(r)}. Can you beat it?` : ""}`,
-      start: ["Go to the start line", "Enter the race"],
-      run: runHorse,
-      later: true
-    });
-    $("trCard").querySelectorAll("[data-ho]").forEach((v) => {
-      const c = v.getContext("2d");
-      c.scale(2, 2);
-      c.lineCap = c.lineJoin = "round";
-      HO_ART[v.dataset.ho](c, 30, 41, 0.95, 1, 4);
-    });
-    songReady("horse");
-    const lk = look(r), e = makeHorse();
-    e.off = true;
-    animate((t) => {
-      const { c, w } = fit($("trCv")), d = 500 + t * 170 % 16e3, n = e.cols.filter((q) => q.a <= d + 60).pop();
-      e.me.d = d;
-      e.me.row += ((n ? n.line : 1) - e.me.row) * 0.14;
-      e.t = t;
-      e.horses.forEach((h, i) => {
-        h.d = d + [230, 420, -260][i] + Math.sin(t * 0.5 + i * 2) * 60;
-        h.row += ((n ? [0, 2, 1][n.line] : 0) - h.row) * 0.05;
-        h.v = 1;
-        h.wait = 0;
-      });
-      drawHorseRace(c, w, hoX(w), e, { legs: t * 8, look: lk, pose: "run", tm: t });
-    });
-  };
-  var HORSE_SAYS = {
-    rock: "You tripped on a rock!",
-    gorse: "Ouch! Gorse is very prickly.",
-    log: "You tripped over a log!",
-    sheep: "Baa! You ran into a sheep."
-  };
-  var HORSE_WAY = {
-    climb: "A long climb. Horses love this, so keep a clear line.",
-    bog: "Bog! Keep to the green grass.",
-    river: "A river! Follow the stepping stones.",
-    top: "Halfway! The horses have to stop here for the vet.",
-    wood: "Into the forest. Watch out for logs!",
-    down: "Steep and rocky. This is where you can beat a horse!",
-    field: "The home fields! Give it everything you have left!"
-  };
-  var runHorse = (g) => {
-    const e = startRace(g, makeHorse, horseEnd);
-    if (!e) return;
-    const r = me(), T = HORSE;
-    const lk = { ...look(r), track: {} }, feet = { U: $("hoUp"), N: $("hoDown"), D: $("hoGo") }, pips2 = $("hoPips").children;
-    let state = "set", t = -COUNT_SECS, legs = 0, was = 0, stop = 0, last2 = "", place = 0, way = 0, told = 0, hoof = 0, ahead = 1, wants = null, lastPip = -1;
-    $("trWhere").hidden = true;
-    const { say, quiet, count: count2 } = lineUp(g, () => t);
-    g.tap = (foot) => {
-      if (!feet[foot]) return;
-      pressed(feet[foot]);
-      if (state !== "run") return;
-      if (foot === "D") {
-        const k = e.go();
-        if (k === "surge") beep([392, 523, 784], "square", 0.05);
-        else if (k === "empty") {
-          beep([200, 170], "sine", 0.08);
-          say("Your legs are empty! Look for a black bucket.", 1.4);
-        }
-      } else if (e.move(foot === "U" ? -1 : 1)) beep([foot === "U" ? 420 : 340], "sine", 0.04);
-    };
-    g.peek = () => ({
-      state,
-      t,
-      d: e.me.d,
-      line: e.line,
-      row: e.me.row,
-      legs: e.legs,
-      on: e.on,
-      near: e.near && { line: e.near.line, gap: e.me.d - e.near.d },
-      place: e.place(),
-      count: { ...e.count },
-      way: T.way[hoWay(e.me.d)][1]
-    });
-    animate((tm) => {
-      if (g.over) return false;
-      const dt = Math.min(0.1, tm - was);
-      was = tm;
-      t += dt;
-      count2(tm);
-      if (state === "set" && t >= 0) {
-        state = "run";
-        say("Out of the square and into the hills!", 2);
-      }
-      if (state === "run") {
-        e.step(dt);
-        const n = hoWay(e.me.d);
-        if (n !== way) {
-          way = n;
-          beep([523, 659], "triangle", 0.09);
-          say(HORSE_WAY[T.way[n][1]], 2.2);
-        }
-        for (const q of e.news.splice(0)) {
-          const h2 = e.horses[+q.slice(-1)];
-          if (q === "off") {
-            beep([392, 392, 523], "sawtooth", 0.16);
-            say("15 minutes are up. The horses are off!", 2.4);
-          } else if (q.startsWith("horse")) {
-            beep([880, 880], "square", 0.07);
-            say(`Horse! ${h2.name} is coming up behind you!`, 1.8);
-          } else if (HORSE_SAYS[q]) {
-            beep([220, 160], "triangle", 0.1);
-            say(HORSE_SAYS[q], 1.3);
-          } else if (q === "bump") {
-            beep([180, 140, 110], "sawtooth", 0.08);
-            say("You did not get out of the way! That cost you time.", 1.8);
-          } else if (q === "bog") {
-            beep([130, 100], "sine", 0.1);
-            if (quiet()) say("You are in the bog! Get back on the grass.", 1);
-          } else if (q === "water") {
-            beep([300, 240, 360], "sine", 0.04);
-            if (quiet()) say("Splash! Get back on the stones.", 1);
-          } else if (q === "black") {
-            beep([660, 880, 1100], "sine", 0.05);
-            say("A cold sponge. Fresh legs!", 1.2);
-          } else if (q === "yellow") {
-            beep([330, 300], "sine", 0.06);
-            if (quiet()) say("That yellow bucket is for the horses!", 1.2);
-          } else if (q === "flow") {
-            beep([784, 988, 1175], "sine", 0.05);
-            say(`${e.run} clean in a row! That saves your legs.`, 1.4);
-          } else if (q.startsWith("vetted")) say(`${h2.name} passes the vet check, and is off again!`, 1.8);
-          else if (q.startsWith("vet")) say(`${h2.name} stops for the vet check. Go, go, go!`, 2);
-        }
-        const p = e.place();
-        if (e.off && p !== ahead && e.me.d > 200) {
-          if (quiet(0.6))
-            say(
-              p < ahead ? p === 1 ? "You are in the lead!" : "You passed a horse!" : "A horse has gone past. Stay with it!",
-              1.6
-            );
-          ahead = p;
-        }
-        const by = Math.min(
-          ...e.horses.filter((h2) => e.off && !h2.wait && !h2.done).map((h2) => Math.abs(h2.d - e.me.d))
-        );
-        if (by < 420 && t > hoof) {
-          hoof = t + (by < 200 ? 0.36 : 0.5);
-          beep(by < 200 ? [92, 74, 84] : [74, 62], "triangle", 0.07);
-        }
-        if (quiet() && t - told > 6) {
-          told = t;
-          const fr = e.horses.filter((h2) => !h2.done && h2.d > e.me.d).length;
-          say(
-            !e.off ? "Build a lead while you can." : !fr ? "You are in the lead. Keep a clear line!" : fr === 3 ? "All three are in front. Bogs and rocks are your chance!" : `${fr === 1 ? "One horse" : "Two horses"} in front. You can catch up!`,
-            1.6
-          );
-        }
-        if (e.end) {
-          place = e.place();
-          state = "done";
-          stop = tm;
-          $("hoPad").hidden = $("trStop").hidden = true;
-          say(
-            place === 1 ? `INCREDIBLE! ${r.name} has beaten all three horses!` : place === 4 ? "All three horses got home first this time." : `${r.name} beats ${place === 2 ? "two horses" : "one horse"}, but ${place === 2 ? "one" : "two"} got home first.`
-          );
-          beep(place === 1 ? [523, 659, 784, 1047, 1319] : [523, 494, 440], "triangle", 0.16);
-        }
-      }
-      const after = stop ? tm - stop : 0;
-      if (stop) {
-        hushBand(0.6);
-        e.after(dt);
-        if (after > 3.6) {
-          g.over = true;
-          return horseEnd(g), false;
-        }
-      } else if (t >= 0) playSong("horse", t);
-      const { c, w } = fit($("trCv")), X = hoX(w);
-      if (state !== "set") legs += dt * (stop ? 8 : 9.4 * Math.max(0.45, e.me.v));
-      lk.mood = e.legs < T.surge.cost && state === "run" ? "weary" : null;
-      drawHorseRace(c, w, X, e, {
-        legs,
-        look: lk,
-        pose: state === "set" ? "rest" : stop && after > 0.7 && place === 1 ? "win" : "run",
-        tm
-      });
-      if (lk.mood) drawSweat(c, X + 8, hoRow(e.me.row) - 118, tm);
-      const now = stop ? place : e.place();
-      drawHorseMap(c, 10, 10, w - 146, e, tm);
-      box(c, w - 128, 10, 118, 56, "#150a1be0", 12);
-      OLY_TEXT(
-        c,
-        e.off || stop ? `${olyNth(now)} of 4` : `${Math.max(0, Math.ceil(15 - e.t / T.late * 15))} min start`,
-        w - 69,
-        37,
-        27,
-        now === 1 ? "#ffd23d" : "#fff",
-        106
-      );
-      OLY_TEXT(c, hms(e.clock()), w - 69, 59, 19, "#eaff3d");
-      {
-        const s = stop ? "" : songWords("horse", t);
-        if (s) {
-          c.font = `800 22px ${HO_FONT}`;
-          const wide = Math.min(w - 20, c.measureText(s).width + 32);
-          box(c, w / 2 - wide / 2, 74, wide, 30, "#eaff3d", 15);
-          OLY_TEXT(c, s, w / 2, 96, 22, "#24102f", wide - 18);
-        }
-      }
-      const h = state === "run" && e.near, gap = h ? e.me.d - h.d : 0;
-      if (h && gap > 60) drawHorseCall(c, hoRow(h.line), 1, tm, h.line === e.line);
-      if (tm < COUNT_SECS + 0.9) drawCount(c, w, tm);
-      const on = state === "run", full = Math.min(4, Math.floor(e.legs / T.surge.cost + 1e-6)), danger = !!(h && h.line === e.line && gap > 60);
-      if (full !== lastPip) {
-        lastPip = full;
-        [...pips2].forEach((p, i) => p.classList.toggle("on", i < full));
-        $("hoGo").classList.toggle("none", !full);
-      }
-      feet.U.disabled = e.line === 0 && on;
-      feet.N.disabled = e.line === 2 && on;
-      feet.U.classList.toggle("due", danger && e.line > 0);
-      feet.N.classList.toggle("due", danger && e.line < 2);
-      feet.D.classList.toggle("lit", on && e.surge > 0);
-      const word = !on ? "Get ready" : danger ? "Get out of the way!" : e.bump > 0 ? "Bumped!" : e.trip > 0 ? "Tripped!" : e.on === "bog" ? "In the bog!" : e.on === "water" ? "In the water!" : e.surge > 0 ? "Surging!" : e.run > 7 ? `${e.run} clean in a row!` : "Clear line";
-      if (word !== last2) {
-        $("hoWord").textContent = last2 = word;
-        $("hoWord").classList.toggle("warn", danger || /!$/.test(word) && !/Surg|clean/.test(word));
-      }
-      const front = Math.max(...e.horses.map((q) => q.d)), diff = Math.max(1, Math.round(Math.abs(front - e.me.d) / T.speed * T.clock / 60));
-      const rate = !e.off ? "The horses are waiting" : front > e.me.d ? `${diff} min behind the first horse` : `${diff} min ahead of the horses`;
-      if (rate !== wants) $("hoRate").textContent = wants = rate;
-      $("hoLegs").style.width = e.legs * 100 + "%";
-      $("hoLegsN").textContent = Math.round(e.legs * 100) + "%";
-      $("hoDist").style.width = Math.min(100, e.me.d / hoLong * 100) + "%";
-      $("hoDistN").textContent = `${Math.min(T.miles, e.me.d / T.mile).toFixed(1)} of ${T.miles} miles`;
-    });
-  };
-  var horseParty = () => {
-    const r = me(), a = HORSE_PRIZE, has = !!r.train.horse;
-    const lk = { ...prizeLook(r, a), glasses: null };
-    let from = null, sung = 0;
-    startParty({
-      label: "Man v Horse feast in the square",
-      words: (has ? `${r.name} beat three horses over ${HORSE.miles} miles, and won the golden horseshoe. Now it is time to feed the beasts!` : "Preview only. Beat all three horses in Man v Horse to win the golden horseshoe.") + " This is a make-believe feast for the game. Song: “Feed the Beasts” by Hakim Mendjeli.",
-      leave: "Leave the feast",
-      tune: "horseparty",
-      ready: () => songReady("horseparty"),
-      music: (t) => {
-        const f = SONG_FILES.horseparty;
-        if (from === null && (S.mute || f.buf || viaTape() || t > 3.5)) from = t;
-        if (from === null) return;
-        sung = t - from;
-        if (sung < f.len + 60) playSong("horseparty", sung);
-        else hushBand(0.6);
-      },
-      draw: (t) => drawHorseParty($("finCv"), t, r.name, lk, 60 / 96.9, has, calm ? "" : songWords("horseparty", sung), calm)
-    });
-  };
-  var horseEnd = (g, still) => {
-    const r = raceOver(g, still);
-    if (!r) return;
-    const T = HORSE, e = g.e, place = still ? 1 : e.place(), won2 = place === 1, time = e.clock(), p = profileOf(r), pot = horsePot(r), old = r.horseBest || 0, n = e.count;
-    const won1 = won2 && winPrize(g, r);
-    if (!g.practice) {
-      r.horseTop = Math.min(r.horseTop || 4, place);
-      if (won2 && !still) r.horseBest = old ? Math.min(old, time) : time;
-      if (won1) {
-        r.pts += pot;
-        r.earned += pot;
-      } else if (!won2 && !r.train.horse) r.horseTries = (r.horseTries || 0) + 1;
-      save(r);
-    }
-    const table = still ? null : e.table(), first = table && table.find((q) => !q.me), gapS = table ? Math.abs(first.t - table.find((q) => q.me).t) : 0;
-    const tip = n.bumps > 1 ? "when the red HORSE! sign shows, change lines straight away. A bump costs you more than a trip" : n.trips > 5 ? `you tripped ${n.trips} times. Look at the right-hand side of the screen, and move as soon as you see something on your line` : n.wet > 5 ? "you spent a lot of time in bog and deep water. Look for where the grass or the stones go next, and move just as they change" : n.surges < 9 ? `you only used ${plural(n.surges, "surge")}. Your legs come back slowly all the time, so do not save them for too long` : "you were very close! Surge on the rocky descent and in the home fields, and pick up more black buckets";
-    if (viaTape() && !S.mute) makeTape("race-horseparty");
-    endPage(g, {
-      won: won2,
-      html: `${won2 ? `<div class="olyMedal">${horseBadge(true)}</div>` : ""}<h2>${won2 ? "You beat the horses!" : place === 4 ? "The horses won this time" : `You beat ${place === 2 ? "two horses" : "one horse"}!`}</h2>${still ? "" : `<p>${won2 ? `${esc(r.name)} got home <b>${mmss(gapS)}</b> before ${HO_LOOKS[first.who].name}, in <b>${hms(time)}</b>.` : `${HO_LOOKS[first.who].name} got home <b>${mmss(gapS)}</b> before you. You need to beat all three to win.`}</p><table class="olyTable"><tr><th>Place</th><th></th><th>Time</th></tr>${table.map((q, i) => `<tr${q.me ? ' class="mine"' : ""}><td>${i + 1}</td><td>${q.me ? esc(r.name) : HO_LOOKS[q.who].name}<br><small>${q.me ? "Runner" : "Horse and rider"}</small></td><td class="t">${hms(Math.round(q.t))}</td></tr>`).join("")}</table><table><tr><td>Clean running</td><td class="t">${pct(e.clean())}</td></tr><tr><td>Best clean run</td><td class="t">${e.best} in a row</td></tr><tr><td>Trips and bumps</td><td class="t">${n.trips + n.bumps}</td></tr><tr><td>Surges</td><td class="t">${n.surges}</td></tr><tr><td>Black buckets</td><td class="t">${n.black}</td></tr></table>`}
-    ${g.practice ? `<p><b>That was practice, so nothing has changed.</b>${IS_OPEN.horse ? r.train.horse ? "" : " The real one is in the shop." : ` The real race opens on ${(/* @__PURE__ */ new Date(T.from + "T12:00")).toLocaleDateString("en-GB", { day: "numeric", month: "long" })}.`}</p>` : won1 ? `<div class="big pb">You won the ${pot} point jackpot!</div>${chTable(p, r)}<p>You are ${secsWord(p.T - fitness(r))} faster in every race from now on. You also won the <b>golden horseshoe</b> and a <b>racing outfit with horse ears</b>. It is under Prizes in the shop.</p>` : won2 ? `<p>${old && time < old ? `A new best time! It was ${hms(old)}.` : `Your best time is ${horseTime(r)}.`}</p>` : r.train.horse ? "" : `<p><b>The jackpot has grown to ${horsePot(r)} points.</b></p>`}${won2 || still ? "" : `<p><b>What to try next time:</b> ${tip}.</p><p>${freeAgain(g)}</p>`}
-    `,
-      shout: won2 ? "What a race! The whole town is cheering." : "A pat on the nose for the horses. You will get them next time.",
-      again: won2 ? "Race again" : "Try again",
-      party: horseParty,
-      toParty: "Go to the feast"
-    });
-  };
-
   // src/challenges/tube/race.js
   var tuWay = (d) => {
     let i = 0;
@@ -16635,14 +14403,14 @@
       while (k === last2 && list.length > 1);
       return last2 = k;
     }, put = (x, need, kind) => e.things.push({ x, need, kind });
-    let row = 0, was = "";
+    let row2 = 0, was = "";
     const some = (x, zone) => {
       if (!deck.length) deck = ["shout", "dodge", "shout", "dodge", "shout", "dodge"].sort(() => dice() - 0.5);
       let q = deck.pop();
-      if (q === was && ++row > 1) {
+      if (q === was && ++row2 > 1) {
         q = q === "shout" ? "dodge" : "shout";
-        row = 0;
-      } else if (q !== was) row = 0;
+        row2 = 0;
+      } else if (q !== was) row2 = 0;
       was = q;
       put(x, q, pick((q === "shout" ? TU_SHOUT : TU_DODGE)[zone]));
     };
@@ -18234,302 +16002,6 @@
     ]
   };
 
-  // src/challenges/tube/page.js
-  var tubeSecs = (n) => `${(n / 10).toFixed(1)} seconds`;
-  var tubeOpens = () => {
-    const d = new Date(TUBE.from);
-    return `${d.getHours() === 12 ? "midday" : d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })} on ${d.toLocaleDateString("en-GB", { day: "numeric", month: "long" })}`;
-  };
-  var tubeShelf = (r) => {
-    const did = r.train.tube, T = TUBE;
-    return shelfOf(r, "tube", {
-      about: `Jump off a train at Mansion House, sprint ${T.metres} metres to Cannon Street, and get back on the same train before the doors shut. You have ${T.clock} seconds. It is based on a real race in London.`,
-      place: "london",
-      pass: [`${TICK} Open to everybody`, "You only need the points to enter"],
-      start: ["Race the tube", "Race the tube again"],
-      how: "Tap as fast as you can, shout at the tourists, dodge the suitcases, and run down an escalator that is going the wrong way.",
-      win: did ? `You beat the tube!${r.tubeBest ? ` Your best time is ${tubeSecs(r.tubeBest)}` : ""}` : "Catch the train to boost your fitness for good, and win a golden train ticket, a rush hour outfit with a head camera, and a party on the train"
-    });
-  };
-  var tubeBrief = (g, r) => {
-    const T = TUBE, k = (f, n) => `<span><canvas width="176" height="184" data-tu="${f}" aria-hidden="true"></canvas><em>${n}</em></span>`;
-    briefPage(g, r, {
-      title: "Race the Tube",
-      practice: "Race the Tube practice",
-      sees: "Your runner sprinting along a London street, with a train in the tunnel underneath",
-      where: "London",
-      shout: "Your friend is staying on the train with a camera. You are not.",
-      card: `<h2>You against the train</h2><p style="margin:6px 0 12px">The doors open at Mansion House, and you jump off. Get to Cannon Street and back on the <b>same train</b>, through the <b>same doors</b>, in <b>${T.clock} seconds</b>. It takes about 40 seconds to play, flat out.</p>${chBuilds(r, "tube", g.practice)}
-    <div class="keyTip"><h3>Fast thumbs, clear head</h3><p>Hit the two <b>Run</b> buttons as fast as you can, the whole way. But a crash costs you far more than a slow second, so <b>read the signs</b>.</p></div>
-    <div class="how"><p><b>1. Tap Run, Run, Run!</b><span class="byKey"> Keys: <kbd>←</kbd> and <kbd>→</kbd>.</span> Use both thumbs. The faster you tap, the faster you go.</p>
-    <p style="margin-top:10px"><b>2. Shout at people who can hear you.</b><span class="byKey"> Key: <kbd>↑</kbd>.</span> They leap out of the way.</p><div class="hoKey tuKey">${k("map", "Shout!")}${k("selfie", "Shout!")}${k("school", "Shout!")}</div>
-    <p style="margin-top:10px"><b>3. Dodge anything that cannot.</b><span class="byKey"> Key: <kbd>↓</kbd>.</span> Wait until you are close. Shouting does not work on headphones or suitcases!</p><div class="hoKey tuKey">${k("phones", "Dodge!")}${k("case", "Dodge!")}${k("wet", "Dodge!")}</div>
-    <p style="margin-top:10px"><b>4. At the gates and at the train, press either one.</b> Both buttons turn into <b>Tap card</b>, and then <b>Jump on!</b></p>
-    <p style="margin-top:10px"><b>Clean runs make you faster.</b> Every person and suitcase you get past without a crash adds to your speed. A crash costs you half of it.</p></div>
-    <h3 style="margin:16px 0 6px">Somebody really did it</h3><p>In 2014 James Heptonstall got off a Circle line train at Mansion House, while his friend Noel Carroll stayed on board and filmed. He ran ${T.metres} metres, with 75 steps and two sets of ticket gates, and jumped back on at Cannon Street about 80 seconds later. The passengers clapped, and millions of people have watched the film.</p>
-    <p class="small" style="margin:12px 0 0"><b>This one is only for the game.</b> Please do not run in stations or on escalators, because you could hurt yourself or somebody else. The stations are simplified, the escalators and the people are made up, and the race is not connected with the real one or with London’s trains.</p>
-    `,
-      free: () => `You have already beaten the tube, so this is free.${r.tubeBest ? ` Your best time is ${tubeSecs(r.tubeBest)}. Can you beat it?` : ""}`,
-      start: ["Get ready at the doors", "Enter the race"],
-      run: runTube
-    });
-    $("trCard").querySelectorAll("[data-tu]").forEach((v, i) => {
-      const c = v.getContext("2d");
-      c.scale(1.15, 1.15);
-      c.lineCap = c.lineJoin = "round";
-      TU_ART[v.dataset.tu](
-        c,
-        v.dataset.tu === "selfie" ? 84 : v.dataset.tu === "school" ? 56 : 76,
-        152,
-        1,
-        1.4,
-        i * 3 + 1
-      );
-    });
-    const lk = look(r), e = makeTube();
-    animate((t) => {
-      const { c, w } = fit($("trCv")), d = 2500 + t * 210 % 4600;
-      e.d = d;
-      e.t = 9 + t * 210 % 4600 / 260;
-      e.v = 0.95;
-      e.things.forEach((n) => {
-        if (n.x - d < 150 && n.x > d - 40 && !n.done) {
-          n.done = 1;
-          n.ok = true;
-          n.at = e.t;
-          if (n.need === "shout") e.cry = e.t;
-          else if (n.need === "dodge") e.duckAt = t;
-        } else if (n.x > d + 500) n.done = 0;
-      });
-      e.duck = e.duckAt && t - e.duckAt > 0.25 && t - e.duckAt < 0.85 ? 0.85 - (t - e.duckAt) : 0;
-      drawTubeWorld(c, w, tuX(w), e, t, { legs: t * 10, look: lk, pose: "run", words: Math.floor(d / 700) % 4 });
-    });
-  };
-  var TUBE_WAY = {
-    up: "Up the escalator! People are blocking the fast side.",
-    hall: "Ticket gates ahead. Get your card ready!",
-    steps: "Steps! Keep those legs going.",
-    street: "You are out on the street. SPRINT!",
-    stairs: "Cannon Street! Down the steps!",
-    wrong: "It is going UP! Tap like mad or it will carry you back!",
-    plat: "The platform! Find the yellow doors!"
-  };
-  var runTube = (g) => {
-    const e = startRace(g, makeTube, tubeEnd);
-    if (!e) return;
-    const r = me(), T = TUBE;
-    const song = PARKSONGS.tube, lk = { ...look(r), track: {} }, feet = { L: $("tuL"), R: $("tuR"), S: $("tuShout"), D: $("tuDodge") };
-    let state = "set", t = -COUNT_SECS, legs = 0, was = 0, stop = 0, last2 = "", way = 0, words2 = 0, ding = 0, mode = "", ahead = true, told = 0, rate = "";
-    $("trWhere").hidden = true;
-    const { say, quiet, count: count2 } = lineUp(g, () => t);
-    g.tap = (foot) => {
-      if (!feet[foot]) return;
-      pressed(feet[foot], 60);
-      if (state !== "run") return;
-      if (foot === "L" || foot === "R") return void e.tap();
-      const k = e.act(foot === "S" ? "shout" : "dodge");
-      if (k === "shout" || k === "nobody" || k === "deaf") {
-        words2 = (words2 + 1) % 4;
-        jakeCalls("abcd"[words2]);
-      }
-      if (k === "shout") beep([660, 880], "square", 0.05);
-      else if (k === "nobody") say("Nobody there yet. Wait for the sign!", 1);
-      else if (k === "deaf") {
-        beep([220, 180], "triangle", 0.1);
-        say(
-          e.next() && e.next().kind === "phones" ? "Headphones! They cannot hear you. DODGE!" : "That cannot hear you. DODGE!",
-          1.2
-        );
-      } else if (k === "dodge") beep([300, 460], "sine", 0.05);
-      else if (k === "card") {
-        beep([1320, 1760], "square", 0.06);
-        say("Beep! The gates fly open.", 1.2);
-      } else if (k === "early") say("Not yet! Wait until you are closer.", 0.8);
-    };
-    g.peek = () => {
-      const n = e.next();
-      return {
-        state,
-        t,
-        d: e.d,
-        v: e.v,
-        cad: e.cad,
-        flow: e.flow,
-        run: e.run || 0,
-        end: e.end,
-        next: n && { need: n.need, kind: n.kind, far: n.x - e.d },
-        way: T.way[tuWay(e.d)][1],
-        count: { ...e.count }
-      };
-    };
-    animate((tm) => {
-      if (g.over) return false;
-      const dt = Math.min(0.1, tm - was);
-      was = tm;
-      t += dt;
-      count2(tm);
-      if (state === "set") {
-        e.first = Math.max(0, Math.min(1, (t + 0.9) * 1.4));
-        if (t >= 0) {
-          state = "run";
-          say("GO! GO! GO!", 1.2);
-        }
-      }
-      if (state === "run") {
-        e.step(dt);
-        const n2 = tuWay(e.d);
-        if (n2 !== way) {
-          if (T.way[n2][1] !== T.way[way][1] || T.way[n2][1] !== "street") {
-            say(TUBE_WAY[T.way[n2][1]], 1.7);
-            beep([523, 659], "triangle", 0.08);
-          }
-          way = n2;
-        }
-        for (const q of e.news.splice(0)) {
-          if (q === "bump") {
-            beep([200, 150, 110], "sawtooth", 0.09);
-            say("CRASH! You lost half your extra speed.", 1.2);
-          } else if (q === "gate") {
-            beep([240, 180], "sawtooth", 0.1);
-            say("Clang! You forgot to tap your card.", 1.3);
-          } else if (q === "dodged") beep([520, 780], "sine", 0.05);
-          else if (q === "past") say("Too far! Back to the yellow doors, and JUMP ON!", 1.2);
-          else if (q === "off") {
-            beep([587, 494], "triangle", 0.2);
-            if (quiet(0.6)) say("The train is moving! Race it!", 1.4);
-          } else if (q === "in") {
-            beep([494, 587], "triangle", 0.2);
-            say("The train is at Cannon Street. The doors are open!", 1.6);
-          }
-        }
-        const lead = e.d > tuTrain(e.t);
-        if (lead !== ahead) {
-          ahead = lead;
-          if (t > 6 && t < T.train[1] && quiet())
-            say(lead ? "You are in front of the train!" : "The train is overtaking you, right under your feet!", 1.4);
-        }
-        if (e.t > T.train[2] - 6 && t > ding) {
-          if (!ding) jakeCalls("doors");
-          ding = t + (e.t > T.train[2] - 3 ? 0.28 : 0.5);
-          beep([1175], "square", 0.07);
-        }
-        if (quiet() && t - told > 5) {
-          told = t;
-          const left2 = Math.ceil(T.clock - e.clock());
-          say(
-            e.cad < 240 ? "Faster! Use both thumbs!" : e.flow >= T.flow[1] - 0.01 ? "You are flying! Stay clean!" : `${left2} seconds until the doors shut!`,
-            1.3
-          );
-        }
-        if (e.end) {
-          state = e.end;
-          stop = tm;
-          $("tuPad").hidden = $("trStop").hidden = true;
-          if (state === "done") {
-            say(`${r.name} IS ON THE TRAIN! With ${e.spare().toFixed(1)} seconds to spare!`);
-            beep([523, 659, 784, 1047, 1319], "triangle", 0.13);
-          } else {
-            say("The doors have shut. The train has gone.");
-            beep([392, 330, 262], "triangle", 0.2);
-            jakeCalls("gap");
-          }
-        }
-      }
-      const after = stop ? tm - stop : 0;
-      if (stop) {
-        hushBand(0.5);
-        e.t += dt;
-        if (after > (state === "done" ? 3 : 3.4)) {
-          g.over = true;
-          return tubeEnd(g), false;
-        }
-      } else if (t >= 0) keepPlaying("song", t, songLen(song), 9e3, 0.5, songBar("tube"));
-      const { c, w } = fit($("trCv"));
-      if (state === "run" && t > T.train[0] - 1.2) e.first = Math.max(0, e.first - dt * 1.6);
-      e.open = e.t < T.train[1] ? 0 : Math.max(0, Math.min(1, (e.t - T.train[1]) * 1.6, (T.train[2] + 0.25 - e.t) * 3));
-      if (state !== "set")
-        legs += dt * (stop ? state === "done" ? 9 : 0 : e.v < 0.05 ? 4 : 5 + 8.5 * Math.min(1.2, e.v));
-      lk.mood = e.trip > 0 || state === "gone" ? "weary" : null;
-      drawTubeWorld(c, w, tuX(w), e, tm, {
-        legs,
-        look: lk,
-        pose: state === "set" ? "rest" : state === "gone" && after > 0.5 ? "rest" : "run",
-        words: words2,
-        gone: e.leap && e.open < 0.3 && e.t - e.leap > 0.5
-      });
-      const left = stop && state === "gone" ? 0 : T.clock - e.clock(), hot = left < 18 && state === "run";
-      drawTubeMap(c, 10, 10, w - 118, e, tm);
-      box(c, w - 100, 10, 90, 56, hot && tm * 3 % 1 < 0.5 ? "#d3202f" : "#150a1be0", 12);
-      OLY_TEXT(
-        c,
-        (stop && state === "done" ? e.spare() : Math.max(0, left)).toFixed(left < 10 ? 1 : 0),
-        w - 55,
-        45,
-        38,
-        hot ? "#fff" : "#eaff3d",
-        80
-      );
-      OLY_TEXT(c, stop && state === "done" ? "to spare" : "seconds left", w - 55, 60, 14, "#fff", 82);
-      if (e.run > 3 && state === "run") {
-        box(c, 10, 72, 104, 26, "#ff9d2e", 13);
-        OLY_TEXT(c, `${e.run} clean!`, 62, 91, 20, "#24102f", 92);
-      }
-      if (tm < COUNT_SECS + 0.9) drawCount(c, w, tm);
-      const n = state === "run" ? e.next() : null, far = n ? n.x - e.d : 999, m = n && (n.need === "card" || n.need === "jump") && far < 420 ? n.need : "";
-      if (m !== mode) {
-        mode = m;
-        feet.S.querySelector("b").textContent = m === "card" ? "Tap card" : m === "jump" ? "Jump on!" : "Shout";
-        feet.D.querySelector("b").textContent = m === "card" ? "Tap card" : m === "jump" ? "Jump on!" : "Dodge";
-        $("tuPad").classList.toggle("both", !!m);
-      }
-      const hit = n && (m ? far < T[m][1] : n.need === "shout" ? far < T.shout[1] : far < 185);
-      feet.S.classList.toggle("due", !!hit && (!!m || n.need === "shout"));
-      feet.D.classList.toggle("due", !!hit && (!!m || n.need === "dodge"));
-      const word = state !== "run" ? "Get ready" : hit ? m === "card" ? "Tap your card!" : m === "jump" ? "JUMP ON!" : n.need === "shout" ? "SHOUT!" : "DODGE!" : e.trip > 0 ? "Crash!" : e.cad > T.need * 0.95 ? "Flying!" : e.cad > T.need * 0.7 ? "Faster!" : "Run! Run! Run!";
-      if (word !== last2) {
-        $("tuWord").textContent = last2 = word;
-        $("tuWord").classList.toggle("warn", word === "Crash!");
-      }
-      $("tuNeedle").style.left = Math.min(98, Math.max(2, e.cad / T.need * 85)) + "%";
-      const s = `Extra speed from clean running: ${Math.round(e.flow * 100)}%`;
-      if (s !== rate) $("tuRate").textContent = rate = s;
-    });
-  };
-  var tubeParty = () => {
-    const r = me(), a = TUBE_PRIZE, has = !!r.train.tube;
-    const lk = { ...prizeLook(r, a), glasses: null };
-    startParty({
-      label: "Party on the train",
-      words: (has ? `${r.name} beat the tube, and won the golden train ticket. All the passengers are dancing!` : "Preview only. Catch the train in Race the Tube to win the golden train ticket.") + " This is a make-believe party for the game.",
-      leave: "This is my stop",
-      tune: "tubeparty",
-      loud: 0.55,
-      draw: (t, beat) => drawTubeParty($("finCv"), t, r.name, lk, beat, has)
-    });
-  };
-  var tubeEnd = (g, still) => {
-    const r = raceOver(g, still);
-    if (!r) return;
-    const T = TUBE, e = g.e, won2 = still || e.end === "done", time = still ? 0 : Math.max(1, Math.round(e.leap / T.train[2] * T.clock * 10)), p = profileOf(r), old = r.tubeBest || 0, n = e.count;
-    const won1 = won2 && winPrize(g, r);
-    if (!g.practice && won2) {
-      if (!still) r.tubeBest = old ? Math.min(old, time) : time;
-      save(r);
-    }
-    const short = Math.max(1, Math.round((T.door - e.d) / (T.door - 330) * T.metres)), beat = still ? 0 : Math.round(n.taps / Math.max(1, e.leap || T.train[2]) * 60);
-    const tip = n.wrong > 2 ? "read the sign before you press. Yellow means shout, and blue means dodge" : n.bumps > 2 ? "crashes are slowing you down. Tap a little less wildly, and get past everybody cleanly. That makes you faster and faster" : beat < 300 ? "your running was clean, so now tap faster. Use both thumbs, one on each Run button, and keep going while you shout" : "you were so close! Shout as soon as the sign shows, so that your thumbs are straight back on the Run buttons";
-    endPage(g, {
-      won: won2,
-      html: `${won2 ? `<div class="olyMedal">${tubeBadge(true)}</div>` : ""}<h2>${won2 ? "You beat the tube!" : e.d > 8940 ? "So close! The doors shut in your face" : "The train left without you"}</h2>${still ? "" : `<p>${won2 ? `Back on the same train in <b>${tubeSecs(time)}</b>, with <b>${((T.clock * 10 - time) / 10).toFixed(1)} seconds</b> to spare.` : `You were <b>${short} ${short === 1 ? "metre" : "metres"}</b> from the doors.`}</p><table><tr><td>Tapping speed</td><td class="t">${beat} a minute</td></tr><tr><td>Tourists who jumped</td><td class="t">${n.shout}</td></tr><tr><td>Dodges</td><td class="t">${n.dodge}</td></tr><tr><td>Crashes</td><td class="t">${n.bumps}</td></tr><tr><td>Best clean run</td><td class="t">${e.best} in a row</td></tr></table>`}
-    ${g.practice ? `<p><b>That was practice, so nothing has changed.</b>${IS_OPEN.tube ? r.train.tube ? "" : " The real one is in the shop." : ` The real race opens at ${tubeOpens()}.`}</p>` : won1 ? `<div class="big pb">You won the golden train ticket!</div>${chTable(p, r)}<p>You are ${secsWord(p.T - fitness(r))} faster in every race from now on. You also won the <b>rush hour outfit</b>, with a head camera. It is under Prizes in the shop.</p>` : won2 && !still ? `<p>${old && time < old ? `A new best time! It was ${tubeSecs(old)}.` : `Your best time is ${tubeSecs(r.tubeBest)}.`}</p>` : ""}${won2 ? "" : `<p><b>What to try next time:</b> ${tip}.</p><p>${freeAgain(g)}</p>`}
-    `,
-      shout: won2 ? "You collapse on the floor, and the whole carriage claps." : "Your friend waves from the window. There is always another train!",
-      again: won2 ? "Race again" : "Try again",
-      party: tubeParty,
-      toParty: "Join the party on the train"
-    });
-  };
-
   // src/challenges/steam/race.js
   var stHills = (dice) => {
     const T = STEAM, L = T.miles * T.mile, list = [
@@ -19781,1735 +17253,6 @@
     ]
   };
 
-  // src/challenges/steam/page.js
-  var steamDone = (r) => CHALLENGES.filter((c) => c.id !== "steam" && c.did(r)).length;
-  var steamOpen = (r) => !!r.train.steam || steamDone(r) >= STEAM.done;
-  var steamTime = (r) => r.steamBest ? hms(r.steamBest) : "";
-  var steamNeed = (r) => `Finish any ${STEAM.done === 1 ? "other challenge" : `${STEAM.done} other challenges`} first${STEAM.done > 1 ? `. ${steamDone(r)} of ${STEAM.done} done` : ""}`;
-  var steamShelf = (r) => {
-    const did = r.train.steam, T = STEAM;
-    return shelfOf(r, "steam", {
-      about: `One of the hardest challenges in the game. Race a little steam train for ${T.miles} miles, up a Welsh valley and all the way back. Dive down the hills, fly off the tops, and get home first. It is based on a real race that started in 1984.`,
-      place: "tywyn",
-      rule: "Finish any other challenge to unlock",
-      goals: [
-        [
-          "Finish any other challenge, to show that you are ready",
-          steamDone(r) ? "Done" : "None finished yet",
-          Math.min(1, steamDone(r) / T.done)
-        ]
-      ],
-      start: ["Race the steam train", "Race the train again"],
-      how: "One button, and a lot of skill. Hold it down the hills, let go to fly, and land smoothly to build up steam.",
-      win: did ? `You beat the train!${r.steamBest ? ` Your best time is ${steamTime(r)}` : ""}` : "Get home first to boost your fitness for good, and win a brass engine whistle, an engine driver’s outfit, and a party at the station"
-    });
-  };
-  var steamSelf = (e) => {
-    e.hold = e.air ? e.vy < 0 && e.slope(e.d + e.vx * 0.3) < -0.1 : e.slope(e.d + e.vx * 0.06) < -0.04;
-  };
-  var steamView = (e, v, dt, stop) => {
-    const s = e.speed(), hi = Math.max(0, e.y - e.ground(e.d));
-    v.zoom += (Math.max(0.6, Math.min(0.92, 0.92 - Math.max(0, s - 270) / 1500 - Math.max(0, hi - 50) / 600)) - v.zoom) * Math.min(1, dt * 1.8);
-    v.cam += (Math.max(0, e.y - 165) - v.cam) * Math.min(1, dt * 7);
-    const to = e.back ? -1 : 1;
-    v.flip = e.turning ? Math.cos(Math.PI * (1 - Math.min(1, e.turning / 0.9))) : to;
-    v.dust = Math.max(0, v.dust - dt * 2.4);
-    v.bad = Math.max(0, v.bad - dt);
-    if (!stop) v.legs += dt * (e.air ? 3 : 5 + Math.min(9, s / 42));
-  };
-  var steamBrief = (g, r) => {
-    const T = STEAM;
-    briefPage(g, r, {
-      title: "Beat the Steam Train",
-      practice: "Beat the Steam Train practice",
-      sees: "Your runner on the green hills of a Welsh valley, beside a red steam engine and its carriages",
-      where: "Tywyn, Wales",
-      shout: "The driver is ready. When the whistle blows, run!",
-      card: `<h2>One button. ${T.miles} miles. One steam train.</h2><p style="margin:6px 0 12px">Run up the valley to Abergynolwyn, turn round, and get back to Tywyn before the train does. It takes just over a minute, and it is <b>hard</b>. You will need a few tries to get the feel of it.</p>${chBuilds(r, "steam", g.practice)}
-    <div class="keyTip"><h3>Hold down the hills. Let go up them.</h3><p><b>Hold</b> on the bright slopes with the arrows, and you dive down them and speed up.</p><p><b>Let go</b> at the bottom, and all that speed throws you up the next hill and into the air.</p></div>
-    <div class="how"><p><b>1. Use the big button,</b> or press anywhere on the picture.<span class="byKey"> Key: hold the space bar.</span> The first few hills tell you what to do.</p>
-    <p style="margin-top:10px"><b>2. Land on a downhill slope.</b> In the air, wait until a bright slope is coming up under you, and then hold to drop onto it. A <b>smooth landing</b> makes you faster. Land on an uphill slope and you go <b>thud</b>, and lose some speed.</p><p style="margin-top:10px"><b>Watch the ring.</b> It shows where you are going to land. <b>Green</b> is a good downhill landing. If it is <b>orange</b>, hold to land sooner, or let go to fly further.</p>
-    <p style="margin-top:10px"><b>3. Build up steam.</b> Smooth landings and brass whistles fill your boiler. When it is full you get <b>FULL STEAM</b> for a few seconds, and nothing can keep up with you. A thud lets steam out.</p>
-    <p style="margin-top:10px"><b>4. Fly over the stone walls.</b> They stand just past the top of some hills. If you are running well you hurdle them. You only have to climb one if you are going very slowly.</p>
-    <p style="margin-top:10px"><b>5. Watch the train.</b> It is faster than a runner, but it stops for water at Dolgoch, both ways, and for longer at Abergynolwyn. That is your chance. On the way home <b>everything runs the other way</b>, so be ready!</p></div>
-    <h3 style="margin:16px 0 6px">The real race</h3><p>Every August hundreds of runners race a steam train on the Talyllyn Railway in Wales. The first race was in 1984, with about 48 runners. The course is fields, farm tracks and hills beside the line, and the train takes about an hour and three quarters. Only the best runners beat it. The record is just over 1 hour 18 minutes.</p>
-    <p class="small" style="margin:12px 0 0">The hills in the game are much bouncier than the real ones. The course is made up, and the race is not connected with the game or with the railway.</p>
-    `,
-      free: () => `You have already beaten the train, so this is free.${r.steamBest ? ` Your best time is ${steamTime(r)}. Can you beat it?` : ""}`,
-      start: ["Go to the start line", "Enter the race"],
-      run: runSteam
-    });
-    const lk = look(r), v = { zoom: 0.85, cam: 0, flip: 1, dust: 0, bad: 0, legs: 0 };
-    let e = makeSteam(), was = 0;
-    e.d = T.mile * 1.2;
-    e.y = e.ground(e.d);
-    e.s = 300;
-    animate((t) => {
-      const { c, w } = fit($("trCv")), dt = Math.min(0.05, t - was);
-      was = t;
-      steamSelf(e);
-      e.step(dt);
-      for (const n of e.news.splice(0))
-        if (n === "smooth") {
-          v.dust = 1;
-          v.good = true;
-        }
-      if (e.d > T.mile * 6.4) {
-        e = makeSteam();
-        e.d = T.mile * 1.2;
-        e.y = e.ground(e.d);
-        e.s = 300;
-      }
-      steamView(e, v, dt);
-      drawValley(c, w, e, {
-        ...v,
-        look: lk,
-        pose: "run",
-        tm: t,
-        train: e.d / T.mile + 0.12 + 0.1 * Math.sin(t * 0.3),
-        go: 1
-      });
-    });
-  };
-  var STEAM_PLACES = [
-    [1, "Out of town and into the fields. The hills are getting bigger!"],
-    [2.75, "Into the woods. The viaduct and the waterfall are just ahead."],
-    [4.45, "Up into the high valley. Big hills, big jumps!"],
-    [8, "Homeward bound! Everything is back to front now."],
-    [11.3, "Out of the woods. Less than three miles to go!"],
-    [13, "There is the sea! Last mile, give it everything!"]
-  ];
-  var steamToot = () => {
-    beep([740], "square", 0.16);
-    setTimeout(() => beep([740, 988], "square", 0.3), 230);
-  };
-  var runSteam = (g) => {
-    const e = startRace(g, makeSteam, steamEnd);
-    if (!e) return;
-    const r = me(), T = STEAM;
-    const song = PARKSONGS.steam, lk = { ...look(r), track: {} }, v = { zoom: 0.88, cam: 0, flip: 1, dust: 0, bad: 0, legs: 0 };
-    let state = "set", t = -COUNT_SECS, was = 0, stop = 0, last2 = "", seen = 0, ahead = null, told = 0, rate = "", stopAt = -1, before = 0;
-    $("trWhere").hidden = true;
-    const { say, quiet, count: count2 } = lineUp(g, () => t);
-    g.tap = () => {
-    };
-    g.press = (on) => {
-      $("stHold").classList.toggle("down", on);
-      if (state === "run") e.hold = on;
-      g.held = on;
-    };
-    g.peek = () => ({
-      state,
-      t,
-      d: e.d,
-      y: e.y,
-      air: e.air,
-      vx: e.vx,
-      vy: e.vy,
-      speed: e.speed(),
-      slope: e.slope(e.d),
-      steam: e.steam,
-      full: e.full,
-      back: e.back,
-      train: stTrain(e.t),
-      end: e.end,
-      count: { ...e.count }
-    });
-    animate((tm) => {
-      if (g.over) return false;
-      const dt = Math.min(0.1, tm - was);
-      was = tm;
-      t += dt;
-      count2(tm);
-      if (state === "set" && t >= 0) {
-        state = "run";
-        e.hold = !!g.held;
-        steamToot();
-        say("The whistle blows! Off you go!", 1.6);
-      }
-      if (state === "run") {
-        e.step(dt);
-        const m = e.d / T.mile, tr2 = stTrain(e.t);
-        for (const n of e.news.splice(0)) {
-          if (n === "smooth") {
-            v.dust = 1;
-            v.good = true;
-            beep([523 + 60 * Math.min(6, e.run), 784 + 80 * Math.min(6, e.run)], "sine", 0.06);
-            say(e.run > 2 ? `Smooth! ${e.run} in a row!` : "Smooth landing!", 0.9);
-          } else if (n === "thud") {
-            v.dust = 1;
-            v.good = false;
-            v.bad = 0.7;
-            beep([150, 90], "triangle", 0.1);
-            say("Thud! Try to make the ring turn green.", 1.2);
-          } else if (n === "land") {
-            v.dust = 0.7;
-            v.good = true;
-          } else if (n === "whistle") beep([1318, 1760], "square", 0.04);
-          else if (n === "wall") {
-            v.bad = 0.6;
-            beep([200, 160, 120], "triangle", 0.08);
-            say("Too slow to jump the wall! Up and over.", 1.2);
-          } else if (n === "over") {
-            beep([660, 880], "sine", 0.05);
-            say("Over the wall!", 0.9);
-          } else if (n === "full") {
-            steamToot();
-            say("FULL STEAM! Go, go, go!", 2);
-          } else if (n === "turn") {
-            beep([523, 659, 784], "triangle", 0.1);
-            say("Abergynolwyn! Round the flag and back again!", 1.6);
-          } else if (n === "home") say("Homeward bound! Everything runs the other way now.", 2);
-        }
-        while (seen < STEAM_PLACES.length && m > STEAM_PLACES[seen][0]) {
-          if (quiet(0.4)) say(STEAM_PLACES[seen][1], 2.2);
-          seen++;
-        }
-        const k = T.train.findIndex((x) => Math.abs(tr2 - x[0]) < 1e-3);
-        if (k !== stopAt) {
-          if (k >= 0) {
-            beep([392, 330], "triangle", 0.16);
-            if (quiet(0.6))
-              say(
-                k === 1 ? "The train has stopped at Abergynolwyn, and the engine is changing ends!" : "The engine has stopped for water. Now is your chance!",
-                1.8
-              );
-          } else if (stopAt >= 0) {
-            steamToot();
-            if (quiet(0.6)) say("Toot toot! The train is off again.", 1.4);
-          }
-          stopAt = k;
-        }
-        const lead = m > tr2;
-        if (lead !== ahead && t > 4) {
-          if (ahead !== null && quiet(0.5))
-            say(lead ? "You are past the train! The passengers are cheering!" : "The train is going past you!", 1.6);
-          ahead = lead;
-        }
-        if (quiet() && t - told > 6) {
-          told = t;
-          say(
-            e.speed() < 215 ? "Hold on the bright slopes to build up speed." : lead ? "You are in front. Keep it smooth!" : "The train is in front. Bigger jumps, smoother landings!",
-            1.5
-          );
-        }
-        if (e.end || e.t >= T.home) {
-          state = e.end ? "done" : "gone";
-          e.end = state;
-          stop = tm;
-          e.hold = false;
-          $("stPad").hidden = $("trStop").hidden = true;
-          if (state === "done") {
-            say(`${r.name} IS HOME FIRST! The train is beaten!`);
-            beep([523, 659, 784, 1047, 1319], "triangle", 0.15);
-            steamToot();
-          } else {
-            say("Toot toot! The train is home, and you are still out in the hills.");
-            beep([392, 330, 262], "triangle", 0.2);
-          }
-        }
-      }
-      const after = stop ? tm - stop : 0;
-      if (stop) {
-        hushBand(0.6);
-        if (state === "done") {
-          e.d += Math.max(0, 1 - after / 2.2) * 260 * dt;
-          e.y = 0;
-          e.air = false;
-          e.s = 200;
-        }
-        if (after > (state === "done" ? 3.2 : 3)) {
-          g.over = true;
-          return steamEnd(g), false;
-        }
-      } else if (t >= 0) keepPlaying("song", t, songLen(song), 9e3, 0.5, songBar("steam"));
-      const { c, w } = fit($("trCv"));
-      steamView(e, v, state === "set" ? 0 : dt, stop && (state === "gone" || after > 2));
-      lk.mood = v.bad > 0 || state === "gone" ? "weary" : null;
-      const tr = stTrain(Math.max(0, e.t + (stop ? after : 0))), go2 = Math.max(0, Math.min(1, (tr - before) / Math.max(1e-3, dt) / 0.15));
-      before = tr;
-      drawValley(c, w, e, {
-        ...v,
-        look: lk,
-        pose: state === "set" ? "rest" : state === "done" && after > 1 ? "win" : state === "gone" && after > 0.4 ? "rest" : "run",
-        tm,
-        train: tr,
-        go: state === "set" ? 0.12 : go2
-      });
-      drawSteamMap(c, 10, 10, w - 128, e, tr, tm);
-      {
-        const gap = Math.round((e.d / T.mile - tr) * 1609 / 10) * 10, lead = gap >= 0;
-        box(c, w - 110, 10, 100, 56, "#150a1be0", 12);
-        OLY_TEXT(
-          c,
-          stop ? state === "done" ? "WON" : "LOST" : `${Math.abs(gap)}m`,
-          w - 60,
-          40,
-          30,
-          lead ? "#eaff3d" : "#ff9d8a",
-          90
-        );
-        OLY_TEXT(c, stop ? hms(e.clock()) : lead ? "in front" : "behind", w - 60, 59, 16, "#fff", 92);
-      }
-      drawBoiler(c, 42, 104, 27, e.full ? e.full / T.steam.secs : e.steam, e.full > 0, tm);
-      if (e.full > 0 && !stop)
-        OLY_TEXT(c, "FULL STEAM!", w / 2 + 24, 112, 44 + Math.sin(tm * 14) * 2, "#ffd23d", 260, "#24102f");
-      if (e.air && e.y - e.ground(e.d) > 95 && !stop)
-        OLY_TEXT(c, `${Math.round((e.y - e.ground(e.d)) / 11)}m high!`, w - 70, 96, 24, "#fff", 120, "#24102f");
-      if (tm < COUNT_SECS + 0.9) drawCount(c, w, tm);
-      const on = state === "run" && !e.turning, down = e.slope(e.d + e.vx * 0.05) < -0.12, hint = on && !e.air && e.d < T.mile * 3 && down && !e.hold;
-      $("stHold").classList.toggle("due", hint);
-      $("stHold").classList.toggle("hot", e.full > 0);
-      $("stHoldB").textContent = e.hold ? "Let go to fly" : "HOLD";
-      const word = !on ? state === "run" ? "Turn round!" : "Get ready" : e.stun > 0 ? "Climbing the wall" : v.bad > 0 ? "Thud!" : e.full > 0 ? "FULL STEAM!" : e.air ? e.y - e.ground(e.d) > 60 ? "Flying!" : "In the air" : e.hold ? down ? "Diving!" : "Let go!" : down ? "Hold!" : "Running";
-      if (word !== last2) {
-        $("stWord").textContent = last2 = word;
-        $("stWord").classList.toggle("warn", ["Thud!", "Let go!", "Climbing the wall"].includes(word));
-      }
-      const s = `${Math.round(e.speed() / 185 * 8)} mph${e.run > 1 ? `, ${e.run} smooth landings in a row` : ""}`;
-      if (s !== rate) $("stRate").textContent = rate = s;
-    });
-  };
-  var steaming = () => view === "track" && session && session.kind === "steam" && session.press && !session.over ? session : null;
-  var steamHold = (on) => {
-    const g = steaming();
-    if (g) g.press(on);
-  };
-  for (const id of ["stHold", "trCv"]) {
-    $(id).addEventListener("pointerdown", (e) => {
-      if (!steaming() || e.button) return;
-      e.preventDefault();
-      steamHold(true);
-    });
-    $(id).addEventListener("contextmenu", (e) => {
-      if (steaming()) e.preventDefault();
-    });
-  }
-  var steamLetGo = () => steamHold(false);
-  var steamKey = (e) => steaming() && !e.ctrlKey && !e.metaKey && !e.altKey && [" ", "ArrowDown", "ArrowRight", "Enter"].includes(e.key) && !(e.target.id === "trStop");
-  var steamKeys = (e) => {
-    if (!steamKey(e)) return;
-    e.preventDefault();
-    if (!e.repeat) steamHold(true);
-  };
-  var steamKeysUp = (e) => {
-    if (!steamKey(e)) return;
-    e.preventDefault();
-    steamHold(false);
-  };
-  var steamParty = () => {
-    const r = me(), a = STEAM_PRIZE, has = !!r.train.steam;
-    const lk = { ...prizeLook(r, a), glasses: null };
-    startParty({
-      label: "Party at the station",
-      words: (has ? `${r.name} beat the steam train over ${STEAM.miles} miles, and won the brass engine whistle. Tea and cake for everybody!` : "Preview only. Get home first in Beat the Steam Train to win the brass engine whistle.") + " This is a make-believe party for the game.",
-      leave: "All aboard! Goodbye",
-      tune: "steamparty",
-      loud: 0.55,
-      draw: (t, beat) => drawSteamParty($("finCv"), t, r.name, lk, beat, has)
-    });
-  };
-  var steamEnd = (g, still) => {
-    const r = raceOver(g, still);
-    if (!r) return;
-    const T = STEAM, e = g.e, won2 = still || e.end === "done", time = still ? 0 : Math.min(T.clock - 1, e.clock()), p = profileOf(r), old = r.steamBest || 0, n = e.count;
-    const won1 = won2 && winPrize(g, r);
-    if (!g.practice && won2) {
-      if (!still) r.steamBest = old ? Math.min(old, time) : time;
-      save(r);
-    }
-    const left = Math.max(0.1, T.miles - e.d / T.mile), share = n.land ? n.smooth / n.land : 0;
-    const tip = n.land < 12 ? "you hardly left the ground. Hold all the way down each bright slope, and let go right at the bottom, so that your speed throws you into the air" : n.thud > 6 ? `you had ${n.thud} thuds. In the air, look for the next bright slope. Hold only when it is nearly underneath you, so that you come down on it` : n.walls > 4 ? "the stone walls cost you a lot of speed. Get a good dive on the hill before each wall, and you will sail over it" : share < 0.4 ? "you are flying well. Now work on your landings. The closer you come down to the angle of the slope, the smoother it is" : "you were very close! Fill the boiler with smooth landings and whistles, because every burst of full steam gains you a lot of ground";
-    endPage(g, {
-      won: won2,
-      html: `${won2 ? `<div class="olyMedal">${steamBadge(true)}</div>` : ""}<h2>${won2 ? "You beat the steam train!" : left < 1 ? "So close! The train got home first" : "The train got home first"}</h2>${still ? "" : `<p>${won2 ? `Home in <b>${hms(time)}</b>, and the train was <b>${mmss(T.clock - time)}</b> behind you.` : `The train was home in <b>${hms(T.clock)}</b>. You had <b>${left.toFixed(1)} ${left.toFixed(1) === "1.0" ? "mile" : "miles"}</b> to go.`}</p><table><tr><td>Smooth landings</td><td class="t">${n.smooth} of ${n.land}</td></tr><tr><td>Best run of smooth landings</td><td class="t">${e.best}</td></tr><tr><td>Thuds</td><td class="t">${n.thud}</td></tr><tr><td>Walls climbed</td><td class="t">${n.walls}</td></tr><tr><td>Brass whistles</td><td class="t">${n.whistle}</td></tr><tr><td>Bursts of full steam</td><td class="t">${n.full}</td></tr></table>`}
-    ${g.practice ? `<p><b>That was practice, so nothing has changed.</b>${IS_OPEN.steam ? r.train.steam ? "" : " The real one is in the shop." : ` The real race opens ${opensWhen(T).replace(/^./, (x) => x.toLowerCase())}.`}</p>` : won1 ? `<div class="big pb">You won the brass engine whistle!</div>${chTable(p, r)}<p>You are ${secsWord(p.T - fitness(r))} faster in every race from now on. You also won the <b>engine driver’s outfit</b>. It is under Prizes in the shop.</p>` : won2 && !still ? `<p>${old && time < old ? `A new best time! It was ${hms(old)}.` : `Your best time is ${steamTime(r)}.`}</p>` : ""}${won2 ? "" : `<p><b>What to try next time:</b> ${tip}.</p><p>${freeAgain(g)}</p>`}
-    `,
-      shout: won2 ? "The driver takes off his cap to you!" : "The passengers wave as you come in. Have another go!",
-      again: won2 ? "Race again" : "Try again",
-      party: steamParty,
-      toParty: "Go to the station party"
-    });
-  };
-
-  // src/challenges/mile/show.js
-  var MILERS = MILE_STARS.map((q, i) => ({
-    ...q,
-    look: {
-      vest: q.vest,
-      shorts: SHORTS[0],
-      tier: 5,
-      shoe: SHOE_COLOURS[(i * 5 + 2) % 12][0],
-      design: DESIGNS[(i + 2) % 8],
-      fit: 1,
-      g: "m",
-      style: q.hair[0],
-      hair: q.hair[1],
-      skin: q.skin,
-      skinD: q.skinD,
-      h: i % 2 ? "mid" : "tall",
-      shape: "slim",
-      age: "adult",
-      beard: "none",
-      hips: "slim",
-      bust: "small",
-      ...{ kerr: KERR_LOOK, hocker: HOCKER_LOOK }[q.more]
-    }
-  }));
-  PARKSONGS.mile = {
-    key: 57,
-    steps: 200,
-    lead: "synth",
-    chordal: "synth",
-    scale: MAJOR,
-    chords: "64156455",
-    kick: "x...x...x...x.x.",
-    snare: "....x.......x...",
-    hat: "x.xxx.xxx.xxx.xx",
-    low: "1.1.8.1.1.8.1.8.",
-    comp: "x..x..x...x..x..",
-    tune: [
-      "a.a.c.a.b.a.6.5.",
-      "6.6.a.6.c.b.a.6.",
-      "5.a.c.e.d.c.b.a.",
-      "b.b.d.b.c.b.7.5.",
-      "c.c.e.c.d.c.b.a.",
-      "6.a.c.a.d.c.a.6.",
-      "7.b.d.b.e.d.c.b.",
-      "d.d.b.b.d-e-d---"
-    ]
-  };
-  PARKSONGS.mileparty = {
-    key: 65,
-    steps: 248,
-    lead: "brass",
-    chordal: "synth",
-    scale: MAJOR,
-    chords: "14561455",
-    kick: "x...x...x...x...",
-    snare: "....x.......x.xx",
-    hat: "..x...x...x...x.",
-    low: "1.8.1.8.1.8.1.8.",
-    comp: "..x..x....x..x..",
-    tune: [
-      "5.5.a-..5.a.c-..",
-      "d.c.a.6.a--.....",
-      "b.b.d-..b.d.f-..",
-      "e.d.c.b.c--.....",
-      "c.c.e-..c.a.5-..",
-      "6.a.c.d.c-a-....",
-      "b.c.d.b.7.b.d.f.",
-      "e-d-b-7-a---5..."
-    ]
-  };
-  var drawMileBadge = (c, x, y, r, turn = 1, won2 = true) => {
-    c.save();
-    c.translate(x, y);
-    c.scale(Math.max(0.08, Math.abs(turn)), 1);
-    c.textAlign = "center";
-    const word = (s, yy, z, f) => {
-      c.font = `800 ${z}px "Barlow Condensed","Arial Narrow",sans-serif`;
-      c.fillStyle = f;
-      c.fillText(s, 0, yy);
-    }, ring = (a, wide, f) => {
-      c.beginPath();
-      c.roundRect(-a, -a * 0.56, 2 * a, a * 1.12, a * 0.56);
-      c.lineWidth = wide;
-      c.strokeStyle = f;
-      c.stroke();
-    };
-    if (!won2) {
-      disc(c, 0, 0, r * 0.96, "#fff");
-      c.setLineDash([r * 0.14, r * 0.14]);
-      c.lineWidth = r * 0.07;
-      c.strokeStyle = "#8d7599";
-      c.beginPath();
-      c.arc(0, 0, r * 0.92, 0, TAU);
-      c.stroke();
-      c.setLineDash([]);
-      ring(r * 0.66, r * 0.1, "#cfc4d4");
-      word("1500", r * 0.16, r * 0.46, "#5f4d69");
-      return c.restore();
-    }
-    for (let i = 0; i < 24; i++) {
-      const z = i / 24 * TAU;
-      disc(c, Math.cos(z) * r * 0.93, Math.sin(z) * r * 0.93, r * 0.1, "#e0a91c");
-    }
-    disc(c, 0, 0, r * 0.93, "#ffd75a");
-    disc(c, 0, 0, r * 0.82, "#8a5a08");
-    disc(c, 0, 0, r * 0.79, MILE_PRIZE.vest.c);
-    ring(r * 0.62, r * 0.2, MILE_PRIZE.vest.d);
-    ring(r * 0.62, r * 0.03, "#fff");
-    ring(r * 0.71, r * 0.03, "#fff");
-    word("1500", r * 0.16, r * 0.5, "#fff");
-    word("OREGON", r * 0.66, r * 0.22, "#ffd75a");
-    star(c, 0, -r * 0.58, r * 0.14, "#ffd75a");
-    star(c, 0, -r * 0.93, r * 0.17, "#fff");
-    c.restore();
-  };
-  var mileBadges = {};
-  var mileBadge = (won2) => {
-    if (!mileBadges[won2]) {
-      const v = document.createElement("canvas");
-      v.width = v.height = 240;
-      const c = v.getContext("2d");
-      c.lineCap = c.lineJoin = "round";
-      drawMileBadge(c, 120, 122, 108, 1, won2);
-      const u = v.toDataURL();
-      if (!document.fonts.check('800 20px "Barlow Condensed"')) return `<img src="${u}" alt="">`;
-      mileBadges[won2] = u;
-    }
-    return `<img src="${mileBadges[won2]}" alt="">`;
-  };
-  var mileBend = (d) => {
-    const q = (d + 100) % 400 / 100;
-    return q % 2 < 1 ? Math.sin(Math.PI * (q % 1)) : 0;
-  };
-  var MILE_LINES = [0, 300, 700, 1100, 1500].map((m) => m * PXM);
-  var milePack = (c, w, X, ahead, ph, me2, bend, pose = "run") => [
-    ...MILERS.map((q, i) => [
-      q.y,
-      () => {
-        const x = X + Math.min(1, w / 700) * q.dx * PXM + ahead * PXM, up = sag(x, X, bend);
-        if (x < -60 || x > w + 60) return;
-        drawRunner(c, x, q.y + up, 1.24, pose === "rest" ? Math.PI * i : ph + i * 1.7, q.look, pose);
-        c.font = '800 15px "Barlow Condensed","Arial Narrow",sans-serif';
-        const k = c.measureText(q.tag).width + 14, y = 184 - i % 2 * 24 + up;
-        box(c, x - k / 2, y, k, 20, "#150a1be0", 6);
-        c.fillStyle = "#fff";
-        c.textAlign = "center";
-        c.fillText(q.tag, x, y + 15);
-      }
-    ]),
-    [367, me2]
-  ].sort((a, b) => a[0] - b[0]).forEach((q) => q[1]());
-  var mileArt = "";
-  var milePic = () => {
-    if (!mileArt) {
-      const v = document.createElement("canvas");
-      v.width = 840;
-      v.height = 420;
-      const c = v.getContext("2d");
-      c.lineCap = c.lineJoin = "round";
-      drawTrack(c, 840, 500, 1, true, 0, 400, [], MILE.board);
-      milePack(c, 840, 390, 0, 0.8, () => {
-      }, 0);
-      mileArt = v.toDataURL("image/jpeg", 0.85);
-    }
-    return `<img src="${mileArt}" alt="" style="height:auto;max-width:440px;margin:0 auto;border-radius:10px">`;
-  };
-  var drawWindSign = (c, x, y, head, t) => {
-    const s = 1 + 0.05 * Math.sin(t * 9), d = head ? -1 : 1;
-    c.save();
-    c.translate(x, y);
-    c.scale(s, s);
-    disc(c, 0, -4, 44, "#fff");
-    disc(c, 0, -4, 38, head ? "#1f5fa8" : "#0b7a45");
-    [-20, -4, 12].forEach((k, i) => {
-      limb(c, [-20 * d, k], [(12 + i % 2 * 6) * d, k], 5, "#fff");
-      poly(
-        c,
-        [
-          [(12 + i % 2 * 6) * d, k - 8],
-          [(24 + i % 2 * 6) * d, k],
-          [(12 + i % 2 * 6) * d, k + 8]
-        ],
-        "#fff"
-      );
-    });
-    box(c, -50, 43, 100, 24, "#24102f", 6);
-    c.fillStyle = "#fff";
-    c.textAlign = "center";
-    c.font = '800 20px "Barlow Condensed","Arial Narrow",sans-serif';
-    c.fillText(head ? "HEADWIND" : "TAILWIND", 0, 62);
-    c.restore();
-  };
-  var drawKickSign = (c, x, y, k, t) => {
-    const s = 1 + 0.08 * Math.sin(t * 14);
-    c.save();
-    c.translate(x, y);
-    c.scale(s, s);
-    disc(c, 0, 0, 45, "#fff");
-    disc(c, 0, 0, 40, "#d3202f");
-    c.beginPath();
-    c.arc(0, 0, 45, -TAU / 4, -TAU / 4 + TAU * Math.max(0, k));
-    c.lineWidth = 7;
-    c.strokeStyle = "#eaff3d";
-    c.stroke();
-    poly(
-      c,
-      [
-        [4, -34],
-        [-16, -4],
-        [-3, -4],
-        [-8, 14],
-        [15, -14],
-        [2, -14],
-        [12, -34]
-      ],
-      "#ffd23d"
-    );
-    c.fillStyle = "#fff";
-    c.font = '800 23px "Barlow Condensed","Arial Narrow",sans-serif';
-    c.textAlign = "center";
-    c.fillText("KICK", 0, 33);
-    c.restore();
-  };
-  var drawMileParty = (cv, t, name, look2, stars, beat, won2) => {
-    const q = cv.getBoundingClientRect(), { c, w, h } = fit(cv, 640 * Math.max(1, q.height / Math.max(320, q.width) / 1.25)), foot = cv.nextElementSibling ? cv.nextElementSibling.offsetHeight : 0, fl = h - Math.max(110, (foot + 40) * h / Math.max(1, q.height)), mid = w / 2, b = t / beat, hop = (z) => Math.abs(Math.sin(z * Math.PI)), GO = ["#ff5a3c", "#ffd23d", "#ffffff", "#4fd6ff", "#eaff3d"], back = fl - 120;
-    const text = (s, x, y, z, f, max, line) => {
-      c.textAlign = "center";
-      c.lineJoin = "round";
-      c.font = `800 ${z}px "Barlow Condensed","Arial Narrow",sans-serif`;
-      const m = c.measureText(s).width;
-      if (m > max) c.font = `800 ${z * max / m}px "Barlow Condensed","Arial Narrow",sans-serif`;
-      if (line) {
-        c.lineWidth = z * 0.16;
-        c.strokeStyle = line;
-        c.strokeText(s, x, y);
-      }
-      c.fillStyle = f;
-      c.fillText(s, x, y);
-    };
-    const g = c.createLinearGradient(0, 0, 0, back);
-    g.addColorStop(0, "#050a24");
-    g.addColorStop(1, "#23356e");
-    c.fillStyle = g;
-    c.fillRect(0, 0, w, h);
-    for (let i = 0; i < 60; i++)
-      disc(
-        c,
-        rnd(i) * w,
-        rnd(i + 99) * back * 0.55,
-        1 + rnd(i + 7),
-        `rgba(255,255,255,${0.4 + 0.35 * Math.sin(t * 2 + i)})`
-      );
-    for (let j = 0; j < 5; j++) {
-      const u = t / 2.3 + j * 0.23, n = Math.floor(u), k = u % 1;
-      if (k > 0.12)
-        burst(
-          c,
-          w * (0.08 + 0.84 * rnd(n * 7 + j)),
-          h * (0.06 + 0.26 * rnd(n * 3 + j + 50)),
-          (k - 0.12) / 0.88,
-          70 + 34 * rnd(n + j),
-          (n + j) % 4,
-          GO[(n + j) % 5],
-          "#ffd23d",
-          22,
-          ""
-        );
-    }
-    box(c, 0, back - 96, w, 100, "#141c45");
-    for (let row = 0; row < 5; row++)
-      for (let i = 0; i * 17 < w + 17; i++) {
-        const n = row * 97 + i, x = i * 17 + row % 2 * 8, wave = Math.max(0, Math.sin(b * 0.8 - x / 150)) ** 4, y = back - 80 + row * 19 - wave * 13;
-        disc(c, x, y + 8, 7, GO[Math.floor(rnd(n) * 5)] + "b0", 7);
-        disc(c, x, y - 2, 4.4, ["#e8b48c", "#8a5a3c", "#c98f68", "#5c3a28"][n % 4]);
-        if (wave > 0.4) {
-          limb(c, [x - 5, y + 3], [x - 8, y - 11], 2.4, "#e8b48c");
-          limb(c, [x + 5, y + 3], [x + 8, y - 11], 2.4, "#c98f68");
-        }
-        if (rnd(n + 5) > 0.9 && Math.sin(t * 5 + n) > 0.8) disc(c, x, y - 6, 7, "#fffbe2cc");
-      }
-    [-1, 1].forEach((d) => {
-      const x = mid + d * Math.min(mid - 26, 420);
-      limb(c, [x, back], [x, h * 0.3], 6, "#5b678f");
-      box(c, x - 26, h * 0.3 - 24, 52, 24, "#76838f", 3);
-      for (let k = 0; k < 8; k++) disc(c, x - 19 + k % 4 * 12.6, h * 0.3 - 18 + (k > 3 ? 11 : 0), 4.4, "#fffbe2");
-    });
-    [0, 1, 2, 3].forEach((i) => {
-      const x = w * (i + 0.5) / 4, a = Math.sin(t * 0.9 + i * 1.7) * 0.5;
-      poly(
-        c,
-        [
-          [x - 5, back],
-          [x + 5, back],
-          [x + Math.sin(a) * h * 0.9 + 60, -10],
-          [x + Math.sin(a) * h * 0.9 - 60, -10]
-        ],
-        GO[i] + "1c"
-      );
-    });
-    box(c, 0, back, w, h, "#a5381f");
-    [0, 26, 60, 104, 158].forEach((y, i) => box(c, 0, back + y, w, 1.6 + i * 0.5, "#ffffffb0"));
-    disc(c, mid, fl - 16, Math.min(w * 0.62, 420), "#ffcf7030", 90);
-    const bw = Math.min(w - 36, 560), by = h * 0.1, sway = Math.sin(t * 1.4) * 2;
-    c.save();
-    c.translate(0, sway);
-    box(c, mid - bw / 2 - 4, by - 4, bw + 8, 100, "#ffd23d", 10);
-    box(c, mid - bw / 2, by, bw, 92, MILE_PRIZE.vest.c, 8);
-    [10, 77].forEach((y) => box(c, mid - bw / 2, by + y, bw, 5, MILE_PRIZE.vest.d));
-    text(`World class, ${name}!`, mid, by + 65, 56, "#fff", bw - 40, "#0a1030");
-    c.restore();
-    text("1500m with the stars, Eugene, Oregon", mid, by + 124, 24, "#fff", w - 30);
-    const ry = h * 0.34;
-    limb(c, [mid, by + 134], [mid, ry - 24], 2, "#cfd6ea");
-    disc(c, mid, ry, 24, "#b9c6e6");
-    for (let i = 0; i < 26; i++) {
-      const a = t * 0.8 + i * 1.3, y = (i % 5 - 2) * 9, rr = Math.sqrt(576 - y * y);
-      if (Math.cos(a) > 0) box(c, mid + Math.sin(a) * rr * 0.88 - 3, ry + y - 3, 6, 6, GO[(i + Math.floor(b)) % 5]);
-    }
-    for (let i = 0; i < 16; i++) {
-      const a = i / 16 * TAU + t * 0.4;
-      disc(c, mid + Math.cos(a) * w * 0.42, fl - 20 + Math.sin(a) * 62, 8, GO[i % 5] + "66", 3.4);
-    }
-    const part = Math.floor(b / 8) % 4, big = Math.min(1.3, Math.max(1.05, w / 480)), wide = Math.min(w * 0.4, 270), s0 = big * 0.98, tag = (x, y, s) => {
-      c.font = '800 16px "Barlow Condensed","Arial Narrow",sans-serif';
-      const k = c.measureText(s).width + 14;
-      box(c, x - k / 2, y, k, 21, "#150a1be0", 6);
-      c.fillStyle = "#fff";
-      c.textAlign = "center";
-      c.fillText(s, x, y + 16);
-    };
-    const dance = (x, y, s, i, lk, lap) => {
-      let up = 0, lean = 0, flip = 1, pose = "win", ph = b * Math.PI;
-      if (part === 0) {
-        up = hop(b + i % 2 * 0.5) * 15;
-        lean = Math.sin(b * Math.PI + i) * 0.09;
-      } else if (part === 1) {
-        if (lap) {
-          pose = "run";
-          ph = b * Math.PI + i;
-          flip = lap;
-          up = hop(b) * 4;
-        } else {
-          up = hop(b) * 20;
-          flip = Math.floor(b) & 1 ? -1 : 1;
-        }
-      } else if (part === 2) {
-        x += Math.sin(b * Math.PI / 2) * 20;
-        lean = Math.sin(b * Math.PI / 2) * 0.16;
-        pose = Math.floor(b / 2) & 1 ? "win" : "rest";
-        up = hop(b) * 7;
-      } else up = b % 4 < 3 ? hop(b) * 6 : hop(b % 4 - 3) * 50;
-      disc(c, x, y + 2, 26 * s * (1 - up / 110), "#00000040", 6 * s);
-      c.save();
-      c.translate(x, y - up);
-      c.rotate(lean);
-      c.scale(flip, 1);
-      drawRunner(c, 0, 0, s, ph, lk, pose);
-      c.restore();
-      return y - up;
-    };
-    const spots2 = [
-      [-0.52, -52],
-      [0.52, -52],
-      [-1, 2],
-      [1, 2],
-      [0, -74]
-    ], crowd = stars.map(([n, lk], i) => {
-      let [a, y] = spots2[i], x = mid + a * wide, yy = fl + y, lap = 0;
-      if (part === 1) {
-        const z = b / 8 % 1 * TAU + i / 5 * TAU, ease = Math.min(1, b % 8, 8 - b % 8);
-        x += (mid + Math.cos(z) * wide - x) * ease;
-        yy += (fl - 34 + Math.sin(z) * 40 - yy) * ease;
-        lap = Math.sin(z) > 0 ? -1 : 1;
-      }
-      return [yy, () => tag(x, dance(x, yy, s0, i, lk, lap) - 152 * s0, n)];
-    });
-    crowd.push([fl + 14, () => dance(mid, fl + 22, big * 1.18, 5, { ...look2, fit: 1 }, 0)]);
-    crowd.sort((a, z) => a[0] - z[0]).forEach((k) => k[1]());
-    if (won2) {
-      const fall = Math.max(0, 1 - t / 0.9);
-      drawMileBadge(c, mid + Math.min(wide * 0.5, 120), fl - 4 - fall * fall * h, 30, calm ? 1 : Math.cos(t * 1.6));
-    }
-    [-1, 1].forEach((d) => {
-      const x = mid + d * Math.min(mid - 24, 330);
-      box(c, x - 9, fl + 22, 18, 16, "#24102f", 3);
-      for (let i = 0; i < 26; i++) {
-        const k = (t * 1.1 + rnd(i + d * 9)) % 1;
-        c.globalAlpha = 1 - k;
-        disc(c, x + (rnd(i + 3) - 0.5) * 90 * k, fl + 22 - 200 * k + 130 * k * k, 2.6, i % 3 ? "#ffd23d" : "#fff");
-      }
-      c.globalAlpha = 1;
-    });
-    for (let i = 0; i < 100; i++) {
-      const y = (rnd(i) * h + t * (50 + rnd(i + 3) * 60)) % h;
-      c.save();
-      c.translate(rnd(i + 20) * w + Math.sin(t + i) * 14, y);
-      c.rotate(t * 3 + i);
-      box(c, -4, -2, 8, 4, GO[i % 5]);
-      c.restore();
-    }
-  };
-
-  // src/challenges/mile/page.js
-  var mileOpen = (r) => eliteOpen(r.train);
-  var mileShelf = (r) => {
-    const did = r.train.mile, T = MILE;
-    return shelfOf(r, "mile", {
-      about: "For elite runners only. Race 1500m under the lights in Eugene, Oregon, with Josh Kerr, Jakob Ingebrigtsen and three more of the fastest 1500m runners in the world. It is harder than the altitude camp.",
-      place: "oregon",
-      rule: `Finish all ${TRAIN_MAX} blocks of all 3 kinds of training to unlock`,
-      goals: blockGoals(r),
-      start: ["Run with the 1500m stars", "Race them again"],
-      how: "Stay in a narrow green zone, handle the wind, and kick the moment the stars do.",
-      win: did ? `Done! Your best is ${r.mileTop || 0} of ${T.points} points, and beating it wins the difference` : `Finish it to boost your fitness for good, win up to ${T.points} points for how well you run, and get a badge, an outfit and a party`,
-      after: ""
-    });
-  };
-  var makeMile = () => {
-    const T = MILE, [lo, hi] = T.zone, e = {
-      push: T.start,
-      x: T.start,
-      strain: 0,
-      gap: 0,
-      at: 0,
-      time: 0,
-      marks: 0,
-      feel: 0,
-      end: "",
-      signs: [],
-      hits: 0,
-      sign: null,
-      last: -9
-    }, some = ([a, b]) => a + Math.random() * (b - a);
-    for (let t = some(T.kick.first); t < T.secs - T.kick.stay - 0.5; t += some(T.kick.gap)) e.signs.push(t);
-    e.offered = e.signs.length;
-    e.kick = () => {
-      if (e.end) return false;
-      if (e.sign) {
-        e.sign = null;
-        e.hits++;
-        e.last = e.at;
-        e.gap = Math.max(-2, e.gap - 2);
-        return true;
-      }
-      if (e.at - e.last > 1) {
-        e.strain = Math.min(0.95, e.strain + 0.15);
-        e.last = e.at;
-        e.early = true;
-      }
-      return false;
-    };
-    e.press = (way) => {
-      if (e.end) return false;
-      e.push = Math.min(100, Math.max(0, e.push + way * T.press));
-      return true;
-    };
-    e.step = (dt, t) => {
-      if (e.end) return;
-      e.at = t;
-      if (!e.sign && t >= e.signs[0]) e.sign = { until: e.signs.shift() + T.kick.stay };
-      if (e.sign && t > e.sign.until) {
-        e.sign = null;
-        e.gap += T.kick.miss;
-        e.missed = true;
-      }
-      e.push = Math.max(0, e.push - T.tire * dt);
-      e.feel = T.moves.reduce((s, m) => s + m[2] * Math.max(0, Math.min(1, t - m[0], m[1] + 1 - t)), 0);
-      e.x += (Math.min(100, Math.max(0, e.push + e.feel)) - e.x) * Math.min(1, dt * 6);
-      e.strain = Math.max(0, e.strain + dt * (e.x > hi ? 0.1 + (e.x - hi) / 85 : e.x < lo ? -0.12 : -0.05));
-      if (e.strain >= 1) {
-        e.strain = 1;
-        e.end = "tied";
-        return;
-      }
-      if (e.x > hi) e.gap = Math.max(-4, e.gap - dt * 2.4);
-      else if (e.x >= lo) e.gap *= Math.exp(-dt * 0.35);
-      else if (t > T.easy) e.gap += dt * (1.3 + (lo - e.x) * 0.12);
-      if (e.gap >= T.drop) {
-        e.end = "dropped";
-        return;
-      }
-      if (t > T.easy) {
-        e.time += dt;
-        if (e.x >= lo && e.x <= hi) e.marks += dt;
-      }
-      if (t >= T.secs) e.end = "done";
-    };
-    e.where = () => e.x < lo ? "low" : e.x > hi ? "high" : "in";
-    e.green = () => e.time ? e.marks / e.time : 1;
-    e.kicks = () => e.offered ? e.hits / e.offered : 1;
-    e.score = () => (1 - T.kick.share) * e.green() + T.kick.share * e.kicks();
-    return e;
-  };
-  var mileScene = (c, w, X, d, tm) => drawTrack(
-    c,
-    w,
-    d * PXM - 24 * Math.max(0, 1 - d / 40),
-    tm,
-    true,
-    mileBend(Math.max(0, d)),
-    X,
-    MILE_LINES,
-    MILE.board
-  );
-  var mileBrief = (g, r) => {
-    const T = MILE;
-    ltWords(["Too slow", "With the stars", "Too fast", "Lactate"]);
-    briefPage(g, r, {
-      title: "World-class 1500m in Oregon",
-      practice: "World-class 1500m practice",
-      sees: "Your runner on a floodlit track in Oregon with five of the world’s fastest 1500m runners",
-      where: "Eugene, Oregon, under the lights",
-      shout: "The stars are doing their strides. This one will be fast!",
-      card: `<h2>1500m with the stars</h2><p style="margin:6px 0 12px">Three and three quarter laps with five of the fastest 1500m runners in the world. It takes about a minute to play, and it is the hardest session in the game.</p>${chBuilds(r, "mile", g.practice)}
-    <table><tr><th>Runner</th><th>1500m best</th><th>What he did</th></tr>${MILE_STARS.map((q) => `<tr><td style="overflow-wrap:normal">${q.name}<br><small>${q.from}</small></td><td class="t">${q.time}</td><td>${q.did}</td></tr>`).join("")}</table>
-    <p class="small" style="margin:8px 0 12px">This squad is make-believe. These runners do not all train together, and none of them is connected with the game.</p>
-    <div class="how"><p><b>Stay in the green.</b> <b>Push (right button)</b> to go faster and <b>Ease off (left button)</b> to slow down. The green zone is narrower than in Kenya, and you slow down more quickly.<span class="byKey"> You can use <kbd>→</kbd> or <kbd>J</kbd> to push, and <kbd>←</kbd> or <kbd>F</kbd> to ease off.</span></p>
-    <p style="margin-top:10px"><b>Kick when you see the red sign.</b> It comes at random times. Press <b>Kick</b><span class="byKey"> (<kbd>↑</kbd> or <kbd>D</kbd>)</span> within ${T.kick.stay} seconds. Miss one and the stars jump ${T.kick.miss} metres ahead. Kick with no sign and your legs fill with lactate.</p>
-    <p style="margin-top:10px"><b>Watch the wind.</b> A headwind makes it feel harder, so ease off. In a tailwind, push. When the stars speed up, push to go with them.</p>
-    <p style="margin-top:10px"><b>Too fast?</b> Lactate builds up. If it fills, your legs tie up and you have to stop.</p>
-    <p style="margin-top:10px"><b>Too slow?</b> If the stars get ${T.drop} metres ahead, you are dropped.</p>
-    <p style="margin-top:10px"><b>Your points:</b> up to ${T.points}. Time in the green zone counts for ${pct(1 - T.kick.share)} and your kicks for ${pct(T.kick.share)}.</p></div>
-    `,
-      free: () => `You have already finished this one, so it is free. Your best is ${r.mileTop || 0} of ${T.points} points. Beat it and you win the difference.`,
-      once: ". If you do not make it, you can try again without paying twice.",
-      kept: "your fitness and points stay the same",
-      start: ["Start the run", "Start the run"],
-      run: runMile
-    });
-    const lk = look(r);
-    animate((t) => {
-      const { c, w } = fit($("trCv")), X = Math.min(w * 0.3, 340), d = t * 16;
-      mileScene(c, w, X, d + 40, t);
-      milePack(c, w, X, 0, t * 8, () => drawRunner(c, X, 367, 1.3, t * 8.2, lk), mileBend(d + 40));
-    });
-  };
-  var runMile = (g) => {
-    const e = startRace(g, makeMile, mileEnd);
-    if (!e) return;
-    const r = me(), T = MILE;
-    const song = PARKSONGS.mile, lk = { ...look(r), track: {} }, feet = { L: $("ltEase"), R: $("ltPush"), D: $("ltDrink") };
-    let kickAt = -9, signed = false, state = "set", t = -COUNT_SECS, d = 0, legs = 0, was = 0, stop = 0, lap = 0, warned = -1, last2 = "", v = 0, away = 0;
-    const { say, quiet, count: count2 } = lineUp(g, () => t);
-    g.tap = (foot) => {
-      pressed(feet[foot]);
-      if (state !== "run") return;
-      if (foot === "D") {
-        if (e.kick()) {
-          kickAt = t;
-          beep([660, 990], "square", 0.06);
-          say("What a kick! You went with them.", 1.4);
-        } else if (e.early) {
-          e.early = false;
-          beep([200], "sine", 0.08);
-          say("Too soon! Wait for the red sign.", 1.4);
-        }
-        return;
-      }
-      if (e.press(foot === "R" ? 1 : -1)) beep([foot === "R" ? 260 : 180], "sine", 0.05);
-    };
-    g.peek = () => ({
-      state,
-      t,
-      x: e.x,
-      push: e.push,
-      feel: e.feel,
-      strain: e.strain,
-      gap: e.gap,
-      end: e.end,
-      sign: !!e.sign,
-      hits: e.hits,
-      offered: e.offered,
-      score: e.score()
-    });
-    const WORDS = { in: "With the stars!", low: "Too slow. Push!", high: "Too fast. Ease off!" }, SIGNS = {
-      wind: "Headwind ahead! Ease off and tuck in.",
-      tail: "Tailwind ahead! Push on to stay in the green.",
-      surge: "The stars are speeding up! Push to go with them."
-    };
-    const LAPS = [
-      [300, "Three laps to go. Tuck in behind them."],
-      [700, "Two laps to go. This is world-class pace!"],
-      [1100, "There is the bell! One lap to go!"],
-      [1360, "Into the last bend. Give it everything!"]
-    ];
-    animate((tm) => {
-      if (g.over) return false;
-      const dt = Math.min(0.1, tm - was);
-      was = tm;
-      t += dt;
-      count2(tm);
-      let sign = "";
-      if (state === "set" && t >= 0) state = "run";
-      if (state === "run") {
-        e.step(dt, t);
-        v = 1;
-        d = e.at / T.secs * 1500;
-        T.moves.forEach((m2, i) => {
-          if (t > m2[0] - 1.5 && t < m2[0] + 0.9) {
-            sign = m2[3];
-            if (warned < i) {
-              warned = i;
-              beep(sign === "surge" ? [659, 784, 988] : [587, 587], "triangle", 0.1);
-              say(SIGNS[sign], 2.2);
-            }
-          }
-        });
-        if (e.sign && !signed) {
-          beep([988, 988], "square", 0.07);
-          say("Kick! Press Kick now.", 2);
-        }
-        signed = !!e.sign;
-        if (e.missed) {
-          e.missed = false;
-          beep([240, 200], "triangle", 0.12);
-          say(`Missed it! They jumped ${T.kick.miss} metres ahead.`, 1.8);
-        }
-        if (LAPS[lap] && d >= LAPS[lap][0]) {
-          if (lap === 2) beep([1568, 1568, 1568, 1568], "triangle", 0.12);
-          say(LAPS[lap++][1], 2.4);
-        } else if (t > 0.9 && t < 1.1) say("Push until you reach the green zone, and keep pushing.", 2);
-        else if (quiet()) {
-          if (e.strain > 0.6) say("Your legs are filling with lactate. Ease off now!", 1.5);
-          else if (e.gap > T.drop * 0.5) say("You are losing the stars. Push!", 1.5);
-        }
-        if (e.end) {
-          state = e.end;
-          stop = tm;
-          $("ltPad").hidden = $("trStop").hidden = true;
-          if (state === "done") {
-            say(
-              e.score() < (T.pass || 0) ? "You stayed with them, but you need a few more points." : "You did it! You stayed with the stars!"
-            );
-            beep([523, 659, 784, 1047]);
-          } else {
-            say(
-              state === "tied" ? `${r.name} went too fast, and those legs have tied up.` : `The stars have gone. ${r.name} has been dropped.`
-            );
-            beep([392, 330, 262], "triangle", 0.2);
-          }
-        }
-      }
-      const after = stop ? tm - stop : 0;
-      if (state === "done") {
-        v = Math.exp(-after / 0.9);
-        if (after > 3) {
-          g.over = true;
-          return mileEnd(g), false;
-        }
-      } else if (stop) {
-        v *= Math.exp(-dt * (state === "tied" ? 2.6 : 1.4));
-        away += dt * 9;
-        if (after > 3.2) {
-          g.over = true;
-          return mileEnd(g), false;
-        }
-      }
-      if (stop) {
-        hushBand(0.6);
-        d += dt * v * 1500 / T.secs;
-      } else if (t >= 0) keepPlaying("song", t, songLen(song), 9e3, 0.5, songBar("mile"));
-      if (state !== "set") legs += dt * 10.4 * v;
-      const { c, w } = fit($("trCv")), X = Math.min(w * 0.3, 340), bend = mileBend(d), rest = state === "set";
-      lk.mood = state === "tied" || state === "dropped" || e.strain > 0.55 ? "weary" : null;
-      mileScene(c, w, X, d, tm);
-      const fresh = t - kickAt;
-      if (state === "run" && fresh < 0.9) {
-        c.globalAlpha = 1 - fresh / 0.9;
-        for (let i = 0; i < 9; i++) {
-          const x = X - 30 - rnd(i) * 60 - fresh * 120;
-          limb(c, [x, 262 + i * 11], [x - 50 - rnd(i + 4) * 50, 262 + i * 11], 3, i % 2 ? "#eaff3d" : "#fff");
-        }
-        c.globalAlpha = 1;
-      }
-      milePack(
-        c,
-        w,
-        X,
-        e.gap + away,
-        state === "done" ? legs : tm * 10.4,
-        () => drawRunner(
-          c,
-          X,
-          367,
-          1.3,
-          legs,
-          lk,
-          rest || state === "tied" && after > 1.4 ? "rest" : state === "done" && after > 1 ? "win" : "run"
-        ),
-        bend,
-        rest ? "rest" : state === "done" && after > 1 ? "win" : "run"
-      );
-      const m = lk.track.mouth.map((z) => z / ($("trCv").height / 420));
-      if (lk.mood) drawSweat(c, m[0], m[1], tm);
-      const top = 178 + Math.sin(tm * 5) * 3 + Math.min(0, m[1] - 225);
-      if (!stop) {
-        poly(
-          c,
-          [
-            [X - 9, top - 12],
-            [X + 9, top - 12],
-            [X, top]
-          ],
-          "#eaff3d"
-        );
-        c.lineWidth = 2;
-        c.strokeStyle = "#24102f";
-        c.stroke();
-      }
-      const part = Math.min(1, Math.max(0, (stop ? e.at : t) / T.secs)), run = Math.round(part * 1500), togo = Math.ceil((1500 - run) / 400);
-      drawMap(c, w - 104, 58, 46, 38, 100 + run, 100 + run + e.gap + away, [
-        mmss(part * T.pace),
-        togo > 1 ? `${togo} laps left` : "last lap"
-      ]);
-      if (tm < COUNT_SECS + 0.9) drawCount(c, w, tm);
-      if (sign && !stop) {
-        const x = Math.min(w - 66, X + 300);
-        if (sign === "surge") drawSurgeSign(c, x, 172, tm);
-        else drawWindSign(c, x, 172, sign === "wind", tm);
-      }
-      if (e.sign && !stop) {
-        const road = Math.min(w - 66, X + 300);
-        drawKickSign(c, road - 112, 162, (e.sign.until - t) / T.kick.stay, tm);
-      }
-      feet.D.classList.toggle("lit", !!e.sign && !stop);
-      feet.D.classList.toggle("due", !!e.sign && !stop);
-      const on = state === "run", at = on ? e.where() : "";
-      $("ltNeedle").style.left = Math.min(98, Math.max(2, e.x)) + "%";
-      feet.R.classList.toggle("lit", at === "low");
-      feet.L.classList.toggle("lit", at === "high");
-      const word = on ? e.sign ? "Kick now!" : WORDS[at] : "Get ready";
-      if (word !== last2) {
-        $("ltWord").textContent = last2 = word;
-        $("ltWord").classList.toggle("warn", at === "high" || !!e.sign);
-      }
-      $("ltRate").textContent = e.gap > 1.5 ? `${Math.round(e.gap)}m behind. Dropped at ${T.drop}m` : e.gap < -1.5 ? `${Math.round(-e.gap)}m too far ahead` : T.pass ? `${Math.round(e.score() * T.points)} points. You need ${Math.round(T.pass * T.points)}` : "Right with the stars";
-      $("ltDist").style.width = part * 100 + "%";
-      $("ltDistN").textContent = `${run} of 1500m`;
-      $("ltLac").style.width = e.strain * 100 + "%";
-      $("ltLac").className = e.strain > 0.55 ? "high" : "";
-      $("ltLacN").textContent = Math.round(e.strain * 100) + "%";
-    });
-  };
-  var mileParty = () => {
-    const r = me(), a = MILE_PRIZE, has = !!r.train.mile;
-    const lk = prizeLook(r, a), stars = MILERS.map((q) => [q.tag, q.look]);
-    startParty({
-      label: "World-class 1500m party",
-      words: (has ? `${r.name} ran with the stars, and won the ${a.name} and the ${a.outfit} outfit.` : `Preview only. Finish the world-class 1500m to win the ${a.name} and the ${a.outfit} outfit.`) + " This is a make-believe party for the game.",
-      leave: "Goodbye, Oregon!",
-      tune: "mileparty",
-      draw: (t, beat) => drawMileParty($("finCv"), t, r.name, lk, stars, beat, has)
-    });
-  };
-  var mileEnd = (g, still) => {
-    const r = raceOver(g, still);
-    if (!r) return;
-    const T = MILE, e = g.e, ok = still || e.end === "done", p = profileOf(r), before = fitness(r), q = still ? T.still : e.score(), pts = ok ? Math.round(q * T.points) : 0, old = r.mileTop || 0;
-    const won1 = ok && winPrize(g, r);
-    let got = 0;
-    if (ok && !g.practice) {
-      got = Math.max(0, pts - old);
-      r.mileTop = Math.max(old, pts);
-      r.pts += got;
-      r.earned += got;
-      save(r);
-    }
-    const news = g.practice ? `<p>In the shop, that score would be worth <b>${pts} points</b>.</p><p><b>That was practice, so nothing has changed.</b>${r.train.mile ? "" : mileOpen(r) ? " To win the points and the prizes, run it from the shop." : ` The real one in the shop unlocks when you finish all ${TRAIN_MAX} blocks of each kind of training.`}</p>` : `<div class="big pb">${got ? `${got} points won!` : `${pts} of ${T.points} points`}</div>${won1 ? "" : got ? `<p>A new best! You beat your old score of ${old}.</p>` : `<p>Your best is ${r.mileTop}. Beat it to win more points.</p>`}`;
-    if (ok) beep([523, 659, 784, 1047, 1319]);
-    endPage(g, {
-      won: ok,
-      html: ok ? `${still ? "" : scoreLine(q)}<h2>${still ? "1500m done!" : q >= 0.92 ? "World class! What a race!" : q >= 0.75 ? "You ran with the best in the world!" : "You hung on to the stars!"}</h2>${still ? "" : `<table><tr><th>How you did</th><th>Score</th></tr><tr><td>Time in the green zone</td><td class="t">${pct(e.green())}</td></tr><tr><td>Kicks in time</td><td class="t">${e.hits} of ${e.offered}</td></tr></table>`}${news}${won1 ? `${chTable(p, r)}<p>You are ${secsWord(before - fitness(r))} faster in every race from now on.</p><p><b>You also won the ${MILE_PRIZE.name} and the ${MILE_PRIZE.outfit} outfit.</b> It is under Prizes in the shop.</p>` : ""}` : `<h2>${e.end === "tied" ? "Too fast! Your legs tied up" : "Dropped by the stars"}</h2><p>You reached <b>${Math.round(Math.min(1, e.at / T.secs) * 1500)}m of 1500m</b>, with ${e.hits} good ${e.hits === 1 ? "kick" : "kicks"}. ${e.end === "tied" ? "Too much lactate built up, and your legs could not go on." : "They got too far ahead, so the race was over."}</p><p>${g.practice ? "" : `<b>No ${g.fun ? "" : "boost or "}points this time.</b> `}${freeAgain(g)}</p><p class="small">${e.end === "tied" ? "Tip: when you see the headwind sign, tap Ease off three or four times." : "Tip: when there is a tailwind or the stars speed up, tap Push five times. Every missed kick costs you too."}</p>`,
-      shout: ok ? "High fives with the 1500m stars!" : "Even champions have bad days. Tomorrow is a new run.",
-      again: ok ? "Race again" : "Try again",
-      party: mileParty,
-      toParty: "Go to the party",
-      now: won1
-    });
-  };
-
-  // src/challenges/olympic/page.js
-  var olyOpen = (r) => !!r.train.mile;
-  var olyPlace = (r) => r.train.oly ? r.olyTop : 0;
-  var olyGoals = (r) => [
-    [
-      "Finish the World-class 1500m in Oregon",
-      olyOpen(r) ? "Done" : mileOpen(r) ? "It is open now. You can find it just above this one" : `To open that one, finish all ${TRAIN_MAX} blocks of all 3 kinds of training`,
-      olyOpen(r) ? 1 : mileOpen(r) ? 0.6 : 0.6 * TRAINING.reduce((s, t) => s + Math.min(TRAIN_MAX, r.train[t.id]), 0) / (3 * TRAIN_MAX)
-    ]
-  ];
-  var olyShelf = (r) => {
-    const did = r.train.oly, T = OLY;
-    return shelfOf(r, "oly", {
-      title: "Olympic 1500m final in London",
-      about: "The biggest race of all, in front of 80,000 people. Line up against nine of the best 1500m runners in the world, including Josh Kerr, Jakob Ingebrigtsen and Cole Hocker. Only the first three win a medal. This is the hardest challenge in the game.",
-      place: "london",
-      rule: "Finish the World-class 1500m in Oregon to unlock",
-      goals: olyGoals(r),
-      start: ["Race for an Olympic medal", "Race the final again"],
-      how: "Hold your pace, find a way through the pack, and kick for home at just the right moment.",
-      win: did ? `You have won ${OLY_MEDALS[r.olyTop].name.toLowerCase()}.${r.olyTop > 1 ? " A better medal wins you more points" : " You are the Olympic champion"}` : `Win a medal to boost your fitness for good, and get an outfit, a medal ceremony and the national anthem. Gold wins ${T.medals[2]} points, silver ${T.medals[1]} and bronze ${T.medals[0]}`,
-      more: !did && r.olyTop ? `<small>Your best so far: ${olyNth(r.olyTop)}</small>` : "",
-      after: ""
-    });
-  };
-  var olyTime = (t) => {
-    const n = Math.round(t * 100);
-    return `${Math.floor(n / 6e3)}:${String(Math.floor(n / 100) % 60).padStart(2, "0")}.${String(n % 100).padStart(2, "0")}`;
-  };
-  var olyBrief = (g, r) => {
-    briefPage(g, r, {
-      title: "The Olympic 1500m final",
-      practice: "Olympic 1500m final practice",
-      sees: "Your runner in the Olympic 1500m final, in a packed stadium in London, with nine of the world’s best 1500m runners",
-      where: "London",
-      shout: "The stadium is full, and the crowd is roaring for the final!",
-      card: `<h2>Three medals. Ten runners.</h2><p style="margin:6px 0 12px">Three and three quarter laps, and just over a minute to play. You always reach the finish, but you have to be in the <b>first three</b> to win a medal.</p>${chBuilds(r, "oly", g.practice)}
-    <div class="how"><p><b>1. Hold your pace.</b> Use <b>Push</b> and <b>Ease off</b> to stay in the green. Tuck in behind somebody to save energy. Running in front, out wide or too fast uses it up.<span class="byKey"> Keys: <kbd>→</kbd> and <kbd>←</kbd>.</span></p>
-    <p style="margin-top:10px"><b>2. Find your racing line.</b> You cannot run through people. Use <b>Move in</b> and <b>Move out</b> to change lanes.<span class="byKey"> Keys: <kbd>↑</kbd> and <kbd>↓</kbd>.</span> The little map shows everyone from above, with a green box where there is room. The inside lane is the shortest way round, but you can get boxed in there. Find some space before the last lap.</p>
-    <p style="margin-top:10px"><b>3. Kick for home.</b> The <b>Kick</b> button opens at the bell, with 400 metres to go.<span class="byKey"> Key: <kbd>K</kbd> or the space bar.</span> You can only kick once. Then tap <b>Left</b> and <b>Right</b> in turn as fast as you can, and keep changing lanes to get past people.</p>
-    <p style="margin-top:10px"><b>When should you kick?</b> Kick too early and your energy runs out before the line. Kick too late and there is not enough track left to catch them. The more energy you have saved, the earlier you can go.</p></div>
-    <h3 style="margin:16px 0 6px">The other finalists</h3><table><tr><th>Runner</th><th>What he did</th></tr>${OLY_FIELD.map((q) => `<tr><td style="overflow-wrap:normal">${q.name}<br><small>${q.from}</small></td><td>${q.did}</td></tr>`).join("")}</table>
-    <p class="small" style="margin:8px 0 12px">This race is make-believe. None of these runners is connected with the game, and neither are the Olympic Games.</p>
-    `,
-      free: () => `You have already won ${OLY_MEDALS[r.olyTop].name.toLowerCase()}, so this is free. ${r.olyTop > 1 ? "Win a better medal and you get the difference in points." : "Can you win it again?"}`,
-      once: ". If you do not win a medal, you can try again without paying twice.",
-      kept: "your fitness and points stay the same",
-      start: ["Go to the start line", "Enter the final"],
-      run: runOly
-    });
-    const lk = look(r), e = makeOly();
-    animate((t) => {
-      const { c, w } = fit($("trCv")), X = Math.min(w * 0.4, 420), d = t * 8 + 30;
-      e.me.d = d;
-      e.me.lane = e.me.want = 1;
-      e.men.forEach((q, i) => {
-        q.d = d + [9, 5, 14, -5, -9, 19, -14, 24, -20][i];
-        q.lane = [0, 2, 1, 0, 2, 0, 1, 2, 0][i];
-        q.v = 0.8;
-      });
-      drawOlympic(c, w, d * PXM, t, olyBend(d), X);
-      drawOlyPack(c, w, X, e, { legs: t * 8, look: lk, pose: "run", tm: t });
-    });
-  };
-  var runOly = (g) => {
-    const e = startRace(g, makeOly, olyEnd);
-    if (!e) return;
-    const r = me(), T = OLY;
-    const song = PARKSONGS.oly, lk = { ...look(r), track: {} }, feet = { L: $("olEase"), R: $("olPush"), I: $("olIn"), O: $("olOut"), D: $("olKick") }, label = (f, s) => {
-      if (feet[f].firstChild.textContent !== s) feet[f].firstChild.textContent = s;
-    };
-    let state = "set", t = -COUNT_SECS, legs = 0, was = 0, stop = 0, lap = 0, last2 = "", move = -1, going = false, tiedSaid = false, place = 0, boxAt = -9;
-    $("olPad").classList.remove("sprint");
-    label("L", "Ease off");
-    label("R", "Push");
-    label("D", "Kick");
-    const { say, quiet, count: count2 } = lineUp(g, () => t);
-    g.tap = (foot) => {
-      pressed(feet[foot]);
-      if (state !== "run") return;
-      if (foot === "D") {
-        if (e.kicked) return;
-        if (e.kick()) {
-          beep([660, 880, 1175], "square", 0.07);
-          say("Sprint! Left, right, left, right!", 2.4);
-          $("olPad").classList.add("sprint");
-          label("L", "Left");
-          label("R", "Right");
-          label("D", "Go!");
-        } else {
-          beep([200], "sine", 0.08);
-          say("Not yet! Kick opens at the bell, with 400 metres to go.", 1.6);
-        }
-        return;
-      }
-      if (foot === "I" || foot === "O") {
-        if (e.steer(foot === "I" ? -1 : 1)) beep([520], "sine", 0.04);
-        else {
-          beep([190], "sine", 0.07);
-          if (quiet(0.6))
-            say(
-              foot === "I" && e.me.want < 0.5 ? "You are already on the inside." : foot === "O" && e.me.want > T.lanes - 1.5 ? "You are already as wide as you can go." : "No room there! Wait for a gap.",
-              0.8
-            );
-        }
-        return;
-      }
-      if (e.kicked) return void e.tap(foot);
-      e.press(foot === "R" ? 1 : -1);
-      beep([foot === "R" ? 260 : 180], "sine", 0.05);
-    };
-    g.peek = () => ({
-      state,
-      t,
-      d: e.me.d,
-      x: e.x,
-      energy: e.energy,
-      kicked: e.kicked,
-      box: e.box,
-      place: e.place(),
-      cad: e.cad,
-      lane: e.me.want
-    });
-    const LAPS = [
-      [300, "Three laps to go. Settle in, and stay relaxed."],
-      [700, "Two laps to go. Save your energy."],
-      [940, "Nearly the last lap. Find some space, so that you are not boxed in!"],
-      [1100, "There is the bell! One lap to go. Pick your moment to kick!"]
-    ];
-    animate((tm) => {
-      if (g.over) return false;
-      const dt = Math.min(0.1, tm - was);
-      was = tm;
-      t += dt;
-      count2(tm);
-      if (state === "set" && t >= 0) state = "run";
-      if (state === "run") {
-        e.step(dt);
-        if (LAPS[lap] && e.me.d >= LAPS[lap][0]) {
-          if (lap === 3) beep([1568, 1568, 1568, 1568, 1568], "triangle", 0.12);
-          say(LAPS[lap++][1], 2.6);
-        }
-        const m = e.moves.findIndex((q) => e.me.d > q[0] - 6 && e.me.d < q[1]);
-        if (m > move) {
-          move = m;
-          const up = e.moves[m][2] > 0;
-          beep(up ? [659, 784] : [587, 494], "triangle", 0.09);
-          say(
-            up ? "They are speeding up! Push to go with them." : "The pace has dropped. Ease off, and do not hit the front.",
-            2.2
-          );
-        }
-        if (!going && e.men.filter((q) => q.d > q.kick).length > 1) {
-          going = true;
-          if (!e.kicked) say("They are kicking for home!", 1.8);
-        }
-        if (e.tied && !tiedSaid) {
-          tiedSaid = true;
-          beep([240, 200], "triangle", 0.12);
-          say(e.kicked ? "Your legs have run out of energy. Hang on!" : "You have used up all your energy!", 2.4);
-        }
-        if (e.box === 2 && t - boxAt > 5 && quiet()) {
-          boxAt = t;
-          say("You are boxed in! Ease off a little, or wait for a gap.", 1.8);
-        } else if (e.box === 1 && t - boxAt > 2.4 && (e.kicked || quiet()) && t > 3) {
-          boxAt = t;
-          say("Somebody is in your way. Move out!", 1.5);
-        }
-        if (t > 1 && t < 1.2) say("Push until you reach the green, and keep pushing.", 2.2);
-        else if (quiet() && !e.kicked) {
-          if (e.x > T.zone[1] + 8) say("Too fast! You are burning your energy.", 1.4);
-          else if (e.x < T.zone[0] - 10) say("You are dropping back. Push!", 1.4);
-          else if (e.me.d > 100 && e.me.d < T.bell)
-            say(
-              e.tuck ? "Tucked in and saving energy. Lovely running." : "You are out in the wind. Tuck in behind somebody.",
-              1.6
-            );
-        }
-        if (e.end) {
-          place = e.place();
-          state = "done";
-          stop = tm;
-          $("olPad").hidden = $("trStop").hidden = true;
-          say(
-            place === 1 ? `GOLD! ${r.name} is the Olympic champion!` : T.first ? `${r.name} finishes ${olyNth(place)}. Only gold wins this one.` : place < 4 ? `${OLY_MEDALS[place].name.toUpperCase()}! ${r.name} has won an Olympic medal!` : `${r.name} finishes ${olyNth(place)} in the Olympic final.`
-          );
-          beep(place < 4 ? [523, 659, 784, 1047, 1319] : [523, 494, 440], "triangle", 0.16);
-        }
-      }
-      const after = stop ? tm - stop : 0;
-      if (stop) {
-        e.after(dt);
-        hushBand(0.6);
-        if (after > 3.4) {
-          g.over = true;
-          return olyEnd(g), false;
-        }
-      } else if (t >= 0) keepPlaying("song", t, songLen(song), 9e3, 0.5, songBar("oly"));
-      if (state !== "set")
-        legs += dt * (e.kicked && !stop ? 10.5 + 4 * Math.min(1, e.cad / T.need) : 10.4) * Math.min(1, e.me.v);
-      const { c, w } = fit($("trCv")), X = Math.min(w * 0.4, 420), d = e.me.d;
-      lk.mood = e.tied || !e.kicked && e.energy < 0.25 ? "weary" : null;
-      drawOlympic(c, w, d * PXM, tm, olyBend(Math.max(0, d)), X);
-      if (e.kicked && !stop && !e.tied)
-        for (let i = 0; i < 8; i++) {
-          const x = X - 34 - (rnd(i) * 90 + tm * 260) % 130, y = olyRow(e.me.lane) - 110 + i * 13;
-          limb(c, [x, y], [x - 34, y], 2.4, i % 2 ? "#eaff3dc0" : "#ffffffb0");
-        }
-      drawOlyPack(c, w, X, e, {
-        legs,
-        look: lk,
-        pose: state === "set" ? "rest" : stop && after > 0.5 && place < 4 ? "win" : "run",
-        tm,
-        end: !!stop
-      });
-      if (lk.mood && lk.track.mouth) {
-        const m = lk.track.mouth.map((z) => z / ($("trCv").height / 420));
-        drawSweat(c, m[0], m[1], tm);
-      }
-      const now = stop ? place : e.place(), togo = Math.max(0, Math.ceil(T.metres - Math.max(0, d)));
-      box(c, w - 130, 10, 120, 62, "#150a1be0", 12);
-      OLY_TEXT(c, olyNth(now), w - 70, 42, 36, now < 4 ? "#ffd23d" : "#fff");
-      OLY_TEXT(c, stop ? olyTime(e.me.done * T.clock) : `${togo}m to go`, w - 70, 63, 19, "#eaff3d");
-      if (!stop) {
-        const wide = Math.min(w - 20, 420);
-        drawOlyMap(c, w - 10 - wide, 78, wide, e, tm);
-      }
-      if (tm < COUNT_SECS + 0.9) drawCount(c, w, tm);
-      const on = state === "run", at = on ? e.where() : "";
-      $("olNeedle").style.left = e.kicked ? Math.min(98, e.cad / T.need * 88) + "%" : Math.min(98, Math.max(2, e.x)) + "%";
-      feet.R.classList.toggle("lit", on && (e.kicked ? true : at === "low"));
-      feet.L.classList.toggle("lit", on && (e.kicked ? true : at === "high"));
-      const open = on && !e.kicked && d >= T.bell;
-      feet.D.classList.toggle("lit", open);
-      feet.D.classList.toggle("shut", !open);
-      [
-        ["I", -1],
-        ["O", 1]
-      ].forEach(([f, z]) => feet[f].classList.toggle("lit", on && e.room(z)));
-      const word = !on ? "Get ready" : e.kicked ? e.tied ? "Hang on!" : e.cad > T.need * 0.95 ? "Flying!" : "Tap faster!" : { in: e.tuck ? "Tucked in" : "Good pace", low: "Too slow. Push!", high: "Too fast. Ease off!" }[at];
-      if (word !== last2) {
-        $("olWord").textContent = last2 = word;
-        $("olWord").classList.toggle("warn", at === "high" && !e.kicked || e.tied);
-      }
-      const front = Math.max(...e.men.map((q) => q.d)) - d;
-      $("olRate").textContent = front > 0.5 ? `${Math.round(front)}m behind the leader` : "In the lead!";
-      $("olDist").style.width = Math.max(0, Math.min(1, d / T.metres)) * 100 + "%";
-      $("olDistN").textContent = `${Math.min(T.metres, Math.max(0, Math.round(d)))} of ${T.metres}m`;
-      $("olLegs").style.width = e.energy * 100 + "%";
-      $("olLegs").className = e.energy < 0.3 ? "low" : "";
-      $("olLegsN").textContent = Math.round(e.energy * 100) + "%";
-    });
-  };
-  var olyPodium = (r, place, men, a = OLY_PRIZE, field = OLYMPIANS) => {
-    const lk = { ...look(r), vest: a.vest, shorts: a.kit.short, socks: a.kit.sock, hat: null, glasses: null }, others = men.map((i) => ({ name: field[i].tag, from: field[i].from, look: field[i].look }));
-    others.splice(place - 1, 0, { me: true, name: r.name, from: "Great Britain", look: lk });
-    return others.slice(0, 3);
-  };
-  var olyParty = (place, men) => {
-    const r = me(), had = olyPlace(r), at = place || had || 1, podium = olyPodium(r, at, men || [0, 1]);
-    startParty({
-      label: "Olympic medal ceremony",
-      words: place || had ? `${r.name} won ${OLY_MEDALS[at].name.toLowerCase()} in the Olympic 1500m final. This is a make-believe ceremony for the game.` : "Preview only. Finish in the top three of the Olympic 1500m final to win a medal.",
-      leave: "Leave the podium",
-      tune: "olyparty",
-      loud: 0.55,
-      secs: 110,
-      still: 27,
-      draw: (t) => drawOlyParty($("finCv"), t, r.name, at, podium)
-    });
-  };
-  var olyEnd = (g, still) => {
-    const r = raceOver(g, still);
-    if (!r) return;
-    const T = OLY, e = g.e, table = still ? null : e.table(), place = still ? 3 : e.place(), won2 = place < 4, worth2 = (p2) => p2 > 0 && p2 < 4 ? T.medals[3 - p2] : 0, old = r.olyTop || 0, p = profileOf(r), before = fitness(r);
-    const won1 = won2 && winPrize(g, r);
-    let got = 0;
-    const men = still ? [0, 1] : table.filter((q) => !q.me).map((q) => q.who);
-    if (!g.practice) {
-      if (!still && e.me.done) r.olyBest = Math.min(r.olyBest || 1e6, Math.round(e.me.done * T.clock * 100));
-      got = Math.max(0, worth2(place) - worth2(old));
-      r.olyTop = old ? Math.min(old, place) : place;
-      r.pts += got;
-      r.earned += got;
-      save(r);
-    }
-    const m = OLY_MEDALS[place];
-    const why = still ? "" : e.tied && e.kicked && e.tiedAt < T.metres - 25 ? `Your energy ran out with ${Math.round(T.metres - e.tiedAt)} metres to go. Kick a little later next time, or save more energy early on by tucking in.` : e.tied ? "You ran out of energy before the sprint. Stay in the green and tuck in behind somebody." : !e.kicked ? "You never kicked! Press Kick in the last lap, then tap left and right as fast as you can." : e.kicked > T.metres - 200 ? `You kicked with only ${Math.round(T.metres - e.kicked)} metres to go, and still had ${pct(e.energy)} of your energy left. Go a little earlier next time.` : e.energy > 0.15 ? `You still had ${pct(e.energy)} of your energy left at the end. Kick earlier, or tap faster in the sprint.` : "You judged your energy well. Get nearer the front before the bell, and move out early so that nobody can box you in.";
-    const news = g.practice ? `<p><b>That was practice, so nothing has changed.</b>${won2 ? ` In the real final, ${m.name.toLowerCase()} is worth ${worth2(place)} points.` : ""}${olyOpen(r) ? "" : " The real one in the shop unlocks when you finish the World-class 1500m in Oregon."}</p>` : got ? `<div class="big pb">${got} points won!</div>${won1 ? "" : `<p>A better medal! It was ${OLY_MEDALS[old].name.toLowerCase()} before.</p>`}` : won2 ? `<p>Your best is still ${r.olyTop === place ? "the same medal" : OLY_MEDALS[r.olyTop].name.toLowerCase()}, so there are no extra points this time.</p>` : "";
-    endPage(g, {
-      won: won2,
-      html: `${won2 ? `<div class="olyMedal">${olyBadge(place)}</div>` : ""}<h2>${won2 ? place === 1 ? "Olympic champion!" : `${m.name} medal!` : `${olyNth(place)} in the Olympic final`}</h2>${still ? "" : `<p>${e.men.length + 1} runners, and ${esc(r.name)} finished <b>${olyNth(place)}</b> in <b>${olyTime(e.me.done * T.clock)}</b>.</p>`}${news}${won1 ? `${chTable(p, r)}<p>You are ${secsWord(before - fitness(r))} faster in every race from now on.</p><p><b>You also won the ${OLY_PRIZE.outfit} outfit.</b> It is under Prizes in the shop.</p>` : ""}${won2 || still ? "" : `<p><b>What to try next time:</b> ${why}</p><p>${freeAgain(g)}</p>`}${table ? `<table class="olyTable"><tr><th>Place</th><th>Runner</th><th>Time</th></tr>${table.map((q, i) => `<tr${q.me ? ' class="mine"' : ""}><td>${i + 1}</td><td>${q.me ? esc(r.name) : OLY_FIELD[q.who].name}<br><small>${q.me ? "You" : OLY_FIELD[q.who].from}</small></td><td class="t">${olyTime(q.t)}</td></tr>`).join("")}</table>` : ""}
-    `,
-      again: won2 ? "Race again" : "Try again",
-      party: () => olyParty(place, men),
-      toParty: "Watch the medal ceremony"
-    });
-  };
-
-  // src/challenges/cross/page.js
-  var crossOpen = (r) => TRAINING.every((t) => r.train[t.id] >= CROSS.blocks);
-  var crossPlace = (r) => r.train.cross ? r.crossTop : 0;
-  var crossShelf = (r) => {
-    const did = r.train.cross, T = CROSS;
-    return shelfOf(r, "cross", {
-      about: "Mud, sand, hay bales and a sprint finish in Belgrade. Race against every man who has won an individual senior medal since 2021, including Jakob Ingebrigtsen, Yann Schrub and Emile Cairess.",
-      place: "belgrade",
-      rule: `Finish ${T.blocks} blocks of all 3 kinds of training to unlock`,
-      goals: blockGoals(r, T.blocks),
-      start: ["Race for a European medal", "Race the championships again"],
-      how: "Keep your effort steady over changing ground, jump all ten obstacles cleanly to stay with the leaders, and kick from the last hill to the line.",
-      win: did ? `You have won ${OLY_MEDALS[r.crossTop].name.toLowerCase()}.${r.crossTop > 1 ? " Can you turn it into gold?" : " You are the European champion"}` : "Finish in the top three to boost your fitness for good, and win a medal and a champion’s tracksuit, with a medal ceremony and the national anthem",
-      more: !did && r.crossTop ? `<small>Your best so far: ${olyNth(r.crossTop)}</small>` : ""
-    });
-  };
-  var crossBrief = (g, r) => {
-    const T = CROSS;
-    ltWords(["Too easy", "Race effort", "Too hard", "Tiredness"]);
-    briefPage(g, r, {
-      title: "European Cross Country Championships",
-      practice: "Cross country practice",
-      sees: "Your runner on a muddy cross country course in a park in Belgrade, with thirteen of Europe’s best cross country runners",
-      where: "Belgrade",
-      shout: "It is cold, it is muddy, and the crowd is out in force!",
-      card: `<h2>Three medals. Fourteen runners.</h2><p style="margin:6px 0 12px">Five laps of the park, and about a minute and a half to play. You need to be in the <b>first three</b> to win a medal.</p>${chBuilds(r, "cross", g.practice)}
-    <div class="keyTip"><h3>Jumping well wins this race</h3><p>There are <b>${2 * T.laps} jumps</b>. Clear at least ${2 * T.laps - 1} of them to stay with the leaders. A missed jump costs you <b>3 to 5 metres</b>, and two or three misses usually cost you a medal.</p><p><b>Orange sign:</b> get ready. <b>Red sign:</b> press Jump straight away.</p></div>
-    <div class="how"><p><b>1. Keep your effort steady.</b> Use <b>Push</b> and <b>Ease off</b> to stay in the green, and you will work your way up to the leaders.<span class="byKey"> Keys: <kbd>→</kbd> and <kbd>←</kbd>.</span></p>
-    <ul style="margin:8px 0 0 20px"><li><b>Mud and sand</b> make running harder, so ease off. The mud gets worse every lap.</li><li><b>Tight turns</b> slow you down, so push out of them.</li><li><b>Too hard</b> for too long and your legs go. You lose lots of places while they recover.</li></ul>
-    <p style="margin-top:10px"><b>2. Jump the obstacles.</b> Press <b>Jump</b><span class="byKey"> (<kbd>↑</kbd>, <kbd>D</kbd> or the space bar)</span> when the sign turns red. Clip the <b>hay bales</b> and you stumble. Jump the <b>barrier</b> and you take a shortcut, but miss it and you have to go the long way round.</p>
-    <p style="margin-top:10px"><b>3. Kick from the last hill.</b> When you reach it, both big buttons turn into <b>Kick</b>. Hit them as fast as you can, all the way to the line. It does not matter how tired you are!</p></div>
-    <h3 style="margin:16px 0 6px">Who you are racing</h3><table><tr><th>Runner</th><th>European medals</th></tr>${CROSS_FIELD.map((q) => `<tr><td style="overflow-wrap:normal">${q.name}<br><small>${q.from}</small></td><td>${q.did}</td></tr>`).join("")}</table>
-    <p class="small" style="margin:8px 0 12px">The laps are based on the 2026 course in Friendship Park. The real course is flat, so the last hill is an extra for the game. This race is make-believe, and nobody in it is connected with the game.</p>
-    `,
-      free: () => `You have already won ${OLY_MEDALS[r.crossTop].name.toLowerCase()}, so this is free. ${r.crossTop > 1 ? "Go for a better medal!" : "Can you win it again?"}`,
-      start: ["Go to the start line", "Enter the race"],
-      run: runCross
-    });
-    if (!viaTape() && !S.mute) setTimeout(() => crowdWarm(22050), 300);
-    const lk = look(r), e = makeCross();
-    animate((t) => {
-      const { c, w } = fit($("trCv")), X = Math.min(w * 0.4, 420), d = t * 8 % 1300;
-      e.me.d = d;
-      e.men.forEach((q, i) => {
-        q.d = d + [11, 6, 15, -5, -9, 21, -14, 26, -19, 33, -24, 38, -30][i];
-        q.v = 0.8;
-      });
-      drawPark(c, w, d, t, X);
-      drawCrossPack(c, w, X, e, {
-        legs: t * 8,
-        look: lk,
-        pose: "run",
-        tm: t,
-        hop: Math.max(...e.jumps.map((j) => crossHop(d - j.d)))
-      });
-    });
-  };
-  var crossBar = (out, n, t) => {
-    songBar("cross")(out, n, t);
-    const L = songLen(PARKSONGS.cross), CR = 22050;
-    for (const [at, x, v] of crowdPlan(CR))
-      if (at >= n * L && at < (n + 1) * L) {
-        const b = ac.createBuffer(1, x.length, CR), q = ac.createBufferSource(), g = ac.createGain();
-        b.getChannelData(0).set(x);
-        q.buffer = b;
-        g.gain.value = v * 0.7;
-        q.connect(g).connect(out);
-        q.start(t + at - n * L);
-      }
-  };
-  var runCross = (g) => {
-    const e = startRace(g, makeCross, crossEnd);
-    if (!e) return;
-    const r = me(), T = CROSS;
-    const song = PARKSONGS.cross, lk = { ...look(r), track: {} }, feet = { L: $("ltEase"), R: $("ltPush"), D: $("ltDrink") };
-    let state = "set", t = -COUNT_SECS, legs = 0, was = 0, stop = 0, lap = 0, last2 = "", place = 0, zone = "", warned = null, told = 0;
-    $("ltPad").classList.remove("sprint");
-    const { say, quiet, count: count2 } = lineUp(g, () => t);
-    g.tap = (foot) => {
-      pressed(feet[foot], 70);
-      if (state !== "run") return;
-      if (e.kicking) return void e.tap();
-      if (foot === "D") {
-        const k = e.jump();
-        if (k === "bales") {
-          beep([523, 784], "square", 0.05);
-          say("Clean jump! You are staying in contention.", 1.2);
-        } else if (k === "barrier") {
-          beep([523, 784, 1047], "square", 0.05);
-          say("Clean jump! You took the short way.", 1.2);
-        } else if (k) {
-          beep([200], "sine", 0.08);
-          say("Too early! Wait until the sign turns red.", 1.2);
-        }
-        return;
-      }
-      e.press(foot === "R" ? 1 : -1);
-      beep([foot === "R" ? 260 : 180], "sine", 0.05);
-    };
-    g.peek = () => ({
-      state,
-      t,
-      d: e.me.d,
-      x: e.x,
-      tired: e.tired,
-      kicking: e.kicking,
-      next: e.next() ? e.next().d - e.me.d : null,
-      place: e.place(),
-      cad: e.cad,
-      good: e.good
-    });
-    const GROUND = {
-      mud: ["Here comes the mud! Ease off a little.", "Mud again, and it is worse this time. Ease off!"],
-      sand: ["Deep sand! Ease off and keep it light.", "Sand! Ease off."],
-      bend: ["Tight turns! Push to keep your speed.", "Tight turns! Push!"]
-    };
-    animate((tm) => {
-      if (g.over) return false;
-      const dt = Math.min(0.1, tm - was);
-      was = tm;
-      t += dt;
-      count2(tm);
-      if (state === "set" && t >= 0) state = "run";
-      if (state === "run") {
-        e.step(dt);
-        const at2 = crossAt(e.me.d);
-        if (at2.lap > lap && !e.kicking) {
-          lap = at2.lap;
-          if (lap === T.laps - 1) beep([1568, 1568, 1568, 1568], "triangle", 0.12);
-          say(
-            lap === T.laps - 1 ? "There is the bell! Last lap!" : `Lap ${lap + 1} of ${T.laps}. ${e.place() < (T.first ? 2 : 4) ? T.first ? "You are winning!" : "You are in a medal place!" : `You are ${olyNth(e.place())}.`}`,
-            1.8
-          );
-        }
-        const on2 = crossOn(e.me.d + 9);
-        if (on2 !== zone) {
-          zone = on2;
-          if (on2 && !e.kicking) {
-            beep(on2 === "bend" ? [587, 740] : [494, 392], "triangle", 0.08);
-            say(GROUND[on2][lap ? 1 : 0], 1.6);
-          }
-        }
-        const j2 = e.next();
-        if (j2 && !j2.done && j2 !== warned && j2.d - e.me.d < T.window[1]) {
-          warned = j2;
-          beep([988, 988], "square", 0.05);
-        }
-        while (e.news.length) {
-          const n = e.news.shift();
-          if (n === "hill") {
-            beep([660, 880, 1175, 1568], "square", 0.07);
-            $("ltPad").classList.add("sprint");
-            feet.L.querySelector("b").textContent = feet.R.querySelector("b").textContent = "Kick!";
-            say("The last hill! Hit Kick as fast as you can!", 9);
-          } else if (n === "blown") {
-            beep([240, 200], "triangle", 0.14);
-            say("Too hard for too long! Your legs have gone. Ease off and recover.", 2.6);
-          } else {
-            beep([240, 180], "triangle", 0.1);
-            say(
-              n === "bales" ? "Missed jump! That cost you 3 metres." : "Missed jump! The long way round cost you 5 metres.",
-              2
-            );
-          }
-        }
-        if (t > 1 && t < 1.2) say("Push into the green, and jump when the sign turns red!", 2.4);
-        else if (quiet() && !e.kicking) {
-          if (e.tired > 0.6) say("You are getting tired. Ease off!", 1.4);
-          else if (e.x < T.zone[0] - 9) say("Too easy! Push, or they will get away.", 1.4);
-          else if (t - told > 7) {
-            told = t;
-            const p = e.place();
-            say(
-              p < (T.first ? 2 : 4) ? `You are ${T.first ? "winning" : "in a medal place"}. Keep it steady!` : e.jumps.some((q) => q.done && !q.ok) ? "Clean jumps will get you back to the leaders." : "Steady effort and clean jumps. You are moving up!",
-              1.8
-            );
-          }
-        }
-        if (e.end) {
-          place = e.place();
-          state = "done";
-          stop = tm;
-          $("ltPad").hidden = $("trStop").hidden = true;
-          say(
-            place === 1 ? `GOLD! ${r.name} is the European champion!` : T.first ? `${r.name} finishes ${olyNth(place)}. Only first place wins this one.` : place < 4 ? `${OLY_MEDALS[place].name.toUpperCase()}! ${r.name} has won a European medal!` : `${r.name} finishes ${olyNth(place)} in Europe.`
-          );
-          beep(place < 4 ? [523, 659, 784, 1047, 1319] : [523, 494, 440], "triangle", 0.16);
-        }
-      }
-      const after = stop ? tm - stop : 0;
-      if (t >= 0 && after < 2.6) keepPlaying("song", t, songLen(song), 9e3, 0.5, crossBar);
-      else if (stop) hushBand(0.4);
-      if (stop) {
-        e.after(dt);
-        if (after > 3.4) {
-          g.over = true;
-          return crossEnd(g), false;
-        }
-      }
-      const { c, w } = fit($("trCv")), X = Math.min(w * 0.4, 420), d = e.me.d, air = e.t - e.air, hop = !e.kicking && air < 0.5 ? 34 * Math.sin(air / 0.5 * Math.PI) : 0, trip = e.trip && e.t - e.trip < 0.5 ? Math.sin((e.t - e.trip) / 0.5 * Math.PI) : 0;
-      if (state !== "set" && !hop)
-        legs += dt * (e.kicking && !stop ? 10.4 + 3.6 * Math.min(1.1, e.cad / T.kick.need) : 10) * Math.min(1, Math.max(0.4, e.me.v));
-      lk.mood = e.blown || e.tired > 0.6 && !e.kicking ? "weary" : null;
-      drawPark(c, w, d, tm, X);
-      if (e.kicking && !stop && e.cad > T.kick.need * 0.7)
-        for (let i = 0; i < 8; i++) {
-          const x = X - 34 - (rnd(i) * 90 + tm * 260) % 130, y = crossRow(2) + crossLift(X, X, d) - 110 + i * 13;
-          limb(c, [x, y], [x - 34, y], 2.4, i % 2 ? "#eaff3dc0" : "#ffffffb0");
-        }
-      drawCrossPack(c, w, X, e, {
-        legs,
-        look: lk,
-        pose: state === "set" ? "rest" : stop && after > 0.5 && place < 4 ? "win" : "run",
-        tm,
-        end: !!stop,
-        hop,
-        trip
-      });
-      if (lk.mood) drawSweat(c, X + 8, crossRow(2) + crossLift(X, X, d) - 118, tm);
-      const now = stop ? place : e.place();
-      box(c, w - 130, 10, 120, 62, "#150a1be0", 12);
-      OLY_TEXT(c, olyNth(now), w - 70, 42, 36, now < 4 ? "#ffd23d" : "#fff");
-      OLY_TEXT(
-        c,
-        stop ? mmss(e.me.done * T.clock) : e.kicking ? `${Math.max(0, Math.ceil((T.finish - d) * T.real / T.finish))}m to go` : lap === T.laps - 1 ? "Last lap" : `Lap ${lap + 1} of ${T.laps}`,
-        w - 70,
-        63,
-        19,
-        "#eaff3d"
-      );
-      drawJumpCount(c, e.jumps);
-      const j = state === "run" && !e.kicking ? e.next() : null, far = j && !j.done ? j.d - d : 99;
-      if (far < 27 && far > T.window[0])
-        drawJumpNow(
-          c,
-          Math.min(w - 52, X + 128),
-          122,
-          far < T.window[1],
-          tm,
-          j.kind === "bales" ? "HAY BALES" : "BARRIER"
-        );
-      if (tm < COUNT_SECS + 0.9) drawCount(c, w, tm);
-      const on = state === "run", at = on ? e.where() : "", due = on && !e.kicking && far > T.window[0] && far < T.window[1];
-      $("ltNeedle").style.left = e.kicking ? Math.min(98, e.cad / T.kick.need * 85) + "%" : Math.min(98, Math.max(2, e.x)) + "%";
-      feet.R.classList.toggle("lit", on && (e.kicking || at === "low"));
-      feet.L.classList.toggle("lit", on && (e.kicking || at === "high"));
-      feet.D.classList.toggle("lit", due);
-      feet.D.classList.toggle("due", due);
-      const word = !on ? "Get ready" : e.kicking ? e.cad > T.kick.need * 0.9 ? "Flying!" : "Faster! Faster!" : due ? "Jump now!" : e.blown ? "Legs gone!" : { in: "Good effort", low: "Too easy. Push!", high: "Too hard. Ease off!" }[at];
-      if (word !== last2) {
-        $("ltWord").textContent = last2 = word;
-        $("ltWord").classList.toggle("warn", at === "high" && !e.kicking || !!e.blown);
-      }
-      const front = Math.max(...e.men.map((q) => q.d)) - d;
-      $("ltRate").textContent = front > 0.5 ? `${Math.max(1, Math.round(front))}m behind the leader` : "In the lead!";
-      const part = Math.max(0, Math.min(1, d / T.finish));
-      $("ltDist").style.width = part * 100 + "%";
-      $("ltDistN").textContent = `${(part * T.real / 1e3).toFixed(1)} of 8 km`;
-      $("ltLac").style.width = e.tired * 100 + "%";
-      $("ltLac").className = e.tired > 0.55 ? "high" : "";
-      $("ltLacN").textContent = Math.round(e.tired * 100) + "%";
-    });
-  };
-  var crossParty = (place, men) => {
-    const r = me(), had = crossPlace(r), at = place || had || 1, podium = olyPodium(r, at, men || [1, 3], CROSS_PRIZE, CROSS_LOOKS);
-    startParty({
-      label: "Cross country medal ceremony",
-      words: place || had ? `${r.name} won ${OLY_MEDALS[at].name.toLowerCase()} at the European Cross Country Championships. This is a make-believe ceremony for the game.` : "Preview only. Finish in the top three of the European Cross Country Championships to win a medal.",
-      leave: "Leave the podium",
-      tune: "crossparty",
-      loud: 0.55,
-      secs: 110,
-      still: 27,
-      draw: (t) => drawOlyParty($("finCv"), t, r.name, at, podium, CROSS_SCENE)
-    });
-  };
-  var crossEnd = (g, still) => {
-    const r = raceOver(g, still);
-    if (!r) return;
-    const T = CROSS, e = g.e, table = still ? null : e.table(), place = still ? 3 : e.place(), won2 = place < 4, old = r.crossTop || 0, p = profileOf(r), men = still ? [1, 3] : table.filter((q) => !q.me).map((q) => q.who);
-    const won1 = won2 && winPrize(g, r);
-    if (!g.practice) {
-      if (!still && e.me.done) r.crossBest = Math.min(r.crossBest || 1e6, Math.round(e.me.done * T.clock));
-      r.crossTop = old ? Math.min(old, place) : place;
-      save(r);
-    }
-    const m = OLY_MEDALS[place], missed = 2 * T.laps - e.good;
-    $("ltPad").classList.remove("sprint");
-    const why = still ? "" : missed > 1 ? `You missed ${missed} of the ${2 * T.laps} jumps, and each one cost you 3 to 5 metres. Clear at least ${2 * T.laps - 1} to stay with the leaders. Wait for the sign to turn red, and then press Jump straight away.` : e.behind > 9 ? "You were too far back when you reached the hill. Stay in the green for longer. Ease off just before the mud and the sand, and push in the tight turns." : "You were right there at the last hill! Use both thumbs, and hit Kick even faster, all the way to the line.";
-    endPage(g, {
-      won: won2,
-      html: `${won2 ? `<div class="olyMedal">${crossBadge(place)}</div>` : ""}<h2>${won2 ? place === 1 ? "European champion!" : `${m.name} medal!` : `${olyNth(place)} in Europe`}</h2>${still ? "" : `<p>${e.men.length + 1} runners, and ${esc(r.name)} finished <b>${olyNth(place)}</b> in <b>${mmss(e.me.done * T.clock)}</b>.</p><table><tr><td>Time in the green zone</td><td class="t">${pct(e.green())}</td></tr><tr><td>Obstacles cleared</td><td class="t">${e.good} of ${2 * T.laps}</td></tr></table>`}${g.practice ? `<p><b>That was practice, so nothing has changed.</b>${crossOpen(r) ? "" : ` The real one in the shop unlocks after ${T.blocks} blocks of each kind of training.`}</p>` : won1 ? `${chTable(p, r)}<p>You are ${secsWord(p.T - fitness(r))} faster in every race from now on.</p><p><b>You also won the champion’s tracksuit.</b> It is under Prizes in the shop.</p>` : won2 ? `<p>${place < old ? `A better medal! It was ${OLY_MEDALS[old].name.toLowerCase()} before.` : r.crossTop === place ? "That matches your best medal." : `Your best is still ${OLY_MEDALS[r.crossTop].name.toLowerCase()}.`}</p>` : ""}${won2 || still ? "" : `<p><b>What to try next time:</b> ${why}</p><p>${freeAgain(g)}</p>`}${table ? `<table class="olyTable"><tr><th>Place</th><th>Runner</th><th>Time</th></tr>${table.map((q, i) => `<tr${q.me ? ' class="mine"' : ""}><td>${i + 1}</td><td>${q.me ? esc(r.name) : CROSS_FIELD[q.who].name}<br><small>${q.me ? "You" : CROSS_FIELD[q.who].from}</small></td><td class="t">${mmss(q.t)}</td></tr>`).join("")}</table>` : ""}
-    `,
-      again: won2 ? "Race again" : "Try again",
-      party: () => crossParty(place, men),
-      toParty: "Watch the medal ceremony"
-    });
-  };
-
   // src/challenges/beach/race.js
   var makeBeach = (tune = {}) => {
     const T = { ...BEACH.body, ...tune }, H = 1 / 120, body = (m, len, x, y) => ({ m, im: 1 / m, ii: 12 / (m * len * len * 1.15), x, y, a: 0, vx: 0, vy: 0, w: 0 });
@@ -22107,6 +17850,3318 @@
     ]
   };
 
+  // src/challenges/master/rules.js
+  var MASTER_RULES = {
+    /* training. more: more changes of pace in each rep. red: some lights are red, [fewest lights from one to the next, how many more there may be]. */
+    vo2: [
+      () => TRACK,
+      {
+        more: true,
+        zone: 0.06,
+        grace: 0.95,
+        even: 0.15,
+        flow: 14,
+        pace: { float: [0.9, 0.83, -0.3], surge: [1.08, 1.16, 0.14], kick: [1.13, 1.23, 0.13] },
+        breath: { near: 0.2 }
+      }
+    ],
+    long: [() => LONG, { early: 0.25, late: 0.45, full: 0.28, red: [3, 3], every: 8, stay: 2.6, sip: 0.2, lose: 0.3 }],
+    lt: [
+      () => THRESH,
+      {
+        zone: [44.5, 55.5],
+        soft: 7,
+        tire: 3.4,
+        hills: [
+          [
+            [2.6, 5.6, 22],
+            [7, 9.8, -22],
+            [11.2, 15, 26]
+          ],
+          [
+            [2.6, 5.6, -24],
+            [7, 10, 27],
+            [11.4, 14.4, -22]
+          ],
+          [
+            [2.4, 5, 26],
+            [6.2, 8.6, -26],
+            [9.8, 12, 27],
+            [13, 15, -24]
+          ]
+        ]
+      }
+    ],
+    /* challenges. Each has been tried out with simulated players: a beginner hardly ever wins, a good player wins about half the time or less, and an expert usually wins.
+       pass: the share of the run that has to be in the green. first: only winning counts, so second place is not enough. need: metres to reach on the beach. The rest are the same settings as in settings.js. */
+    camp: [
+      () => CAMP,
+      {
+        pass: 0.65,
+        zone: [45, 55],
+        tire: 5.8,
+        drop: 17,
+        moves: [
+          [4.5, 8.5, 24, "up"],
+          [11, 15, -24, "surge"],
+          [17.5, 21.5, 27, "up"],
+          [24, 28, -26, "down"],
+          [30.5, 34.5, 26, "up"],
+          [37, 40.5, -26, "surge"],
+          [43, 47, 28, "up"],
+          [49, 54, -26, "surge"]
+        ],
+        drink: { first: [5, 9], gap: [5, 9], stay: 2.5 }
+      }
+    ],
+    mile: [() => MILE, { pass: 0.7, zone: [45, 55], tire: 7.2, drop: 10, kick: { gap: [5, 8], stay: 1.8 } }],
+    two: [() => TWO, { goal: 7180, gain: 61, lose: 12, zone: [45, 55], tire: 6, swap: { stay: 1.9, miss: 4 } }],
+    ultra: [
+      () => ULTRA,
+      { pass: 0.8, zone: [44.5, 55.5], tire: 4.2, flat: 2.6, last: { energy: 22, water: 18, salt: 30, loo: 44 } }
+    ],
+    horse: [
+      () => HORSE,
+      { horses: HORSE.horses.map(([n, a, b, pace2, vet, c]) => [n, a, b, pace2 + 0.015, vet - 0.3, c]) }
+    ],
+    tube: [() => TUBE, { train: [4.2, 26, 32.6] }],
+    steam: [() => STEAM, { home: 64, clock: 5213 }],
+    oly: [() => OLY, { first: true, rivals: { power: [0.055, 0.12] } }],
+    cross: [() => CROSS, { first: true, gain: 0.32, kick: { rivals: [0.105, 0.2] } }],
+    beach: [
+      () => BEACH,
+      { need: 75, shells: [[75, "Master trophy", "#ffd75a", "#a8730a"]], body: { help: 300, gravity: 6.9, fade: 180 } }
+    ]
+  };
+  var levelOf = "";
+  var levelWas = [];
+  var plainObj = (v) => v && typeof v === "object" && !Array.isArray(v);
+  var setLevel = (k) => {
+    if (k === levelOf) return;
+    for (const [T2, key, was, had] of levelWas.reverse()) had ? T2[key] = was : delete T2[key];
+    levelWas = [];
+    levelOf = k;
+    if (!k) return;
+    const [from, rules] = MASTER_RULES[k], T = from();
+    for (const [key, v] of Object.entries(rules)) {
+      levelWas.push([T, key, T[key], key in T]);
+      T[key] = plainObj(v) && plainObj(T[key]) ? { ...T[key], ...v } : v;
+    }
+  };
+  var MASTER_STAR = '<svg class="mStar" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1l2.700 5.800 6.300.8-4.600 4.400 1.200 6.300L10 15.200l-5.600 3.100 1.200-6.300L1 7.600l6.300-.8z"/></svg>';
+  var MASTER_NOTES = {
+    vo2: () => [
+      "The group changes pace much more often.",
+      "The green zone is narrower, and your steps have to be more even.",
+      "Each breath needs better timing."
+    ],
+    long: () => [
+      "Press closer to the light. There is less time each side of it.",
+      "<b>Some lights are red.</b> The lamp turns red early to warn you. Let that one go by without pressing.",
+      "The drink signs come more often, and go away sooner."
+    ],
+    lt: () => [
+      "The green zone is narrower.",
+      "Your legs tire faster, so the marker sinks more quickly.",
+      "There are more hills, and they come one after another."
+    ]
+  };
+  var masterBadges = {};
+  var drawMasterBadge = (c, k, x, y, R, won2) => {
+    const star2 = (r1, r2, n) => {
+      c.beginPath();
+      for (let i = 0; i < n * 2; i++) {
+        const a = i / n * Math.PI, r3 = i % 2 ? r2 : r1;
+        c.lineTo(x + Math.sin(a) * r3, y - Math.cos(a) * r3);
+      }
+      c.closePath();
+    };
+    star2(R, R * 0.86, 20);
+    if (won2) {
+      const g = c.createLinearGradient(x - R, y - R, x + R, y + R);
+      g.addColorStop(0, "#fff0a8");
+      g.addColorStop(0.5, "#ffcf33");
+      g.addColorStop(1, "#b8780c");
+      c.fillStyle = g;
+      c.fill();
+      disc(c, x, y, R * 0.8, "#6a2fd0");
+      disc(c, x, y, R * 0.74, "#2a0f5c");
+    } else {
+      c.fillStyle = "#fff";
+      c.fill();
+      c.strokeStyle = "#8d7599";
+      c.lineWidth = R * 0.025;
+      c.setLineDash([R * 0.06, R * 0.05]);
+      c.stroke();
+      c.setLineDash([]);
+    }
+    c.save();
+    c.translate(x, y - R * 0.05);
+    const r = R * 0.6;
+    ({
+      camp: () => drawBadge(c, 0, 0, r, 1, won2),
+      two: () => drawTwoBadge(c, 0, r * 0.04, r * 0.94, 1, won2),
+      mile: () => drawMileBadge(c, 0, 0, r, 1, won2),
+      ultra: () => drawUltraBadge(c, 0, 0, r, 1, won2),
+      horse: () => drawHorseMedal(c, 0, 0, r, 1, won2),
+      tube: () => drawTicket(c, 0, 0, r, 1, won2),
+      steam: () => drawSteamMedal(c, 0, 0, r, 1, won2),
+      oly: () => drawOlyMedal(c, 0, 0, r, 1, won2 ? 1 : 0),
+      cross: () => drawOlyMedal(c, 0, 0, r, 1, won2 ? 1 : 0, CROSS_WORDS),
+      beach: () => drawShell(c, 0, r * 0.05, r * 0.8, "#ffd75a", "#a8730a", won2)
+    })[k]();
+    c.restore();
+    const w = R * 1.5, h = R * 0.36, t = y + R * 0.56;
+    if (won2) {
+      poly(
+        c,
+        [
+          [x - w / 2 - R * 0.12, t + R * 0.1],
+          [x - w / 2 + R * 0.2, t + R * 0.1],
+          [x - w / 2 + R * 0.2, t + h + R * 0.1],
+          [x - w / 2 - R * 0.12, t + h + R * 0.1],
+          [x - w / 2, t + h / 2 + R * 0.1]
+        ],
+        "#3d1590"
+      );
+      poly(
+        c,
+        [
+          [x + w / 2 + R * 0.12, t + R * 0.1],
+          [x + w / 2 - R * 0.2, t + R * 0.1],
+          [x + w / 2 - R * 0.2, t + h + R * 0.1],
+          [x + w / 2 + R * 0.12, t + h + R * 0.1],
+          [x + w / 2, t + h / 2 + R * 0.1]
+        ],
+        "#3d1590"
+      );
+    }
+    box(c, x - w * 0.42, t, w * 0.84, h, won2 ? "#6a2fd0" : "#e9e0ee", R * 0.05);
+    c.fillStyle = won2 ? "#fff" : "#5f4d69";
+    c.textAlign = "center";
+    c.font = `800 ${R * 0.31}px "Barlow Condensed","Arial Narrow",sans-serif`;
+    c.fillText("MASTER", x, t + h * 0.78);
+  };
+  var masterBadge = (k, won2) => {
+    const key = k + !!won2;
+    if (!masterBadges[key]) {
+      const v = document.createElement("canvas");
+      v.width = v.height = 240;
+      const c = v.getContext("2d");
+      c.lineCap = c.lineJoin = "round";
+      drawMasterBadge(c, k, 120, 120, 116, !!won2);
+      const u = v.toDataURL();
+      if (!document.fonts.check('800 20px "Barlow Condensed"')) return `<img src="${u}" alt="">`;
+      masterBadges[key] = u;
+    }
+    return `<img src="${masterBadges[key]}" alt="">`;
+  };
+  Object.assign(MASTER_NOTES, {
+    camp: () => [
+      "The green zone is narrower, and the thin air tires you faster.",
+      "There are more climbs, and more surges from the stars.",
+      "The drinks come more often, and you have less time to take each one."
+    ],
+    ultra: () => [
+      "It is a very hot day. Food, water and salt all run out faster.",
+      "The green zone is narrower, and your legs tire faster.",
+      "You will flat-line sooner if you let a meter run out."
+    ],
+    cross: () => [
+      "A medal is not enough this time. You have to win.",
+      "The others finish faster, and it is harder to gain ground on them."
+    ],
+    beach: () => ["The wind makes it harder to stay upright.", "There is one distance to reach: 75 metres."],
+    two: () => [
+      "The target is 1:59:40, the time Kipchoge ran in Vienna in 2019, when he broke two hours for real.",
+      "Your place in the triangle is smaller, and you drift out of it faster.",
+      "There is less time for each swap, and missing one costs more."
+    ],
+    mile: () => [
+      "The green zone is narrower, and the pace is faster.",
+      "The kicks come more often, and you have less time to answer.",
+      "The stars will drop you sooner if you fall behind."
+    ],
+    horse: () => ["All three horses are faster.", "They spend less time with the vet."],
+    tube: () => [
+      "The train leaves sooner and goes much faster, so there is far less time.",
+      "You will need clean dodges and very quick thumbs."
+    ],
+    steam: () => [
+      "The engine is faster, so you have to get home sooner.",
+      "You will need smooth landings all the way, and full steam as often as you can."
+    ],
+    oly: () => ["A medal is not enough this time. You have to win gold.", "The other runners have a stronger finish."]
+  });
+
+  // src/pages/tabs.js
+  var makeTabs = (id, pre, list, panel, render, box2) => {
+    const el = $(id), q = {
+      open: list[0][0],
+      draw: () => {
+        const held2 = el.contains(document.activeElement);
+        el.innerHTML = list.map(
+          ([k, n]) => `<button role="tab" id="${pre}-${k}" data-tab="${k}" aria-controls="${panel(k)}" aria-selected="${k === q.open}" tabindex="${k === q.open ? 0 : -1}">${n}</button>`
+        ).join("");
+        if (held2) $(`${pre}-${q.open}`).focus({ preventScroll: true });
+      },
+      show: (k) => {
+        q.open = k;
+        render();
+        const at = box2 === id ? $(box2).previousElementSibling.getBoundingClientRect().bottom + 16 : $(box2).getBoundingClientRect().top;
+        if (at < 0) scrollTo(0, scrollY + at);
+        $(`${pre}-${k}`).focus({ preventScroll: true });
+      }
+    };
+    el.onclick = (e) => {
+      const b = e.target.closest("button");
+      if (b) q.show(b.dataset.tab);
+    };
+    el.onkeydown = (e) => {
+      const i = list.findIndex((x) => x[0] === q.open), n = list.length, to = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: n - 1 }[e.key];
+      if (to === void 0) return;
+      e.preventDefault();
+      q.show(list[(to + n) % n][0]);
+    };
+    return q;
+  };
+
+  // src/pages/stage.js
+  var showing = 0;
+  var backTo = null;
+  var setBackTo = (v) => backTo = v;
+  var stopShow = () => cancelAnimationFrame(showing);
+  var showFinFace = (r) => {
+    const u = faceOf(r.id), el = $("finFace");
+    el.hidden = true;
+    el.classList.remove("off");
+    el.innerHTML = u ? `<i class="rays"></i><i class="ring"></i><img src="${u}" alt="Photo of ${esc(r.name)}">${[0, 1, 2, 3, 4, 5].map((i) => `<b style="--a:${i * 60}deg"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1l2.7 5.8 6.3.8-4.6 4.4 1.2 6.3L10 15.2l-5.6 3.1 1.2-6.3L1 7.6l6.300-.8z"/></svg></b>`).join("")}` : "";
+    void el.offsetWidth;
+    el.hidden = !u;
+  };
+  var prizeLook = (r, a) => {
+    const lk = { ...look(r), vest: a.vest };
+    lk.shorts = lk.shorts || SHORTS[0];
+    if (a.kit)
+      Object.assign(lk, {
+        shorts: a.kit.short,
+        socks: a.kit.sock,
+        hat: { style: a.kit.hat.style, c: a.kit.hat.c },
+        glasses: { style: a.kit.glass.style, c: a.kit.glass.c }
+      });
+    return lk;
+  };
+  var openStage = (label, words2, leave) => {
+    if ($("finale").hidden) backTo = document.activeElement;
+    $("finale").hidden = false;
+    showFinFace(me());
+    $("finale").setAttribute("aria-label", label);
+    stopShow();
+    $("finT").textContent = words2;
+    $("finX").textContent = leave;
+  };
+  var startShow = (draw, still = 9) => {
+    const t0 = performance.now();
+    const tick = (now) => {
+      if ($("finale").hidden) return;
+      draw(calm ? still : Math.max(0, now - t0) / 1e3);
+      if (!calm) showing = requestAnimationFrame(tick);
+    };
+    document.fonts.ready.then(() => {
+      stopShow();
+      showing = requestAnimationFrame(tick);
+    });
+    $("finX").focus();
+  };
+  var startParty = ({ label, words: words2, leave, tune, loud: loud2 = 0.5, secs: secs2 = 90, ready, music: music2, draw, still }) => {
+    const song = PARKSONGS[tune], len = song && songLen(song);
+    openStage(label, words2, leave);
+    stopMusic();
+    hushBand(0.03);
+    if (ready) ready();
+    if (!calm) tapeStart("race-" + tune, true);
+    startShow((t) => {
+      if (!calm) {
+        if (music2) music2(t);
+        else if (t < secs2) keepPlaying("song", t, len, 9e3, loud2, songBar(tune));
+        else hushBand(0.6);
+      }
+      draw(t, len / 4);
+    }, still);
+  };
+
+  // src/challenges/steps.js
+  var tapeOf = (k) => "race-" + CHALLENGE[k].tune;
+  var partyTape = (k) => k === "camp" ? "race-party" : tapeOf(k) + "party";
+  var outOf = (g) => () => go(g.practice ? "settings" : "shop");
+  var outWords = (g) => g.practice ? "Back to settings" : "Back to the shop";
+  var shelfPage = (r, q, { title, about, place, can, label, how, win, more = "", price }) => {
+    const k = q.id, needs = chNeeds(r, q);
+    return `<div class="shelf"><h2>${title}</h2><div class="items"><button class="whole chStart" data-k="${k}" data-id="${place}" ${can ? "" : "disabled"}>${chPic(r, q, PLAY[k].scene())}<span class="chGo">${label}</span>${more}${price}</button></div>${q.open ? "" : needs}<p>${about}</p><p><b>How to do it:</b> ${how}</p>${win ? `<p class="good"><b>${win}</b></p>` : ""}${chBuilds(r, k)}${q.open ? needs : ""}</div>`;
+  };
+  var shelfOf = (r, k, {
+    title,
+    about,
+    place,
+    rule = "",
+    goals = [],
+    pass,
+    start,
+    how,
+    win,
+    more = "",
+    after = ", and then every try is free"
+  }) => {
+    const { T, name } = CHALLENGE[k], open = PLAY[k].open(r), did = r.train[k], paid = r[owedOf(k)], q = { id: k, open, did, paid, cost: T.cost, rule, goals, pass };
+    return shelfPage(r, q, {
+      title: title || name,
+      about,
+      place,
+      can: open && (did || paid || r.pts >= T.cost),
+      label: start[did ? 1 : 0],
+      how,
+      win: `${win}.`.replace(/([.!?])\.$/, "$1"),
+      more,
+      price: !open ? "" : `<small class="${paid && !did ? "junk" : ""}">${did ? "Free" : paid ? "<b>Already paid for. Try again</b>" : `${T.cost} points${after}`}</small>`
+    });
+  };
+  var openChallenge = (k, practice) => {
+    const r = me();
+    if (!r) return;
+    const P = PLAY[k];
+    if (!practice && (!IS_OPEN[k] || !P.open(r) || !P.paid(r) && r.pts < CHALLENGE[k].T.cost)) return;
+    const g = { practice, kind: k, id: r.id, fun: practice || P.free(r) };
+    go("home");
+    if (!practice) choose(k);
+    setSession(g);
+    go("track");
+  };
+  var briefPage = (g, r, {
+    title,
+    practice,
+    sees,
+    where,
+    shout,
+    card,
+    free,
+    once = " once, and after that every try is free.",
+    kept = "nothing you win here is kept",
+    start,
+    foot = "",
+    run,
+    later
+  }) => {
+    const k = g.kind, { cost } = CHALLENGE[k].T, paid = r[owedOf(k)];
+    $("trCv").setAttribute("aria-label", sees);
+    $("trH").textContent = g.practice ? practice : title;
+    $("trWhere").textContent = where;
+    $("trShout").textContent = shout;
+    $("trPad").hidden = $("trStop").hidden = $("trEnd").hidden = true;
+    $("trCard").hidden = false;
+    $("trCard").innerHTML = `${card}<p style="margin-top:12px">${g.practice ? `This is practice. It is free, and ${kept}.` : g.fun ? free() : paid ? "You have already paid, so this try is free." : `It costs ${cost} points${once}`}</p>
+    <div class="row" style="margin-top:16px"><button class="go" id="trGo" style="min-height:54px;font-size:19px">${g.fun || paid ? start[0] : `${start[1]} for ${cost} points`}</button><button id="trBack">${outWords(g)}</button></div>${foot}`;
+    $("trBack").onclick = outOf(g);
+    $("trGo").onclick = () => run(g);
+    warmUp(tapeOf(k));
+    if (!later && viaTape() && !S.mute) setTimeout(() => makeTape(tapeOf(k)).then(() => warmUp(partyTape(k))), 500);
+  };
+  var payEntry = (g, r) => {
+    const { T } = CHALLENGE[g.kind], P = PLAY[g.kind];
+    if (g.practice || g.master || P.paid(r)) return true;
+    if (r.pts < T.cost) return false;
+    keepOld(r);
+    r.pts -= T.cost;
+    P.pay(r);
+    save(r);
+    return true;
+  };
+  var startRace = (g, make, end) => {
+    const r = me();
+    if (g !== session || g.over || g.tap || !g.practice && !(IS_OPEN[g.kind] && PLAY[g.kind].open(r))) return null;
+    if (!payEntry(g, r)) {
+      go("shop");
+      return null;
+    }
+    g.e = make();
+    if (calm) {
+      g.over = true;
+      end(g, true);
+      return null;
+    }
+    tapeStart(tapeOf(g.kind));
+    return g.e;
+  };
+  var lineUp = (g, clock) => {
+    const pad = $(CHALLENGE[g.kind].pad);
+    let said = "", until = 0;
+    $("trCard").hidden = true;
+    pad.hidden = $("trStop").hidden = false;
+    pad.focus({ preventScroll: true });
+    showPic();
+    const say = (words2, secs2 = 0) => {
+      if (words2 !== said) $("trShout").textContent = said = words2;
+      until = clock() + secs2;
+    };
+    return {
+      say,
+      quiet: (early = 0) => clock() > until - early,
+      count: countIn((words2) => say(words2, words2 === "Go!" ? 0.9 : 0))
+    };
+  };
+  var pressed = (button, ms = 90) => {
+    button.classList.add("down");
+    setTimeout(() => button.classList.remove("down"), ms);
+  };
+  var raceOver = (g, still) => {
+    if (g.master) return void masterEnd(g, still);
+    hushBand();
+    return S.runners[g.id];
+  };
+  var winPrize = (g, r) => {
+    const k = g.kind;
+    if (g.practice || r.train[k]) return false;
+    r.train[k] = 1;
+    delete r[owedOf(k)];
+    offerKit(r, CHALLENGE[k].prize);
+    return true;
+  };
+  var freeAgain = (g) => g.fun ? "You can try again for free." : "You have already paid, so you can try again for free.";
+  var showEnd = (html, wait = 1e3) => {
+    const el = $("trEnd");
+    el.innerHTML = html;
+    el.style.pointerEvents = "none";
+    setTimeout(() => el.style.pointerEvents = "", wait);
+    el.hidden = false;
+    el.scrollIntoView({ block: "nearest", behavior: calm ? "auto" : "smooth" });
+  };
+  var endPage = (g, { won: won2, html, shout, again, party, toParty, now = won2 }) => {
+    $("trCard").hidden = $(CHALLENGE[g.kind].pad).hidden = $("trStop").hidden = true;
+    if (shout) $("trShout").textContent = shout;
+    showEnd(
+      `${html}<div class="row" style="justify-content:center">${won2 ? `<button class="go" id="trParty">${toParty}</button>` : ""}${again ? `<button ${won2 ? "" : 'class="go" '}id="trAgain">${again}</button>` : ""}<button id="trOut">${outWords(g)}</button></div>`
+    );
+    if (again) $("trAgain").onclick = () => openChallenge(g.kind, g.practice);
+    $("trOut").onclick = outOf(g);
+    if (!won2) return;
+    $("trParty").onclick = party;
+    if (now) {
+      party();
+      setBackTo($("trParty"));
+    }
+  };
+
+  // src/challenges/two/page.js
+  var twoTime = (r) => r.twoTop ? hms(r.twoTop) : "";
+  var twoShelf = (r) => {
+    const did = r.train.two;
+    return shelfOf(r, "two", {
+      title: "The two-hour marathon at Monza",
+      about: "In May 2017 Eliud Kipchoge tried to run a marathon in under two hours, on a racing circuit in Italy. He missed it by 25 seconds. This time, you are one of his pacemakers.",
+      place: "monza",
+      rule: `Break ${minutes(GOAL / 60)} in a 5k to unlock`,
+      goals: [fastGoal(r)],
+      start: ["Join the triangle", "Pace him again"],
+      how: "Hold your place in the triangle of six pacers, swap places on the signal, and shield him from the wind.",
+      win: did ? `Done! Your best team time is ${twoTime(r)}` : `Break two hours together to boost your fitness for good, and win a trophy badge, an outfit, an award ceremony and a party`,
+      after: ""
+    });
+  };
+  var makeTwo = () => {
+    const T = TWO, [lo, hi] = T.zone, all = T.shifts.length * (T.secs - T.easy), some = ([a, b]) => a + Math.random() * (b - a), e = {
+      shift: 0,
+      u: 0,
+      push: T.start,
+      x: T.start,
+      hole: 0,
+      team: T.from,
+      time: 0,
+      marks: 0,
+      feel: 0,
+      end: "",
+      sign: null,
+      swaps: 0,
+      asked: 0,
+      last: -9,
+      slot: 4,
+      was: 4,
+      side: 0,
+      clock: 0
+    };
+    e.begin = (n) => {
+      e.shift = n;
+      e.u = 0;
+      e.push = e.x = T.start;
+      e.hole = Math.min(e.hole, 0.2);
+      e.sign = null;
+      e.calls = T.swap.when.map(some);
+    };
+    e.begin(0);
+    e.swap = () => {
+      if (e.end) return false;
+      if (e.sign) {
+        e.was = e.slot;
+        e.slot = e.sign.to;
+        e.sign = null;
+        e.swaps++;
+        e.last = e.clock;
+        return true;
+      }
+      if (e.clock - e.last > 1) {
+        e.hole = Math.min(0.95, e.hole + 0.15);
+        e.last = e.clock;
+        e.early = true;
+      }
+      return false;
+    };
+    e.press = (way) => {
+      if (e.end) return false;
+      e.push = Math.min(100, Math.max(0, e.push + way * T.press));
+      return true;
+    };
+    e.pull = (kind, slot = e.slot) => kind === "bend" ? [-12, 20, -20, 24, -12, -24][slot] : kind === "gust" ? [-30, -24, -24, -20, -20, -20][slot] : kind === "fast" ? -24 : 22;
+    e.step = (dt) => {
+      if (e.end) return;
+      e.clock += dt;
+      e.u += dt;
+      const u = e.u;
+      if (!e.sign && u >= e.calls[0]) {
+        e.calls.shift();
+        let to;
+        do
+          to = Math.floor(Math.random() * 6);
+        while (to === e.slot);
+        e.sign = { until: u + T.swap.stay, to };
+        e.asked++;
+      }
+      if (e.sign && u > e.sign.until) {
+        e.sign = null;
+        e.missed = true;
+        e.hole += T.swap.hole;
+        e.team += T.swap.miss;
+      }
+      const goal = T.shifts[e.shift].moves.reduce(
+        (s, m) => s + e.pull(m[2]) * Math.max(0, Math.min(1, u - m[0], m[1] + 1 - u)),
+        0
+      );
+      e.feel += (goal - e.feel) * Math.min(1, dt * 5);
+      e.push = Math.max(0, e.push - T.tire * T.shifts[e.shift].hard * dt);
+      e.x += (Math.min(100, Math.max(0, e.push + e.feel)) - e.x) * Math.min(1, dt * 6);
+      const ok = e.x >= lo && e.x <= hi, far = ok ? 0 : e.x < lo ? lo - e.x : e.x - hi;
+      if (u > T.easy) {
+        e.time += dt;
+        if (ok) e.marks += dt;
+        e.team += dt / all * (ok ? -T.gain : T.lose);
+        e.hole = Math.max(0, e.hole + dt * (ok ? -0.4 : 0.1 + far / 70));
+      }
+      if (e.hole >= 1) {
+        e.hole = 1;
+        e.end = "lost";
+        return;
+      }
+      if (u >= T.secs) {
+        if (e.shift === T.shifts.length - 1) e.end = Math.ceil(e.team) < T.goal ? "done" : "late";
+        else e.off = true;
+      }
+    };
+    e.where = () => e.x < lo ? "low" : e.x > hi ? "high" : "in";
+    e.score = () => e.time ? e.marks / e.time : 1;
+    e.km = () => {
+      const q = T.shifts[e.shift].km;
+      return q[0] + (q[1] - q[0]) * Math.min(1, e.u / T.secs);
+    };
+    return e;
+  };
+  var twoArt = "";
+  var twoPic = () => {
+    if (!twoArt) {
+      const v = document.createElement("canvas");
+      v.width = 840;
+      v.height = 420;
+      const c = v.getContext("2d");
+      c.lineCap = c.lineJoin = "round";
+      drawMonza(c, 840, 900, 1, 0.5);
+      drawTriangle(c, 840, 0.8, {
+        slot: 4,
+        from: 4,
+        move: 1,
+        off: 0,
+        legs: 0,
+        men: 3,
+        gone: 9,
+        ok: true,
+        clock: "1:59:59",
+        rest: true
+      });
+      twoArt = v.toDataURL("image/jpeg", 0.85);
+    }
+    return `<img src="${twoArt}" alt="" style="height:auto;max-width:440px;margin:0 auto;border-radius:10px">`;
+  };
+  var twoBrief = (g, r) => {
+    const T = TWO;
+    ltWords(["Too far back", "In your place", "Too far ahead", "Shield gap"]);
+    briefPage(g, r, {
+      title: "The two-hour marathon at Monza",
+      practice: "Two-hour marathon practice",
+      sees: "Six pacers in a triangle in front of Eliud Kipchoge, behind a pace car on the Monza racing circuit",
+      where: "Monza, Italy, 5:45am",
+      shout: "It is nearly dawn, 12°C, with light rain. The pace car is ready.",
+      card: `<h2>Help Eliud Kipchoge break two hours</h2><p style="margin:6px 0 12px">On 6 May 2017 three of the best runners in the world tried to run a marathon in under two hours. Six pacers at a time ran in a triangle in front of them, to keep the wind off. A car showed them the clock and drew green laser lines on the road. Eliud Kipchoge ran <b>2:00:25</b>. You have to find those 25 seconds, and one more.</p>${chBuilds(r, "two", g.practice)}
+    <table><tr><th>Runner</th><th>2017</th><th>What happened</th></tr>${TWO_STARS.map((q) => `<tr><td style="overflow-wrap:normal">${q.name}<br><small>${q.from}</small></td><td class="t">${q.time}</td><td>${q.did}</td></tr>`).join("")}</table>
+    <p class="small" style="margin:8px 0 12px">Your fellow pacers are ${TWO_PACERS.map((q) => q.name).join(", ").replace(
+        /, ([^,]+)$/,
+        " and $1"
+      )}, who all paced on the real day. This run is make-believe, and none of these runners is connected with the game.</p>
+    <div class="how"><p><b>Three shifts of two laps.</b> The real pacers ran two laps, had a 30-minute break, and came back. You run at the start, in the middle and at the finish. It takes about a minute.</p>
+    <p style="margin-top:10px"><b>Stay on your green spot.</b> Press <b>Push (right button)</b> to move forward and <b>Ease off (left button)</b> to drop back.<span class="byKey"> You can use <kbd>→</kbd> or <kbd>J</kbd> to push, and <kbd>←</kbd> or <kbd>F</kbd> to ease off.</span> You drift back all the time, and faster in each shift.</p>
+    <p style="margin-top:10px"><b>Swap when you see the purple sign.</b> Press <b>Swap</b><span class="byKey"> (<kbd>↑</kbd> or <kbd>D</kbd>)</span> within ${T.swap.stay} seconds to change places in the triangle. Miss it and the team loses ${T.swap.miss} seconds.</p>
+    <p style="margin-top:10px"><b>Watch the signs.</b> Gusts push you back, and the car can speed up or slow down. On bends it depends on your place: the outside is further to run, so push, and the inside is shorter, so ease off.</p>
+    <p style="margin-top:10px"><b>Mind the shield gap.</b> Out of place, you let the wind through. If the gap fills up, you have fallen out of the triangle.</p>
+    <p style="margin-top:10px"><b>Watch the team’s finishing time.</b> It starts at 2:00:25. In your place it comes down, and out of it, it goes up. Get it under 2:00:00.</p></div>
+    `,
+      free: () => `You have already broken two hours, so this is free. Your best team time is ${twoTime(r)}.`,
+      once: ". If you do not make it, you can try again without paying twice.",
+      kept: "your fitness and points stay the same",
+      start: ["Start the attempt", "Start the attempt"],
+      run: runTwo
+    });
+    const lk = { ...look(r), vest: TWO_PACER };
+    animate((t) => {
+      const { c, w } = fit($("trCv"));
+      drawMonza(c, w, t * 170, t, 0.1);
+      drawTriangle(c, w, t * 0.85, {
+        slot: 4,
+        from: 4,
+        move: 1,
+        off: 0,
+        legs: t * 8,
+        look: lk,
+        men: 3,
+        gone: 9,
+        ok: true,
+        clock: "0:00:00"
+      });
+      drawRain(c, w, t, t * 170);
+    });
+  };
+  var TWO_SAYS = {
+    gust: ["GUST", "A gust of wind! Push to hold the shield."],
+    fast: ["CAR FASTER", "The car is speeding up! Push to stay on the laser line."],
+    slow: ["CAR SLOWER", "The car is slowing. Ease off, or you will hit the lights!"]
+  };
+  var runTwo = (g) => {
+    const e = startRace(g, makeTwo, twoEnd);
+    if (!e) return;
+    const r = me(), T = TWO;
+    const song = PARKSONGS.two, lk = { ...look(r), vest: TWO_PACER, track: {} }, feet = { L: $("ltEase"), R: $("ltPush"), D: $("ltDrink") };
+    let state = "set", t = -COUNT_SECS, off = 0, legs = 0, was = 0, stop = 0, warned = "", last2 = "", move = 1, rest = 0, signed = false, men = 3, gone = 9, told = "", out = 0;
+    const { say, quiet, count: count2 } = lineUp(g, () => t);
+    g.tap = (foot) => {
+      pressed(feet[foot]);
+      if (state !== "run") return;
+      if (foot === "D") {
+        if (e.swap()) {
+          move = 0;
+          beep([520, 780], "square", 0.06);
+          say(`Smooth! You are now ${T.places[e.slot]}.`, 1.6);
+        } else if (e.early) {
+          e.early = false;
+          beep([200], "sine", 0.08);
+          say("Not yet! Wait for the purple sign.", 1.4);
+        }
+        return;
+      }
+      if (e.press(foot === "R" ? 1 : -1)) beep([foot === "R" ? 260 : 180], "sine", 0.05);
+    };
+    g.peek = () => ({
+      state,
+      t,
+      shift: e.shift,
+      u: e.u,
+      x: e.x,
+      feel: e.feel,
+      hole: e.hole,
+      team: e.team,
+      end: e.end,
+      sign: !!e.sign,
+      slot: e.slot,
+      swaps: e.swaps,
+      asked: e.asked
+    });
+    const WORDS = { in: "In your place!", low: "Too far back. Push!", high: "Too far ahead. Ease off!" }, drop = (n, words2) => {
+      if (told.includes(n)) return;
+      told += n;
+      men = n;
+      gone = 0;
+      say(words2, 3);
+    };
+    animate((tm) => {
+      if (g.over) return false;
+      const dt = Math.min(0.1, tm - was);
+      was = tm;
+      t += dt;
+      count2(tm);
+      let sign = null;
+      move += dt * 1.7;
+      gone += dt;
+      if (state === "set") {
+        if (t >= 0) {
+          state = "run";
+          say("And they are off! Push up to your green spot.", 2.4);
+        }
+      } else if (state === "run") {
+        e.step(dt);
+        T.shifts[e.shift].moves.forEach((m, i) => {
+          if (e.u > m[0] - 1.4 && e.u < m[0] + 0.9) {
+            const way = e.pull(m[2]) < 0 ? 1 : -1;
+            sign = m[2] === "bend" ? [
+              way,
+              "BEND",
+              way < 0 ? "A bend, and you are on the inside. Ease off!" : e.slot === 0 || e.slot === 4 ? "A bend! Push a little to hold the middle." : "A bend, and you are on the outside. Push!"
+            ] : [way, ...TWO_SAYS[m[2]]];
+            if (warned !== e.shift + "-" + i) {
+              warned = e.shift + "-" + i;
+              beep(way > 0 ? [659, 784] : [587, 440], "triangle", 0.1);
+              say(sign[2], 2.2);
+            }
+          }
+        });
+        if (e.sign && !signed) {
+          beep([988, 1318], "square", 0.07);
+          say(`Swap! Move to ${T.places[e.sign.to].replace(/^(at|on|in) /, "")}.`, 2);
+        }
+        signed = !!e.sign;
+        if (e.missed) {
+          e.missed = false;
+          beep([240, 200], "triangle", 0.12);
+          say(`Missed the swap! The team loses ${T.swap.miss} seconds.`, 1.8);
+        }
+        if (e.shift === 1 && e.u > 3 && quiet())
+          drop(1, "Zersenay Tadese has dropped back. Eliud Kipchoge is on his own now.");
+        if (e.shift === 2 && e.u > 7 && quiet() && !told.includes("k")) {
+          told += "k";
+          say("Kipchoge is smiling. He always smiles when it hurts!", 2.4);
+        }
+        if (quiet()) {
+          if (e.hole > 0.55) say("The wind is getting through! Back to your green spot!", 1.4);
+          else if (e.where() === "in" && quiet(-1.2))
+            say(
+              e.team < T.goal ? `On course to break ${g.master ? hms(T.goal) : "two hours"}. Hold this!` : "Good. The team’s time is coming down.",
+              2.2
+            );
+        }
+        if (e.off) {
+          e.off = false;
+          state = "rest";
+          rest = 0;
+          beep([784, 988]);
+          $("ltPad").classList.add("wait");
+          say(`Shift ${e.shift + 1} done. Three fresh pacers move in, and you take your 30-minute break.`, 3);
+          if (!e.shift) {
+            men = 2;
+            gone = 0;
+            told += 2;
+          }
+        }
+        if (e.end) {
+          state = e.end;
+          stop = tm;
+          $("ltPad").hidden = $("trStop").hidden = true;
+          if (state === "lost") {
+            say(`${r.name} has fallen out of the triangle, and the shield is broken.`);
+            beep([392, 330, 262], "triangle", 0.2);
+          } else {
+            say("The pacers peel away, and Eliud Kipchoge sprints for the line!");
+            beep([523, 659, 784]);
+          }
+        }
+      } else if (state === "rest") {
+        rest += dt;
+        if (rest > 1.7 && !e.shift && !told.includes("d")) {
+          told += "d";
+          say("Lelisa Desisa has dropped back. Two runners are left behind the triangle.", 2.4);
+        }
+        if (rest >= T.rest) {
+          e.begin(e.shift + 1);
+          state = "run";
+          $("ltPad").classList.remove("wait");
+          say(
+            e.shift === T.shifts.length - 1 ? "The last two laps! Push up to your spot, and give it everything!" : "You are back in! Push up to your green spot.",
+            2
+          );
+          beep([660, 880]);
+        }
+      }
+      const after = stop ? tm - stop : 0;
+      if (state === "lost") {
+        out -= dt * 34;
+        if (after > 3.2) {
+          g.over = true;
+          return twoEnd(g), false;
+        }
+      } else if (stop && after > 5) {
+        g.over = true;
+        return twoEnd(g), false;
+      }
+      if (stop) hushBand(0.6);
+      else if (t >= 0) keepPlaying("song", t, songLen(song), 9e3, 0.5, songBar("two"));
+      const resting = state === "rest", a = T.shifts[e.shift].km[1], b = resting ? T.shifts[e.shift + 1].km[0] : a, km = resting ? a + (b - a) * Math.min(1, rest / T.rest) : stop && state !== "lost" ? T.km : e.km(), race = Math.max(0, km / T.km * e.team), fastest = resting ? 3 : 1;
+      off += dt * (state === "set" ? 0 : 250) * fastest * Math.exp(-Math.max(0, after - 1.9) * 2);
+      legs += state === "set" ? 0 : dt * 9.8;
+      const { c, w } = fit($("trCv")), ok = e.where() === "in", day2 = Math.min(1, 0.05 + km / T.km * 0.95);
+      lk.mood = state === "lost" || e.hole > 0.55 ? "weary" : null;
+      drawMonza(c, w, off, tm, day2);
+      drawTriangle(c, w, state === "set" ? 0.8 : tm, {
+        slot: e.slot,
+        from: e.was,
+        move,
+        off: stop && state !== "lost" ? 0 : e.x - 50 + out,
+        legs,
+        look: lk,
+        men,
+        gone,
+        ok,
+        rest: resting,
+        sprint: stop && state !== "lost" ? after : 0,
+        clock: hms(race)
+      });
+      drawRain(c, w, tm, off);
+      if (state === "lost" && after < 0.1) out = 0;
+      if (!resting && !stop) drawTwoMap(c, w - 74, 58, e.slot, ok, [hms(Math.ceil(e.team)), "team’s finish"]);
+      if (resting) {
+        box(c, w / 2 - 150, 104, 300, 62, "#150a1be0", 12);
+        c.fillStyle = "#eaff3d";
+        c.textAlign = "center";
+        c.font = '800 34px "Barlow Condensed","Arial Narrow",sans-serif';
+        c.fillText("30-MINUTE BREAK", w / 2, 137);
+        c.fillStyle = "#fff";
+        c.font = '700 14px "Atkinson Hyperlegible",sans-serif';
+        c.fillText(`The others pace on to ${km.toFixed(1)} km`, w / 2, 156);
+      }
+      if (stop && state !== "lost" && after > 1.8) {
+        const good = state === "done";
+        box(c, w / 2 - 130, 96, 260, 82, "#0d1f18f0", 12);
+        c.fillStyle = good ? "#2bff88" : "#ffb52e";
+        c.textAlign = "center";
+        c.font = '800 58px "Barlow Condensed","Arial Narrow",sans-serif';
+        c.fillText(hms(Math.ceil(e.team)), w / 2, 148);
+        c.fillStyle = "#fff";
+        c.font = '700 15px "Atkinson Hyperlegible",sans-serif';
+        c.fillText(good ? `${g.master ? hms(T.goal) : "Two hours"} is broken!` : "So close!", w / 2, 169);
+        if (told.indexOf("f") < 0) {
+          told += "f";
+          say(
+            good ? `They have done it! A marathon in under ${g.master ? hms(T.goal) : "two hours"}!` : `Just outside ${g.master ? hms(T.goal) : "two hours"}. What a brave attempt!`
+          );
+          beep(good ? [523, 659, 784, 1047, 1319] : [523, 494, 440]);
+        }
+      }
+      if (tm < COUNT_SECS + 0.9) drawCount(c, w, tm);
+      if (sign && !stop) drawTwoSign(c, w - 68, 158, sign[0], sign[1], tm);
+      if (e.sign && !stop) drawSwapSign(c, w - 184, 152, (e.sign.until - e.u) / T.swap.stay, tm);
+      feet.D.classList.toggle("lit", !!e.sign && !stop);
+      feet.D.classList.toggle("due", !!e.sign && !stop);
+      const on = state === "run", at = on ? e.where() : "";
+      $("ltNeedle").style.left = Math.min(98, Math.max(2, e.x)) + "%";
+      feet.R.classList.toggle("lit", at === "low");
+      feet.L.classList.toggle("lit", at === "high");
+      const word = on ? e.sign ? "Swap now!" : WORDS[at] : resting ? "Take a breather" : "Get ready";
+      if (word !== last2) {
+        $("ltWord").textContent = last2 = word;
+        $("ltWord").classList.toggle("warn", at === "high" || !!e.sign);
+      }
+      $("ltRate").textContent = `Shift ${e.shift + 1} of ${T.shifts.length}. ${e.team < T.goal ? `Under ${g.master ? hms(T.goal) : "two hours"}!` : `${Math.max(1, Math.ceil(e.team - T.goal + 0.01))} seconds to find`}`;
+      $("ltDist").style.width = km / T.km * 100 + "%";
+      $("ltDistN").textContent = `${km.toFixed(1)} of ${T.km} km`;
+      $("ltLac").style.width = e.hole * 100 + "%";
+      $("ltLac").className = e.hole > 0.55 ? "high" : "";
+      $("ltLacN").textContent = Math.round(e.hole * 100) + "%";
+    });
+  };
+  var corkPop = () => {
+    if (S.mute || calm || !ac || ac.state !== "running") return;
+    try {
+      const t = ac.currentTime, out = ac.destination;
+      tone(out, 70, t, 0.07, 0.3, "sine", 45);
+      noise(out, t, 0.06, 0.25, 900);
+      noise(out, t + 0.05, 0.9, 0.07, 5e3, "highpass");
+    } catch {
+    }
+  };
+  var twoParty = (time) => {
+    const r = me(), a = TWO_PRIZE, has = !!r.train.two, clock = hms(time || r.twoTop || TWO.goal - 1);
+    const lk = prizeLook(r, a);
+    let popped2 = 0;
+    startParty({
+      label: "Two-hour marathon award ceremony and party",
+      words: (has ? `${r.name} helped to break two hours, and won the ${a.name} and the ${a.outfit} outfit.` : `Preview only. Break two hours at Monza to win the ${a.name} and the ${a.outfit} outfit.`) + " This is a make-believe party for the game.",
+      leave: "Ciao, Monza!",
+      tune: "twoparty",
+      draw: (t, beat) => {
+        const d = twoDance(t / beat - Math.ceil(CEREMONY / beat));
+        $("finFace").classList.toggle("off", d.part === 4 && t >= CEREMONY);
+        if (d.part !== 4 || t < CEREMONY) popped2 = 0;
+        else if (popped2 < 5 && d.at >= popAt(popped2)) {
+          popped2++;
+          corkPop();
+        }
+        drawTwoParty($("finCv"), t, r.name, lk, beat, has, clock);
+      }
+    });
+  };
+  var twoEnd = (g, still) => {
+    const r = raceOver(g, still);
+    if (!r) return;
+    const T = TWO, e = g.e, ok = still || e.end === "done", time = still ? T.goal - 1 : Math.ceil(e.team), p = profileOf(r), before = fitness(r), old = r.twoTop || 0;
+    const won1 = ok && winPrize(g, r);
+    if (ok && !g.practice) {
+      r.twoTop = old ? Math.min(old, time) : time;
+      save(r);
+    }
+    g.time = time;
+    $("ltPad").classList.remove("wait");
+    const how = still ? "" : `<table><tr><th>How you did</th><th></th></tr><tr><td>Time in your place</td><td class="t">${pct(e.score())}</td></tr><tr><td>Swaps on time</td><td class="t">${e.swaps} of ${e.asked}</td></tr></table>`;
+    endPage(g, {
+      won: ok,
+      html: e.end === "lost" ? `<h2>You fell out of the triangle</h2><p>The team reached <b>${e.km().toFixed(1)} of ${T.km} km</b> together. With a hole in the shield, the wind got through and the attempt was over.</p>${g.practice ? "" : "<p><b>No prize this time.</b></p>"}<p>${freeAgain(g)}</p><p class="small">Tip: tap Push about once a second just to hold your place. When a gust or an outside bend comes, tap it four or five times more.</p>` : `<p>Eliud Kipchoge’s time</p><div class="big time">${hms(time)}</div><h2>${ok ? "Together, you broke two hours!" : `So close! ${secsWord(time - T.goal + 1)} too slow`}</h2>${how}${ok ? `<p>In 2017 he ran 2:00:25 here at Monza. With you in the triangle, he was ${secsWord(T.from - time)} faster.</p>` : `<p>That is still a great run. To break two hours, stay in your place for about ${pct((T.from - T.goal + 1 + T.lose) / (T.gain + T.lose))} of the time and make every swap.</p>`}${won1 ? `<div class="big pb">You won the trophy!</div>${chTable(p, r)}<p>You are ${secsWord(before - fitness(r))} faster in every race from now on. You also won the <b>${TWO_PRIZE.name}</b> and the <b>${TWO_PRIZE.outfit} outfit</b>, which is under Prizes in the shop.</p>` : g.practice ? `<p><b>That was practice, so nothing has changed.</b>${r.train.two || !ok ? "" : campOpen(r) ? " To win the trophy, do it from the shop." : ` The real one in the shop unlocks when you break ${GOAL / 60} minutes at a parkrun.`}</p>` : ok ? `<p>${old && time < old ? `A new best team time! It was ${hms(old)}.` : `Your best team time is ${twoTime(r)}.`}</p>` : `<p>${freeAgain(g)}</p>`}${ok ? '<p class="small">The true story: in Vienna in October 2019, Eliud Kipchoge tried again with a new team of pacers and ran 1:59:40. In London in April 2026, Sabastian Sawe ran 1:59:30, the first time under two hours that counts as an official record.</p>' : ""}`,
+      shout: ok ? "High fives all round the triangle!" : "Eliud Kipchoge did not give up after 2017, and nor should you.",
+      again: ok ? "Pace him again" : "Try again",
+      party: () => twoParty(time),
+      toParty: "Go to the award ceremony",
+      now: won1
+    });
+  };
+
+  // src/challenges/ultra/page.js
+  var ultraOpen = (r) => r.train.long >= ULTRA.blocks;
+  var ultraTime = (r) => r.ultraBest ? hms(r.ultraBest) : "";
+  var ultraNeed = (r) => `${blk(Math.min(ULTRA.blocks, r.train.long))} of ${ULTRA.blocks} blocks done`;
+  var ultraArt = "";
+  var ultraPic = () => {
+    if (!ultraArt) {
+      const v = document.createElement("canvas");
+      v.width = 840;
+      v.height = 420;
+      const c = v.getContext("2d");
+      c.lineCap = c.lineJoin = "round";
+      drawJapan(c, 840, 94 * UL_PX, 1, 94);
+      drawRunner(c, 420, 352, 1.24, 0.9, UL_JAKE);
+      drawRunner(c, 270, 374, 1.36, 2.1, { ...look(me()), sip: "water" });
+      drawShout(c, 420, 116, ULTRA.shout, 1, 840);
+      ultraArt = v.toDataURL("image/jpeg", 0.85);
+    }
+    return `<img src="${ultraArt}" alt="" style="height:auto;max-width:440px;margin:0 auto;border-radius:10px">`;
+  };
+  var ultraShelf = (r) => {
+    const did = r.train.ultra, T = ULTRA;
+    return shelfOf(r, "ultra", {
+      about: `Run harder, not smarter! Run ${T.km} km from Tokyo to Mount Fuji with Jake Barraclough as your pacer. It takes many hours, so you have to look after yourself all the way. It builds your aerobic base.`,
+      place: "fuji",
+      rule: `Finish ${T.blocks} long run blocks to unlock`,
+      goals: [
+        [
+          `${T.blocks} blocks of long and easy runs, for a good aerobic base`,
+          ultraNeed(r),
+          Math.min(1, r.train.long / T.blocks)
+        ]
+      ],
+      start: [`Run ${T.km} km with Jake`, "Run it again"],
+      how: "Hold a steady pace, eat, drink, take salt and stop for the toilet. Run out of energy and you flat-line.",
+      win: did ? `Done!${r.ultraBest ? ` Your best time is ${ultraTime(r)}` : ""}` : `Finish it to boost your fitness for good, and win a medal, a samurai outfit with two swords, and a “Scran to Japan” feast`,
+      after: ""
+    });
+  };
+  var ultraPack = (c, w, look2, o) => {
+    const X = UL_X(w), jx = X + Math.min(118, w * 0.27) + (o.gap || 0);
+    if (jx < w + 60)
+      drawRunner(c, jx, 350, 1.2, o.jake, o.jakeSip ? { ...UL_JAKE, sip: "water" } : UL_JAKE, o.jakePose || "run");
+    if (o.cabin) drawCabin(c, X, 374, o.urgent);
+    else drawRunner(c, X, 371, 1.3, o.legs, look2, o.pose || "run");
+    return jx;
+  };
+  var ultraBrief = (g, r) => {
+    const T = ULTRA;
+    briefPage(g, r, {
+      title: "Ultra marathon with Ran to Japan",
+      practice: "Ultra marathon practice",
+      sees: "Your runner and Jake Barraclough running from Tokyo to Mount Fuji",
+      where: "Tokyo, 7:00am",
+      shout: "The sun is coming up, and Jake is ready.",
+      card: `<h2>Run harder, not smarter: ${T.km} km with Jake</h2><p style="margin:6px 0 12px">Your pacer is Jake Barraclough, the British runner known online as Ran to Japan. He moved to Tokyo to train, and some weeks he runs 300 km. Today you run from Tokyo to Mount Fuji together. It takes about two minutes to play.</p>${chBuilds(r, "ultra", g.practice)}
+    <div class="how"><p><b>Hold a steady pace.</b> Keep the white marker in the green zone. <b>Push (right button)</b> speeds you up, and <b>Ease off (left button)</b> slows you down.<span class="byKey"> You can use <kbd>→</kbd> or <kbd>J</kbd>, and <kbd>←</kbd> or <kbd>F</kbd>.</span> Ease off uphill, and push downhill.</p>
+    <p style="margin-top:10px"><b>Look after yourself.</b> Each button has its own meter. When one flashes, press it.</p>
+    <ul style="margin:8px 0 0;padding-left:22px;display:grid;gap:6px"><li><b>Water:</b> it runs out fastest, and faster still in the midday sun. Drinking too much washes out your salt.</li><li><b>Food:</b> Jake’s bag has ${T.foods.map((f) => `${f.name.toLowerCase().replace("gel", "a gel").replace("rice", "a rice").replace("banana", "a banana")} (${f.does})`).join(", ")}. The button shows which is next. Eat when you are already full and you get a tummy ache.</li><li><b>Salt:</b> you sweat it out. One tablet lasts a long time.</li><li><b>Toilet:</b> this meter fills up. Stop before it is full, or you will have to dash behind a bush, and that takes longer.</li></ul>
+    <p style="margin-top:10px"><b>Do not flat-line.</b> If your energy, water or salt is empty for about ${Math.round(T.flat)} seconds, the run is over. Fill it up quickly and you will recover.</p>
+    <p style="margin-top:10px"><b>Too fast?</b> You burn more energy and get tired. If the tiredness bar fills, you have to walk for a while.</p></div>
+    <p class="small" style="margin:12px 0 0">The race and the route are made up, and Jake Barraclough is not connected with the game. Real ultra runners are adults who train for years. Children should not run this far.</p>
+    `,
+      free: () => `You have already finished this ultra, so it is free.${r.ultraBest ? ` Your best time is ${ultraTime(r)}. Can you beat it?` : ""}`,
+      once: ". If you do not make it, you can try again without paying twice.",
+      kept: "your fitness and points stay the same",
+      start: ["Start the ultra", "Start the ultra"],
+      run: runUltra
+    });
+    songReady("ultra");
+    const lk = look(r);
+    animate((t) => {
+      const { c, w } = fit($("trCv")), km = t * 1.4 % 98;
+      drawJapan(c, w, km * UL_PX, t, km);
+      ultraPack(c, w, lk, { legs: t * 7.6, jake: t * 7.8 + 1.4 });
+    });
+  };
+  var cry = { el: null, urls: {}, bufs: {} };
+  var cryPlay = (url) => {
+    cry.el.src = url;
+    const q = cry.el.play();
+    if (q && q.catch) q.catch(() => {
+    });
+  };
+  var jakeReady = () => {
+    if (S.mute || calm || !viaTape()) return;
+    try {
+      if (!cry.el) {
+        cry.el = new Audio();
+        cry.el.setAttribute("playsinline", "");
+        cry.el.preload = "auto";
+      }
+      cryPlay(quietClip());
+    } catch {
+    }
+  };
+  var jakeCalls = (k = "run") => {
+    if (S.mute || calm) return;
+    const v = [voices.jake, voices.tube].find((v2) => v2 && v2.clips[k]);
+    if (!v) return;
+    try {
+      if (viaTape()) {
+        if (!cry.el) jakeReady();
+        return cryPlay(cry.urls[k] = cry.urls[k] || wavOf(voiceSound(v, k), v.rate));
+      }
+      wake();
+      if (!cry.bufs[k]) {
+        const x = voiceSound(v, k);
+        cry.bufs[k] = ac.createBuffer(1, x.length, v.rate);
+        cry.bufs[k].getChannelData(0).set(x);
+      }
+      const n = ac.createBufferSource(), g = ac.createGain();
+      n.buffer = cry.bufs[k];
+      g.gain.value = 0.9;
+      n.connect(g).connect(ac.destination);
+      n.start();
+      calling.push(n);
+    } catch {
+    }
+  };
+  var jakeHush = () => {
+    hushCount();
+    if (cry.el && !cry.el.paused) cry.el.pause();
+  };
+  var ULTRA_SAYS = {
+    water: "A good drink of water.",
+    slosh: "Too much! Your tummy is sloshing, and it has washed out some salt.",
+    ache: "You were still full. Now you have a tummy ache, so eat a bit later next time.",
+    salt: "Salt tablet taken. No cramps today!",
+    salty: "Too much salt! Now you are thirsty.",
+    noneed: "You do not need to go yet.",
+    loo: "A quick toilet stop. Jake jogs on the spot and waits."
+  };
+  var ULTRA_WANTS = {
+    water: "Drink some water!",
+    food: "You need to eat!",
+    salt: "Take some salt!",
+    loo: "You need the toilet!"
+  };
+  var ULTRA_EMPTY = { energy: "out of energy", water: "out of water", salt: "out of salt" };
+  var runUltra = (g) => {
+    const e = startRace(g, makeUltra, ultraEnd);
+    if (!e) return;
+    const r = me(), T = ULTRA;
+    const lk = { ...look(r), track: {} }, feet = { L: $("ulEase"), R: $("ulPush"), W: $("ulWater"), E: $("ulFood"), S: $("ulSalt"), T: $("ulLoo") }, CARE = { W: "water", E: "food", S: "salt", T: "loo" };
+    let state = "set", t = -COUNT_SECS, off = 0, legs = 0, was = 0, stop = 0, last2 = "", wanted = "", asked2 = -9, seen = -1, calls = 0, shoutAt = -9, sipAt = -9, sipOf = null, jakeSip = -9, wasFlat = false, hill = -1, gap = 0, where = "";
+    $("ulPad").classList.remove("wait");
+    $("ulFoodS").textContent = T.foods[0].name;
+    const { say, quiet, count: count2 } = lineUp(g, () => t);
+    const shout = () => {
+      shoutAt = was;
+      say(`Jake shouts: “${T.says}”`, 2.4);
+      jakeCalls();
+    };
+    g.tap = (foot) => {
+      if (!feet[foot]) return;
+      pressed(feet[foot]);
+      if (state !== "run") return;
+      if (!CARE[foot]) {
+        if (e.press(foot === "R" ? 1 : -1)) beep([foot === "R" ? 260 : 180], "sine", 0.05);
+        return;
+      }
+      const got = e.care(CARE[foot]);
+      if (!got) return;
+      const bad = ["slosh", "ache", "salty", "noneed"].includes(got);
+      beep(bad ? [220, 180] : [520, 700], "sine", 0.07);
+      if (got !== "noneed" && got !== "loo") {
+        sipAt = t;
+        sipOf = got === "food" || got === "ache" ? "gel" : "water";
+      }
+      say(got === "food" ? `${e.ate.name}: ${e.ate.does}.` : ULTRA_SAYS[got], bad ? 2.4 : 1.6);
+      $("ulFoodS").textContent = e.food().name;
+    };
+    g.peek = () => ({
+      state,
+      t,
+      km: e.km,
+      x: e.x,
+      energy: e.energy,
+      water: e.water,
+      salt: e.salt,
+      loo: e.loo,
+      flat: e.flat,
+      stop: e.stop,
+      strain: e.strain,
+      end: e.end,
+      food: e.food().name,
+      wants: e.wants(),
+      count: { ...e.count }
+    });
+    const WORDS = { in: "Steady pace", low: "Too slow. Push!", high: "Too fast. Ease off!" }, SHOUTS = [2.4, 12, 43.6, 75, 98.6];
+    animate((tm) => {
+      if (g.over) return false;
+      const dt = Math.min(0.1, tm - was);
+      was = tm;
+      t += dt;
+      count2(tm);
+      let sign = 0;
+      if (state === "set") {
+        if (t >= 0) {
+          state = "run";
+          say("Off you go. Keep the marker in the green.", 1.6);
+        }
+      } else if (state === "run") {
+        e.step(dt);
+        for (const n of e.news.splice(0)) {
+          if (n === "urgent") {
+            beep([420, 320, 240], "triangle", 0.12);
+            say("Emergency! You dash behind a bush. That takes longer.", 3);
+          }
+          if (n === "back") {
+            beep([660, 880]);
+            say("Much better! Back on the road.", 1.6);
+          }
+          if (n === "walk") {
+            beep([330, 262], "triangle", 0.16);
+            say("Too fast for too long. You have to walk until your legs come back.", 3);
+          }
+        }
+        if (calls < SHOUTS.length && t >= SHOUTS[calls]) {
+          calls++;
+          shout();
+        }
+        const flat2 = e.flat > 0 && (!e.energy || !e.water || !e.salt);
+        if (flat2 && !wasFlat) {
+          beep([300, 300, 300], "square", 0.09);
+          shout();
+          say(
+            `You are ${ULTRA_EMPTY[!e.energy ? "energy" : !e.water ? "water" : "salt"]} and starting to flat-line! ${ULTRA_WANTS[!e.energy ? "food" : !e.water ? "water" : "salt"]}`,
+            3
+          );
+        }
+        wasFlat = flat2;
+        const want = e.stop ? "" : e.wants();
+        if (want && (want !== wanted || t - asked2 > 5) && quiet(1)) {
+          asked2 = t;
+          beep([740, 740], "triangle", 0.08);
+          say(ULTRA_WANTS[want], 1.4);
+        }
+        wanted = want;
+        T.hills.forEach((m2, i) => {
+          if (e.km > m2[0] - 1.4 && e.km < m2[1] - 1) {
+            sign = m2[2];
+            if (hill !== i) {
+              hill = i;
+              if (quiet(0.5)) say(m2[2] > 0 ? "A hill! Ease off a little." : "Downhill. Push a little.", 1.4);
+            }
+          }
+        });
+        const m = UL_MARKS.filter((q) => q[0] <= e.km).length - 1;
+        if (m > seen && quiet()) {
+          seen = m;
+          say(UL_MARKS[m][1], 3);
+        }
+        if (e.end) {
+          state = e.end;
+          stop = tm;
+          $("ulPad").hidden = $("trStop").hidden = true;
+          if (state === "done") {
+            say(`100 KILOMETRES! ${r.name} has done it!`);
+            beep([523, 659, 784, 1047]);
+          } else {
+            say(`${r.name} is ${ULTRA_EMPTY[e.why]} and has flat-lined. Time to stop, with a blanket and some hot soup.`);
+            beep([392, 330, 262], "triangle", 0.2);
+          }
+        }
+      }
+      const after = stop ? tm - stop : 0;
+      if (stop && after > (state === "done" ? 3.6 : 3.8)) {
+        g.over = true;
+        return ultraEnd(g), false;
+      }
+      if (stop) hushBand(0.6);
+      else if (t >= 0) playSong("ultra", t);
+      const { c, w } = fit($("trCv")), v = state === "run" ? e.v : state === "done" ? Math.max(0, 1 - after / 1.4) : 0, km = e.km + off, stopped = e.stop > 0 && state === "run", flat = state === "flat" ? 1 : e.flat;
+      if (state === "done") off += dt * v * 0.8;
+      legs += dt * 7.8 * (v ? 0.5 + 0.5 * v : 0);
+      gap += ((stopped ? 0 : v < 0.7 && state === "run" ? 22 : 0) - gap) * Math.min(1, dt * 2);
+      lk.sip = t - sipAt < 1.2 && state === "run" && !stopped ? sipOf : null;
+      lk.mood = state === "flat" || flat > 0.1 || e.walk || e.ache ? "weary" : null;
+      if (state === "run" && Math.floor(t / 17) !== jakeSip) jakeSip = Math.floor(t / 17);
+      drawJapan(c, w, km * UL_PX, tm, km);
+      const jx = ultraPack(c, w, lk, {
+        legs,
+        gap,
+        jake: stopped ? tm * 8 : legs + 1.4,
+        jakeSip: t % 17 > 13 && t % 17 < 14.4 && !stopped,
+        jakePose: state === "set" || state === "flat" ? "rest" : state === "done" && after > 1.2 ? "win" : "run",
+        pose: state === "set" || state === "flat" ? "rest" : state === "done" && after > 1.2 ? "win" : "run",
+        cabin: stopped,
+        urgent: e.urgent
+      });
+      if (!stopped && (lk.mood || e.km > T.sun[0] && e.km < T.sun[1])) drawSweat(c, UL_X(w) + 8, 250, tm);
+      box(c, w - 142, 12, 130, 62, "#150a1be0", 12);
+      c.fillStyle = "#eaff3d";
+      c.textAlign = "center";
+      c.font = '800 33px "Barlow Condensed","Arial Narrow",sans-serif';
+      c.fillText(hms(e.clock()), w - 77, 44);
+      c.fillStyle = "#fff";
+      c.font = '700 14px "Atkinson Hyperlegible",sans-serif';
+      c.fillText(`${e.km.toFixed(1)} of ${T.km} km`, w - 77, 64);
+      drawPulse(c, w - 142, 80, 130, tm, flat);
+      {
+        const w1 = stop ? "" : songWords("ultra", t);
+        if (w1) {
+          c.font = '800 25px "Barlow Condensed","Arial Narrow",sans-serif';
+          const wide = Math.min(w - 20, c.measureText(w1).width + 40);
+          box(c, w / 2 - wide / 2, 376, wide, 34, "#eaff3d", 17);
+          c.fillStyle = "#24102f";
+          c.textAlign = "center";
+          c.fillText(w1, w / 2, 401, wide - 24);
+        }
+      }
+      if (sign && !stop && !stopped) drawHillSign(c, Math.max(54, UL_X(w) - 150), 176, sign > 0, tm);
+      if (tm - shoutAt < 2.8 && !stop) drawShout(c, jx, 96, T.shout, tm - shoutAt, w);
+      {
+        const m = Math.floor(420 + e.clock() / 60), here = `${UL_PLACES.filter((q) => q[0] <= e.km).pop()[1]}, ${(Math.floor(m / 60) + 11) % 12 + 1}:${String(m % 60 - m % 5).padStart(2, "0")}${m < 720 ? "am" : "pm"}`;
+        if (here !== where) $("trWhere").textContent = where = here;
+      }
+      if (tm < COUNT_SECS + 0.9) drawCount(c, w, tm);
+      const on = state === "run" && !stopped, at = on && !e.walk ? e.where() : "";
+      $("ulPad").classList.toggle("wait", stopped);
+      $("ulNeedle").style.left = Math.min(98, Math.max(2, e.x)) + "%";
+      feet.R.classList.toggle("lit", at === "low");
+      feet.L.classList.toggle("lit", at === "high");
+      for (const [k, val, bad] of [
+        ["W", e.water, e.water < T.low],
+        ["E", e.energy, e.energy < T.low],
+        ["S", e.salt, e.salt < T.low],
+        ["T", e.loo, e.loo > 1 - T.low]
+      ]) {
+        const i = $(feet[k].id + "N");
+        i.style.width = val * 100 + "%";
+        i.classList.toggle("low", bad);
+        feet[k].classList.toggle("due", bad && on);
+      }
+      const word = stopped ? "Toilet stop" : on ? flat > 0.05 && wasFlat ? "Flat-lining!" : e.walk ? "Walking" : wanted ? ULTRA_WANTS[wanted] : WORDS[at] : "Get ready";
+      if (word !== last2) {
+        $("ulWord").textContent = last2 = word;
+        $("ulWord").classList.toggle("warn", word !== WORDS.in && word !== "Get ready" && word !== "Toilet stop");
+      }
+      $("ulRate").textContent = e.ache ? "Tummy ache. It will pass" : on ? `${pct(e.score())} of the way at a steady pace${T.pass ? `. You need ${pct(T.pass)}` : ""}` : "Jake is right beside you";
+      $("ulDist").style.width = e.km + "%";
+      $("ulDistN").textContent = `${e.km.toFixed(1)} km`;
+      $("ulTired").style.width = e.strain * 100 + "%";
+      $("ulTiredN").textContent = Math.round(e.strain * 100) + "%";
+    });
+  };
+  var ultraParty = () => {
+    const r = me(), a = ULTRA_PRIZE, has = !!r.train.ultra;
+    const lk = prizeLook(r, a);
+    let called = -1;
+    startParty({
+      label: "Ultra marathon party at Mount Fuji",
+      words: (has ? `${r.name} ran ${ULTRA.km} km, and won the ${a.name} and the ${a.outfit} outfit. Time to eat!` : `Preview only. Finish the ultra marathon to win the ${a.name} and the ${a.outfit} outfit.`) + " This is a make-believe party for the game.",
+      leave: "Arigato! Goodbye",
+      tune: "ultraparty",
+      ready: jakeReady,
+      draw: (t, beat) => {
+        const b = t / beat, n = Math.floor(b / 16), at = b % 16;
+        if (!calm && t < 90 && n > called && at > (n % 2 ? 11 : 2)) {
+          called = n;
+          jakeCalls(n % 2 ? "run" : "scran");
+        }
+        drawUltraParty($("finCv"), t, r.name, lk, beat, has);
+      }
+    });
+  };
+  var ultraEnd = (g, still) => {
+    const r = raceOver(g, still);
+    if (!r) return;
+    const T = ULTRA, e = g.e, ok = still || e.end === "done", time = e.clock(), before = fitness(r), p = profileOf(r), old = r.ultraBest || 0, n = e.count;
+    const won1 = ok && winPrize(g, r);
+    if (ok && !g.practice) {
+      if (!still) r.ultraBest = old ? Math.min(old, time) : time;
+      save(r);
+    }
+    const tip = {
+      energy: "eat when the Food button flashes, and start early. It is much easier to stay full than to fill up from empty",
+      water: "water runs out fastest, and in the midday sun it runs out faster still. Drink as soon as the button flashes",
+      salt: "every drink washes out a little salt, so take a tablet when the Salt meter gets low"
+    };
+    const how = still ? "" : `<table><tr><th>How you did</th><th></th></tr><tr><td>Time at a steady pace</td><td class="t">${pct(e.score())}</td></tr><tr><td>Drinks</td><td class="t">${n.water}</td></tr><tr><td>Food from Jake’s bag</td><td class="t">${n.food}</td></tr><tr><td>Salt tablets</td><td class="t">${n.salt}</td></tr><tr><td>Toilet stops</td><td class="t">${n.loo}</td></tr></table>`;
+    endPage(g, {
+      won: ok,
+      html: ok ? `<div class="olyMedal">${ultraBadge(true)}</div>${still ? "" : `<p>Your time</p><div class="big time">${hms(time)}</div>`}<h2>You ran ${T.km} km to Mount Fuji!</h2>${how}${won1 ? `<div class="big pb">You won the medal!</div>${chTable(p, r)}<p>Your aerobic base is stronger, and you are ${secsWord(before - fitness(r))} faster in every race from now on. You also won the <b>${ULTRA_PRIZE.name}</b> and the <b>${ULTRA_PRIZE.outfit} outfit</b>, with two swords on your back. It is under Prizes in the shop.</p>` : g.practice ? `<p><b>That was practice, so nothing has changed.</b>${r.train.ultra ? "" : ultraOpen(r) ? " To win the medal, run it from the shop." : ` The real one in the shop unlocks after ${T.blocks} long run blocks.`}</p>` : still ? "" : `<p>${old && time < old ? `A new best time! It was ${hms(old)}.` : `Your best time is ${ultraTime(r)}.`}</p>`}` : `<h2>You flat-lined at ${Math.floor(e.km)} km</h2><p>You were ${ULTRA_EMPTY[e.why]} for too long. Jake got you a blanket and some hot soup, and you will be fine.</p>${how}<p><b>${g.practice ? "This was only practice." : "No prize this time."}</b> ${freeAgain(g)}</p><p class="small">Tip: ${tip[e.why]}.</p>`,
+      shout: ok ? "High five with Jake. What a day!" : "Rest up. You will get there next time.",
+      again: ok ? "Run it again" : "Try again",
+      party: ultraParty,
+      toParty: "Go to the “Scran to Japan” feast",
+      now: won1
+    });
+  };
+
+  // src/challenges/horse/page.js
+  var horseTime = (r) => r.horseBest ? hms(r.horseBest) : "";
+  var horseShelf = (r) => {
+    const did = r.train.horse, T = HORSE;
+    return shelfOf(r, "horse", {
+      about: `Can a runner beat a horse? You get a 15 minute start in a ${T.miles} mile race over the Welsh hills. Then three horses come after you. It is based on a real race that has been held in Wales since 1980.`,
+      place: "wales",
+      pass: [`${TICK} Open to everybody`, "You only need the points to enter"],
+      start: ["Race the horses", "Race the horses again"],
+      how: "Find the best line through bogs, rivers and rocks, get out of the way when you hear hooves, and save your surges for the right moment.",
+      win: did ? `You beat all three horses!${r.horseBest ? ` Your best time is ${horseTime(r)}` : ""}` : `Beat all three horses to boost your fitness for good, and win the golden horseshoe, a racing outfit with horse ears, and a jackpot of ${horsePot(r)} points`,
+      more: !did && r.horseTop ? `<small>${horseSoFar(r)}</small>` : ""
+    });
+  };
+  var horseSoFar = (r) => r.horseTop === 4 ? "Best so far: all three horses got away" : `Best so far: beat ${4 - r.horseTop} of the 3 horses`;
+  var horseBrief = (g, r) => {
+    const T = HORSE, k = (f, n) => `<span><canvas width="120" height="96" data-ho="${f}" aria-hidden="true"></canvas><em>${n}</em></span>`;
+    briefPage(g, r, {
+      title: "Man v Horse",
+      practice: "Man v Horse practice",
+      sees: "Your runner on a hill path in Wales, with horses and riders",
+      where: "Llanwrtyd Wells, Wales",
+      shout: "The square is packed. Behind you, three horses are waiting.",
+      card: `<h2>You against three horses</h2><p style="margin:6px 0 12px">You get a <b>15 minute start</b> in a ${T.miles} mile race. Then the horses set off after you. Get home before all three of them to win. It takes about two minutes to play.</p>${chBuilds(r, "horse", g.practice)}
+    <div class="keyTip"><h3>Look ahead and pick your line</h3><p>There are <b>three lines</b> to run on, and one of them is always clear. Move early, before you reach the trouble.</p><p><b>Red HORSE! sign:</b> a horse is coming up behind you <b>on your line</b>. Get out of the way, or it will knock you off your stride.</p></div>
+    <div class="how"><p><b>1. Use Up and Down to change lines.</b><span class="byKey"> Keys: <kbd>↑</kbd> and <kbd>↓</kbd>.</span></p><div class="hoKey">${k("rock", "Trips you")}${k("gorse", "Trips you")}${k("sheep", "Trips you")}${k("log", "Trips you")}</div><p>Bog and deep water halve your speed. In the rivers, stay on the stepping stones.</p>
+    <p style="margin-top:10px"><b>2. Press Surge for a burst of speed.</b><span class="byKey"> Key: <kbd>→</kbd> or the space bar.</span> Each surge uses up some of your legs, so do not waste one in a bog. The dots on the button show how many you have left.</p><div class="hoKey">${k("black", "<b>Black bucket:</b> for runners. Fresh legs!")}${k("yellow", "<b>Yellow bucket:</b> for the horses. No use to you")}</div>
+    <p style="margin-top:10px"><b>3. Know where a runner can win.</b> Horses are much faster on open ground. You can gain on them in the <b>bogs</b>, in the <b>rivers</b> and on the <b>rocky descent</b>. They also have to stop halfway for a <b>vet check</b>, and that is your big chance.</p></div>
+    <h3 style="margin:16px 0 6px">It really happens</h3><p>The race began in 1980, after two men argued in a pub about whether a man could beat a horse over a long distance. No runner won until 2004. Then Huw Lobb beat every horse and won £25,000, because the prize grew by £1,000 every year that nobody did it. Runners have won only a few times since.</p>
+    <p style="margin-top:8px"><b>Your jackpot grows too.</b> ${r.train.horse ? "You have already won it!" : `It stands at <b>${horsePot(r)} points</b>, and goes up by ${T.pot[1]} each time the horses beat you, up to ${T.pot[2]}.`}${g.practice ? " Practice does not count." : ""}</p>
+    <p class="small" style="margin:12px 0 0">In the real race, each time counts from when that runner or horse sets off. Here it is simpler: the first one home wins. The horses, the riders and the exact course are made up, and the race is not connected with the game. </p>
+    <p style="margin:12px 0 0"><b>Song:</b> “Feed the Beasts” by <b>Hakim Mendjeli</b>, made with Suno.</p>
+    `,
+      free: () => `You have already beaten the horses, so this is free.${r.horseBest ? ` Your best time is ${horseTime(r)}. Can you beat it?` : ""}`,
+      start: ["Go to the start line", "Enter the race"],
+      run: runHorse,
+      later: true
+    });
+    $("trCard").querySelectorAll("[data-ho]").forEach((v) => {
+      const c = v.getContext("2d");
+      c.scale(2, 2);
+      c.lineCap = c.lineJoin = "round";
+      HO_ART[v.dataset.ho](c, 30, 41, 0.95, 1, 4);
+    });
+    songReady("horse");
+    const lk = look(r), e = makeHorse();
+    e.off = true;
+    animate((t) => {
+      const { c, w } = fit($("trCv")), d = 500 + t * 170 % 16e3, n = e.cols.filter((q) => q.a <= d + 60).pop();
+      e.me.d = d;
+      e.me.row += ((n ? n.line : 1) - e.me.row) * 0.14;
+      e.t = t;
+      e.horses.forEach((h, i) => {
+        h.d = d + [230, 420, -260][i] + Math.sin(t * 0.5 + i * 2) * 60;
+        h.row += ((n ? [0, 2, 1][n.line] : 0) - h.row) * 0.05;
+        h.v = 1;
+        h.wait = 0;
+      });
+      drawHorseRace(c, w, hoX(w), e, { legs: t * 8, look: lk, pose: "run", tm: t });
+    });
+  };
+  var HORSE_SAYS = {
+    rock: "You tripped on a rock!",
+    gorse: "Ouch! Gorse is very prickly.",
+    log: "You tripped over a log!",
+    sheep: "Baa! You ran into a sheep."
+  };
+  var HORSE_WAY = {
+    climb: "A long climb. Horses love this, so keep a clear line.",
+    bog: "Bog! Keep to the green grass.",
+    river: "A river! Follow the stepping stones.",
+    top: "Halfway! The horses have to stop here for the vet.",
+    wood: "Into the forest. Watch out for logs!",
+    down: "Steep and rocky. This is where you can beat a horse!",
+    field: "The home fields! Give it everything you have left!"
+  };
+  var runHorse = (g) => {
+    const e = startRace(g, makeHorse, horseEnd);
+    if (!e) return;
+    const r = me(), T = HORSE;
+    const lk = { ...look(r), track: {} }, feet = { U: $("hoUp"), N: $("hoDown"), D: $("hoGo") }, pips2 = $("hoPips").children;
+    let state = "set", t = -COUNT_SECS, legs = 0, was = 0, stop = 0, last2 = "", place = 0, way = 0, told = 0, hoof = 0, ahead = 1, wants = null, lastPip = -1;
+    $("trWhere").hidden = true;
+    const { say, quiet, count: count2 } = lineUp(g, () => t);
+    g.tap = (foot) => {
+      if (!feet[foot]) return;
+      pressed(feet[foot]);
+      if (state !== "run") return;
+      if (foot === "D") {
+        const k = e.go();
+        if (k === "surge") beep([392, 523, 784], "square", 0.05);
+        else if (k === "empty") {
+          beep([200, 170], "sine", 0.08);
+          say("Your legs are empty! Look for a black bucket.", 1.4);
+        }
+      } else if (e.move(foot === "U" ? -1 : 1)) beep([foot === "U" ? 420 : 340], "sine", 0.04);
+    };
+    g.peek = () => ({
+      state,
+      t,
+      d: e.me.d,
+      line: e.line,
+      row: e.me.row,
+      legs: e.legs,
+      on: e.on,
+      near: e.near && { line: e.near.line, gap: e.me.d - e.near.d },
+      place: e.place(),
+      count: { ...e.count },
+      way: T.way[hoWay(e.me.d)][1]
+    });
+    animate((tm) => {
+      if (g.over) return false;
+      const dt = Math.min(0.1, tm - was);
+      was = tm;
+      t += dt;
+      count2(tm);
+      if (state === "set" && t >= 0) {
+        state = "run";
+        say("Out of the square and into the hills!", 2);
+      }
+      if (state === "run") {
+        e.step(dt);
+        const n = hoWay(e.me.d);
+        if (n !== way) {
+          way = n;
+          beep([523, 659], "triangle", 0.09);
+          say(HORSE_WAY[T.way[n][1]], 2.2);
+        }
+        for (const q of e.news.splice(0)) {
+          const h2 = e.horses[+q.slice(-1)];
+          if (q === "off") {
+            beep([392, 392, 523], "sawtooth", 0.16);
+            say("15 minutes are up. The horses are off!", 2.4);
+          } else if (q.startsWith("horse")) {
+            beep([880, 880], "square", 0.07);
+            say(`Horse! ${h2.name} is coming up behind you!`, 1.8);
+          } else if (HORSE_SAYS[q]) {
+            beep([220, 160], "triangle", 0.1);
+            say(HORSE_SAYS[q], 1.3);
+          } else if (q === "bump") {
+            beep([180, 140, 110], "sawtooth", 0.08);
+            say("You did not get out of the way! That cost you time.", 1.8);
+          } else if (q === "bog") {
+            beep([130, 100], "sine", 0.1);
+            if (quiet()) say("You are in the bog! Get back on the grass.", 1);
+          } else if (q === "water") {
+            beep([300, 240, 360], "sine", 0.04);
+            if (quiet()) say("Splash! Get back on the stones.", 1);
+          } else if (q === "black") {
+            beep([660, 880, 1100], "sine", 0.05);
+            say("A cold sponge. Fresh legs!", 1.2);
+          } else if (q === "yellow") {
+            beep([330, 300], "sine", 0.06);
+            if (quiet()) say("That yellow bucket is for the horses!", 1.2);
+          } else if (q === "flow") {
+            beep([784, 988, 1175], "sine", 0.05);
+            say(`${e.run} clean in a row! That saves your legs.`, 1.4);
+          } else if (q.startsWith("vetted")) say(`${h2.name} passes the vet check, and is off again!`, 1.8);
+          else if (q.startsWith("vet")) say(`${h2.name} stops for the vet check. Go, go, go!`, 2);
+        }
+        const p = e.place();
+        if (e.off && p !== ahead && e.me.d > 200) {
+          if (quiet(0.6))
+            say(
+              p < ahead ? p === 1 ? "You are in the lead!" : "You passed a horse!" : "A horse has gone past. Stay with it!",
+              1.6
+            );
+          ahead = p;
+        }
+        const by = Math.min(
+          ...e.horses.filter((h2) => e.off && !h2.wait && !h2.done).map((h2) => Math.abs(h2.d - e.me.d))
+        );
+        if (by < 420 && t > hoof) {
+          hoof = t + (by < 200 ? 0.36 : 0.5);
+          beep(by < 200 ? [92, 74, 84] : [74, 62], "triangle", 0.07);
+        }
+        if (quiet() && t - told > 6) {
+          told = t;
+          const fr = e.horses.filter((h2) => !h2.done && h2.d > e.me.d).length;
+          say(
+            !e.off ? "Build a lead while you can." : !fr ? "You are in the lead. Keep a clear line!" : fr === 3 ? "All three are in front. Bogs and rocks are your chance!" : `${fr === 1 ? "One horse" : "Two horses"} in front. You can catch up!`,
+            1.6
+          );
+        }
+        if (e.end) {
+          place = e.place();
+          state = "done";
+          stop = tm;
+          $("hoPad").hidden = $("trStop").hidden = true;
+          say(
+            place === 1 ? `INCREDIBLE! ${r.name} has beaten all three horses!` : place === 4 ? "All three horses got home first this time." : `${r.name} beats ${place === 2 ? "two horses" : "one horse"}, but ${place === 2 ? "one" : "two"} got home first.`
+          );
+          beep(place === 1 ? [523, 659, 784, 1047, 1319] : [523, 494, 440], "triangle", 0.16);
+        }
+      }
+      const after = stop ? tm - stop : 0;
+      if (stop) {
+        hushBand(0.6);
+        e.after(dt);
+        if (after > 3.6) {
+          g.over = true;
+          return horseEnd(g), false;
+        }
+      } else if (t >= 0) playSong("horse", t);
+      const { c, w } = fit($("trCv")), X = hoX(w);
+      if (state !== "set") legs += dt * (stop ? 8 : 9.4 * Math.max(0.45, e.me.v));
+      lk.mood = e.legs < T.surge.cost && state === "run" ? "weary" : null;
+      drawHorseRace(c, w, X, e, {
+        legs,
+        look: lk,
+        pose: state === "set" ? "rest" : stop && after > 0.7 && place === 1 ? "win" : "run",
+        tm
+      });
+      if (lk.mood) drawSweat(c, X + 8, hoRow(e.me.row) - 118, tm);
+      const now = stop ? place : e.place();
+      drawHorseMap(c, 10, 10, w - 146, e, tm);
+      box(c, w - 128, 10, 118, 56, "#150a1be0", 12);
+      OLY_TEXT(
+        c,
+        e.off || stop ? `${olyNth(now)} of 4` : `${Math.max(0, Math.ceil(15 - e.t / T.late * 15))} min start`,
+        w - 69,
+        37,
+        27,
+        now === 1 ? "#ffd23d" : "#fff",
+        106
+      );
+      OLY_TEXT(c, hms(e.clock()), w - 69, 59, 19, "#eaff3d");
+      {
+        const s = stop ? "" : songWords("horse", t);
+        if (s) {
+          c.font = `800 22px ${HO_FONT}`;
+          const wide = Math.min(w - 20, c.measureText(s).width + 32);
+          box(c, w / 2 - wide / 2, 74, wide, 30, "#eaff3d", 15);
+          OLY_TEXT(c, s, w / 2, 96, 22, "#24102f", wide - 18);
+        }
+      }
+      const h = state === "run" && e.near, gap = h ? e.me.d - h.d : 0;
+      if (h && gap > 60) drawHorseCall(c, hoRow(h.line), 1, tm, h.line === e.line);
+      if (tm < COUNT_SECS + 0.9) drawCount(c, w, tm);
+      const on = state === "run", full = Math.min(4, Math.floor(e.legs / T.surge.cost + 1e-6)), danger = !!(h && h.line === e.line && gap > 60);
+      if (full !== lastPip) {
+        lastPip = full;
+        [...pips2].forEach((p, i) => p.classList.toggle("on", i < full));
+        $("hoGo").classList.toggle("none", !full);
+      }
+      feet.U.disabled = e.line === 0 && on;
+      feet.N.disabled = e.line === 2 && on;
+      feet.U.classList.toggle("due", danger && e.line > 0);
+      feet.N.classList.toggle("due", danger && e.line < 2);
+      feet.D.classList.toggle("lit", on && e.surge > 0);
+      const word = !on ? "Get ready" : danger ? "Get out of the way!" : e.bump > 0 ? "Bumped!" : e.trip > 0 ? "Tripped!" : e.on === "bog" ? "In the bog!" : e.on === "water" ? "In the water!" : e.surge > 0 ? "Surging!" : e.run > 7 ? `${e.run} clean in a row!` : "Clear line";
+      if (word !== last2) {
+        $("hoWord").textContent = last2 = word;
+        $("hoWord").classList.toggle("warn", danger || /!$/.test(word) && !/Surg|clean/.test(word));
+      }
+      const front = Math.max(...e.horses.map((q) => q.d)), diff = Math.max(1, Math.round(Math.abs(front - e.me.d) / T.speed * T.clock / 60));
+      const rate = !e.off ? "The horses are waiting" : front > e.me.d ? `${diff} min behind the first horse` : `${diff} min ahead of the horses`;
+      if (rate !== wants) $("hoRate").textContent = wants = rate;
+      $("hoLegs").style.width = e.legs * 100 + "%";
+      $("hoLegsN").textContent = Math.round(e.legs * 100) + "%";
+      $("hoDist").style.width = Math.min(100, e.me.d / hoLong * 100) + "%";
+      $("hoDistN").textContent = `${Math.min(T.miles, e.me.d / T.mile).toFixed(1)} of ${T.miles} miles`;
+    });
+  };
+  var horseParty = () => {
+    const r = me(), a = HORSE_PRIZE, has = !!r.train.horse;
+    const lk = { ...prizeLook(r, a), glasses: null };
+    let from = null, sung = 0;
+    startParty({
+      label: "Man v Horse feast in the square",
+      words: (has ? `${r.name} beat three horses over ${HORSE.miles} miles, and won the golden horseshoe. Now it is time to feed the beasts!` : "Preview only. Beat all three horses in Man v Horse to win the golden horseshoe.") + " This is a make-believe feast for the game. Song: “Feed the Beasts” by Hakim Mendjeli.",
+      leave: "Leave the feast",
+      tune: "horseparty",
+      ready: () => songReady("horseparty"),
+      music: (t) => {
+        const f = SONG_FILES.horseparty;
+        if (from === null && (S.mute || f.buf || viaTape() || t > 3.5)) from = t;
+        if (from === null) return;
+        sung = t - from;
+        if (sung < f.len + 60) playSong("horseparty", sung);
+        else hushBand(0.6);
+      },
+      draw: (t) => drawHorseParty($("finCv"), t, r.name, lk, 60 / 96.9, has, calm ? "" : songWords("horseparty", sung), calm)
+    });
+  };
+  var horseEnd = (g, still) => {
+    const r = raceOver(g, still);
+    if (!r) return;
+    const T = HORSE, e = g.e, place = still ? 1 : e.place(), won2 = place === 1, time = e.clock(), p = profileOf(r), pot = horsePot(r), old = r.horseBest || 0, n = e.count;
+    const won1 = won2 && winPrize(g, r);
+    if (!g.practice) {
+      r.horseTop = Math.min(r.horseTop || 4, place);
+      if (won2 && !still) r.horseBest = old ? Math.min(old, time) : time;
+      if (won1) {
+        r.pts += pot;
+        r.earned += pot;
+      } else if (!won2 && !r.train.horse) r.horseTries = (r.horseTries || 0) + 1;
+      save(r);
+    }
+    const table = still ? null : e.table(), first = table && table.find((q) => !q.me), gapS = table ? Math.abs(first.t - table.find((q) => q.me).t) : 0;
+    const tip = n.bumps > 1 ? "when the red HORSE! sign shows, change lines straight away. A bump costs you more than a trip" : n.trips > 5 ? `you tripped ${n.trips} times. Look at the right-hand side of the screen, and move as soon as you see something on your line` : n.wet > 5 ? "you spent a lot of time in bog and deep water. Look for where the grass or the stones go next, and move just as they change" : n.surges < 9 ? `you only used ${plural(n.surges, "surge")}. Your legs come back slowly all the time, so do not save them for too long` : "you were very close! Surge on the rocky descent and in the home fields, and pick up more black buckets";
+    if (viaTape() && !S.mute) makeTape("race-horseparty");
+    endPage(g, {
+      won: won2,
+      html: `${won2 ? `<div class="olyMedal">${horseBadge(true)}</div>` : ""}<h2>${won2 ? "You beat the horses!" : place === 4 ? "The horses won this time" : `You beat ${place === 2 ? "two horses" : "one horse"}!`}</h2>${still ? "" : `<p>${won2 ? `${esc(r.name)} got home <b>${mmss(gapS)}</b> before ${HO_LOOKS[first.who].name}, in <b>${hms(time)}</b>.` : `${HO_LOOKS[first.who].name} got home <b>${mmss(gapS)}</b> before you. You need to beat all three to win.`}</p><table class="olyTable"><tr><th>Place</th><th></th><th>Time</th></tr>${table.map((q, i) => `<tr${q.me ? ' class="mine"' : ""}><td>${i + 1}</td><td>${q.me ? esc(r.name) : HO_LOOKS[q.who].name}<br><small>${q.me ? "Runner" : "Horse and rider"}</small></td><td class="t">${hms(Math.round(q.t))}</td></tr>`).join("")}</table><table><tr><td>Clean running</td><td class="t">${pct(e.clean())}</td></tr><tr><td>Best clean run</td><td class="t">${e.best} in a row</td></tr><tr><td>Trips and bumps</td><td class="t">${n.trips + n.bumps}</td></tr><tr><td>Surges</td><td class="t">${n.surges}</td></tr><tr><td>Black buckets</td><td class="t">${n.black}</td></tr></table>`}
+    ${g.practice ? `<p><b>That was practice, so nothing has changed.</b>${IS_OPEN.horse ? r.train.horse ? "" : " The real one is in the shop." : ` The real race opens on ${(/* @__PURE__ */ new Date(T.from + "T12:00")).toLocaleDateString("en-GB", { day: "numeric", month: "long" })}.`}</p>` : won1 ? `<div class="big pb">You won the ${pot} point jackpot!</div>${chTable(p, r)}<p>You are ${secsWord(p.T - fitness(r))} faster in every race from now on. You also won the <b>golden horseshoe</b> and a <b>racing outfit with horse ears</b>. It is under Prizes in the shop.</p>` : won2 ? `<p>${old && time < old ? `A new best time! It was ${hms(old)}.` : `Your best time is ${horseTime(r)}.`}</p>` : r.train.horse ? "" : `<p><b>The jackpot has grown to ${horsePot(r)} points.</b></p>`}${won2 || still ? "" : `<p><b>What to try next time:</b> ${tip}.</p><p>${freeAgain(g)}</p>`}
+    `,
+      shout: won2 ? "What a race! The whole town is cheering." : "A pat on the nose for the horses. You will get them next time.",
+      again: won2 ? "Race again" : "Try again",
+      party: horseParty,
+      toParty: "Go to the feast"
+    });
+  };
+
+  // src/challenges/tube/page.js
+  var tubeSecs = (n) => `${(n / 10).toFixed(1)} seconds`;
+  var tubeOpens = () => {
+    const d = new Date(TUBE.from);
+    return `${d.getHours() === 12 ? "midday" : d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })} on ${d.toLocaleDateString("en-GB", { day: "numeric", month: "long" })}`;
+  };
+  var tubeShelf = (r) => {
+    const did = r.train.tube, T = TUBE;
+    return shelfOf(r, "tube", {
+      about: `Jump off a train at Mansion House, sprint ${T.metres} metres to Cannon Street, and get back on the same train before the doors shut. You have ${T.clock} seconds. It is based on a real race in London.`,
+      place: "london",
+      pass: [`${TICK} Open to everybody`, "You only need the points to enter"],
+      start: ["Race the tube", "Race the tube again"],
+      how: "Tap as fast as you can, shout at the tourists, dodge the suitcases, and run down an escalator that is going the wrong way.",
+      win: did ? `You beat the tube!${r.tubeBest ? ` Your best time is ${tubeSecs(r.tubeBest)}` : ""}` : "Catch the train to boost your fitness for good, and win a golden train ticket, a rush hour outfit with a head camera, and a party on the train"
+    });
+  };
+  var tubeBrief = (g, r) => {
+    const T = TUBE, k = (f, n) => `<span><canvas width="176" height="184" data-tu="${f}" aria-hidden="true"></canvas><em>${n}</em></span>`;
+    briefPage(g, r, {
+      title: "Race the Tube",
+      practice: "Race the Tube practice",
+      sees: "Your runner sprinting along a London street, with a train in the tunnel underneath",
+      where: "London",
+      shout: "Your friend is staying on the train with a camera. You are not.",
+      card: `<h2>You against the train</h2><p style="margin:6px 0 12px">The doors open at Mansion House, and you jump off. Get to Cannon Street and back on the <b>same train</b>, through the <b>same doors</b>, in <b>${T.clock} seconds</b>. It takes about 40 seconds to play, flat out.</p>${chBuilds(r, "tube", g.practice)}
+    <div class="keyTip"><h3>Fast thumbs, clear head</h3><p>Hit the two <b>Run</b> buttons as fast as you can, the whole way. But a crash costs you far more than a slow second, so <b>read the signs</b>.</p></div>
+    <div class="how"><p><b>1. Tap Run, Run, Run!</b><span class="byKey"> Keys: <kbd>←</kbd> and <kbd>→</kbd>.</span> Use both thumbs. The faster you tap, the faster you go.</p>
+    <p style="margin-top:10px"><b>2. Shout at people who can hear you.</b><span class="byKey"> Key: <kbd>↑</kbd>.</span> They leap out of the way.</p><div class="hoKey tuKey">${k("map", "Shout!")}${k("selfie", "Shout!")}${k("school", "Shout!")}</div>
+    <p style="margin-top:10px"><b>3. Dodge anything that cannot.</b><span class="byKey"> Key: <kbd>↓</kbd>.</span> Wait until you are close. Shouting does not work on headphones or suitcases!</p><div class="hoKey tuKey">${k("phones", "Dodge!")}${k("case", "Dodge!")}${k("wet", "Dodge!")}</div>
+    <p style="margin-top:10px"><b>4. At the gates and at the train, press either one.</b> Both buttons turn into <b>Tap card</b>, and then <b>Jump on!</b></p>
+    <p style="margin-top:10px"><b>Clean runs make you faster.</b> Every person and suitcase you get past without a crash adds to your speed. A crash costs you half of it.</p></div>
+    <h3 style="margin:16px 0 6px">Somebody really did it</h3><p>In 2014 James Heptonstall got off a Circle line train at Mansion House, while his friend Noel Carroll stayed on board and filmed. He ran ${T.metres} metres, with 75 steps and two sets of ticket gates, and jumped back on at Cannon Street about 80 seconds later. The passengers clapped, and millions of people have watched the film.</p>
+    <p class="small" style="margin:12px 0 0"><b>This one is only for the game.</b> Please do not run in stations or on escalators, because you could hurt yourself or somebody else. The stations are simplified, the escalators and the people are made up, and the race is not connected with the real one or with London’s trains.</p>
+    `,
+      free: () => `You have already beaten the tube, so this is free.${r.tubeBest ? ` Your best time is ${tubeSecs(r.tubeBest)}. Can you beat it?` : ""}`,
+      start: ["Get ready at the doors", "Enter the race"],
+      run: runTube
+    });
+    $("trCard").querySelectorAll("[data-tu]").forEach((v, i) => {
+      const c = v.getContext("2d");
+      c.scale(1.15, 1.15);
+      c.lineCap = c.lineJoin = "round";
+      TU_ART[v.dataset.tu](
+        c,
+        v.dataset.tu === "selfie" ? 84 : v.dataset.tu === "school" ? 56 : 76,
+        152,
+        1,
+        1.4,
+        i * 3 + 1
+      );
+    });
+    const lk = look(r), e = makeTube();
+    animate((t) => {
+      const { c, w } = fit($("trCv")), d = 2500 + t * 210 % 4600;
+      e.d = d;
+      e.t = 9 + t * 210 % 4600 / 260;
+      e.v = 0.95;
+      e.things.forEach((n) => {
+        if (n.x - d < 150 && n.x > d - 40 && !n.done) {
+          n.done = 1;
+          n.ok = true;
+          n.at = e.t;
+          if (n.need === "shout") e.cry = e.t;
+          else if (n.need === "dodge") e.duckAt = t;
+        } else if (n.x > d + 500) n.done = 0;
+      });
+      e.duck = e.duckAt && t - e.duckAt > 0.25 && t - e.duckAt < 0.85 ? 0.85 - (t - e.duckAt) : 0;
+      drawTubeWorld(c, w, tuX(w), e, t, { legs: t * 10, look: lk, pose: "run", words: Math.floor(d / 700) % 4 });
+    });
+  };
+  var TUBE_WAY = {
+    up: "Up the escalator! People are blocking the fast side.",
+    hall: "Ticket gates ahead. Get your card ready!",
+    steps: "Steps! Keep those legs going.",
+    street: "You are out on the street. SPRINT!",
+    stairs: "Cannon Street! Down the steps!",
+    wrong: "It is going UP! Tap like mad or it will carry you back!",
+    plat: "The platform! Find the yellow doors!"
+  };
+  var runTube = (g) => {
+    const e = startRace(g, makeTube, tubeEnd);
+    if (!e) return;
+    const r = me(), T = TUBE;
+    const song = PARKSONGS.tube, lk = { ...look(r), track: {} }, feet = { L: $("tuL"), R: $("tuR"), S: $("tuShout"), D: $("tuDodge") };
+    let state = "set", t = -COUNT_SECS, legs = 0, was = 0, stop = 0, last2 = "", way = 0, words2 = 0, ding = 0, mode = "", ahead = true, told = 0, rate = "";
+    $("trWhere").hidden = true;
+    const { say, quiet, count: count2 } = lineUp(g, () => t);
+    g.tap = (foot) => {
+      if (!feet[foot]) return;
+      pressed(feet[foot], 60);
+      if (state !== "run") return;
+      if (foot === "L" || foot === "R") return void e.tap();
+      const k = e.act(foot === "S" ? "shout" : "dodge");
+      if (k === "shout" || k === "nobody" || k === "deaf") {
+        words2 = (words2 + 1) % 4;
+        jakeCalls("abcd"[words2]);
+      }
+      if (k === "shout") beep([660, 880], "square", 0.05);
+      else if (k === "nobody") say("Nobody there yet. Wait for the sign!", 1);
+      else if (k === "deaf") {
+        beep([220, 180], "triangle", 0.1);
+        say(
+          e.next() && e.next().kind === "phones" ? "Headphones! They cannot hear you. DODGE!" : "That cannot hear you. DODGE!",
+          1.2
+        );
+      } else if (k === "dodge") beep([300, 460], "sine", 0.05);
+      else if (k === "card") {
+        beep([1320, 1760], "square", 0.06);
+        say("Beep! The gates fly open.", 1.2);
+      } else if (k === "early") say("Not yet! Wait until you are closer.", 0.8);
+    };
+    g.peek = () => {
+      const n = e.next();
+      return {
+        state,
+        t,
+        d: e.d,
+        v: e.v,
+        cad: e.cad,
+        flow: e.flow,
+        run: e.run || 0,
+        end: e.end,
+        next: n && { need: n.need, kind: n.kind, far: n.x - e.d },
+        way: T.way[tuWay(e.d)][1],
+        count: { ...e.count }
+      };
+    };
+    animate((tm) => {
+      if (g.over) return false;
+      const dt = Math.min(0.1, tm - was);
+      was = tm;
+      t += dt;
+      count2(tm);
+      if (state === "set") {
+        e.first = Math.max(0, Math.min(1, (t + 0.9) * 1.4));
+        if (t >= 0) {
+          state = "run";
+          say("GO! GO! GO!", 1.2);
+        }
+      }
+      if (state === "run") {
+        e.step(dt);
+        const n2 = tuWay(e.d);
+        if (n2 !== way) {
+          if (T.way[n2][1] !== T.way[way][1] || T.way[n2][1] !== "street") {
+            say(TUBE_WAY[T.way[n2][1]], 1.7);
+            beep([523, 659], "triangle", 0.08);
+          }
+          way = n2;
+        }
+        for (const q of e.news.splice(0)) {
+          if (q === "bump") {
+            beep([200, 150, 110], "sawtooth", 0.09);
+            say("CRASH! You lost half your extra speed.", 1.2);
+          } else if (q === "gate") {
+            beep([240, 180], "sawtooth", 0.1);
+            say("Clang! You forgot to tap your card.", 1.3);
+          } else if (q === "dodged") beep([520, 780], "sine", 0.05);
+          else if (q === "past") say("Too far! Back to the yellow doors, and JUMP ON!", 1.2);
+          else if (q === "off") {
+            beep([587, 494], "triangle", 0.2);
+            if (quiet(0.6)) say("The train is moving! Race it!", 1.4);
+          } else if (q === "in") {
+            beep([494, 587], "triangle", 0.2);
+            say("The train is at Cannon Street. The doors are open!", 1.6);
+          }
+        }
+        const lead = e.d > tuTrain(e.t);
+        if (lead !== ahead) {
+          ahead = lead;
+          if (t > 6 && t < T.train[1] && quiet())
+            say(lead ? "You are in front of the train!" : "The train is overtaking you, right under your feet!", 1.4);
+        }
+        if (e.t > T.train[2] - 6 && t > ding) {
+          if (!ding) jakeCalls("doors");
+          ding = t + (e.t > T.train[2] - 3 ? 0.28 : 0.5);
+          beep([1175], "square", 0.07);
+        }
+        if (quiet() && t - told > 5) {
+          told = t;
+          const left2 = Math.ceil(T.clock - e.clock());
+          say(
+            e.cad < 240 ? "Faster! Use both thumbs!" : e.flow >= T.flow[1] - 0.01 ? "You are flying! Stay clean!" : `${left2} seconds until the doors shut!`,
+            1.3
+          );
+        }
+        if (e.end) {
+          state = e.end;
+          stop = tm;
+          $("tuPad").hidden = $("trStop").hidden = true;
+          if (state === "done") {
+            say(`${r.name} IS ON THE TRAIN! With ${e.spare().toFixed(1)} seconds to spare!`);
+            beep([523, 659, 784, 1047, 1319], "triangle", 0.13);
+          } else {
+            say("The doors have shut. The train has gone.");
+            beep([392, 330, 262], "triangle", 0.2);
+            jakeCalls("gap");
+          }
+        }
+      }
+      const after = stop ? tm - stop : 0;
+      if (stop) {
+        hushBand(0.5);
+        e.t += dt;
+        if (after > (state === "done" ? 3 : 3.4)) {
+          g.over = true;
+          return tubeEnd(g), false;
+        }
+      } else if (t >= 0) keepPlaying("song", t, songLen(song), 9e3, 0.5, songBar("tube"));
+      const { c, w } = fit($("trCv"));
+      if (state === "run" && t > T.train[0] - 1.2) e.first = Math.max(0, e.first - dt * 1.6);
+      e.open = e.t < T.train[1] ? 0 : Math.max(0, Math.min(1, (e.t - T.train[1]) * 1.6, (T.train[2] + 0.25 - e.t) * 3));
+      if (state !== "set")
+        legs += dt * (stop ? state === "done" ? 9 : 0 : e.v < 0.05 ? 4 : 5 + 8.5 * Math.min(1.2, e.v));
+      lk.mood = e.trip > 0 || state === "gone" ? "weary" : null;
+      drawTubeWorld(c, w, tuX(w), e, tm, {
+        legs,
+        look: lk,
+        pose: state === "set" ? "rest" : state === "gone" && after > 0.5 ? "rest" : "run",
+        words: words2,
+        gone: e.leap && e.open < 0.3 && e.t - e.leap > 0.5
+      });
+      const left = stop && state === "gone" ? 0 : T.clock - e.clock(), hot = left < 18 && state === "run";
+      drawTubeMap(c, 10, 10, w - 118, e, tm);
+      box(c, w - 100, 10, 90, 56, hot && tm * 3 % 1 < 0.5 ? "#d3202f" : "#150a1be0", 12);
+      OLY_TEXT(
+        c,
+        (stop && state === "done" ? e.spare() : Math.max(0, left)).toFixed(left < 10 ? 1 : 0),
+        w - 55,
+        45,
+        38,
+        hot ? "#fff" : "#eaff3d",
+        80
+      );
+      OLY_TEXT(c, stop && state === "done" ? "to spare" : "seconds left", w - 55, 60, 14, "#fff", 82);
+      if (e.run > 3 && state === "run") {
+        box(c, 10, 72, 104, 26, "#ff9d2e", 13);
+        OLY_TEXT(c, `${e.run} clean!`, 62, 91, 20, "#24102f", 92);
+      }
+      if (tm < COUNT_SECS + 0.9) drawCount(c, w, tm);
+      const n = state === "run" ? e.next() : null, far = n ? n.x - e.d : 999, m = n && (n.need === "card" || n.need === "jump") && far < 420 ? n.need : "";
+      if (m !== mode) {
+        mode = m;
+        feet.S.querySelector("b").textContent = m === "card" ? "Tap card" : m === "jump" ? "Jump on!" : "Shout";
+        feet.D.querySelector("b").textContent = m === "card" ? "Tap card" : m === "jump" ? "Jump on!" : "Dodge";
+        $("tuPad").classList.toggle("both", !!m);
+      }
+      const hit = n && (m ? far < T[m][1] : n.need === "shout" ? far < T.shout[1] : far < 185);
+      feet.S.classList.toggle("due", !!hit && (!!m || n.need === "shout"));
+      feet.D.classList.toggle("due", !!hit && (!!m || n.need === "dodge"));
+      const word = state !== "run" ? "Get ready" : hit ? m === "card" ? "Tap your card!" : m === "jump" ? "JUMP ON!" : n.need === "shout" ? "SHOUT!" : "DODGE!" : e.trip > 0 ? "Crash!" : e.cad > T.need * 0.95 ? "Flying!" : e.cad > T.need * 0.7 ? "Faster!" : "Run! Run! Run!";
+      if (word !== last2) {
+        $("tuWord").textContent = last2 = word;
+        $("tuWord").classList.toggle("warn", word === "Crash!");
+      }
+      $("tuNeedle").style.left = Math.min(98, Math.max(2, e.cad / T.need * 85)) + "%";
+      const s = `Extra speed from clean running: ${Math.round(e.flow * 100)}%`;
+      if (s !== rate) $("tuRate").textContent = rate = s;
+    });
+  };
+  var tubeParty = () => {
+    const r = me(), a = TUBE_PRIZE, has = !!r.train.tube;
+    const lk = { ...prizeLook(r, a), glasses: null };
+    startParty({
+      label: "Party on the train",
+      words: (has ? `${r.name} beat the tube, and won the golden train ticket. All the passengers are dancing!` : "Preview only. Catch the train in Race the Tube to win the golden train ticket.") + " This is a make-believe party for the game.",
+      leave: "This is my stop",
+      tune: "tubeparty",
+      loud: 0.55,
+      draw: (t, beat) => drawTubeParty($("finCv"), t, r.name, lk, beat, has)
+    });
+  };
+  var tubeEnd = (g, still) => {
+    const r = raceOver(g, still);
+    if (!r) return;
+    const T = TUBE, e = g.e, won2 = still || e.end === "done", time = still ? 0 : Math.max(1, Math.round(e.leap / T.train[2] * T.clock * 10)), p = profileOf(r), old = r.tubeBest || 0, n = e.count;
+    const won1 = won2 && winPrize(g, r);
+    if (!g.practice && won2) {
+      if (!still) r.tubeBest = old ? Math.min(old, time) : time;
+      save(r);
+    }
+    const short = Math.max(1, Math.round((T.door - e.d) / (T.door - 330) * T.metres)), beat = still ? 0 : Math.round(n.taps / Math.max(1, e.leap || T.train[2]) * 60);
+    const tip = n.wrong > 2 ? "read the sign before you press. Yellow means shout, and blue means dodge" : n.bumps > 2 ? "crashes are slowing you down. Tap a little less wildly, and get past everybody cleanly. That makes you faster and faster" : beat < 300 ? "your running was clean, so now tap faster. Use both thumbs, one on each Run button, and keep going while you shout" : "you were so close! Shout as soon as the sign shows, so that your thumbs are straight back on the Run buttons";
+    endPage(g, {
+      won: won2,
+      html: `${won2 ? `<div class="olyMedal">${tubeBadge(true)}</div>` : ""}<h2>${won2 ? "You beat the tube!" : e.d > 8940 ? "So close! The doors shut in your face" : "The train left without you"}</h2>${still ? "" : `<p>${won2 ? `Back on the same train in <b>${tubeSecs(time)}</b>, with <b>${((T.clock * 10 - time) / 10).toFixed(1)} seconds</b> to spare.` : `You were <b>${short} ${short === 1 ? "metre" : "metres"}</b> from the doors.`}</p><table><tr><td>Tapping speed</td><td class="t">${beat} a minute</td></tr><tr><td>Tourists who jumped</td><td class="t">${n.shout}</td></tr><tr><td>Dodges</td><td class="t">${n.dodge}</td></tr><tr><td>Crashes</td><td class="t">${n.bumps}</td></tr><tr><td>Best clean run</td><td class="t">${e.best} in a row</td></tr></table>`}
+    ${g.practice ? `<p><b>That was practice, so nothing has changed.</b>${IS_OPEN.tube ? r.train.tube ? "" : " The real one is in the shop." : ` The real race opens at ${tubeOpens()}.`}</p>` : won1 ? `<div class="big pb">You won the golden train ticket!</div>${chTable(p, r)}<p>You are ${secsWord(p.T - fitness(r))} faster in every race from now on. You also won the <b>rush hour outfit</b>, with a head camera. It is under Prizes in the shop.</p>` : won2 && !still ? `<p>${old && time < old ? `A new best time! It was ${tubeSecs(old)}.` : `Your best time is ${tubeSecs(r.tubeBest)}.`}</p>` : ""}${won2 ? "" : `<p><b>What to try next time:</b> ${tip}.</p><p>${freeAgain(g)}</p>`}
+    `,
+      shout: won2 ? "You collapse on the floor, and the whole carriage claps." : "Your friend waves from the window. There is always another train!",
+      again: won2 ? "Race again" : "Try again",
+      party: tubeParty,
+      toParty: "Join the party on the train"
+    });
+  };
+
+  // src/challenges/steam/page.js
+  var steamDone = (r) => CHALLENGES.filter((c) => c.id !== "steam" && c.did(r)).length;
+  var steamOpen = (r) => !!r.train.steam || steamDone(r) >= STEAM.done;
+  var steamTime = (r) => r.steamBest ? hms(r.steamBest) : "";
+  var steamNeed = (r) => `Finish any ${STEAM.done === 1 ? "other challenge" : `${STEAM.done} other challenges`} first${STEAM.done > 1 ? `. ${steamDone(r)} of ${STEAM.done} done` : ""}`;
+  var steamShelf = (r) => {
+    const did = r.train.steam, T = STEAM;
+    return shelfOf(r, "steam", {
+      about: `One of the hardest challenges in the game. Race a little steam train for ${T.miles} miles, up a Welsh valley and all the way back. Dive down the hills, fly off the tops, and get home first. It is based on a real race that started in 1984.`,
+      place: "tywyn",
+      rule: "Finish any other challenge to unlock",
+      goals: [
+        [
+          "Finish any other challenge, to show that you are ready",
+          steamDone(r) ? "Done" : "None finished yet",
+          Math.min(1, steamDone(r) / T.done)
+        ]
+      ],
+      start: ["Race the steam train", "Race the train again"],
+      how: "One button, and a lot of skill. Hold it down the hills, let go to fly, and land smoothly to build up steam.",
+      win: did ? `You beat the train!${r.steamBest ? ` Your best time is ${steamTime(r)}` : ""}` : "Get home first to boost your fitness for good, and win a brass engine whistle, an engine driver’s outfit, and a party at the station"
+    });
+  };
+  var steamSelf = (e) => {
+    e.hold = e.air ? e.vy < 0 && e.slope(e.d + e.vx * 0.3) < -0.1 : e.slope(e.d + e.vx * 0.06) < -0.04;
+  };
+  var steamView = (e, v, dt, stop) => {
+    const s = e.speed(), hi = Math.max(0, e.y - e.ground(e.d));
+    v.zoom += (Math.max(0.6, Math.min(0.92, 0.92 - Math.max(0, s - 270) / 1500 - Math.max(0, hi - 50) / 600)) - v.zoom) * Math.min(1, dt * 1.8);
+    v.cam += (Math.max(0, e.y - 165) - v.cam) * Math.min(1, dt * 7);
+    const to = e.back ? -1 : 1;
+    v.flip = e.turning ? Math.cos(Math.PI * (1 - Math.min(1, e.turning / 0.9))) : to;
+    v.dust = Math.max(0, v.dust - dt * 2.4);
+    v.bad = Math.max(0, v.bad - dt);
+    if (!stop) v.legs += dt * (e.air ? 3 : 5 + Math.min(9, s / 42));
+  };
+  var steamBrief = (g, r) => {
+    const T = STEAM;
+    briefPage(g, r, {
+      title: "Beat the Steam Train",
+      practice: "Beat the Steam Train practice",
+      sees: "Your runner on the green hills of a Welsh valley, beside a red steam engine and its carriages",
+      where: "Tywyn, Wales",
+      shout: "The driver is ready. When the whistle blows, run!",
+      card: `<h2>One button. ${T.miles} miles. One steam train.</h2><p style="margin:6px 0 12px">Run up the valley to Abergynolwyn, turn round, and get back to Tywyn before the train does. It takes just over a minute, and it is <b>hard</b>. You will need a few tries to get the feel of it.</p>${chBuilds(r, "steam", g.practice)}
+    <div class="keyTip"><h3>Hold down the hills. Let go up them.</h3><p><b>Hold</b> on the bright slopes with the arrows, and you dive down them and speed up.</p><p><b>Let go</b> at the bottom, and all that speed throws you up the next hill and into the air.</p></div>
+    <div class="how"><p><b>1. Use the big button,</b> or press anywhere on the picture.<span class="byKey"> Key: hold the space bar.</span> The first few hills tell you what to do.</p>
+    <p style="margin-top:10px"><b>2. Land on a downhill slope.</b> In the air, wait until a bright slope is coming up under you, and then hold to drop onto it. A <b>smooth landing</b> makes you faster. Land on an uphill slope and you go <b>thud</b>, and lose some speed.</p><p style="margin-top:10px"><b>Watch the ring.</b> It shows where you are going to land. <b>Green</b> is a good downhill landing. If it is <b>orange</b>, hold to land sooner, or let go to fly further.</p>
+    <p style="margin-top:10px"><b>3. Build up steam.</b> Smooth landings and brass whistles fill your boiler. When it is full you get <b>FULL STEAM</b> for a few seconds, and nothing can keep up with you. A thud lets steam out.</p>
+    <p style="margin-top:10px"><b>4. Fly over the stone walls.</b> They stand just past the top of some hills. If you are running well you hurdle them. You only have to climb one if you are going very slowly.</p>
+    <p style="margin-top:10px"><b>5. Watch the train.</b> It is faster than a runner, but it stops for water at Dolgoch, both ways, and for longer at Abergynolwyn. That is your chance. On the way home <b>everything runs the other way</b>, so be ready!</p></div>
+    <h3 style="margin:16px 0 6px">The real race</h3><p>Every August hundreds of runners race a steam train on the Talyllyn Railway in Wales. The first race was in 1984, with about 48 runners. The course is fields, farm tracks and hills beside the line, and the train takes about an hour and three quarters. Only the best runners beat it. The record is just over 1 hour 18 minutes.</p>
+    <p class="small" style="margin:12px 0 0">The hills in the game are much bouncier than the real ones. The course is made up, and the race is not connected with the game or with the railway.</p>
+    `,
+      free: () => `You have already beaten the train, so this is free.${r.steamBest ? ` Your best time is ${steamTime(r)}. Can you beat it?` : ""}`,
+      start: ["Go to the start line", "Enter the race"],
+      run: runSteam
+    });
+    const lk = look(r), v = { zoom: 0.85, cam: 0, flip: 1, dust: 0, bad: 0, legs: 0 };
+    let e = makeSteam(), was = 0;
+    e.d = T.mile * 1.2;
+    e.y = e.ground(e.d);
+    e.s = 300;
+    animate((t) => {
+      const { c, w } = fit($("trCv")), dt = Math.min(0.05, t - was);
+      was = t;
+      steamSelf(e);
+      e.step(dt);
+      for (const n of e.news.splice(0))
+        if (n === "smooth") {
+          v.dust = 1;
+          v.good = true;
+        }
+      if (e.d > T.mile * 6.4) {
+        e = makeSteam();
+        e.d = T.mile * 1.2;
+        e.y = e.ground(e.d);
+        e.s = 300;
+      }
+      steamView(e, v, dt);
+      drawValley(c, w, e, {
+        ...v,
+        look: lk,
+        pose: "run",
+        tm: t,
+        train: e.d / T.mile + 0.12 + 0.1 * Math.sin(t * 0.3),
+        go: 1
+      });
+    });
+  };
+  var STEAM_PLACES = [
+    [1, "Out of town and into the fields. The hills are getting bigger!"],
+    [2.75, "Into the woods. The viaduct and the waterfall are just ahead."],
+    [4.45, "Up into the high valley. Big hills, big jumps!"],
+    [8, "Homeward bound! Everything is back to front now."],
+    [11.3, "Out of the woods. Less than three miles to go!"],
+    [13, "There is the sea! Last mile, give it everything!"]
+  ];
+  var steamToot = () => {
+    beep([740], "square", 0.16);
+    setTimeout(() => beep([740, 988], "square", 0.3), 230);
+  };
+  var runSteam = (g) => {
+    const e = startRace(g, makeSteam, steamEnd);
+    if (!e) return;
+    const r = me(), T = STEAM;
+    const song = PARKSONGS.steam, lk = { ...look(r), track: {} }, v = { zoom: 0.88, cam: 0, flip: 1, dust: 0, bad: 0, legs: 0 };
+    let state = "set", t = -COUNT_SECS, was = 0, stop = 0, last2 = "", seen = 0, ahead = null, told = 0, rate = "", stopAt = -1, before = 0;
+    $("trWhere").hidden = true;
+    const { say, quiet, count: count2 } = lineUp(g, () => t);
+    g.tap = () => {
+    };
+    g.press = (on) => {
+      $("stHold").classList.toggle("down", on);
+      if (state === "run") e.hold = on;
+      g.held = on;
+    };
+    g.peek = () => ({
+      state,
+      t,
+      d: e.d,
+      y: e.y,
+      air: e.air,
+      vx: e.vx,
+      vy: e.vy,
+      speed: e.speed(),
+      slope: e.slope(e.d),
+      steam: e.steam,
+      full: e.full,
+      back: e.back,
+      train: stTrain(e.t),
+      end: e.end,
+      count: { ...e.count }
+    });
+    animate((tm) => {
+      if (g.over) return false;
+      const dt = Math.min(0.1, tm - was);
+      was = tm;
+      t += dt;
+      count2(tm);
+      if (state === "set" && t >= 0) {
+        state = "run";
+        e.hold = !!g.held;
+        steamToot();
+        say("The whistle blows! Off you go!", 1.6);
+      }
+      if (state === "run") {
+        e.step(dt);
+        const m = e.d / T.mile, tr2 = stTrain(e.t);
+        for (const n of e.news.splice(0)) {
+          if (n === "smooth") {
+            v.dust = 1;
+            v.good = true;
+            beep([523 + 60 * Math.min(6, e.run), 784 + 80 * Math.min(6, e.run)], "sine", 0.06);
+            say(e.run > 2 ? `Smooth! ${e.run} in a row!` : "Smooth landing!", 0.9);
+          } else if (n === "thud") {
+            v.dust = 1;
+            v.good = false;
+            v.bad = 0.7;
+            beep([150, 90], "triangle", 0.1);
+            say("Thud! Try to make the ring turn green.", 1.2);
+          } else if (n === "land") {
+            v.dust = 0.7;
+            v.good = true;
+          } else if (n === "whistle") beep([1318, 1760], "square", 0.04);
+          else if (n === "wall") {
+            v.bad = 0.6;
+            beep([200, 160, 120], "triangle", 0.08);
+            say("Too slow to jump the wall! Up and over.", 1.2);
+          } else if (n === "over") {
+            beep([660, 880], "sine", 0.05);
+            say("Over the wall!", 0.9);
+          } else if (n === "full") {
+            steamToot();
+            say("FULL STEAM! Go, go, go!", 2);
+          } else if (n === "turn") {
+            beep([523, 659, 784], "triangle", 0.1);
+            say("Abergynolwyn! Round the flag and back again!", 1.6);
+          } else if (n === "home") say("Homeward bound! Everything runs the other way now.", 2);
+        }
+        while (seen < STEAM_PLACES.length && m > STEAM_PLACES[seen][0]) {
+          if (quiet(0.4)) say(STEAM_PLACES[seen][1], 2.2);
+          seen++;
+        }
+        const k = T.train.findIndex((x) => Math.abs(tr2 - x[0]) < 1e-3);
+        if (k !== stopAt) {
+          if (k >= 0) {
+            beep([392, 330], "triangle", 0.16);
+            if (quiet(0.6))
+              say(
+                k === 1 ? "The train has stopped at Abergynolwyn, and the engine is changing ends!" : "The engine has stopped for water. Now is your chance!",
+                1.8
+              );
+          } else if (stopAt >= 0) {
+            steamToot();
+            if (quiet(0.6)) say("Toot toot! The train is off again.", 1.4);
+          }
+          stopAt = k;
+        }
+        const lead = m > tr2;
+        if (lead !== ahead && t > 4) {
+          if (ahead !== null && quiet(0.5))
+            say(lead ? "You are past the train! The passengers are cheering!" : "The train is going past you!", 1.6);
+          ahead = lead;
+        }
+        if (quiet() && t - told > 6) {
+          told = t;
+          say(
+            e.speed() < 215 ? "Hold on the bright slopes to build up speed." : lead ? "You are in front. Keep it smooth!" : "The train is in front. Bigger jumps, smoother landings!",
+            1.5
+          );
+        }
+        if (e.end || e.t >= T.home) {
+          state = e.end ? "done" : "gone";
+          e.end = state;
+          stop = tm;
+          e.hold = false;
+          $("stPad").hidden = $("trStop").hidden = true;
+          if (state === "done") {
+            say(`${r.name} IS HOME FIRST! The train is beaten!`);
+            beep([523, 659, 784, 1047, 1319], "triangle", 0.15);
+            steamToot();
+          } else {
+            say("Toot toot! The train is home, and you are still out in the hills.");
+            beep([392, 330, 262], "triangle", 0.2);
+          }
+        }
+      }
+      const after = stop ? tm - stop : 0;
+      if (stop) {
+        hushBand(0.6);
+        if (state === "done") {
+          e.d += Math.max(0, 1 - after / 2.2) * 260 * dt;
+          e.y = 0;
+          e.air = false;
+          e.s = 200;
+        }
+        if (after > (state === "done" ? 3.2 : 3)) {
+          g.over = true;
+          return steamEnd(g), false;
+        }
+      } else if (t >= 0) keepPlaying("song", t, songLen(song), 9e3, 0.5, songBar("steam"));
+      const { c, w } = fit($("trCv"));
+      steamView(e, v, state === "set" ? 0 : dt, stop && (state === "gone" || after > 2));
+      lk.mood = v.bad > 0 || state === "gone" ? "weary" : null;
+      const tr = stTrain(Math.max(0, e.t + (stop ? after : 0))), go2 = Math.max(0, Math.min(1, (tr - before) / Math.max(1e-3, dt) / 0.15));
+      before = tr;
+      drawValley(c, w, e, {
+        ...v,
+        look: lk,
+        pose: state === "set" ? "rest" : state === "done" && after > 1 ? "win" : state === "gone" && after > 0.4 ? "rest" : "run",
+        tm,
+        train: tr,
+        go: state === "set" ? 0.12 : go2
+      });
+      drawSteamMap(c, 10, 10, w - 128, e, tr, tm);
+      {
+        const gap = Math.round((e.d / T.mile - tr) * 1609 / 10) * 10, lead = gap >= 0;
+        box(c, w - 110, 10, 100, 56, "#150a1be0", 12);
+        OLY_TEXT(
+          c,
+          stop ? state === "done" ? "WON" : "LOST" : `${Math.abs(gap)}m`,
+          w - 60,
+          40,
+          30,
+          lead ? "#eaff3d" : "#ff9d8a",
+          90
+        );
+        OLY_TEXT(c, stop ? hms(e.clock()) : lead ? "in front" : "behind", w - 60, 59, 16, "#fff", 92);
+      }
+      drawBoiler(c, 42, 104, 27, e.full ? e.full / T.steam.secs : e.steam, e.full > 0, tm);
+      if (e.full > 0 && !stop)
+        OLY_TEXT(c, "FULL STEAM!", w / 2 + 24, 112, 44 + Math.sin(tm * 14) * 2, "#ffd23d", 260, "#24102f");
+      if (e.air && e.y - e.ground(e.d) > 95 && !stop)
+        OLY_TEXT(c, `${Math.round((e.y - e.ground(e.d)) / 11)}m high!`, w - 70, 96, 24, "#fff", 120, "#24102f");
+      if (tm < COUNT_SECS + 0.9) drawCount(c, w, tm);
+      const on = state === "run" && !e.turning, down = e.slope(e.d + e.vx * 0.05) < -0.12, hint = on && !e.air && e.d < T.mile * 3 && down && !e.hold;
+      $("stHold").classList.toggle("due", hint);
+      $("stHold").classList.toggle("hot", e.full > 0);
+      $("stHoldB").textContent = e.hold ? "Let go to fly" : "HOLD";
+      const word = !on ? state === "run" ? "Turn round!" : "Get ready" : e.stun > 0 ? "Climbing the wall" : v.bad > 0 ? "Thud!" : e.full > 0 ? "FULL STEAM!" : e.air ? e.y - e.ground(e.d) > 60 ? "Flying!" : "In the air" : e.hold ? down ? "Diving!" : "Let go!" : down ? "Hold!" : "Running";
+      if (word !== last2) {
+        $("stWord").textContent = last2 = word;
+        $("stWord").classList.toggle("warn", ["Thud!", "Let go!", "Climbing the wall"].includes(word));
+      }
+      const s = `${Math.round(e.speed() / 185 * 8)} mph${e.run > 1 ? `, ${e.run} smooth landings in a row` : ""}`;
+      if (s !== rate) $("stRate").textContent = rate = s;
+    });
+  };
+  var steaming = () => view === "track" && session && session.kind === "steam" && session.press && !session.over ? session : null;
+  var steamHold = (on) => {
+    const g = steaming();
+    if (g) g.press(on);
+  };
+  for (const id of ["stHold", "trCv"]) {
+    $(id).addEventListener("pointerdown", (e) => {
+      if (!steaming() || e.button) return;
+      e.preventDefault();
+      steamHold(true);
+    });
+    $(id).addEventListener("contextmenu", (e) => {
+      if (steaming()) e.preventDefault();
+    });
+  }
+  var steamLetGo = () => steamHold(false);
+  var steamKey = (e) => steaming() && !e.ctrlKey && !e.metaKey && !e.altKey && [" ", "ArrowDown", "ArrowRight", "Enter"].includes(e.key) && !(e.target.id === "trStop");
+  var steamKeys = (e) => {
+    if (!steamKey(e)) return;
+    e.preventDefault();
+    if (!e.repeat) steamHold(true);
+  };
+  var steamKeysUp = (e) => {
+    if (!steamKey(e)) return;
+    e.preventDefault();
+    steamHold(false);
+  };
+  var steamParty = () => {
+    const r = me(), a = STEAM_PRIZE, has = !!r.train.steam;
+    const lk = { ...prizeLook(r, a), glasses: null };
+    startParty({
+      label: "Party at the station",
+      words: (has ? `${r.name} beat the steam train over ${STEAM.miles} miles, and won the brass engine whistle. Tea and cake for everybody!` : "Preview only. Get home first in Beat the Steam Train to win the brass engine whistle.") + " This is a make-believe party for the game.",
+      leave: "All aboard! Goodbye",
+      tune: "steamparty",
+      loud: 0.55,
+      draw: (t, beat) => drawSteamParty($("finCv"), t, r.name, lk, beat, has)
+    });
+  };
+  var steamEnd = (g, still) => {
+    const r = raceOver(g, still);
+    if (!r) return;
+    const T = STEAM, e = g.e, won2 = still || e.end === "done", time = still ? 0 : Math.min(T.clock - 1, e.clock()), p = profileOf(r), old = r.steamBest || 0, n = e.count;
+    const won1 = won2 && winPrize(g, r);
+    if (!g.practice && won2) {
+      if (!still) r.steamBest = old ? Math.min(old, time) : time;
+      save(r);
+    }
+    const left = Math.max(0.1, T.miles - e.d / T.mile), share = n.land ? n.smooth / n.land : 0;
+    const tip = n.land < 12 ? "you hardly left the ground. Hold all the way down each bright slope, and let go right at the bottom, so that your speed throws you into the air" : n.thud > 6 ? `you had ${n.thud} thuds. In the air, look for the next bright slope. Hold only when it is nearly underneath you, so that you come down on it` : n.walls > 4 ? "the stone walls cost you a lot of speed. Get a good dive on the hill before each wall, and you will sail over it" : share < 0.4 ? "you are flying well. Now work on your landings. The closer you come down to the angle of the slope, the smoother it is" : "you were very close! Fill the boiler with smooth landings and whistles, because every burst of full steam gains you a lot of ground";
+    endPage(g, {
+      won: won2,
+      html: `${won2 ? `<div class="olyMedal">${steamBadge(true)}</div>` : ""}<h2>${won2 ? "You beat the steam train!" : left < 1 ? "So close! The train got home first" : "The train got home first"}</h2>${still ? "" : `<p>${won2 ? `Home in <b>${hms(time)}</b>, and the train was <b>${mmss(T.clock - time)}</b> behind you.` : `The train was home in <b>${hms(T.clock)}</b>. You had <b>${left.toFixed(1)} ${left.toFixed(1) === "1.0" ? "mile" : "miles"}</b> to go.`}</p><table><tr><td>Smooth landings</td><td class="t">${n.smooth} of ${n.land}</td></tr><tr><td>Best run of smooth landings</td><td class="t">${e.best}</td></tr><tr><td>Thuds</td><td class="t">${n.thud}</td></tr><tr><td>Walls climbed</td><td class="t">${n.walls}</td></tr><tr><td>Brass whistles</td><td class="t">${n.whistle}</td></tr><tr><td>Bursts of full steam</td><td class="t">${n.full}</td></tr></table>`}
+    ${g.practice ? `<p><b>That was practice, so nothing has changed.</b>${IS_OPEN.steam ? r.train.steam ? "" : " The real one is in the shop." : ` The real race opens ${opensWhen(T).replace(/^./, (x) => x.toLowerCase())}.`}</p>` : won1 ? `<div class="big pb">You won the brass engine whistle!</div>${chTable(p, r)}<p>You are ${secsWord(p.T - fitness(r))} faster in every race from now on. You also won the <b>engine driver’s outfit</b>. It is under Prizes in the shop.</p>` : won2 && !still ? `<p>${old && time < old ? `A new best time! It was ${hms(old)}.` : `Your best time is ${steamTime(r)}.`}</p>` : ""}${won2 ? "" : `<p><b>What to try next time:</b> ${tip}.</p><p>${freeAgain(g)}</p>`}
+    `,
+      shout: won2 ? "The driver takes off his cap to you!" : "The passengers wave as you come in. Have another go!",
+      again: won2 ? "Race again" : "Try again",
+      party: steamParty,
+      toParty: "Go to the station party"
+    });
+  };
+
+  // src/challenges/mile/page.js
+  var mileOpen = (r) => eliteOpen(r.train);
+  var mileShelf = (r) => {
+    const did = r.train.mile, T = MILE;
+    return shelfOf(r, "mile", {
+      about: "For elite runners only. Race 1500m under the lights in Eugene, Oregon, with Josh Kerr, Jakob Ingebrigtsen and three more of the fastest 1500m runners in the world. It is harder than the altitude camp.",
+      place: "oregon",
+      rule: `Finish all ${TRAIN_MAX} blocks of all 3 kinds of training to unlock`,
+      goals: blockGoals(r),
+      start: ["Run with the 1500m stars", "Race them again"],
+      how: "Stay in a narrow green zone, handle the wind, and kick the moment the stars do.",
+      win: did ? `Done! Your best is ${r.mileTop || 0} of ${T.points} points, and beating it wins the difference` : `Finish it to boost your fitness for good, win up to ${T.points} points for how well you run, and get a badge, an outfit and a party`,
+      after: ""
+    });
+  };
+  var makeMile = () => {
+    const T = MILE, [lo, hi] = T.zone, e = {
+      push: T.start,
+      x: T.start,
+      strain: 0,
+      gap: 0,
+      at: 0,
+      time: 0,
+      marks: 0,
+      feel: 0,
+      end: "",
+      signs: [],
+      hits: 0,
+      sign: null,
+      last: -9
+    }, some = ([a, b]) => a + Math.random() * (b - a);
+    for (let t = some(T.kick.first); t < T.secs - T.kick.stay - 0.5; t += some(T.kick.gap)) e.signs.push(t);
+    e.offered = e.signs.length;
+    e.kick = () => {
+      if (e.end) return false;
+      if (e.sign) {
+        e.sign = null;
+        e.hits++;
+        e.last = e.at;
+        e.gap = Math.max(-2, e.gap - 2);
+        return true;
+      }
+      if (e.at - e.last > 1) {
+        e.strain = Math.min(0.95, e.strain + 0.15);
+        e.last = e.at;
+        e.early = true;
+      }
+      return false;
+    };
+    e.press = (way) => {
+      if (e.end) return false;
+      e.push = Math.min(100, Math.max(0, e.push + way * T.press));
+      return true;
+    };
+    e.step = (dt, t) => {
+      if (e.end) return;
+      e.at = t;
+      if (!e.sign && t >= e.signs[0]) e.sign = { until: e.signs.shift() + T.kick.stay };
+      if (e.sign && t > e.sign.until) {
+        e.sign = null;
+        e.gap += T.kick.miss;
+        e.missed = true;
+      }
+      e.push = Math.max(0, e.push - T.tire * dt);
+      e.feel = T.moves.reduce((s, m) => s + m[2] * Math.max(0, Math.min(1, t - m[0], m[1] + 1 - t)), 0);
+      e.x += (Math.min(100, Math.max(0, e.push + e.feel)) - e.x) * Math.min(1, dt * 6);
+      e.strain = Math.max(0, e.strain + dt * (e.x > hi ? 0.1 + (e.x - hi) / 85 : e.x < lo ? -0.12 : -0.05));
+      if (e.strain >= 1) {
+        e.strain = 1;
+        e.end = "tied";
+        return;
+      }
+      if (e.x > hi) e.gap = Math.max(-4, e.gap - dt * 2.4);
+      else if (e.x >= lo) e.gap *= Math.exp(-dt * 0.35);
+      else if (t > T.easy) e.gap += dt * (1.3 + (lo - e.x) * 0.12);
+      if (e.gap >= T.drop) {
+        e.end = "dropped";
+        return;
+      }
+      if (t > T.easy) {
+        e.time += dt;
+        if (e.x >= lo && e.x <= hi) e.marks += dt;
+      }
+      if (t >= T.secs) e.end = "done";
+    };
+    e.where = () => e.x < lo ? "low" : e.x > hi ? "high" : "in";
+    e.green = () => e.time ? e.marks / e.time : 1;
+    e.kicks = () => e.offered ? e.hits / e.offered : 1;
+    e.score = () => (1 - T.kick.share) * e.green() + T.kick.share * e.kicks();
+    return e;
+  };
+  var mileScene = (c, w, X, d, tm) => drawTrack(
+    c,
+    w,
+    d * PXM - 24 * Math.max(0, 1 - d / 40),
+    tm,
+    true,
+    mileBend(Math.max(0, d)),
+    X,
+    MILE_LINES,
+    MILE.board
+  );
+  var mileBrief = (g, r) => {
+    const T = MILE;
+    ltWords(["Too slow", "With the stars", "Too fast", "Lactate"]);
+    briefPage(g, r, {
+      title: "World-class 1500m in Oregon",
+      practice: "World-class 1500m practice",
+      sees: "Your runner on a floodlit track in Oregon with five of the world’s fastest 1500m runners",
+      where: "Eugene, Oregon, under the lights",
+      shout: "The stars are doing their strides. This one will be fast!",
+      card: `<h2>1500m with the stars</h2><p style="margin:6px 0 12px">Three and three quarter laps with five of the fastest 1500m runners in the world. It takes about a minute to play, and it is the hardest session in the game.</p>${chBuilds(r, "mile", g.practice)}
+    <table><tr><th>Runner</th><th>1500m best</th><th>What he did</th></tr>${MILE_STARS.map((q) => `<tr><td style="overflow-wrap:normal">${q.name}<br><small>${q.from}</small></td><td class="t">${q.time}</td><td>${q.did}</td></tr>`).join("")}</table>
+    <p class="small" style="margin:8px 0 12px">This squad is make-believe. These runners do not all train together, and none of them is connected with the game.</p>
+    <div class="how"><p><b>Stay in the green.</b> <b>Push (right button)</b> to go faster and <b>Ease off (left button)</b> to slow down. The green zone is narrower than in Kenya, and you slow down more quickly.<span class="byKey"> You can use <kbd>→</kbd> or <kbd>J</kbd> to push, and <kbd>←</kbd> or <kbd>F</kbd> to ease off.</span></p>
+    <p style="margin-top:10px"><b>Kick when you see the red sign.</b> It comes at random times. Press <b>Kick</b><span class="byKey"> (<kbd>↑</kbd> or <kbd>D</kbd>)</span> within ${T.kick.stay} seconds. Miss one and the stars jump ${T.kick.miss} metres ahead. Kick with no sign and your legs fill with lactate.</p>
+    <p style="margin-top:10px"><b>Watch the wind.</b> A headwind makes it feel harder, so ease off. In a tailwind, push. When the stars speed up, push to go with them.</p>
+    <p style="margin-top:10px"><b>Too fast?</b> Lactate builds up. If it fills, your legs tie up and you have to stop.</p>
+    <p style="margin-top:10px"><b>Too slow?</b> If the stars get ${T.drop} metres ahead, you are dropped.</p>
+    <p style="margin-top:10px"><b>Your points:</b> up to ${T.points}. Time in the green zone counts for ${pct(1 - T.kick.share)} and your kicks for ${pct(T.kick.share)}.</p></div>
+    `,
+      free: () => `You have already finished this one, so it is free. Your best is ${r.mileTop || 0} of ${T.points} points. Beat it and you win the difference.`,
+      once: ". If you do not make it, you can try again without paying twice.",
+      kept: "your fitness and points stay the same",
+      start: ["Start the run", "Start the run"],
+      run: runMile
+    });
+    const lk = look(r);
+    animate((t) => {
+      const { c, w } = fit($("trCv")), X = Math.min(w * 0.3, 340), d = t * 16;
+      mileScene(c, w, X, d + 40, t);
+      milePack(c, w, X, 0, t * 8, () => drawRunner(c, X, 367, 1.3, t * 8.2, lk), mileBend(d + 40));
+    });
+  };
+  var runMile = (g) => {
+    const e = startRace(g, makeMile, mileEnd);
+    if (!e) return;
+    const r = me(), T = MILE;
+    const song = PARKSONGS.mile, lk = { ...look(r), track: {} }, feet = { L: $("ltEase"), R: $("ltPush"), D: $("ltDrink") };
+    let kickAt = -9, signed = false, state = "set", t = -COUNT_SECS, d = 0, legs = 0, was = 0, stop = 0, lap = 0, warned = -1, last2 = "", v = 0, away = 0;
+    const { say, quiet, count: count2 } = lineUp(g, () => t);
+    g.tap = (foot) => {
+      pressed(feet[foot]);
+      if (state !== "run") return;
+      if (foot === "D") {
+        if (e.kick()) {
+          kickAt = t;
+          beep([660, 990], "square", 0.06);
+          say("What a kick! You went with them.", 1.4);
+        } else if (e.early) {
+          e.early = false;
+          beep([200], "sine", 0.08);
+          say("Too soon! Wait for the red sign.", 1.4);
+        }
+        return;
+      }
+      if (e.press(foot === "R" ? 1 : -1)) beep([foot === "R" ? 260 : 180], "sine", 0.05);
+    };
+    g.peek = () => ({
+      state,
+      t,
+      x: e.x,
+      push: e.push,
+      feel: e.feel,
+      strain: e.strain,
+      gap: e.gap,
+      end: e.end,
+      sign: !!e.sign,
+      hits: e.hits,
+      offered: e.offered,
+      score: e.score()
+    });
+    const WORDS = { in: "With the stars!", low: "Too slow. Push!", high: "Too fast. Ease off!" }, SIGNS = {
+      wind: "Headwind ahead! Ease off and tuck in.",
+      tail: "Tailwind ahead! Push on to stay in the green.",
+      surge: "The stars are speeding up! Push to go with them."
+    };
+    const LAPS = [
+      [300, "Three laps to go. Tuck in behind them."],
+      [700, "Two laps to go. This is world-class pace!"],
+      [1100, "There is the bell! One lap to go!"],
+      [1360, "Into the last bend. Give it everything!"]
+    ];
+    animate((tm) => {
+      if (g.over) return false;
+      const dt = Math.min(0.1, tm - was);
+      was = tm;
+      t += dt;
+      count2(tm);
+      let sign = "";
+      if (state === "set" && t >= 0) state = "run";
+      if (state === "run") {
+        e.step(dt, t);
+        v = 1;
+        d = e.at / T.secs * 1500;
+        T.moves.forEach((m2, i) => {
+          if (t > m2[0] - 1.5 && t < m2[0] + 0.9) {
+            sign = m2[3];
+            if (warned < i) {
+              warned = i;
+              beep(sign === "surge" ? [659, 784, 988] : [587, 587], "triangle", 0.1);
+              say(SIGNS[sign], 2.2);
+            }
+          }
+        });
+        if (e.sign && !signed) {
+          beep([988, 988], "square", 0.07);
+          say("Kick! Press Kick now.", 2);
+        }
+        signed = !!e.sign;
+        if (e.missed) {
+          e.missed = false;
+          beep([240, 200], "triangle", 0.12);
+          say(`Missed it! They jumped ${T.kick.miss} metres ahead.`, 1.8);
+        }
+        if (LAPS[lap] && d >= LAPS[lap][0]) {
+          if (lap === 2) beep([1568, 1568, 1568, 1568], "triangle", 0.12);
+          say(LAPS[lap++][1], 2.4);
+        } else if (t > 0.9 && t < 1.1) say("Push until you reach the green zone, and keep pushing.", 2);
+        else if (quiet()) {
+          if (e.strain > 0.6) say("Your legs are filling with lactate. Ease off now!", 1.5);
+          else if (e.gap > T.drop * 0.5) say("You are losing the stars. Push!", 1.5);
+        }
+        if (e.end) {
+          state = e.end;
+          stop = tm;
+          $("ltPad").hidden = $("trStop").hidden = true;
+          if (state === "done") {
+            say(
+              e.score() < (T.pass || 0) ? "You stayed with them, but you need a few more points." : "You did it! You stayed with the stars!"
+            );
+            beep([523, 659, 784, 1047]);
+          } else {
+            say(
+              state === "tied" ? `${r.name} went too fast, and those legs have tied up.` : `The stars have gone. ${r.name} has been dropped.`
+            );
+            beep([392, 330, 262], "triangle", 0.2);
+          }
+        }
+      }
+      const after = stop ? tm - stop : 0;
+      if (state === "done") {
+        v = Math.exp(-after / 0.9);
+        if (after > 3) {
+          g.over = true;
+          return mileEnd(g), false;
+        }
+      } else if (stop) {
+        v *= Math.exp(-dt * (state === "tied" ? 2.6 : 1.4));
+        away += dt * 9;
+        if (after > 3.2) {
+          g.over = true;
+          return mileEnd(g), false;
+        }
+      }
+      if (stop) {
+        hushBand(0.6);
+        d += dt * v * 1500 / T.secs;
+      } else if (t >= 0) keepPlaying("song", t, songLen(song), 9e3, 0.5, songBar("mile"));
+      if (state !== "set") legs += dt * 10.4 * v;
+      const { c, w } = fit($("trCv")), X = Math.min(w * 0.3, 340), bend = mileBend(d), rest = state === "set";
+      lk.mood = state === "tied" || state === "dropped" || e.strain > 0.55 ? "weary" : null;
+      mileScene(c, w, X, d, tm);
+      const fresh = t - kickAt;
+      if (state === "run" && fresh < 0.9) {
+        c.globalAlpha = 1 - fresh / 0.9;
+        for (let i = 0; i < 9; i++) {
+          const x = X - 30 - rnd(i) * 60 - fresh * 120;
+          limb(c, [x, 262 + i * 11], [x - 50 - rnd(i + 4) * 50, 262 + i * 11], 3, i % 2 ? "#eaff3d" : "#fff");
+        }
+        c.globalAlpha = 1;
+      }
+      milePack(
+        c,
+        w,
+        X,
+        e.gap + away,
+        state === "done" ? legs : tm * 10.4,
+        () => drawRunner(
+          c,
+          X,
+          367,
+          1.3,
+          legs,
+          lk,
+          rest || state === "tied" && after > 1.4 ? "rest" : state === "done" && after > 1 ? "win" : "run"
+        ),
+        bend,
+        rest ? "rest" : state === "done" && after > 1 ? "win" : "run"
+      );
+      const m = lk.track.mouth.map((z) => z / ($("trCv").height / 420));
+      if (lk.mood) drawSweat(c, m[0], m[1], tm);
+      const top = 178 + Math.sin(tm * 5) * 3 + Math.min(0, m[1] - 225);
+      if (!stop) {
+        poly(
+          c,
+          [
+            [X - 9, top - 12],
+            [X + 9, top - 12],
+            [X, top]
+          ],
+          "#eaff3d"
+        );
+        c.lineWidth = 2;
+        c.strokeStyle = "#24102f";
+        c.stroke();
+      }
+      const part = Math.min(1, Math.max(0, (stop ? e.at : t) / T.secs)), run = Math.round(part * 1500), togo = Math.ceil((1500 - run) / 400);
+      drawMap(c, w - 104, 58, 46, 38, 100 + run, 100 + run + e.gap + away, [
+        mmss(part * T.pace),
+        togo > 1 ? `${togo} laps left` : "last lap"
+      ]);
+      if (tm < COUNT_SECS + 0.9) drawCount(c, w, tm);
+      if (sign && !stop) {
+        const x = Math.min(w - 66, X + 300);
+        if (sign === "surge") drawSurgeSign(c, x, 172, tm);
+        else drawWindSign(c, x, 172, sign === "wind", tm);
+      }
+      if (e.sign && !stop) {
+        const road = Math.min(w - 66, X + 300);
+        drawKickSign(c, road - 112, 162, (e.sign.until - t) / T.kick.stay, tm);
+      }
+      feet.D.classList.toggle("lit", !!e.sign && !stop);
+      feet.D.classList.toggle("due", !!e.sign && !stop);
+      const on = state === "run", at = on ? e.where() : "";
+      $("ltNeedle").style.left = Math.min(98, Math.max(2, e.x)) + "%";
+      feet.R.classList.toggle("lit", at === "low");
+      feet.L.classList.toggle("lit", at === "high");
+      const word = on ? e.sign ? "Kick now!" : WORDS[at] : "Get ready";
+      if (word !== last2) {
+        $("ltWord").textContent = last2 = word;
+        $("ltWord").classList.toggle("warn", at === "high" || !!e.sign);
+      }
+      $("ltRate").textContent = e.gap > 1.5 ? `${Math.round(e.gap)}m behind. Dropped at ${T.drop}m` : e.gap < -1.5 ? `${Math.round(-e.gap)}m too far ahead` : T.pass ? `${Math.round(e.score() * T.points)} points. You need ${Math.round(T.pass * T.points)}` : "Right with the stars";
+      $("ltDist").style.width = part * 100 + "%";
+      $("ltDistN").textContent = `${run} of 1500m`;
+      $("ltLac").style.width = e.strain * 100 + "%";
+      $("ltLac").className = e.strain > 0.55 ? "high" : "";
+      $("ltLacN").textContent = Math.round(e.strain * 100) + "%";
+    });
+  };
+  var mileParty = () => {
+    const r = me(), a = MILE_PRIZE, has = !!r.train.mile;
+    const lk = prizeLook(r, a), stars = MILERS.map((q) => [q.tag, q.look]);
+    startParty({
+      label: "World-class 1500m party",
+      words: (has ? `${r.name} ran with the stars, and won the ${a.name} and the ${a.outfit} outfit.` : `Preview only. Finish the world-class 1500m to win the ${a.name} and the ${a.outfit} outfit.`) + " This is a make-believe party for the game.",
+      leave: "Goodbye, Oregon!",
+      tune: "mileparty",
+      draw: (t, beat) => drawMileParty($("finCv"), t, r.name, lk, stars, beat, has)
+    });
+  };
+  var mileEnd = (g, still) => {
+    const r = raceOver(g, still);
+    if (!r) return;
+    const T = MILE, e = g.e, ok = still || e.end === "done", p = profileOf(r), before = fitness(r), q = still ? T.still : e.score(), pts = ok ? Math.round(q * T.points) : 0, old = r.mileTop || 0;
+    const won1 = ok && winPrize(g, r);
+    let got = 0;
+    if (ok && !g.practice) {
+      got = Math.max(0, pts - old);
+      r.mileTop = Math.max(old, pts);
+      r.pts += got;
+      r.earned += got;
+      save(r);
+    }
+    const news = g.practice ? `<p>In the shop, that score would be worth <b>${pts} points</b>.</p><p><b>That was practice, so nothing has changed.</b>${r.train.mile ? "" : mileOpen(r) ? " To win the points and the prizes, run it from the shop." : ` The real one in the shop unlocks when you finish all ${TRAIN_MAX} blocks of each kind of training.`}</p>` : `<div class="big pb">${got ? `${got} points won!` : `${pts} of ${T.points} points`}</div>${won1 ? "" : got ? `<p>A new best! You beat your old score of ${old}.</p>` : `<p>Your best is ${r.mileTop}. Beat it to win more points.</p>`}`;
+    if (ok) beep([523, 659, 784, 1047, 1319]);
+    endPage(g, {
+      won: ok,
+      html: ok ? `${still ? "" : scoreLine(q)}<h2>${still ? "1500m done!" : q >= 0.92 ? "World class! What a race!" : q >= 0.75 ? "You ran with the best in the world!" : "You hung on to the stars!"}</h2>${still ? "" : `<table><tr><th>How you did</th><th>Score</th></tr><tr><td>Time in the green zone</td><td class="t">${pct(e.green())}</td></tr><tr><td>Kicks in time</td><td class="t">${e.hits} of ${e.offered}</td></tr></table>`}${news}${won1 ? `${chTable(p, r)}<p>You are ${secsWord(before - fitness(r))} faster in every race from now on.</p><p><b>You also won the ${MILE_PRIZE.name} and the ${MILE_PRIZE.outfit} outfit.</b> It is under Prizes in the shop.</p>` : ""}` : `<h2>${e.end === "tied" ? "Too fast! Your legs tied up" : "Dropped by the stars"}</h2><p>You reached <b>${Math.round(Math.min(1, e.at / T.secs) * 1500)}m of 1500m</b>, with ${e.hits} good ${e.hits === 1 ? "kick" : "kicks"}. ${e.end === "tied" ? "Too much lactate built up, and your legs could not go on." : "They got too far ahead, so the race was over."}</p><p>${g.practice ? "" : `<b>No ${g.fun ? "" : "boost or "}points this time.</b> `}${freeAgain(g)}</p><p class="small">${e.end === "tied" ? "Tip: when you see the headwind sign, tap Ease off three or four times." : "Tip: when there is a tailwind or the stars speed up, tap Push five times. Every missed kick costs you too."}</p>`,
+      shout: ok ? "High fives with the 1500m stars!" : "Even champions have bad days. Tomorrow is a new run.",
+      again: ok ? "Race again" : "Try again",
+      party: mileParty,
+      toParty: "Go to the party",
+      now: won1
+    });
+  };
+
+  // src/challenges/olympic/page.js
+  var olyOpen = (r) => !!r.train.mile;
+  var olyPlace = (r) => r.train.oly ? r.olyTop : 0;
+  var olyGoals = (r) => [
+    [
+      "Finish the World-class 1500m in Oregon",
+      olyOpen(r) ? "Done" : mileOpen(r) ? "It is open now. You can find it in the list of challenges" : `To open that one, finish all ${TRAIN_MAX} blocks of all 3 kinds of training`,
+      olyOpen(r) ? 1 : mileOpen(r) ? 0.6 : 0.6 * TRAINING.reduce((s, t) => s + Math.min(TRAIN_MAX, r.train[t.id]), 0) / (3 * TRAIN_MAX)
+    ]
+  ];
+  var olyShelf = (r) => {
+    const did = r.train.oly, T = OLY;
+    return shelfOf(r, "oly", {
+      title: "Olympic 1500m final in London",
+      about: "The biggest race of all, in front of 80,000 people. Line up against nine of the best 1500m runners in the world, including Josh Kerr, Jakob Ingebrigtsen and Cole Hocker. Only the first three win a medal. This is the hardest challenge in the game.",
+      place: "london",
+      rule: "Finish the World-class 1500m in Oregon to unlock",
+      goals: olyGoals(r),
+      start: ["Race for an Olympic medal", "Race the final again"],
+      how: "Hold your pace, find a way through the pack, and kick for home at just the right moment.",
+      win: did ? `You have won ${OLY_MEDALS[r.olyTop].name.toLowerCase()}.${r.olyTop > 1 ? " A better medal wins you more points" : " You are the Olympic champion"}` : `Win a medal to boost your fitness for good, and get an outfit, a medal ceremony and the national anthem. Gold wins ${T.medals[2]} points, silver ${T.medals[1]} and bronze ${T.medals[0]}`,
+      more: !did && r.olyTop ? `<small>Your best so far: ${olyNth(r.olyTop)}</small>` : "",
+      after: ""
+    });
+  };
+  var olyTime = (t) => {
+    const n = Math.round(t * 100);
+    return `${Math.floor(n / 6e3)}:${String(Math.floor(n / 100) % 60).padStart(2, "0")}.${String(n % 100).padStart(2, "0")}`;
+  };
+  var olyBrief = (g, r) => {
+    briefPage(g, r, {
+      title: "The Olympic 1500m final",
+      practice: "Olympic 1500m final practice",
+      sees: "Your runner in the Olympic 1500m final, in a packed stadium in London, with nine of the world’s best 1500m runners",
+      where: "London",
+      shout: "The stadium is full, and the crowd is roaring for the final!",
+      card: `<h2>Three medals. Ten runners.</h2><p style="margin:6px 0 12px">Three and three quarter laps, and just over a minute to play. You always reach the finish, but you have to be in the <b>first three</b> to win a medal.</p>${chBuilds(r, "oly", g.practice)}
+    <div class="how"><p><b>1. Hold your pace.</b> Use <b>Push</b> and <b>Ease off</b> to stay in the green. Tuck in behind somebody to save energy. Running in front, out wide or too fast uses it up.<span class="byKey"> Keys: <kbd>→</kbd> and <kbd>←</kbd>.</span></p>
+    <p style="margin-top:10px"><b>2. Find your racing line.</b> You cannot run through people. Use <b>Move in</b> and <b>Move out</b> to change lanes.<span class="byKey"> Keys: <kbd>↑</kbd> and <kbd>↓</kbd>.</span> The little map shows everyone from above, with a green box where there is room. The inside lane is the shortest way round, but you can get boxed in there. Find some space before the last lap.</p>
+    <p style="margin-top:10px"><b>3. Kick for home.</b> The <b>Kick</b> button opens at the bell, with 400 metres to go.<span class="byKey"> Key: <kbd>K</kbd> or the space bar.</span> You can only kick once. Then tap <b>Left</b> and <b>Right</b> in turn as fast as you can, and keep changing lanes to get past people.</p>
+    <p style="margin-top:10px"><b>When should you kick?</b> Kick too early and your energy runs out before the line. Kick too late and there is not enough track left to catch them. The more energy you have saved, the earlier you can go.</p></div>
+    <h3 style="margin:16px 0 6px">The other finalists</h3><table><tr><th>Runner</th><th>What he did</th></tr>${OLY_FIELD.map((q) => `<tr><td style="overflow-wrap:normal">${q.name}<br><small>${q.from}</small></td><td>${q.did}</td></tr>`).join("")}</table>
+    <p class="small" style="margin:8px 0 12px">This race is make-believe. None of these runners is connected with the game, and neither are the Olympic Games.</p>
+    `,
+      free: () => `You have already won ${OLY_MEDALS[r.olyTop].name.toLowerCase()}, so this is free. ${r.olyTop > 1 ? "Win a better medal and you get the difference in points." : "Can you win it again?"}`,
+      once: ". If you do not win a medal, you can try again without paying twice.",
+      kept: "your fitness and points stay the same",
+      start: ["Go to the start line", "Enter the final"],
+      run: runOly
+    });
+    const lk = look(r), e = makeOly();
+    animate((t) => {
+      const { c, w } = fit($("trCv")), X = Math.min(w * 0.4, 420), d = t * 8 + 30;
+      e.me.d = d;
+      e.me.lane = e.me.want = 1;
+      e.men.forEach((q, i) => {
+        q.d = d + [9, 5, 14, -5, -9, 19, -14, 24, -20][i];
+        q.lane = [0, 2, 1, 0, 2, 0, 1, 2, 0][i];
+        q.v = 0.8;
+      });
+      drawOlympic(c, w, d * PXM, t, olyBend(d), X);
+      drawOlyPack(c, w, X, e, { legs: t * 8, look: lk, pose: "run", tm: t });
+    });
+  };
+  var runOly = (g) => {
+    const e = startRace(g, makeOly, olyEnd);
+    if (!e) return;
+    const r = me(), T = OLY;
+    const song = PARKSONGS.oly, lk = { ...look(r), track: {} }, feet = { L: $("olEase"), R: $("olPush"), I: $("olIn"), O: $("olOut"), D: $("olKick") }, label = (f, s) => {
+      if (feet[f].firstChild.textContent !== s) feet[f].firstChild.textContent = s;
+    };
+    let state = "set", t = -COUNT_SECS, legs = 0, was = 0, stop = 0, lap = 0, last2 = "", move = -1, going = false, tiedSaid = false, place = 0, boxAt = -9;
+    $("olPad").classList.remove("sprint");
+    label("L", "Ease off");
+    label("R", "Push");
+    label("D", "Kick");
+    const { say, quiet, count: count2 } = lineUp(g, () => t);
+    g.tap = (foot) => {
+      pressed(feet[foot]);
+      if (state !== "run") return;
+      if (foot === "D") {
+        if (e.kicked) return;
+        if (e.kick()) {
+          beep([660, 880, 1175], "square", 0.07);
+          say("Sprint! Left, right, left, right!", 2.4);
+          $("olPad").classList.add("sprint");
+          label("L", "Left");
+          label("R", "Right");
+          label("D", "Go!");
+        } else {
+          beep([200], "sine", 0.08);
+          say("Not yet! Kick opens at the bell, with 400 metres to go.", 1.6);
+        }
+        return;
+      }
+      if (foot === "I" || foot === "O") {
+        if (e.steer(foot === "I" ? -1 : 1)) beep([520], "sine", 0.04);
+        else {
+          beep([190], "sine", 0.07);
+          if (quiet(0.6))
+            say(
+              foot === "I" && e.me.want < 0.5 ? "You are already on the inside." : foot === "O" && e.me.want > T.lanes - 1.5 ? "You are already as wide as you can go." : "No room there! Wait for a gap.",
+              0.8
+            );
+        }
+        return;
+      }
+      if (e.kicked) return void e.tap(foot);
+      e.press(foot === "R" ? 1 : -1);
+      beep([foot === "R" ? 260 : 180], "sine", 0.05);
+    };
+    g.peek = () => ({
+      state,
+      t,
+      d: e.me.d,
+      x: e.x,
+      energy: e.energy,
+      kicked: e.kicked,
+      box: e.box,
+      place: e.place(),
+      cad: e.cad,
+      lane: e.me.want
+    });
+    const LAPS = [
+      [300, "Three laps to go. Settle in, and stay relaxed."],
+      [700, "Two laps to go. Save your energy."],
+      [940, "Nearly the last lap. Find some space, so that you are not boxed in!"],
+      [1100, "There is the bell! One lap to go. Pick your moment to kick!"]
+    ];
+    animate((tm) => {
+      if (g.over) return false;
+      const dt = Math.min(0.1, tm - was);
+      was = tm;
+      t += dt;
+      count2(tm);
+      if (state === "set" && t >= 0) state = "run";
+      if (state === "run") {
+        e.step(dt);
+        if (LAPS[lap] && e.me.d >= LAPS[lap][0]) {
+          if (lap === 3) beep([1568, 1568, 1568, 1568, 1568], "triangle", 0.12);
+          say(LAPS[lap++][1], 2.6);
+        }
+        const m = e.moves.findIndex((q) => e.me.d > q[0] - 6 && e.me.d < q[1]);
+        if (m > move) {
+          move = m;
+          const up = e.moves[m][2] > 0;
+          beep(up ? [659, 784] : [587, 494], "triangle", 0.09);
+          say(
+            up ? "They are speeding up! Push to go with them." : "The pace has dropped. Ease off, and do not hit the front.",
+            2.2
+          );
+        }
+        if (!going && e.men.filter((q) => q.d > q.kick).length > 1) {
+          going = true;
+          if (!e.kicked) say("They are kicking for home!", 1.8);
+        }
+        if (e.tied && !tiedSaid) {
+          tiedSaid = true;
+          beep([240, 200], "triangle", 0.12);
+          say(e.kicked ? "Your legs have run out of energy. Hang on!" : "You have used up all your energy!", 2.4);
+        }
+        if (e.box === 2 && t - boxAt > 5 && quiet()) {
+          boxAt = t;
+          say("You are boxed in! Ease off a little, or wait for a gap.", 1.8);
+        } else if (e.box === 1 && t - boxAt > 2.4 && (e.kicked || quiet()) && t > 3) {
+          boxAt = t;
+          say("Somebody is in your way. Move out!", 1.5);
+        }
+        if (t > 1 && t < 1.2) say("Push until you reach the green, and keep pushing.", 2.2);
+        else if (quiet() && !e.kicked) {
+          if (e.x > T.zone[1] + 8) say("Too fast! You are burning your energy.", 1.4);
+          else if (e.x < T.zone[0] - 10) say("You are dropping back. Push!", 1.4);
+          else if (e.me.d > 100 && e.me.d < T.bell)
+            say(
+              e.tuck ? "Tucked in and saving energy. Lovely running." : "You are out in the wind. Tuck in behind somebody.",
+              1.6
+            );
+        }
+        if (e.end) {
+          place = e.place();
+          state = "done";
+          stop = tm;
+          $("olPad").hidden = $("trStop").hidden = true;
+          say(
+            place === 1 ? `GOLD! ${r.name} is the Olympic champion!` : T.first ? `${r.name} finishes ${olyNth(place)}. Only gold wins this one.` : place < 4 ? `${OLY_MEDALS[place].name.toUpperCase()}! ${r.name} has won an Olympic medal!` : `${r.name} finishes ${olyNth(place)} in the Olympic final.`
+          );
+          beep(place < 4 ? [523, 659, 784, 1047, 1319] : [523, 494, 440], "triangle", 0.16);
+        }
+      }
+      const after = stop ? tm - stop : 0;
+      if (stop) {
+        e.after(dt);
+        hushBand(0.6);
+        if (after > 3.4) {
+          g.over = true;
+          return olyEnd(g), false;
+        }
+      } else if (t >= 0) keepPlaying("song", t, songLen(song), 9e3, 0.5, songBar("oly"));
+      if (state !== "set")
+        legs += dt * (e.kicked && !stop ? 10.5 + 4 * Math.min(1, e.cad / T.need) : 10.4) * Math.min(1, e.me.v);
+      const { c, w } = fit($("trCv")), X = Math.min(w * 0.4, 420), d = e.me.d;
+      lk.mood = e.tied || !e.kicked && e.energy < 0.25 ? "weary" : null;
+      drawOlympic(c, w, d * PXM, tm, olyBend(Math.max(0, d)), X);
+      if (e.kicked && !stop && !e.tied)
+        for (let i = 0; i < 8; i++) {
+          const x = X - 34 - (rnd(i) * 90 + tm * 260) % 130, y = olyRow(e.me.lane) - 110 + i * 13;
+          limb(c, [x, y], [x - 34, y], 2.4, i % 2 ? "#eaff3dc0" : "#ffffffb0");
+        }
+      drawOlyPack(c, w, X, e, {
+        legs,
+        look: lk,
+        pose: state === "set" ? "rest" : stop && after > 0.5 && place < 4 ? "win" : "run",
+        tm,
+        end: !!stop
+      });
+      if (lk.mood && lk.track.mouth) {
+        const m = lk.track.mouth.map((z) => z / ($("trCv").height / 420));
+        drawSweat(c, m[0], m[1], tm);
+      }
+      const now = stop ? place : e.place(), togo = Math.max(0, Math.ceil(T.metres - Math.max(0, d)));
+      box(c, w - 130, 10, 120, 62, "#150a1be0", 12);
+      OLY_TEXT(c, olyNth(now), w - 70, 42, 36, now < 4 ? "#ffd23d" : "#fff");
+      OLY_TEXT(c, stop ? olyTime(e.me.done * T.clock) : `${togo}m to go`, w - 70, 63, 19, "#eaff3d");
+      if (!stop) {
+        const wide = Math.min(w - 20, 420);
+        drawOlyMap(c, w - 10 - wide, 78, wide, e, tm);
+      }
+      if (tm < COUNT_SECS + 0.9) drawCount(c, w, tm);
+      const on = state === "run", at = on ? e.where() : "";
+      $("olNeedle").style.left = e.kicked ? Math.min(98, e.cad / T.need * 88) + "%" : Math.min(98, Math.max(2, e.x)) + "%";
+      feet.R.classList.toggle("lit", on && (e.kicked ? true : at === "low"));
+      feet.L.classList.toggle("lit", on && (e.kicked ? true : at === "high"));
+      const open = on && !e.kicked && d >= T.bell;
+      feet.D.classList.toggle("lit", open);
+      feet.D.classList.toggle("shut", !open);
+      [
+        ["I", -1],
+        ["O", 1]
+      ].forEach(([f, z]) => feet[f].classList.toggle("lit", on && e.room(z)));
+      const word = !on ? "Get ready" : e.kicked ? e.tied ? "Hang on!" : e.cad > T.need * 0.95 ? "Flying!" : "Tap faster!" : { in: e.tuck ? "Tucked in" : "Good pace", low: "Too slow. Push!", high: "Too fast. Ease off!" }[at];
+      if (word !== last2) {
+        $("olWord").textContent = last2 = word;
+        $("olWord").classList.toggle("warn", at === "high" && !e.kicked || e.tied);
+      }
+      const front = Math.max(...e.men.map((q) => q.d)) - d;
+      $("olRate").textContent = front > 0.5 ? `${Math.round(front)}m behind the leader` : "In the lead!";
+      $("olDist").style.width = Math.max(0, Math.min(1, d / T.metres)) * 100 + "%";
+      $("olDistN").textContent = `${Math.min(T.metres, Math.max(0, Math.round(d)))} of ${T.metres}m`;
+      $("olLegs").style.width = e.energy * 100 + "%";
+      $("olLegs").className = e.energy < 0.3 ? "low" : "";
+      $("olLegsN").textContent = Math.round(e.energy * 100) + "%";
+    });
+  };
+  var olyPodium = (r, place, men, a = OLY_PRIZE, field = OLYMPIANS) => {
+    const lk = { ...look(r), vest: a.vest, shorts: a.kit.short, socks: a.kit.sock, hat: null, glasses: null }, others = men.map((i) => ({ name: field[i].tag, from: field[i].from, look: field[i].look }));
+    others.splice(place - 1, 0, { me: true, name: r.name, from: "Great Britain", look: lk });
+    return others.slice(0, 3);
+  };
+  var olyParty = (place, men) => {
+    const r = me(), had = olyPlace(r), at = place || had || 1, podium = olyPodium(r, at, men || [0, 1]);
+    startParty({
+      label: "Olympic medal ceremony",
+      words: place || had ? `${r.name} won ${OLY_MEDALS[at].name.toLowerCase()} in the Olympic 1500m final. This is a make-believe ceremony for the game.` : "Preview only. Finish in the top three of the Olympic 1500m final to win a medal.",
+      leave: "Leave the podium",
+      tune: "olyparty",
+      loud: 0.55,
+      secs: 110,
+      still: 27,
+      draw: (t) => drawOlyParty($("finCv"), t, r.name, at, podium)
+    });
+  };
+  var olyEnd = (g, still) => {
+    const r = raceOver(g, still);
+    if (!r) return;
+    const T = OLY, e = g.e, table = still ? null : e.table(), place = still ? 3 : e.place(), won2 = place < 4, worth2 = (p2) => p2 > 0 && p2 < 4 ? T.medals[3 - p2] : 0, old = r.olyTop || 0, p = profileOf(r), before = fitness(r);
+    const won1 = won2 && winPrize(g, r);
+    let got = 0;
+    const men = still ? [0, 1] : table.filter((q) => !q.me).map((q) => q.who);
+    if (!g.practice) {
+      if (!still && e.me.done) r.olyBest = Math.min(r.olyBest || 1e6, Math.round(e.me.done * T.clock * 100));
+      got = Math.max(0, worth2(place) - worth2(old));
+      r.olyTop = old ? Math.min(old, place) : place;
+      r.pts += got;
+      r.earned += got;
+      save(r);
+    }
+    const m = OLY_MEDALS[place];
+    const why = still ? "" : e.tied && e.kicked && e.tiedAt < T.metres - 25 ? `Your energy ran out with ${Math.round(T.metres - e.tiedAt)} metres to go. Kick a little later next time, or save more energy early on by tucking in.` : e.tied ? "You ran out of energy before the sprint. Stay in the green and tuck in behind somebody." : !e.kicked ? "You never kicked! Press Kick in the last lap, then tap left and right as fast as you can." : e.kicked > T.metres - 200 ? `You kicked with only ${Math.round(T.metres - e.kicked)} metres to go, and still had ${pct(e.energy)} of your energy left. Go a little earlier next time.` : e.energy > 0.15 ? `You still had ${pct(e.energy)} of your energy left at the end. Kick earlier, or tap faster in the sprint.` : "You judged your energy well. Get nearer the front before the bell, and move out early so that nobody can box you in.";
+    const news = g.practice ? `<p><b>That was practice, so nothing has changed.</b>${won2 ? ` In the real final, ${m.name.toLowerCase()} is worth ${worth2(place)} points.` : ""}${olyOpen(r) ? "" : " The real one in the shop unlocks when you finish the World-class 1500m in Oregon."}</p>` : got ? `<div class="big pb">${got} points won!</div>${won1 ? "" : `<p>A better medal! It was ${OLY_MEDALS[old].name.toLowerCase()} before.</p>`}` : won2 ? `<p>Your best is still ${r.olyTop === place ? "the same medal" : OLY_MEDALS[r.olyTop].name.toLowerCase()}, so there are no extra points this time.</p>` : "";
+    endPage(g, {
+      won: won2,
+      html: `${won2 ? `<div class="olyMedal">${olyBadge(place)}</div>` : ""}<h2>${won2 ? place === 1 ? "Olympic champion!" : `${m.name} medal!` : `${olyNth(place)} in the Olympic final`}</h2>${still ? "" : `<p>${e.men.length + 1} runners, and ${esc(r.name)} finished <b>${olyNth(place)}</b> in <b>${olyTime(e.me.done * T.clock)}</b>.</p>`}${news}${won1 ? `${chTable(p, r)}<p>You are ${secsWord(before - fitness(r))} faster in every race from now on.</p><p><b>You also won the ${OLY_PRIZE.outfit} outfit.</b> It is under Prizes in the shop.</p>` : ""}${won2 || still ? "" : `<p><b>What to try next time:</b> ${why}</p><p>${freeAgain(g)}</p>`}${table ? `<table class="olyTable"><tr><th>Place</th><th>Runner</th><th>Time</th></tr>${table.map((q, i) => `<tr${q.me ? ' class="mine"' : ""}><td>${i + 1}</td><td>${q.me ? esc(r.name) : OLY_FIELD[q.who].name}<br><small>${q.me ? "You" : OLY_FIELD[q.who].from}</small></td><td class="t">${olyTime(q.t)}</td></tr>`).join("")}</table>` : ""}
+    `,
+      again: won2 ? "Race again" : "Try again",
+      party: () => olyParty(place, men),
+      toParty: "Watch the medal ceremony"
+    });
+  };
+
+  // src/challenges/cross/page.js
+  var crossOpen = (r) => TRAINING.every((t) => r.train[t.id] >= CROSS.blocks);
+  var crossPlace = (r) => r.train.cross ? r.crossTop : 0;
+  var crossShelf = (r) => {
+    const did = r.train.cross, T = CROSS;
+    return shelfOf(r, "cross", {
+      about: "Mud, sand, hay bales and a sprint finish in Belgrade. Race against every man who has won an individual senior medal since 2021, including Jakob Ingebrigtsen, Yann Schrub and Emile Cairess.",
+      place: "belgrade",
+      rule: `Finish ${T.blocks} blocks of all 3 kinds of training to unlock`,
+      goals: blockGoals(r, T.blocks),
+      start: ["Race for a European medal", "Race the championships again"],
+      how: "Keep your effort steady over changing ground, jump all ten obstacles cleanly to stay with the leaders, and kick from the last hill to the line.",
+      win: did ? `You have won ${OLY_MEDALS[r.crossTop].name.toLowerCase()}.${r.crossTop > 1 ? " Can you turn it into gold?" : " You are the European champion"}` : "Finish in the top three to boost your fitness for good, and win a medal and a champion’s tracksuit, with a medal ceremony and the national anthem",
+      more: !did && r.crossTop ? `<small>Your best so far: ${olyNth(r.crossTop)}</small>` : ""
+    });
+  };
+  var crossBrief = (g, r) => {
+    const T = CROSS;
+    ltWords(["Too easy", "Race effort", "Too hard", "Tiredness"]);
+    briefPage(g, r, {
+      title: "European Cross Country Championships",
+      practice: "Cross country practice",
+      sees: "Your runner on a muddy cross country course in a park in Belgrade, with thirteen of Europe’s best cross country runners",
+      where: "Belgrade",
+      shout: "It is cold, it is muddy, and the crowd is out in force!",
+      card: `<h2>Three medals. Fourteen runners.</h2><p style="margin:6px 0 12px">Five laps of the park, and about a minute and a half to play. You need to be in the <b>first three</b> to win a medal.</p>${chBuilds(r, "cross", g.practice)}
+    <div class="keyTip"><h3>Jumping well wins this race</h3><p>There are <b>${2 * T.laps} jumps</b>. Clear at least ${2 * T.laps - 1} of them to stay with the leaders. A missed jump costs you <b>3 to 5 metres</b>, and two or three misses usually cost you a medal.</p><p><b>Orange sign:</b> get ready. <b>Red sign:</b> press Jump straight away.</p></div>
+    <div class="how"><p><b>1. Keep your effort steady.</b> Use <b>Push</b> and <b>Ease off</b> to stay in the green, and you will work your way up to the leaders.<span class="byKey"> Keys: <kbd>→</kbd> and <kbd>←</kbd>.</span></p>
+    <ul style="margin:8px 0 0 20px"><li><b>Mud and sand</b> make running harder, so ease off. The mud gets worse every lap.</li><li><b>Tight turns</b> slow you down, so push out of them.</li><li><b>Too hard</b> for too long and your legs go. You lose lots of places while they recover.</li></ul>
+    <p style="margin-top:10px"><b>2. Jump the obstacles.</b> Press <b>Jump</b><span class="byKey"> (<kbd>↑</kbd>, <kbd>D</kbd> or the space bar)</span> when the sign turns red. Clip the <b>hay bales</b> and you stumble. Jump the <b>barrier</b> and you take a shortcut, but miss it and you have to go the long way round.</p>
+    <p style="margin-top:10px"><b>3. Kick from the last hill.</b> When you reach it, both big buttons turn into <b>Kick</b>. Hit them as fast as you can, all the way to the line. It does not matter how tired you are!</p></div>
+    <h3 style="margin:16px 0 6px">Who you are racing</h3><table><tr><th>Runner</th><th>European medals</th></tr>${CROSS_FIELD.map((q) => `<tr><td style="overflow-wrap:normal">${q.name}<br><small>${q.from}</small></td><td>${q.did}</td></tr>`).join("")}</table>
+    <p class="small" style="margin:8px 0 12px">The laps are based on the 2026 course in Friendship Park. The real course is flat, so the last hill is an extra for the game. This race is make-believe, and nobody in it is connected with the game.</p>
+    `,
+      free: () => `You have already won ${OLY_MEDALS[r.crossTop].name.toLowerCase()}, so this is free. ${r.crossTop > 1 ? "Go for a better medal!" : "Can you win it again?"}`,
+      start: ["Go to the start line", "Enter the race"],
+      run: runCross
+    });
+    if (!viaTape() && !S.mute) setTimeout(() => crowdWarm(22050), 300);
+    const lk = look(r), e = makeCross();
+    animate((t) => {
+      const { c, w } = fit($("trCv")), X = Math.min(w * 0.4, 420), d = t * 8 % 1300;
+      e.me.d = d;
+      e.men.forEach((q, i) => {
+        q.d = d + [11, 6, 15, -5, -9, 21, -14, 26, -19, 33, -24, 38, -30][i];
+        q.v = 0.8;
+      });
+      drawPark(c, w, d, t, X);
+      drawCrossPack(c, w, X, e, {
+        legs: t * 8,
+        look: lk,
+        pose: "run",
+        tm: t,
+        hop: Math.max(...e.jumps.map((j) => crossHop(d - j.d)))
+      });
+    });
+  };
+  var crossBar = (out, n, t) => {
+    songBar("cross")(out, n, t);
+    const L = songLen(PARKSONGS.cross), CR = 22050;
+    for (const [at, x, v] of crowdPlan(CR))
+      if (at >= n * L && at < (n + 1) * L) {
+        const b = ac.createBuffer(1, x.length, CR), q = ac.createBufferSource(), g = ac.createGain();
+        b.getChannelData(0).set(x);
+        q.buffer = b;
+        g.gain.value = v * 0.7;
+        q.connect(g).connect(out);
+        q.start(t + at - n * L);
+      }
+  };
+  var runCross = (g) => {
+    const e = startRace(g, makeCross, crossEnd);
+    if (!e) return;
+    const r = me(), T = CROSS;
+    const song = PARKSONGS.cross, lk = { ...look(r), track: {} }, feet = { L: $("ltEase"), R: $("ltPush"), D: $("ltDrink") };
+    let state = "set", t = -COUNT_SECS, legs = 0, was = 0, stop = 0, lap = 0, last2 = "", place = 0, zone = "", warned = null, told = 0;
+    $("ltPad").classList.remove("sprint");
+    const { say, quiet, count: count2 } = lineUp(g, () => t);
+    g.tap = (foot) => {
+      pressed(feet[foot], 70);
+      if (state !== "run") return;
+      if (e.kicking) return void e.tap();
+      if (foot === "D") {
+        const k = e.jump();
+        if (k === "bales") {
+          beep([523, 784], "square", 0.05);
+          say("Clean jump! You are staying in contention.", 1.2);
+        } else if (k === "barrier") {
+          beep([523, 784, 1047], "square", 0.05);
+          say("Clean jump! You took the short way.", 1.2);
+        } else if (k) {
+          beep([200], "sine", 0.08);
+          say("Too early! Wait until the sign turns red.", 1.2);
+        }
+        return;
+      }
+      e.press(foot === "R" ? 1 : -1);
+      beep([foot === "R" ? 260 : 180], "sine", 0.05);
+    };
+    g.peek = () => ({
+      state,
+      t,
+      d: e.me.d,
+      x: e.x,
+      tired: e.tired,
+      kicking: e.kicking,
+      next: e.next() ? e.next().d - e.me.d : null,
+      place: e.place(),
+      cad: e.cad,
+      good: e.good
+    });
+    const GROUND = {
+      mud: ["Here comes the mud! Ease off a little.", "Mud again, and it is worse this time. Ease off!"],
+      sand: ["Deep sand! Ease off and keep it light.", "Sand! Ease off."],
+      bend: ["Tight turns! Push to keep your speed.", "Tight turns! Push!"]
+    };
+    animate((tm) => {
+      if (g.over) return false;
+      const dt = Math.min(0.1, tm - was);
+      was = tm;
+      t += dt;
+      count2(tm);
+      if (state === "set" && t >= 0) state = "run";
+      if (state === "run") {
+        e.step(dt);
+        const at2 = crossAt(e.me.d);
+        if (at2.lap > lap && !e.kicking) {
+          lap = at2.lap;
+          if (lap === T.laps - 1) beep([1568, 1568, 1568, 1568], "triangle", 0.12);
+          say(
+            lap === T.laps - 1 ? "There is the bell! Last lap!" : `Lap ${lap + 1} of ${T.laps}. ${e.place() < (T.first ? 2 : 4) ? T.first ? "You are winning!" : "You are in a medal place!" : `You are ${olyNth(e.place())}.`}`,
+            1.8
+          );
+        }
+        const on2 = crossOn(e.me.d + 9);
+        if (on2 !== zone) {
+          zone = on2;
+          if (on2 && !e.kicking) {
+            beep(on2 === "bend" ? [587, 740] : [494, 392], "triangle", 0.08);
+            say(GROUND[on2][lap ? 1 : 0], 1.6);
+          }
+        }
+        const j2 = e.next();
+        if (j2 && !j2.done && j2 !== warned && j2.d - e.me.d < T.window[1]) {
+          warned = j2;
+          beep([988, 988], "square", 0.05);
+        }
+        while (e.news.length) {
+          const n = e.news.shift();
+          if (n === "hill") {
+            beep([660, 880, 1175, 1568], "square", 0.07);
+            $("ltPad").classList.add("sprint");
+            feet.L.querySelector("b").textContent = feet.R.querySelector("b").textContent = "Kick!";
+            say("The last hill! Hit Kick as fast as you can!", 9);
+          } else if (n === "blown") {
+            beep([240, 200], "triangle", 0.14);
+            say("Too hard for too long! Your legs have gone. Ease off and recover.", 2.6);
+          } else {
+            beep([240, 180], "triangle", 0.1);
+            say(
+              n === "bales" ? "Missed jump! That cost you 3 metres." : "Missed jump! The long way round cost you 5 metres.",
+              2
+            );
+          }
+        }
+        if (t > 1 && t < 1.2) say("Push into the green, and jump when the sign turns red!", 2.4);
+        else if (quiet() && !e.kicking) {
+          if (e.tired > 0.6) say("You are getting tired. Ease off!", 1.4);
+          else if (e.x < T.zone[0] - 9) say("Too easy! Push, or they will get away.", 1.4);
+          else if (t - told > 7) {
+            told = t;
+            const p = e.place();
+            say(
+              p < (T.first ? 2 : 4) ? `You are ${T.first ? "winning" : "in a medal place"}. Keep it steady!` : e.jumps.some((q) => q.done && !q.ok) ? "Clean jumps will get you back to the leaders." : "Steady effort and clean jumps. You are moving up!",
+              1.8
+            );
+          }
+        }
+        if (e.end) {
+          place = e.place();
+          state = "done";
+          stop = tm;
+          $("ltPad").hidden = $("trStop").hidden = true;
+          say(
+            place === 1 ? `GOLD! ${r.name} is the European champion!` : T.first ? `${r.name} finishes ${olyNth(place)}. Only first place wins this one.` : place < 4 ? `${OLY_MEDALS[place].name.toUpperCase()}! ${r.name} has won a European medal!` : `${r.name} finishes ${olyNth(place)} in Europe.`
+          );
+          beep(place < 4 ? [523, 659, 784, 1047, 1319] : [523, 494, 440], "triangle", 0.16);
+        }
+      }
+      const after = stop ? tm - stop : 0;
+      if (t >= 0 && after < 2.6) keepPlaying("song", t, songLen(song), 9e3, 0.5, crossBar);
+      else if (stop) hushBand(0.4);
+      if (stop) {
+        e.after(dt);
+        if (after > 3.4) {
+          g.over = true;
+          return crossEnd(g), false;
+        }
+      }
+      const { c, w } = fit($("trCv")), X = Math.min(w * 0.4, 420), d = e.me.d, air = e.t - e.air, hop = !e.kicking && air < 0.5 ? 34 * Math.sin(air / 0.5 * Math.PI) : 0, trip = e.trip && e.t - e.trip < 0.5 ? Math.sin((e.t - e.trip) / 0.5 * Math.PI) : 0;
+      if (state !== "set" && !hop)
+        legs += dt * (e.kicking && !stop ? 10.4 + 3.6 * Math.min(1.1, e.cad / T.kick.need) : 10) * Math.min(1, Math.max(0.4, e.me.v));
+      lk.mood = e.blown || e.tired > 0.6 && !e.kicking ? "weary" : null;
+      drawPark(c, w, d, tm, X);
+      if (e.kicking && !stop && e.cad > T.kick.need * 0.7)
+        for (let i = 0; i < 8; i++) {
+          const x = X - 34 - (rnd(i) * 90 + tm * 260) % 130, y = crossRow(2) + crossLift(X, X, d) - 110 + i * 13;
+          limb(c, [x, y], [x - 34, y], 2.4, i % 2 ? "#eaff3dc0" : "#ffffffb0");
+        }
+      drawCrossPack(c, w, X, e, {
+        legs,
+        look: lk,
+        pose: state === "set" ? "rest" : stop && after > 0.5 && place < 4 ? "win" : "run",
+        tm,
+        end: !!stop,
+        hop,
+        trip
+      });
+      if (lk.mood) drawSweat(c, X + 8, crossRow(2) + crossLift(X, X, d) - 118, tm);
+      const now = stop ? place : e.place();
+      box(c, w - 130, 10, 120, 62, "#150a1be0", 12);
+      OLY_TEXT(c, olyNth(now), w - 70, 42, 36, now < 4 ? "#ffd23d" : "#fff");
+      OLY_TEXT(
+        c,
+        stop ? mmss(e.me.done * T.clock) : e.kicking ? `${Math.max(0, Math.ceil((T.finish - d) * T.real / T.finish))}m to go` : lap === T.laps - 1 ? "Last lap" : `Lap ${lap + 1} of ${T.laps}`,
+        w - 70,
+        63,
+        19,
+        "#eaff3d"
+      );
+      drawJumpCount(c, e.jumps);
+      const j = state === "run" && !e.kicking ? e.next() : null, far = j && !j.done ? j.d - d : 99;
+      if (far < 27 && far > T.window[0])
+        drawJumpNow(
+          c,
+          Math.min(w - 52, X + 128),
+          122,
+          far < T.window[1],
+          tm,
+          j.kind === "bales" ? "HAY BALES" : "BARRIER"
+        );
+      if (tm < COUNT_SECS + 0.9) drawCount(c, w, tm);
+      const on = state === "run", at = on ? e.where() : "", due = on && !e.kicking && far > T.window[0] && far < T.window[1];
+      $("ltNeedle").style.left = e.kicking ? Math.min(98, e.cad / T.kick.need * 85) + "%" : Math.min(98, Math.max(2, e.x)) + "%";
+      feet.R.classList.toggle("lit", on && (e.kicking || at === "low"));
+      feet.L.classList.toggle("lit", on && (e.kicking || at === "high"));
+      feet.D.classList.toggle("lit", due);
+      feet.D.classList.toggle("due", due);
+      const word = !on ? "Get ready" : e.kicking ? e.cad > T.kick.need * 0.9 ? "Flying!" : "Faster! Faster!" : due ? "Jump now!" : e.blown ? "Legs gone!" : { in: "Good effort", low: "Too easy. Push!", high: "Too hard. Ease off!" }[at];
+      if (word !== last2) {
+        $("ltWord").textContent = last2 = word;
+        $("ltWord").classList.toggle("warn", at === "high" && !e.kicking || !!e.blown);
+      }
+      const front = Math.max(...e.men.map((q) => q.d)) - d;
+      $("ltRate").textContent = front > 0.5 ? `${Math.max(1, Math.round(front))}m behind the leader` : "In the lead!";
+      const part = Math.max(0, Math.min(1, d / T.finish));
+      $("ltDist").style.width = part * 100 + "%";
+      $("ltDistN").textContent = `${(part * T.real / 1e3).toFixed(1)} of 8 km`;
+      $("ltLac").style.width = e.tired * 100 + "%";
+      $("ltLac").className = e.tired > 0.55 ? "high" : "";
+      $("ltLacN").textContent = Math.round(e.tired * 100) + "%";
+    });
+  };
+  var crossParty = (place, men) => {
+    const r = me(), had = crossPlace(r), at = place || had || 1, podium = olyPodium(r, at, men || [1, 3], CROSS_PRIZE, CROSS_LOOKS);
+    startParty({
+      label: "Cross country medal ceremony",
+      words: place || had ? `${r.name} won ${OLY_MEDALS[at].name.toLowerCase()} at the European Cross Country Championships. This is a make-believe ceremony for the game.` : "Preview only. Finish in the top three of the European Cross Country Championships to win a medal.",
+      leave: "Leave the podium",
+      tune: "crossparty",
+      loud: 0.55,
+      secs: 110,
+      still: 27,
+      draw: (t) => drawOlyParty($("finCv"), t, r.name, at, podium, CROSS_SCENE)
+    });
+  };
+  var crossEnd = (g, still) => {
+    const r = raceOver(g, still);
+    if (!r) return;
+    const T = CROSS, e = g.e, table = still ? null : e.table(), place = still ? 3 : e.place(), won2 = place < 4, old = r.crossTop || 0, p = profileOf(r), men = still ? [1, 3] : table.filter((q) => !q.me).map((q) => q.who);
+    const won1 = won2 && winPrize(g, r);
+    if (!g.practice) {
+      if (!still && e.me.done) r.crossBest = Math.min(r.crossBest || 1e6, Math.round(e.me.done * T.clock));
+      r.crossTop = old ? Math.min(old, place) : place;
+      save(r);
+    }
+    const m = OLY_MEDALS[place], missed = 2 * T.laps - e.good;
+    $("ltPad").classList.remove("sprint");
+    const why = still ? "" : missed > 1 ? `You missed ${missed} of the ${2 * T.laps} jumps, and each one cost you 3 to 5 metres. Clear at least ${2 * T.laps - 1} to stay with the leaders. Wait for the sign to turn red, and then press Jump straight away.` : e.behind > 9 ? "You were too far back when you reached the hill. Stay in the green for longer. Ease off just before the mud and the sand, and push in the tight turns." : "You were right there at the last hill! Use both thumbs, and hit Kick even faster, all the way to the line.";
+    endPage(g, {
+      won: won2,
+      html: `${won2 ? `<div class="olyMedal">${crossBadge(place)}</div>` : ""}<h2>${won2 ? place === 1 ? "European champion!" : `${m.name} medal!` : `${olyNth(place)} in Europe`}</h2>${still ? "" : `<p>${e.men.length + 1} runners, and ${esc(r.name)} finished <b>${olyNth(place)}</b> in <b>${mmss(e.me.done * T.clock)}</b>.</p><table><tr><td>Time in the green zone</td><td class="t">${pct(e.green())}</td></tr><tr><td>Obstacles cleared</td><td class="t">${e.good} of ${2 * T.laps}</td></tr></table>`}${g.practice ? `<p><b>That was practice, so nothing has changed.</b>${crossOpen(r) ? "" : ` The real one in the shop unlocks after ${T.blocks} blocks of each kind of training.`}</p>` : won1 ? `${chTable(p, r)}<p>You are ${secsWord(p.T - fitness(r))} faster in every race from now on.</p><p><b>You also won the champion’s tracksuit.</b> It is under Prizes in the shop.</p>` : won2 ? `<p>${place < old ? `A better medal! It was ${OLY_MEDALS[old].name.toLowerCase()} before.` : r.crossTop === place ? "That matches your best medal." : `Your best is still ${OLY_MEDALS[r.crossTop].name.toLowerCase()}.`}</p>` : ""}${won2 || still ? "" : `<p><b>What to try next time:</b> ${why}</p><p>${freeAgain(g)}</p>`}${table ? `<table class="olyTable"><tr><th>Place</th><th>Runner</th><th>Time</th></tr>${table.map((q, i) => `<tr${q.me ? ' class="mine"' : ""}><td>${i + 1}</td><td>${q.me ? esc(r.name) : CROSS_FIELD[q.who].name}<br><small>${q.me ? "You" : CROSS_FIELD[q.who].from}</small></td><td class="t">${mmss(q.t)}</td></tr>`).join("")}</table>` : ""}
+    `,
+      again: won2 ? "Race again" : "Try again",
+      party: () => crossParty(place, men),
+      toParty: "Watch the medal ceremony"
+    });
+  };
+
   // src/challenges/play.js
   var blocksDone = (r, top) => TRAINING.reduce((a, t) => a + Math.min(top, r.train[t.id] || 0), 0);
   var medalWord = (p) => OLY_MEDALS[p] ? OLY_MEDALS[p].name : olyNth(p);
@@ -22352,249 +21407,2022 @@
   var CHALLENGES = inOrder("board").flatMap((k) => IS_OPEN[k] ? { id: k, ...CHALLENGE[k], ...PLAY[k] } : []);
   var chalOf = (id) => CHALLENGES.find((c) => c.id === id);
 
-  // src/challenges/master/rules.js
-  var MASTER_RULES = {
-    /* training. more: more changes of pace in each rep. red: some lights are red, [fewest lights from one to the next, how many more there may be]. */
-    vo2: [
-      () => TRACK,
-      {
-        more: true,
-        zone: 0.06,
-        grace: 0.95,
-        even: 0.15,
-        flow: 14,
-        pace: { float: [0.9, 0.83, -0.3], surge: [1.08, 1.16, 0.14], kick: [1.13, 1.23, 0.13] },
-        breath: { near: 0.2 }
-      }
-    ],
-    long: [() => LONG, { early: 0.25, late: 0.45, full: 0.28, red: [3, 3], every: 8, stay: 2.6, sip: 0.2, lose: 0.3 }],
-    lt: [
-      () => THRESH,
-      {
-        zone: [44.5, 55.5],
-        soft: 7,
-        tire: 3.4,
-        hills: [
-          [
-            [2.6, 5.6, 22],
-            [7, 9.8, -22],
-            [11.2, 15, 26]
-          ],
-          [
-            [2.6, 5.6, -24],
-            [7, 10, 27],
-            [11.4, 14.4, -22]
-          ],
-          [
-            [2.4, 5, 26],
-            [6.2, 8.6, -26],
-            [9.8, 12, 27],
-            [13, 15, -24]
-          ]
-        ]
-      }
-    ],
-    /* challenges. Each has been tried out with simulated players: a beginner hardly ever wins, a good player wins about half the time or less, and an expert usually wins.
-       pass: the share of the run that has to be in the green. first: only winning counts, so second place is not enough. need: metres to reach on the beach. The rest are the same settings as in settings.js. */
-    camp: [
-      () => CAMP,
-      {
-        pass: 0.65,
-        zone: [45, 55],
-        tire: 5.8,
-        drop: 17,
-        moves: [
-          [4.5, 8.5, 24, "up"],
-          [11, 15, -24, "surge"],
-          [17.5, 21.5, 27, "up"],
-          [24, 28, -26, "down"],
-          [30.5, 34.5, 26, "up"],
-          [37, 40.5, -26, "surge"],
-          [43, 47, 28, "up"],
-          [49, 54, -26, "surge"]
-        ],
-        drink: { first: [5, 9], gap: [5, 9], stay: 2.5 }
-      }
-    ],
-    mile: [() => MILE, { pass: 0.7, zone: [45, 55], tire: 7.2, drop: 10, kick: { gap: [5, 8], stay: 1.8 } }],
-    two: [() => TWO, { goal: 7180, gain: 61, lose: 12, zone: [45, 55], tire: 6, swap: { stay: 1.9, miss: 4 } }],
-    ultra: [
-      () => ULTRA,
-      { pass: 0.8, zone: [44.5, 55.5], tire: 4.2, flat: 2.6, last: { energy: 22, water: 18, salt: 30, loo: 44 } }
-    ],
-    horse: [
-      () => HORSE,
-      { horses: HORSE.horses.map(([n, a, b, pace2, vet, c]) => [n, a, b, pace2 + 0.015, vet - 0.3, c]) }
-    ],
-    tube: [() => TUBE, { train: [4.2, 26, 32.6] }],
-    steam: [() => STEAM, { home: 64, clock: 5213 }],
-    oly: [() => OLY, { first: true, rivals: { power: [0.055, 0.12] } }],
-    cross: [() => CROSS, { first: true, gain: 0.32, kick: { rivals: [0.105, 0.2] } }],
-    beach: [
-      () => BEACH,
-      { need: 75, shells: [[75, "Master trophy", "#ffd75a", "#a8730a"]], body: { help: 300, gravity: 6.9, fade: 180 } }
-    ]
+  // src/pages/profile.js
+  var nameShut = () => {
+    $("proNameForm").hidden = true;
+    $("proName").hidden = false;
   };
-  var levelOf = "";
-  var levelWas = [];
-  var plainObj = (v) => v && typeof v === "object" && !Array.isArray(v);
-  var setLevel = (k) => {
-    if (k === levelOf) return;
-    for (const [T2, key, was, had] of levelWas.reverse()) had ? T2[key] = was : delete T2[key];
-    levelWas = [];
-    levelOf = k;
-    if (!k) return;
-    const [from, rules] = MASTER_RULES[k], T = from();
-    for (const [key, v] of Object.entries(rules)) {
-      levelWas.push([T, key, T[key], key in T]);
-      T[key] = plainObj(v) && plainObj(T[key]) ? { ...T[key], ...v } : v;
-    }
+  $("proName").onclick = () => {
+    $("proNameMsg").textContent = "";
+    $("proNameForm").hidden = false;
+    $("proName").hidden = true;
+    $("proNameIn").value = me().name;
+    $("proNameIn").focus();
+    $("proNameIn").select();
   };
-  var MASTER_STAR = '<svg class="mStar" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1l2.700 5.800 6.300.8-4.600 4.400 1.200 6.300L10 15.200l-5.600 3.100 1.200-6.300L1 7.600l6.300-.8z"/></svg>';
-  var MASTER_NOTES = {
-    vo2: () => [
-      "The group changes pace much more often.",
-      "The green zone is narrower, and your steps have to be more even.",
-      "Each breath needs better timing."
-    ],
-    long: () => [
-      "Press closer to the light. There is less time each side of it.",
-      "<b>Some lights are red.</b> The lamp turns red early to warn you. Let that one go by without pressing.",
-      "The drink signs come more often, and go away sooner."
-    ],
-    lt: () => [
-      "The green zone is narrower.",
-      "Your legs tire faster, so the marker sinks more quickly.",
-      "There are more hills, and they come one after another."
-    ]
+  $("proNameNo").onclick = () => {
+    nameShut();
+    $("proNameMsg").textContent = "";
+    $("proName").focus();
   };
-  var masterBadges = {};
-  var drawMasterBadge = (c, k, x, y, R, won2) => {
-    const star2 = (r1, r2, n) => {
-      c.beginPath();
-      for (let i = 0; i < n * 2; i++) {
-        const a = i / n * Math.PI, r3 = i % 2 ? r2 : r1;
-        c.lineTo(x + Math.sin(a) * r3, y - Math.cos(a) * r3);
-      }
-      c.closePath();
+  $("proNameForm").onsubmit = (e) => {
+    e.preventDefault();
+    const r = me(), n = $("proNameIn").value.trim().replace(/\s+/g, " ").slice(0, 16), like = (x) => x.trim().toLowerCase() === n.toLowerCase(), say = (w) => {
+      $("proNameMsg").textContent = w;
     };
-    star2(R, R * 0.86, 20);
-    if (won2) {
-      const g = c.createLinearGradient(x - R, y - R, x + R, y + R);
-      g.addColorStop(0, "#fff0a8");
-      g.addColorStop(0.5, "#ffcf33");
-      g.addColorStop(1, "#b8780c");
-      c.fillStyle = g;
-      c.fill();
-      disc(c, x, y, R * 0.8, "#6a2fd0");
-      disc(c, x, y, R * 0.74, "#2a0f5c");
-    } else {
-      c.fillStyle = "#fff";
-      c.fill();
-      c.strokeStyle = "#8d7599";
-      c.lineWidth = R * 0.025;
-      c.setLineDash([R * 0.06, R * 0.05]);
-      c.stroke();
-      c.setLineDash([]);
+    if (!n) return;
+    if (n === r.name) {
+      nameShut();
+      return say("");
     }
-    c.save();
-    c.translate(x, y - R * 0.05);
-    const r = R * 0.6;
-    ({
-      camp: () => drawBadge(c, 0, 0, r, 1, won2),
-      two: () => drawTwoBadge(c, 0, r * 0.04, r * 0.94, 1, won2),
-      mile: () => drawMileBadge(c, 0, 0, r, 1, won2),
-      ultra: () => drawUltraBadge(c, 0, 0, r, 1, won2),
-      horse: () => drawHorseMedal(c, 0, 0, r, 1, won2),
-      tube: () => drawTicket(c, 0, 0, r, 1, won2),
-      steam: () => drawSteamMedal(c, 0, 0, r, 1, won2),
-      oly: () => drawOlyMedal(c, 0, 0, r, 1, won2 ? 1 : 0),
-      cross: () => drawOlyMedal(c, 0, 0, r, 1, won2 ? 1 : 0, CROSS_WORDS),
-      beach: () => drawShell(c, 0, r * 0.05, r * 0.8, "#ffd75a", "#a8730a", won2)
-    })[k]();
-    c.restore();
-    const w = R * 1.5, h = R * 0.36, t = y + R * 0.56;
-    if (won2) {
-      poly(
-        c,
-        [
-          [x - w / 2 - R * 0.12, t + R * 0.1],
-          [x - w / 2 + R * 0.2, t + R * 0.1],
-          [x - w / 2 + R * 0.2, t + h + R * 0.1],
-          [x - w / 2 - R * 0.12, t + h + R * 0.1],
-          [x - w / 2, t + h / 2 + R * 0.1]
-        ],
-        "#3d1590"
+    if (Object.values(S.runners).some((x) => x.id !== r.id && like(x.name)))
+      return say(`There is already a runner called ${n} on this device. Try another name.`);
+    if (boardAll().some(
+      (x) => !x.real && x.id !== r.id && x.fid !== r.id && x.id !== r.from && x.fid !== r.from && like(x.name)
+    ) || Object.entries(dayGot).some(([id, x]) => id !== r.id && id !== r.from && like(x.name)))
+      return say(
+        `Somebody on the leaderboard is already called ${n}. Add an initial, so that people can tell you apart.`
       );
-      poly(
-        c,
-        [
-          [x + w / 2 + R * 0.12, t + R * 0.1],
-          [x + w / 2 - R * 0.2, t + R * 0.1],
-          [x + w / 2 - R * 0.2, t + h + R * 0.1],
-          [x + w / 2 + R * 0.12, t + h + R * 0.1],
-          [x + w / 2, t + h / 2 + R * 0.1]
-        ],
-        "#3d1590"
+    const was = r.name;
+    r.name = n;
+    r.named = Date.now();
+    save(r);
+    beep([659, 880]);
+    nameShut();
+    profile();
+    say(
+      `Done! ${was} is now ${n}. All your results, medals and trophies have come with you, and the leaderboards will show your new name.`
+    );
+    $("proName").focus({ preventScroll: true });
+  };
+  var band = (list, v) => list.filter((b) => v >= b[0]).pop()[1];
+  var dial = (v, lo, hi, list, text, label) => {
+    const at = (x, q) => {
+      const a = Math.PI * (1 - Math.min(1, Math.max(0, (x - lo) / (hi - lo))));
+      return `${(110 + q * Math.cos(a)).toFixed(1)} ${(108 - q * Math.sin(a)).toFixed(1)}`;
+    };
+    return `<svg class="dial" viewBox="0 0 220 122" role="img" aria-label="${label}: ${text}, ${band(list, v)}"><path d="M${at(lo, 88)}A88 88 0 0 1 ${at(hi, 88)}" stroke="#e6d8e0"/><path d="M${at(lo, 88)}A88 88 0 0 1 ${at(v, 88)}" stroke="#c4381d"/>${list.slice(1).map((b) => `<path d="M${at(b[0], 79)}L${at(b[0], 97)}" style="stroke:#fff;stroke-width:3"/>`).join(
+      ""
+    )}<text x="110" y="92" text-anchor="middle">${text}</text><text x="110" y="114" text-anchor="middle" class="b">${band(list, v)}</text></svg>`;
+  };
+  var hms = (s) => {
+    s = Math.round(s);
+    const h = Math.floor(s / 3600);
+    return h ? `${h}:${String(Math.floor(s % 3600 / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}` : mmss(s);
+  };
+  var trainingTab = (r) => {
+    const n = sessions(r), t = r.train;
+    const top = TRAINING.filter((x) => t[x.id] < topOf(t)).sort((a, c) => nextSaves(r, c.id) - nextSaves(r, a.id))[0], thin = ["lt", "vo2"].filter((k) => spare(t, k) > 0), next = inOrder("coach").find((k) => CHALLENGE[k].next && !hiddenYet(k) && !t[k] && PLAY[k].open(r));
+    $("proSys").innerHTML = stageLine(r) + TRAINING.map((x) => {
+      const wait = roadWait(t, x.id);
+      return `<div class="bar"><div><span>${x.sys}</span><span>${blk(t[x.id])} of ${MASTER.max} blocks${thin.includes(x.id) ? ", held back" : ""}</span></div>${roadBar(t[x.id])}${wait ? `<small class="wait">${LOCK}${wait}</small>` : ""}</div>`;
+    }).join("") + (Object.keys(BUILD.of).some((k) => doneOf(r)[k]) ? `<h3 style="margin:16px 0 6px">Built by challenges</h3><table><tr><th>Challenge</th><th>Off your 5k</th></tr>${CHALLENGES.filter(
+      (c) => doneOf(r)[c.id]
+    ).map((c) => {
+      const have = doneOf(r)[c.id];
+      return `<tr><td>${c.name}<br><small>${have < 1 ? `${shellsOf(r)} of ${BEACH.shells.length} shells. ` : ""}Builds ${buildsList(c.id)}</small></td><td class="t">${secsWord(chHas(r, c.id))}</td></tr>${t[c.id + "2"] ? `<tr><td>${MASTER_STAR}Master level: ${MASTER_CH[c.id].title}</td><td class="t">${secsWord(chHas(r, c.id + "2"))}</td></tr>` : ""}`;
+    }).join("")}</table>` : "") + `<p style="margin-top:14px"><b>Coach’s advice:</b> ${!top ? next ? `Every system is fully trained. Your next step is ${CHALLENGE[next].next}!` : ((x) => x ? `Every system is fully trained. Your next step is the master level: ${x.c.name}!` : "You have mastered everything in the game. Now go and race!")(promoMaster(r).find((x) => ["paid", "ready", "short"].includes(x.state))) : `${thin.length ? "Some hard training is held back because the base underneath is too small. " : ""}${((n2) => n2 >= 1 ? `${top.name} would help most next, saving about ${secsWord(n2)}.` : `${top.name} are nearly finished. You only need ${blk(topOf(t) - t[top.id])} of a block to reach ${topOf(t)}.`)(Math.round(nextSaves(r, top.id)))}`}</p>`;
+    const steps = [
+      ["Build the base", "Long and easy runs come first", t.long >= 4],
+      ["Raise the threshold", "Hold a faster pace for longer", t.long >= 4 && t.lt >= 4],
+      ["Sharpen VO2 max", "Add hard intervals on top", Math.min(t.long, t.lt, t.vo2) >= 4],
+      ["Develop all three", "9 blocks of each", Math.min(t.long, t.lt, t.vo2) >= 9],
+      ["Reach your peak", `${TRAIN_MAX} blocks of each`, Math.min(t.long, t.lt, t.vo2) >= TRAIN_MAX],
+      ["Join the elite", `${ELITE.max} blocks of each`, Math.min(t.long, t.lt, t.vo2) >= ELITE.max],
+      [
+        "Become a master",
+        `${MASTER.max} blocks of each, in master sessions`,
+        Math.min(t.long, t.lt, t.vo2) >= MASTER.max
+      ]
+    ], now = steps.findIndex((s) => !s[2]);
+    $("proSteps").innerHTML = steps.map(
+      (s, i) => `<li${i === now ? ' class="now"' : ""}><b>${s[0]}</b> <span>${s[2] ? "Done" : i === now ? "You are here" : "To come"}</span><br><small>${s[1]}</small></li>`
+    ).join("");
+    const log = r.log || [], rounds = [...new Set(log.map((x) => x[1]))].slice(-6).reverse();
+    $("proLog").innerHTML = `<p>${n ? `${blk(n)} ${blk(n) === 1 ? "block" : "blocks"}, or about ${Math.round(n * BLOCK_WEEKS)} weeks of training.` : "No training yet. Buy your first block in the shop."}</p>${rounds.length ? `<table><tr><th>After round</th><th>Training added</th></tr>${rounds.map(
+      (q) => `<tr><td>${q}</td><td>${TRAINING.map((x) => [x, log.filter((l) => l[1] === q && l[0] === x.id)]).filter((a) => a[1].length).map((a) => {
+        const got = a[1].filter((l) => l[2] != null).map((l) => l[2] + "%");
+        return `${a[0].sys}${a[1].length > 1 ? " x " + a[1].length : ""}${got.length ? ` (score ${got.join(", ")})` : ""}`;
+      }).join(", ")}</td></tr>`
+    ).join("")}</table>` : ""}`;
+  };
+  var fitnessTab = (r) => {
+    const p = profileOf(r);
+    $("proVo2").innerHTML = dial(p.vo2, 32, 76, VO2_BANDS, p.vo2.toFixed(1), "VO2 max");
+    $("proEnd").innerHTML = dial(p.endurance, 3400, 10400, END_BANDS, String(p.endurance), "Endurance score");
+    $("proLt").innerHTML = `<div class="big">${perKm(p.lt)} per km</div><p>${perKm(p.lt / 1.609344)} per mile. It uses about ${Math.round(p.share * 100)}% of ${esc(r.name)}’s VO2 max.</p>`;
+    $("proZones").innerHTML = `<table><tr><th>Zone</th><th>Pace per km</th></tr>${ZONES.map((z, i) => `<tr><td><i class="z z${i + 1}">${i + 1}</i><b>${z.name}</b><br><small>${z.use}</small></td><td class="t">${!z.from ? `Slower than ${perKm(p.lt * z.to)}` : z.to > 2 ? `Faster than ${perKm(p.lt * z.from)}` : `${perKm(p.lt * z.to)} to ${perKm(p.lt * z.from)}`}</td></tr>`).join("")}</table>`;
+    const V = r.races.filter((x2) => x2.vo2), el = $("proTrend");
+    if (V.length < 2) {
+      el.innerHTML = "<p>Your VO2 max will be plotted here once you have run two more races.</p>".replace(
+        "two more races",
+        V.length ? "one more race" : "two more races"
       );
+      return;
     }
-    box(c, x - w * 0.42, t, w * 0.84, h, won2 ? "#6a2fd0" : "#e9e0ee", R * 0.05);
-    c.fillStyle = won2 ? "#fff" : "#5f4d69";
-    c.textAlign = "center";
-    c.font = `800 ${R * 0.31}px "Barlow Condensed","Arial Narrow",sans-serif`;
-    c.fillText("MASTER", x, t + h * 0.78);
+    const W = Math.max(250, el.clientWidth), H = 190, lo = Math.floor(Math.min(...V.map((x2) => x2.vo2)) / 5) * 5, hi = Math.ceil((Math.max(...V.map((x2) => x2.vo2)) + 0.1) / 5) * 5, x = (i) => 36 + i / (V.length - 1) * (W - 56), y = (v) => 14 + (hi - v) / (hi - lo) * (H - 44);
+    let s = "";
+    for (let v = lo; v <= hi; v += 5)
+      s += `<path d="M30 ${y(v)}H${W - 8}" stroke="#e6dbe2"/><text x="24" y="${y(v) + 5}" text-anchor="end" fill="#5f4d69">${v}</text>`;
+    s += `<path d="${V.map((q, i) => (i ? "L" : "M") + x(i) + " " + y(q.vo2)).join("")}" fill="none" stroke="#c4381d" stroke-width="2"/>` + V.map(
+      (q, i) => `<circle cx="${x(i)}" cy="${y(q.vo2)}" r="${V.length < 40 ? 4.5 : 2}" fill="#c4381d" stroke="#fff" stroke-width="${V.length < 40 ? 2 : 0}"><title>${q.vo2.toFixed(1)} at ${cname(q.c)}</title></circle>`
+    ).join("");
+    el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="VO2 max at each race, from ${V[0].vo2} to ${V[V.length - 1].vo2}">${s}<text x="36" y="${H - 6}" fill="#5f4d69">Older races</text><text x="${W - 8}" y="${H - 6}" text-anchor="end" fill="#5f4d69">Latest</text></svg>`;
   };
-  var masterBadge = (k, won2) => {
-    const key = k + !!won2;
-    if (!masterBadges[key]) {
-      const v = document.createElement("canvas");
-      v.width = v.height = 240;
-      const c = v.getContext("2d");
-      c.lineCap = c.lineJoin = "round";
-      drawMasterBadge(c, k, 120, 120, 116, !!won2);
-      const u = v.toDataURL();
-      if (!document.fonts.check('800 20px "Barlow Condensed"')) return `<img src="${u}" alt="">`;
-      masterBadges[key] = u;
+  var estimates = (r) => {
+    const p = profileOf(r), b = best(r.races);
+    $("proRaces").innerHTML = `<table><tr><th>Distance</th><th>Time</th><th>Per km</th></tr>${p.races.map(([a, d, s]) => `<tr${d === 5e3 ? ' class="me"' : ""}><td>${a}</td><td class="t">${hms(s)}</td><td class="t">${mmss(Math.round(s / d * 1e3))}</td></tr>`).join("")}</table><p class="small" style="margin-top:10px">${b ? `Personal best so far: ${mmss(b.t)} for 5k. ` : ""}These are for a flat course on a calm day, in your current shoes and kit.</p>`;
+  };
+  var profile = () => {
+    const r = me(), p = profileOf(r), five = p.races[2][2];
+    $("proH").textContent = `${r.name}’s runner profile`;
+    faceCard();
+    jog($("proCv"), r, course(r).id, 2, won(r).pop());
+    $("proN").innerHTML = [
+      [p.vo2.toFixed(1), "VO2 max"],
+      [perKm(p.lt), "threshold pace per km"],
+      [p.endurance, "endurance score"],
+      [mmss(Math.round(five)), "flat 5k estimate"]
+    ].map(([a, l]) => `<div><span class="big">${a}</span>${l}</div>`).join("");
+    {
+      const now = streakNow(r), done = r.streak && r.streak.last >= today(), top = bestStreak(r), next = nextGift(r), more = next && next.day - now, skin = look(r).skin || "#e8b48c";
+      $("proStreak").innerHTML = `<h2>Training streak</h2><div class="top2"><div class="count"><svg viewBox="0 0 58 74" aria-hidden="true"><path d="M29 72C6 72 4 48 17 32c1 6 4 8 7 8C21 24 28 10 40 3c-2 14 15 24 14 44-1 15-11 25-25 25z" fill="${now ? "#ff5a1f" : "#cfc4d4"}"/><path d="M29 72c-13 0-15-14-6-24 1 4 3 5 5 5 0-9 4-15 9-19 0 9 8 14 7 24-1 8-7 14-15 14z" fill="${now ? "#ffd23d" : "#f2e9ef"}"/></svg><b id="streakN">${now}</b><span>${now === 1 ? "day" : "days"} in a row<br><small>Longest: ${plural(top, "day")}</small></span></div>
+      <ol class="week" aria-label="The last seven days">${weekOf(r).map(
+        ([d, on], i) => `<li class="${on ? "on" : ""}${i === 6 ? " now" : ""}"><i>${on ? "✓" : ""}</i><span aria-hidden="true">${i === 6 ? "Today" : d}</span><span class="sr">${i === 6 ? "Today" : plural(6 - i, "day") + " ago"}: ${on ? "played" : "not played"}</span></li>`
+      ).join("")}</ol></div>
+      <p style="margin-top:12px">${done ? "You have played today. Come back tomorrow to keep your streak going." : now ? `Play today to make it ${now + 1} days!` : "Start a round, a training session or a race today to begin a streak."}</p>
+      ${next ? `<div class="next">${streakPic(next, skin)}<p><b>Next reward: ${next.name}</b><br>${plural(more, "more day")} in a row to win it.</p></div>` : '<p style="margin-top:12px"><b>You have won every streak reward!</b></p>'}<button id="proGifts" style="margin-top:14px">See all streak rewards</button>`;
+      $("proFit").onclick = () => {
+        repTabs.open = "fitness";
+        go("report");
+      };
+      $("proGifts").onclick = () => {
+        shopTabs.open = "prizes";
+        go("shop");
+        $("shopCard").scrollIntoView();
+      };
     }
-    return `<img src="${masterBadges[key]}" alt="">`;
   };
-  Object.assign(MASTER_NOTES, {
-    camp: () => [
-      "The green zone is narrower, and the thin air tires you faster.",
-      "There are more climbs, and more surges from the stars.",
-      "The drinks come more often, and you have less time to take each one."
+
+  // src/pages/challenges.js
+  var chalGot = [];
+  var chalAt = 0;
+  var chalRow = (x) => {
+    if (!Array.isArray(x) || !FID.test(x[0]) || typeof x[1] !== "string" || !x[1].trim() || !x[2] || typeof x[2] !== "object")
+      return null;
+    const d = x[2], t = d.train && typeof d.train === "object" ? d.train : {}, r = { id: x[0], fid: x[0], name: x[1].trim().slice(0, 16), train: {}, races: [] };
+    for (const k of ["vo2", "lt", "long"]) r.train[k] = Number.isFinite(t[k]) ? Math.max(0, Math.min(99, t[k])) : 0;
+    for (const k of TROPHIES) if (t[k] === 1) r.train[k] = 1;
+    for (const k of Object.keys(MASTER_CH))
+      if (t[k + "2"] === 1) {
+        r.train[k + "2"] = 1;
+        if (Number.isInteger(t[k + "2s"]) && t[k + "2s"] > 0 && t[k + "2s"] <= 1e6) r.train[k + "2s"] = t[k + "2s"];
+      }
+    for (const k of Object.values(CHALLENGE).flatMap((C) => Object.keys(C.scores)))
+      if (Number.isInteger(d[k]) && d[k] > 0 && d[k] <= 1e6) r[k] = d[k];
+    if (r.train.oly && !(r.olyTop < 4)) delete r.train.oly;
+    if (r.train.cross && !(r.crossTop < 4)) delete r.train.cross;
+    return r;
+  };
+  var chalPeople = () => {
+    const all = new Map(chalGot.filter((r) => !S.gone[r.id]).map((r) => [r.id, r])), races = Object.fromEntries(
+      boardAll().filter((r) => !r.real).map((r) => [r.fid || r.id, r.races])
+    );
+    for (const r of Object.values(S.runners)) if (worth(r)) all.set(r.id, r);
+    return [...all.values()].map((r) => S.runners[r.id] ? r : { ...r, races: races[r.id] || [] });
+  };
+  var chalState = (c, r) => c.did(r) ? 0 : c.part(r) ? 1 : c.open(r) ? 2 : 3;
+  var chalSort = (c, list) => list.map((r) => ({ r, s: chalState(c, r) })).sort((a, b) => a.s - b.s || (a.s < 2 ? c.rank(a.r) - c.rank(b.r) : 0) || a.r.name.localeCompare(b.r.name));
+  var chalDraw = () => {
+    const people2 = chalPeople();
+    $("chalList").innerHTML = CHALLENGES.map((c) => {
+      const list = chalSort(c, people2), did = list.filter((x) => !x.s), top = did[0] || list.find((x) => x.s === 1), open = list.filter((x) => x.s === 2).length;
+      return `<button class="chalRow" data-h="${c.id}">${c.pic()}<span><b>${c.name}</b><small>${did.length ? `Finished by ${did.length}` : "Nobody has finished it yet"}${top ? `. Best: ${esc(top.r.name)}${did.length && c.score(top.r) === "Finished" ? "" : `, ${top.s ? c.part(top.r).replace("Best so far: ", "") : c.score(top.r)}`}` : open && c.id !== "beach" ? `. ${open} ready to try` : ""}</small></span>${CHEV}</button>`;
+    }).join("");
+  };
+  var readChal = async () => {
+    if (!cloudOn || Date.now() - chalAt < 8e3) return false;
+    chalAt = Date.now();
+    try {
+      const got = await rpc("wr_challenges");
+      if (!Array.isArray(got)) return false;
+      chalGot = got.map(chalRow).filter(Boolean);
+      return true;
+    } catch {
+      chalAt = 0;
+      return null;
+    }
+  };
+  var chalTable = () => {
+    const c = chalOf(chalId), list = chalSort(c, chalPeople()), did = list.filter((x) => !x.s), group = (s, title, cell) => {
+      const g = list.filter((x) => x.s === s);
+      return g.length ? `<h3 style="margin:18px 0 4px">${title}</h3><table>${s ? "" : "<tr><th>Place</th><th>Runner</th><th>Score</th></tr>"}${g.map((x, i) => `<tr class="${x.r.id === S.active ? "me" : ""}">${s ? "" : `<td>${i + 1}</td>`}<td>${faceBit(x.r)}${x.r.races.length ? nameTap(x.r) : esc(x.r.name)}</td><td${s < 2 ? ' class="t"' : ""}>${cell(x.r)}</td></tr>`).join("")}</table>` : "";
+    };
+    $("chalN").innerHTML = [
+      [did.length, did.length === 1 ? "runner has finished it" : "runners have finished it"],
+      [list.filter((x) => x.s === 1).length, "had a go, not finished yet"],
+      [list.filter((x) => x.s === 2).length, "ready to try it"],
+      [list.filter((x) => x.s === 3).length, "still to unlock it"]
+    ].filter((x, i) => c.id !== "beach" || i < 3).map(([a, l]) => `<div><span class="big">${a}</span>${l}</div>`).join("");
+    $("chalAll").innerHTML = masterTable(c) + group(0, "Finished", (r) => `${c.score(r)}${c.extra(r) ? `<small class="pbTag">${c.extra(r)}</small>` : ""}`) + group(1, "Had a go", (r) => c.part(r)) + group(
+      2,
+      c.id === "beach" ? "Not tried yet" : "Unlocked and ready to try",
+      () => c.id === "beach" ? "Open to everybody" : "Ready to go"
+    ) + group(3, "Still to unlock", (r) => c.need(r)) || "<p>Nobody is here yet.</p>";
+  };
+  var chalPage = async () => {
+    const c = chalOf(chalId);
+    $("chalH").textContent = c.name;
+    $("chalPic").innerHTML = c.pic();
+    $("chalPick").value = c.id;
+    $("chalMsg").textContent = c.about;
+    chalTable();
+    const got = await readChal();
+    if (view !== "chalSec" || chalId !== c.id) return;
+    if (got === null) $("chalMsg").textContent = `${c.about} Some scores could not be fetched just now.`;
+    chalTable();
+  };
+  $("chalPick").onchange = () => {
+    setChalId($("chalPick").value);
+    chalPage();
+  };
+  var chalMine = (r) => CHALLENGES.map((c) => {
+    const s = chalState(c, r);
+    return `<button class="chalRow${s ? " off" : ""}" data-h="${c.id}">${c.pic(r)}<span><b>${c.name}</b><small>${s === 0 ? `Finished${c.score(r) === "Finished" ? "" : `: ${c.score(r)}`}${c.extra(r) ? `, ${c.extra(r)}` : ""}` : s === 1 ? c.id === "beach" ? `Best so far: ${c.part(r)}` : c.part(r) : s === 2 ? c.id === "beach" ? "Not tried yet" : "Unlocked and ready to try" : c.need(r)}</small>${r.train[c.id + "2"] ? `<small class="mDone">${MASTER_STAR}Master level won${masterWord(r, c.id) ? `: ${masterWord(r, c.id)}` : ""}</small>` : ""}</span>${CHEV}</button>`;
+  }).join("");
+
+  // src/pages/questions.js
+  var quizGot = [];
+  var quizAt = 0;
+  var quizDraw = () => {
+    const all = new Map(quizGot.map((x) => [x[0], { id: x[0], name: x[1], n: x[2], ok: x[3] }]));
+    for (const r of Object.values(S.runners)) {
+      const [n, ok] = answersOf(r);
+      if (n) all.set(r.id, { id: r.id, name: r.name, n, ok });
+    }
+    const rows = [...all.values()].sort((a, b) => b.n - a.n || b.ok - a.ok), known = new Set(
+      boardAll().filter((r) => !r.real && r.races.length).map((r) => r.fid || r.id)
+    );
+    $("quizAll").innerHTML = rows.length ? `<table><tr><th>Runner</th><th>Answered</th><th>Right first time</th></tr>${rows.map((x) => `<tr class="${x.id === S.active ? "me" : ""}"><td>${faceBit(x)}${known.has(x.id) ? nameTap({ id: x.id, name: x.name }) : esc(x.name)}</td><td class="t">${x.n}</td><td class="t">${share100(x.ok, x.n)}<small class="pbTag">${x.ok} right</small></td></tr>`).join("")}</table>` : "<p>Answer some questions to appear here.</p>";
+  };
+  var readQuiz = async () => {
+    quizDraw();
+    if (!cloudOn || Date.now() - quizAt < 8e3) return;
+    quizAt = Date.now();
+    try {
+      const got = await rpc("wr_quiz");
+      quizGot = got.filter(
+        (x) => Array.isArray(x) && FID.test(x[0]) && typeof x[1] === "string" && [2, 3].every((i) => Number.isInteger(x[i]) && x[i] >= 0) && x[3] <= x[2]
+      );
+      if (view === "board") quizDraw();
+    } catch {
+      quizAt = 0;
+    }
+  };
+
+  // src/pages/person.js
+  var personId = null;
+  var courseId = null;
+  var chalId = null;
+  var trail = [];
+  var setCourseId = (v) => courseId = v;
+  var setChalId = (v) => chalId = v;
+  var setId = (v, id) => {
+    if (v === "person") personId = id;
+    if (v === "courseSec") courseId = id;
+    if (v === "chalSec") chalId = id;
+  };
+  var visit = (v, id) => {
+    if (["person", "courseSec", "chalSec"].includes(view))
+      trail.push([view, { person: personId, courseSec: courseId, chalSec: chalId }[view]]);
+    else trail = [[view, null]];
+    setId(v, id);
+    go(v);
+  };
+  var goBack = () => {
+    const [v, id] = trail.pop() || ["board", null];
+    setId(v, id);
+    go(v);
+  };
+  var CHEV = '<svg viewBox="0 0 8 12" aria-hidden="true"><path d="M1.5 1.5L6 6l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+  var courseTap = (id) => `<button class="nameTap plain" data-c="${esc(id)}" aria-label="See every result at ${cname(id)}">${cname(id)}</button>`;
+  var share100 = (n, of) => of ? `${Math.round(n / of * 100)}%` : "None yet";
+  var answersOf = (r) => Object.values(r.st || {}).reduce((a, s) => [a[0] + s[1], a[1] + s[0]], [0, 0]);
+  var nameTap = (r) => r.real ? who(r) : `<button class="nameTap" data-p="${esc(r.fid || r.id)}" aria-label="See ${esc(r.name)}’s trophies">${esc(r.name)}${CHEV}</button>`;
+  for (const k of [
+    "best",
+    "latest",
+    "quizAll",
+    "personPbs",
+    "courseAll",
+    "courseN",
+    "pbs",
+    "chalList",
+    "chalAll",
+    "personChal"
+  ])
+    $(k).onclick = (e) => {
+      const b = e.target.closest("[data-p],[data-c],[data-h]");
+      if (b)
+        b.dataset.h ? visit("chalSec", b.dataset.h) : b.dataset.p ? visit("person", b.dataset.p) : visit("courseSec", b.dataset.c);
+    };
+  $("personBack").onclick = $("courseBack").onclick = $("chalBack").onclick = goBack;
+  var person = async () => {
+    const id = personId, own = S.runners[id], seen = boardAll().find((x) => !x.real && (x.fid || x.id) === id);
+    if (!own && !seen) return go("board");
+    if (own) return personShow(own, own.races.length);
+    $("personFace").innerHTML = faceBit(seen).replace("tiny", "mid1");
+    $("personH").textContent = seen.name;
+    $("personMsg").textContent = `Fetching ${seen.name}’s trophies…`;
+    $("personAll").hidden = true;
+    const quizJob = readQuiz();
+    let card = null, failed = false;
+    try {
+      card = cloudOn ? await rpc("wr_card", { p_id: id }) : null;
+    } catch {
+      failed = true;
+    }
+    await quizJob;
+    if (view !== "person" || personId !== id) return;
+    let r = null;
+    if (card)
+      try {
+        const { results, parkruns, seen_at, topics, scores, ...rest } = card, got = readShared(id, JSON.stringify([card.name, results]));
+        r = tidySave({ ...newRunner(card.name), ...rest, races: got ? got.races : [] });
+        r.last = seen_at;
+      } catch {
+        r = null;
+      }
+    if (r)
+      return personShow(
+        r,
+        card.parkruns,
+        (quizGot.find((x) => x[0] === id) || []).slice(2),
+        card.scores && typeof card.scores === "object" ? card.scores : {}
+      );
+    $("personMsg").textContent = failed ? "The trophies could not be fetched just now. Check your connection and try again." : `${seen.name} has not moved to this website yet, so only race times are shown.`;
+    personTimes(seen);
+    $("personAll").hidden = false;
+    $("personTop").hidden = true;
+  };
+  var personTimes = (r) => {
+    $("personPbs").innerHTML = `<table><tr><th>Parkrun</th><th>Best</th></tr>${[...COURSES, ...PLACES].map((c) => [c, best(r.races, c.id)]).filter((x) => x[1]).map(([c, x]) => `<tr><td>${courseTap(c.id)}</td><td class="t">${mmss(x.t)}</td></tr>`).join("") || '<tr><td colspan="2">No races yet</td></tr>'}</table>`;
+  };
+  var topicsShow = (r, seen) => {
+    const fair = (v) => Array.isArray(v) && Number.isInteger(v[0]) && Number.isInteger(v[1]) && v[1] > 0 && v[0] >= 0 && v[0] <= v[1], sets = Object.keys(SETS).map((k) => {
+      const list = KEYS[k].filter((t) => fair(seen[t])).map((t) => [TOPIC[t].name, seen[t][0], seen[t][1]]).sort((a, b) => b[2] - a[2]);
+      return { k, list, ok: list.reduce((a, x) => a + x[1], 0), n: list.reduce((a, x) => a + x[2], 0) };
+    }).filter((x) => x.n).sort((a, b) => b.n - a.n);
+    return sets.length ? `<p class="small" style="margin:4px 0 6px">Each bar shows how many were right first time. A full bar means all of them.</p><p style="margin:0 0 12px">Working on now: <b>${SETS[setOf(r)].name}</b></p>${sets.map((x, i) => `<details class="topicSet"${i ? "" : " open"}><summary><b>${SETS[x.k].name}</b> <span><b>${share100(x.ok, x.n)}</b> of ${x.n}</span></summary>${x.list.map(([name, ok, n]) => `<div class="bar"><div><span>${name}</span><span><b>${share100(ok, n)}</b> (${ok} of ${n})</span></div><span class="meter"><i style="width:${ok / n * 100}%"></i></span></div>`).join("")}</details>`).join("")}` : '<p style="margin-top:4px">No questions answered yet.</p>';
+  };
+  var personShow = (r, parkruns, quiz2 = answersOf(r), topics = r.st || {}) => {
+    $("personTopics").innerHTML = topicsShow(r, topics);
+    $("personChal").innerHTML = chalMine(r);
+    const b = best(r.races), rank = boardAll().filter((x) => !x.real && x.races.length).map((x) => [x.fid || x.id, best(x.races).t]).sort((a, c) => a[1] - c[1]).findIndex((x) => x[0] === personId) + 1, blocks = sessions(r), cups = cupsWon(r).length, medals = won(r).length + [...TROPHIES, ...Object.keys(MASTER_CH).map((k) => k + "2")].filter((k) => r.train[k]).length + (shellsOf(r) === BEACH.shells.length ? 1 : 0);
+    $("personFace").innerHTML = faceBit(r).replace("tiny", "mid1");
+    $("personH").textContent = r.name;
+    $("personMsg").textContent = `${rank ? `Number ${rank} on the leaderboard. ` : ""}${STAGES.filter((x) => blocks >= x[0]).pop()[1]}.`;
+    $("personAll").hidden = $("personTop").hidden = false;
+    $("personN").innerHTML = [
+      [b ? mmss(b.t) : "None yet", "5k personal best"],
+      [medals, medals === 1 ? "medal or badge" : "medals and badges"],
+      [cups, cups === 1 ? "trophy" : "trophies"],
+      [Number.isInteger(parkruns) ? parkruns : r.races.length, "parkruns"],
+      [Math.floor(blocks + 1e-6), "training blocks"],
+      [r.streak ? r.streak.best : 0, "day best streak"],
+      [quiz2[0] || 0, quiz2[0] === 1 ? "question answered" : "questions answered"],
+      [share100(quiz2[1], quiz2[0]), "right first time"]
+    ].map(([a, l]) => `<div><span class="big">${a}</span>${l}</div>`).join("");
+    $("personCups").innerHTML = cabinetShow(r).replace(/<p>.*?<\/p>/g, "");
+    $("personMedals").innerHTML = medalsShow(r, "Not yet");
+    personTimes(r);
+    jog($("personCv"), r, b ? r.races[r.races.length - 1].c : "peninsula");
+  };
+  $("courseOpen").onclick = () => visit("courseSec", $("course").value);
+  var askPic = () => {
+    const r = me(), show = r && cloudOn && picsKnown && worth(r) && !r.hide && faceOf(r.id) && !pics[r.id] && !(S.picWait || {})[r.id] && (S.picWant || {})[r.id] !== false && !(S.picAsk || {})[r.id];
+    if (!show) {
+      if (!$("picAskMsg").textContent) $("picAsk").hidden = true;
+      return;
+    }
+    $("picAsk").hidden = false;
+    $("picAskRow").hidden = false;
+    $("picAskMsg").textContent = "";
+    $("picAskFace").innerHTML = facePic(r);
+    $("picAskP").textContent = `Would you like to show ${r.name}’s photo on everybody’s leaderboard? Anyone who opens the website could see it. If you are under 18, ask a parent first.`;
+  };
+  var asked = (id) => {
+    S.picAsk = { ...S.picAsk, [id]: 1 };
+    local();
+  };
+  $("picYes").onclick = async () => {
+    const id = S.active;
+    $("picYes").disabled = true;
+    $("picAskMsg").textContent = "Saving…";
+    const ok = await sharePic(id, true);
+    $("picYes").disabled = false;
+    if (ok) {
+      asked(id);
+      $("picAskRow").hidden = true;
+    }
+    $("picAskMsg").textContent = ok ? "Done! You can change this at any time on your Profile page." : "That could not be saved just now. Check your connection and try again.";
+    if (ok && view === "board") board();
+  };
+  $("picNo").onclick = () => {
+    asked(S.active);
+    mark("picWant", S.active, false);
+    $("picAsk").hidden = true;
+  };
+
+  // src/pages/progress.js
+  var report = () => {
+    const r = me(), b = best(r.races), tot = Object.values(r.st).reduce((a, s) => [a[0] + s[0], a[1] + s[1]], [0, 0]);
+    $("repH").textContent = `${r.name}’s progress`;
+    $("repN").innerHTML = [
+      [b ? mmss(b.t) : "None yet", "5k personal best"],
+      [r.races.length, "parkruns"],
+      [tot[1], "questions answered"],
+      [tot[1] ? Math.round(tot[0] / tot[1] * 100) + "%" : "None yet", "right first time"]
+    ].map(([a, l]) => `<div><span class="big">${a}</span>${l}</div>`).join("");
+    const set = setOf(r), ALL = BANK[set], laps = lapsOf(r)[set];
+    $("topicSet").textContent = $("missSet").textContent = SETS[set].name;
+    $("bars").innerHTML = KEYS[set].map((k) => {
+      const [a, n] = r.st[k] || [0, 0];
+      return `<div class="bar"><div><span>${TOPIC[k].name}</span><span>${n ? `${a} of ${n}` : "Not tried yet"}</span></div><span class="meter"><i style="width:${n ? a / n * 100 : 0}%"></i></span></div>`;
+    }).join("");
+    $("pbs").innerHTML = `<table><tr><th>Parkrun</th><th>Best</th><th>Runs</th></tr>${COURSES.map((c) => {
+      const x = best(r.races, c.id);
+      return `<tr><td>${courseTap(c.id)}</td><td class="t">${x ? mmss(x.t) : "Not run"}</td><td>${r.races.filter((y) => y.c === c.id).length}</td></tr>`;
+    }).join("")}</table>`;
+    const left = missedOf(r).length, learnt = laps ? ALL.length : ALL.filter((q) => r.seen[q.id] && !r.missed[q.id] && !(r.cur && r.cur.q === q.id && !r.cur.done)).length;
+    $("learnt").textContent = `${learnt} of ${ALL.length} questions learnt${left ? `, ${left} to recap` : ""}.${learnt === ALL.length ? " You have learnt them all, so they now come round again." : ""}`;
+    $("tens").textContent = r.tens ? `${plural(r.tens, "perfect round")}, and ${plural(topRounds(r), "round")} of 9 or 10 out of 10.` : topRounds(r) ? `${plural(topRounds(r), "round")} of 9 out of 10. Get all ten right first time to see the celebration!` : "No perfect rounds yet. Get all ten right first time to see the celebration!";
+    $("learntBar").style.width = learnt / ALL.length * 100 + "%";
+    $("missed").innerHTML = learn(missedOf(r)) || "<p>Nothing to revisit yet.</p>";
+    $("cheer").textContent = cheer(r);
+    $("trophies").innerHTML = cabinetShow(r);
+    $("cabinet").innerHTML = AWARDS.map((a, i) => {
+      const x = wonBy(r, a);
+      return `<div class="cup">${medalSvg(a, x)}<div><b>${a.name}</b><br><small>${x ? `Won with ${mmss(x.t)} on ${day(x.at)}` : `Break ${minutes(a.n)} to win the ${a.medal[0]} medal and ${winsOf(a)}`}</small></div>${x ? `<button data-a="${i}" aria-label="Watch the ${a.name}">Watch</button>` : ""}</div>`;
+    }).join("") + `<div class="cup beachCup"><div><b>Wobbly beach run</b><br><small>${r.beachTop ? `Best run: ${beachM(r.beachTop)}` : "See how far you can get along the beach without falling over. It is open to everybody in the shop"}</small><div class="shells">${beachRow(r)}</div></div></div>` + inOrder("shop").filter((k) => CHALLENGE[k].prize && (IS_OPEN[k] || r.train[k])).map((k) => {
+      const has = r.train[k], { prize, watch } = CHALLENGE[k];
+      return `<div class="cup">${PLAY[k].pic(r)}<div><b>${prize.name}</b><br><small>${PLAY[k].cup(r)[has ? 0 : 1]}</small></div>${has ? `<button data-a="${k}" aria-label="Watch ${watch}">Watch</button>` : ""}</div>`;
+    }).join("") + masterCups(r);
+    repTabs.draw();
+    ["learn", "races", "fitness", "training", "awards"].forEach((k) => {
+      $("rep-" + k).hidden = k !== repTabs.open;
+    });
+    if (repTabs.open === "races") {
+      chart(r);
+      estimates(r);
+    }
+    if (repTabs.open === "fitness") fitnessTab(r);
+    if (repTabs.open === "training") trainingTab(r);
+  };
+  var chart = (r) => {
+    const el = $("chart"), R = r.races;
+    $("read").textContent = R.length > 1 ? "Move over the chart to see each race." : "";
+    if (!R.length) {
+      el.innerHTML = '<p style="margin-top:10px">Your times will be plotted here after the first race.</p>';
+      return;
+    }
+    const goal = (nextAward(r) || AWARDS[AWARDS.length - 1]).t, W = Math.max(260, el.clientWidth), H = 230, l = 46, rt = 14, t = 14, b = 30, hi = Math.ceil(Math.max(...R.map((x2) => x2.t), goal) / 120) * 120, lo = Math.min(goal - 60, Math.floor(Math.min(...R.map((x2) => x2.t)) / 120) * 120), y = (v) => t + (hi - v) / (hi - lo) * (H - t - b), x = (i) => R.length < 2 ? (l + W - rt) / 2 : l + 8 + i / (R.length - 1) * (W - rt - l - 16);
+    let s = "";
+    const step = hi - lo > 480 ? 240 : 120;
+    for (let v = hi; v > lo; v -= step)
+      if (Math.abs(y(v) - y(goal)) > 16)
+        s += `<path d="M${l} ${y(v)}H${W - rt}" stroke="#e6dbe2"/><text x="${l - 6}" y="${y(v) + 5}" text-anchor="end" fill="#5f4d69">${v / 60}:00</text>`;
+    s += `<path d="M${l} ${y(goal)}H${W - rt}" stroke="#5f4d69" stroke-dasharray="5 5"/><text x="${l - 6}" y="${y(goal) + 5}" text-anchor="end" fill="#24102f" font-weight="700">${mmss(goal)}</text><text x="${l + 4}" y="${y(goal) + 17}" fill="#24102f">${nextAward(r) ? "next award" : "award time"}</text>`;
+    s += `<path d="${R.map((q, i) => (i ? "L" : "M") + x(i) + " " + y(q.t)).join("")}" fill="none" stroke="#c4381d" stroke-width="2"/>` + (R.length < 40 ? R.map(
+      (q, i) => `<circle cx="${x(i)}" cy="${y(q.t)}" r="4.5" fill="#c4381d" stroke="#fff" stroke-width="2"/>`
+    ).join("") : "");
+    s += `<text x="${x(0)}" y="${H - 8}" fill="#5f4d69" text-anchor="${R.length < 2 ? "middle" : "start"}">Race 1</text>${R.length > 1 ? `<text x="${W - rt}" y="${H - 8}" fill="#5f4d69" text-anchor="end">Race ${R.length}</text>` : ""}<circle id="dot" r="7" fill="none" stroke="#24102f" stroke-width="2.5" visibility="hidden"/>`;
+    el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Finish time in each race, from ${mmss(R[0].t)} to ${mmss(R[R.length - 1].t)}">${s}</svg>`;
+    el.firstChild.onpointermove = (e) => {
+      const q = e.currentTarget.getBoundingClientRect(), px = (e.clientX - q.left) / q.width * W;
+      let i = R.reduce((m, _, k) => Math.abs(x(k) - px) < Math.abs(x(m) - px) ? k : m, 0);
+      $("dot").setAttribute("cx", x(i));
+      $("dot").setAttribute("cy", y(R[i].t));
+      $("dot").setAttribute("visibility", "visible");
+      $("read").textContent = `Race ${i + 1}: ${mmss(R[i].t)} at ${cname(R[i].c)}, ${day(R[i].at)}`;
+    };
+  };
+  $("previews").onclick = $("cabinet").onclick = (e) => {
+    const b = e.target.closest("button");
+    if (b)
+      (b.dataset.a || "").startsWith("m:") ? finale(masterPrize(b.dataset.a.slice(2))) : CHALLENGE[b.dataset.a] ? PLAY[b.dataset.a].party() : b.dataset.a === "ten" ? perfectTen(true) : finale(AWARDS[b.dataset.a]);
+  };
+
+  // src/pages/shop.js
+  var vestSvg = (v) => `<svg viewBox="0 0 60 60" aria-hidden="true"><defs><clipPath id="${v.id}"><path d="M14 4h7q9 12 18 0h7q-1 12 6 18v34H8V22q7-6 6-18z"/></clipPath></defs><g clip-path="url(#${v.id})"><path d="M0 0h60v60H0z" fill="${v.c}"/><g fill="${v.d}">${{
+    hoops: '<path d="M0 20h60v7H0zM0 34h60v7H0zM0 48h60v7H0z"/>',
+    sash: '<path d="M8 6h14l34 50H40z"/>',
+    halves: '<path d="M0 36l60-10v34H0z"/>',
+    side: '<path d="M8 18h7v42H8zM45 18h7v42h-7z"/>',
+    chevron: '<path d="M0 22l30 14 30-14v9L30 45 0 31z"/>',
+    band: '<path d="M0 24h60v11H0zM0 39h60v4H0z"/>',
+    bolt: '<path d="M34 14L16 38h12l-6 20 24-28H33l9-16z"/>',
+    stars: [
+      [20, 28, 6],
+      [40, 27, 5],
+      [30, 40, 7],
+      [18, 50, 5],
+      [43, 50, 6]
+    ].map(
+      ([x, y, q]) => `<path d="M${Array.from({ length: 10 }, (_, i) => {
+        const a = i / 10 * TAU - TAU / 4, z = i & 1 ? q * 0.45 : q;
+        return (x + Math.cos(a) * z).toFixed(1) + " " + (y + Math.sin(a) * z).toFixed(1);
+      }).join("L")}z"/>`
+    ).join(""),
+    flames: '<path d="M0 60l8-26 7 9 7-19 8 17 8-15 6 13 8-10 8 31z"/><path d="M10 60l8-12 5-9 7 13 8-11 10 19z" fill="#ffd23d"/>',
+    rainbow: RAINBOW.map((k, i) => `<path d="M0 ${22 + i * 5}h60v5H0z" fill="${k}"/>`).join("")
+  }[v.style] || ""}</g></g><path d="M14 4h7q9 12 18 0h7q-1 12 6 18v34H8V22q7-6 6-18z" fill="none" stroke="#24102f" stroke-width="1.5"/></svg>`;
+  var shortSvg = (v) => `<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M10 12h40l5 34H34l-4-16-4 16H5z" fill="${v.c}" stroke="#24102f" stroke-width="1.5"/>${v.style === "side" ? `<path d="M10 14l-4 31h6l4-31zM50 14l4 31h-6l-4-31z" fill="${v.d}"/>` : ""}<path d="M10 12h40v5H10z" fill="#0003"/></svg>`;
+  var WORN = { wrist: 1, ear: 1, pack: 1, sock: 1 };
+  var streakShelf = (r) => {
+    const now = streakNow(r), skin = look(r).skin || "#e8b48c";
+    return `<div class="shelf" id="streakShelf"><h2>Training streak rewards</h2><p class="small">These cannot be bought. Play on days in a row to win them, and they are yours for good. ${now ? `Your streak is ${plural(now, "day")}` : "Play today to start a streak"}${bestStreak(r) > now ? `, and your longest is ${plural(bestStreak(r), "day")}` : ""}.</p><div class="items">${STREAK.gifts.map((q) => {
+      const has = hasGift(r, q), on = r[q.slot] === q.id, paint = q.slot === "colour";
+      return `<button data-k="streak" data-id="${q.id}" ${paint ? "" : `aria-pressed="${on}"`} ${has && !paint ? "" : "disabled"} ${has ? 'class="got"' : ""}>${streakPic(q, skin)}${q.name}<small>${!has ? `${q.day} days in a row` : paint ? "Won. For hats, sunglasses and carbon shoes" : on ? WORN[q.slot] || q.slot === "design" ? "Wearing. Tap to take off" : "Wearing" : q.slot === "design" && !r.tier ? "Won. Needs carbon shoes" : "Wear this"}</small></button>`;
+    }).join("")}</div></div>`;
+  };
+  var putOn = (r, q) => {
+    r[q.slot] = r[q.slot] !== q.id ? q.id : q.slot === "design" ? "plain" : WORN[q.slot] ? null : q.id;
+  };
+  var shopTabs = makeTabs(
+    "shopTabs",
+    "tab",
+    [
+      ["train", "Training"],
+      ["goals", "Challenges"],
+      ["race", "Race day"],
+      ["shoes", "Shoes"],
+      ["kit", "Kit"],
+      ["prizes", "Prizes"]
     ],
-    ultra: () => [
-      "It is a very hot day. Food, water and salt all run out faster.",
-      "The green zone is narrower, and your legs tire faster.",
-      "You will flat-line sooner if you let a meter run out."
+    () => "shelves",
+    () => {
+      choose("");
+      shop();
+    },
+    "shopCard"
+  );
+  var repTabs = makeTabs(
+    "repTabs",
+    "rtab",
+    [
+      ["learn", "Learning"],
+      ["races", "Race results"],
+      ["fitness", "Fitness"],
+      ["training", "Training"],
+      ["awards", "Awards"]
     ],
-    cross: () => [
-      "A medal is not enough this time. You have to win.",
-      "The others finish faster, and it is harder to gain ground on them."
-    ],
-    beach: () => ["The wind makes it harder to stay upright.", "There is one distance to reach: 75 metres."],
-    two: () => [
-      "The target is 1:59:40, the time Kipchoge ran in Vienna in 2019, when he broke two hours for real.",
-      "Your place in the triangle is smaller, and you drift out of it faster.",
-      "There is less time for each swap, and missing one costs more."
-    ],
-    mile: () => [
-      "The green zone is narrower, and the pace is faster.",
-      "The kicks come more often, and you have less time to answer.",
-      "The stars will drop you sooner if you fall behind."
-    ],
-    horse: () => ["All three horses are faster.", "They spend less time with the vet."],
-    tube: () => [
-      "The train leaves sooner and goes much faster, so there is far less time.",
-      "You will need clean dodges and very quick thumbs."
-    ],
-    steam: () => [
-      "The engine is faster, so you have to get home sooner.",
-      "You will need smooth landings all the way, and full steam as often as you can."
-    ],
-    oly: () => ["A medal is not enough this time. You have to win gold.", "The other runners have a stronger finish."]
+    (k) => "rep-" + k,
+    () => report(),
+    "repTabs"
+  );
+  var roadBar = (n) => `<span class="meter road"><i style="width:${Math.min(1, n / MASTER.max) * 100}%"></i>${[TRAIN_MAX, ELITE.max].map((x) => `<u style="left:${x / MASTER.max * 100}%"></u>`).join("")}</span>`;
+  var roadWait = (t, k) => {
+    const top = topOf(t);
+    if (t[k] < top || top === MASTER.max) return "";
+    const l = TRAINING.filter((x) => t[x.id] < top).map(
+      (x) => `${x.id === "vo2" ? "VO2 max" : x.sys.toLowerCase()} (${blk(t[x.id])} so far)`
+    );
+    return `Blocks ${top + 1} to ${top === TRAIN_MAX ? ELITE.max : MASTER.max} open when you have ${top} of ${l.join(" and ")}`;
+  };
+  var stageLine = (r) => {
+    const t = r.train, now = masterOpen(t) ? 2 : eliteOpen(t) ? 1 : 0, tops = [TRAIN_MAX, ELITE.max, MASTER.max], next = now < 2 && ["long", "lt", "vo2"].reduce((n, k) => n + Math.max(0, tops[now] - t[k]), 0);
+    return `<ol class="stages">${["Training", "Elite", "Master"].map((n, i) => `<li class="${i < now || sessions(r) >= MASTER.max * 3 ? "done" : i === now ? "now" : ""}"${i === now ? ' aria-current="step"' : ""}><b>${i > now ? LOCK : ""}${n}</b><small>${i ? `blocks ${tops[i - 1] + 1} to ${tops[i]}` : `blocks 1 to ${tops[0]}`}</small></li>`).join("")}</ol><p class="small">${now === 2 ? sessions(r) >= MASTER.max * 3 - 1e-6 ? "You have finished all the training there is!" : "You are in master training. The sessions are harder, and each block depends on how accurate you are. These blocks also open the last master levels under Challenges." : `${plural(Math.ceil(next - 1e-6), "more block")} to open ${now ? "master" : "elite"} training, when all three kinds reach ${tops[now]}.`}</p>`;
+  };
+  var prizeRow = (a) => {
+    const r = me();
+    const has = hasPrize(r, a), skin = look(r).skin || "#e8b48c", full = wearsAll(r, a);
+    return `<h3 style="margin:16px 0 8px">${a.outfit}: ${has ? "won" : `${howTo(a).replace(/^./, (x) => x.toLowerCase())} to win`}</h3><div class="items"><button class="whole" data-k="prize" data-id="${a.n}:all" aria-pressed="${full}" ${has ? "" : "disabled"}>${prizePic(a, "all", skin)}Whole outfit<small>${full ? "Wearing" : has ? "Wear it all" : howTo(a)}</small></button>${(a.master && !has ? [] : PARTS).map(([k, n]) => {
+      const p = pieceOf(a, k), on = r[k] === p.id;
+      return `<button data-k="prize" data-id="${a.n}:${k}" aria-pressed="${on}" ${has ? "" : "disabled"}>${prizePic(a, k, skin)}${p.name}<small>${on ? k === "vest" || k === "short" ? "Wearing" : "Wearing. Tap to take off" : has ? "Wear this" : n}</small></button>`;
+    }).join("")}</div>`;
+  };
+  var shop = () => {
+    const r = me(), c = course(r);
+    $("pts").textContent = `${r.pts} points`;
+    $("guess").textContent = `${sky(r).name} at ${c.name}. Predicted time: about ${mmss(predict(r, c) + weatherCost(sky(r), c))}. ${r.name} is now: ${stage(r).toLowerCase()}.`;
+    $("toRace").textContent = r.ready ? `Race at ${c.name}` : r.cur ? "Finish your round to race" : `Answer ${roundSize()} questions to race`;
+    const kit = (list, own, on, k, svg) => list.map((v) => {
+      const has = own.includes(v.id);
+      return `<button data-k="${k}" data-id="${v.id}" aria-pressed="${on === v.id}" ${!has && r.pts < KIT_COST ? "disabled" : ""}>${svg(v)}${v.name}<small>${on === v.id ? "Wearing" : has ? "Wear this" : KIT_COST + " points"}</small></button>`;
+    }).join("");
+    const shelf = {
+      train: () => `<div class="shelf"><h2>Training</h2><p class="small">${TRAIN_COST} points a block, and each block stands for about ${BLOCK_WEEKS} weeks of running. This makes the biggest difference. Build your base first: hard blocks only count for half until there is enough easy running behind them.</p>${stageLine(r)}<div class="items" style="grid-template-columns:repeat(auto-fill,minmax(172px,1fr))">${TRAINING.map(
+        (t) => {
+          const n = r.train[t.id], top = topOf(r.train), full = n >= top, weak = SUPPORT[t.id] && !full && n < TRAIN_MAX && n + 1 > SUPPORT[t.id](r.train);
+          return `<button data-k="train" data-id="${t.id}" ${full || r.pts < TRAIN_COST && !r[OWED[t.id]] ? "disabled" : ""}>${t.name}<small>${t.note}</small><small><b>${t.doing(paces(r))}</b></small>${roadBar(n)}${OWED[t.id] && !full ? `<small class="${r[OWED[t.id]] ? "junk" : ""}"><b>${r[OWED[t.id]] ? "Already paid for. Finish your session" : t.id === "long" ? `You run this one yourself. Next route: ${nextRoute(r).name}` : `You run this one yourself ${t.id === "lt" ? "on the hills" : "on the track"}`}</b></small>` : ""}${top > TRAIN_MAX && !full ? `<small class="good"><b>${top > ELITE.max ? "Master training: harder, and it needs more accuracy" : "Elite training"}</b></small>` : ""}<small>${full ? top === MASTER.max ? `All ${top} blocks done!` : `${top} of ${MASTER.max} blocks done. ${roadWait(r.train, t.id)}` : `${blk(n)} of ${MASTER.max} blocks done. ${sessionSaves(r, t.id)}`}</small>${weak ? `<small class="junk">Needs more ${t.id === "lt" ? "long runs" : "long and threshold runs"} first</small>` : ""}</button>`;
+        }
+      ).join("")}</div></div>`,
+      goals: () => {
+        const all = promoKeys(), k = saleNow(), top = k && (offOf(r, k) || saleDay().star === k) ? k : "";
+        if (all.includes(chosen)) return chalDetails(r, chosen);
+        return saleNews() + chalList(r, [...top ? [top] : [], ...all.filter((x) => x !== top)]);
+      },
+      race: () => `<div class="shelf"><h2>Race pacers</h2><p class="small">Choose one to run your next race with you. A pacer also cuts the time you lose if your race plan does not suit the day, and the stars cut it most. Changed your mind? Tap again to get the points back, or tap another pacer to swap.</p><div class="items pacers">${PACERS.map(
+        (f) => {
+          const on = !!r.fuel[f.id], had = pacerOf(r.fuel), purse = r.pts + (had ? had.cost : 0);
+          return `<button class="pacer" data-k="fuel" data-id="${f.id}" aria-pressed="${on}" ${!on && purse < f.cost ? "disabled" : ""}><canvas id="cv-${f.id}" aria-hidden="true"></canvas><span>${f.name}${f.from ? `<small>${f.from}</small>` : ""}<small>${f.note}</small><small class="good"><b>Saves ${f.saves} seconds</b></small><small>${on ? "Ready for the next race" : f.cost + " points"}</small></span></button>`;
+        }
+      ).join(
+        ""
+      )}</div><p class="small" style="margin-top:10px">The star pacers are make-believe, and none of them is connected with the game.</p></div>
+  ${[
+        [
+          "good",
+          "Sleep, food and drink",
+          "Get ready for your next race. Each one lasts for one race, but training lasts for good. Changed your mind? Tap again to get the points back."
+        ],
+        ["junk", "Junk food", "Cheap and tempting, but it slows you down in your next race."]
+      ].map(
+        ([kind, h, p]) => `<div class="shelf"><h2>${h}</h2><p class="small">${p}</p><div class="items">${FUEL.filter((f) => f.kind === kind).map(
+          (f) => `<button data-k="fuel" data-id="${f.id}" aria-pressed="${!!r.fuel[f.id]}" ${!r.fuel[f.id] && r.pts < f.cost ? "disabled" : ""}>${f.name}<small>${f.note}</small>${f.energy ? `<small class="good"><b>+${f.energy}% race energy</b></small>` : ""}<small class="${kind}">${f.saves > 0 ? `Saves ${f.saves} seconds` : `Slows you by ${-f.saves} seconds`}</small><small>${r.fuel[f.id] ? "Ready for the next race" : f.cost + " points"}</small></button>`
+        ).join("")}</div></div>`
+      ).join("")}`,
+      shoes: () => `<div class="shelf"><h2>Carbon shoes</h2><p class="small">Buy them in order. Each pair is faster than the last, and you keep your colour and design.</p><div class="items">${SHOES.slice(
+        1
+      ).map((s, i) => {
+        const n = i + 1, has = r.tier >= n;
+        return `<button data-k="shoe" data-id="${n}" aria-pressed="${r.tier === n}" ${has || n !== r.tier + 1 || r.pts < s.cost ? "disabled" : ""}>${shoePic(n, r.shoe, look(r).design)}${s.name}<small>${n > r.tier ? `Saves ${s.saves - SHOES[r.tier].saves} seconds${r.tier ? " more than your shoes now" : ""}` : n === r.tier ? `Saving you ${s.saves} seconds` : `Saved ${s.saves} seconds`}</small><small>${r.tier === n ? "Wearing" : has ? "Upgraded" : s.cost + " points"}</small></button>`;
+      }).join("")}</div></div>
+  <div class="shelf"><h2>Shoe colours and designs</h2>${r.tier ? `<p class="small">Colours are free. Designs cost ${DESIGN_COST} points each and are all about style.</p><div class="row" style="gap:14px;padding:4px;margin-bottom:14px">${[...SHOE_COLOURS, ...newColours(r)].map(([h, n]) => `<button class="sw" data-k="colour" data-id="${h}" style="background:${h}" aria-label="${n} shoes" title="${n}" aria-pressed="${r.shoe === h}"></button>`).join("")}</div><div class="items">${DESIGNS.map(
+        (d) => {
+          const has = d.id === "plain" || (r.designs || []).includes(d.id), on = (r.design || "plain") === d.id;
+          return `<button data-k="design" data-id="${d.id}" aria-pressed="${on}" ${!has && r.pts < DESIGN_COST ? "disabled" : ""}>${shoePic(r.tier, r.shoe, d)}${d.name}<small>${on ? "Wearing" : has ? "Wear this" : DESIGN_COST + " points"}</small></button>`;
+        }
+      ).join("")}</div>` : '<p class="small">Buy your first carbon shoes to unlock 12 colours and 8 designs.</p>'}</div>`,
+      kit: () => `<div class="shelf"><h2>Running vests</h2><p class="small">Swapping your T-shirt for any vest saves ${KIT_SAVES} seconds. After that, it is all about style.</p><div class="items">${kit(VESTS, r.vests, r.vest, "vest", vestSvg)}</div></div>
+  <div class="shelf"><h2>Running shorts</h2><p class="small">Any pair saves ${KIT_SAVES} seconds.</p><div class="items">${kit(SHORTS, r.shorts, r.short, "short", shortSvg)}</div></div>
+  ${[
+        ["glass", "Sunglasses", GLASSES, r.glasses || [], look(r).glasses, r.glassC || EXTRA_COLOURS[0][0]],
+        ["hat", "Hats", HATS, r.hats || [], look(r).hat, r.hatC || EXTRA_COLOURS[2][0]]
+      ].map(
+        ([k, h, list, own, on, col]) => `<div class="shelf"><h2>${h}</h2><p class="small">${EXTRA_COST} points a style, and every colour is free. All about looking cool, so they save no time. Tap what you are wearing to take it off.</p>${own.length ? `<div class="row" style="gap:14px;padding:4px;margin-bottom:14px">${[...EXTRA_COLOURS, ...newColours(r)].map(([x, n]) => `<button class="sw" data-k="${k}C" data-id="${x}" style="background:${x}" aria-label="${n} ${h.toLowerCase()}" title="${n}" aria-pressed="${col === x}"></button>`).join("")}</div>` : ""}<div class="items">${list.map(([id, n]) => {
+          const has = own.includes(id), worn = on && on.style === id;
+          return `<button data-k="${k}" data-id="${id}" aria-pressed="${!!worn}" ${!has && r.pts < EXTRA_COST ? "disabled" : ""}>${wearPic(k, id, col, look(r).skin || "#e8b48c")}${n}<small>${worn ? "Wearing. Tap to take off" : has ? "Wear this" : EXTRA_COST + " points"}</small></button>`;
+        }).join("")}</div></div>`
+      ).join("")}`,
+      prizes: () => `${streakShelf(r)}
+  <div class="shelf"><h2>Award vests</h2><p class="small">These cannot be bought. Win each one, with its medal, by breaking the time.</p><div class="items">${AWARDS.filter(
+        (a) => !a.kit
+      ).map((a) => {
+        const v = a.vest, has = wonBy(r, a), on = r.vest === v.id;
+        return `<button data-k="vest" data-id="${v.id}" aria-pressed="${on}" ${has ? "" : "disabled"}>${vestSvg(v)}${v.name}<small>${on ? "Wearing" : has ? "Wear this" : `Break ${minutes(a.n)} to win`}</small></button>`;
+      }).join("")}</div></div>
+  <div class="shelf"><h2>Champion outfits</h2><p class="small">Finishing the ultra marathon, the Kenya camp, the two-hour marathon or the Oregon 1500m wins a whole outfit.${[
+        ...LAUNCHES
+      ].reverse().map((k) => IS_OPEN[k] ? ` So does ${CHALLENGE[k].launch.outfit}.` : "").join(
+        ""
+      )} So does an Olympic or a European cross country medal, and so does every award from 17 minutes down. Wear it all, or mix and match the pieces.</p>${PRIZES.filter(
+        (a) => !a.master && !hiddenYet(trophyOf(a))
+      ).map(prizeRow).join("")}</div>
+  <div class="shelf"><h2>Master outfits</h2><p class="small">There is one to win in the master level of every challenge. The master level opens when you have finished the challenge itself, and all ${ELITE.max} blocks of each kind of training.</p>${MASTER_PRIZES.filter(
+        (a) => !hiddenYet(a.master)
+      ).map(prizeRow).join("")}</div>`
+    };
+    $("shelves").innerHTML = shelf[shopTabs.open]();
+    $("shopPts").textContent = `${plural(r.pts, "point")} to spend`;
+    shopTabs.draw();
+    $("shelves").setAttribute("aria-labelledby", "tab-" + shopTabs.open);
+    if (shopTabs.open === "race")
+      PACERS.forEach((f, i) => {
+        const { c: x, w } = fit($("cv-" + f.id), 190);
+        drawRunner(x, w / 2 + 8, 183, 0.82, 0.75, PACER_LOOKS[f.id]);
+      });
+    jog($("shopCv"), r, c.id, 2.2);
+  };
+  var showChosen = () => {
+    const el = $("ch-" + chosen);
+    if (!el) return;
+    el.scrollIntoView({ block: "start" });
+    el.focus({ preventScroll: true });
+  };
+  var closeChosen = () => {
+    const was = chosen;
+    choose("");
+    shop();
+    return was;
+  };
+  $("shelves").onclick = (e) => {
+    const b = e.target.closest("button");
+    if (!b || b.disabled) return;
+    const r = me(), { k, id } = b.dataset, pay = (n2) => r.pts >= n2 && (r.pts -= n2, true);
+    if (k === "chal") {
+      choose(id);
+      shop();
+      return showChosen();
+    }
+    if (k === "chalBack") {
+      const was = $("shelves").querySelector(`[data-id="${closeChosen()}"]`);
+      was.scrollIntoView({ block: "center" });
+      return was.focus({ preventScroll: true });
+    }
+    if (k === "master") return openMaster(id);
+    if (CHALLENGE[k]) return PLAY[k].start(false);
+    if (k === "train" && OWED[id]) return openTrack(false, id);
+    let ok = true, buy = true;
+    if (k === "train") {
+      keepOld(r);
+      ok = r.train[id] < topOf(r.train) && pay(TRAIN_COST) && !!++r.train[id];
+      if (ok) (r.log = r.log || []).push([id, r.rounds]);
+    }
+    if (k === "shoe") ok = +id === r.tier + 1 && pay(SHOES[id].cost) && !!(r.tier = +id);
+    if (k === "glassC" || k === "hatC") {
+      r[k] = id;
+      buy = false;
+    }
+    if (k === "glass" || k === "hat") {
+      const bag = k === "hat" ? "hats" : "glasses", own = r[bag] = r[bag] || [];
+      if (own.includes(id)) {
+        r[k] = r[k] === id ? null : id;
+        buy = false;
+      } else if (ok = pay(EXTRA_COST)) {
+        own.push(id);
+        r[k] = id;
+      }
+    }
+    if (k === "prize") {
+      const [n2, part] = id.split(":"), a = PRIZES.find((x) => String(x.n) === n2);
+      if (!a || !hasPrize(r, a)) return;
+      if (part === "all") wearAll(r, a);
+      else {
+        const p = pieceOf(a, part).id;
+        r[part] = r[part] === p && part !== "vest" && part !== "short" ? null : p;
+      }
+      buy = false;
+    }
+    if (k === "streak") {
+      const q = STREAK.gifts.find((x) => x.id === id);
+      if (!q || q.slot === "colour" || !hasGift(r, q)) return;
+      putOn(r, q);
+      buy = false;
+    }
+    if (k === "colour") {
+      r.shoe = id;
+      buy = false;
+    }
+    if (k === "fuel") {
+      const f = FUEL.find((x) => x.id === id);
+      if (r.fuel[id]) {
+        delete r.fuel[id];
+        r.pts += f.cost;
+        buy = false;
+      } else {
+        const had = f.kind === "pacer" && pacerOf(r.fuel);
+        if (had && r.pts + had.cost >= f.cost) {
+          delete r.fuel[had.id];
+          r.pts += had.cost;
+        }
+        ok = pay(f.cost) && (r.fuel[id] = 1);
+      }
+    }
+    if (k === "design") {
+      r.designs = r.designs || [];
+      if (id === "plain" || r.designs.includes(id)) {
+        r.design = id;
+        buy = false;
+      } else if (ok = pay(DESIGN_COST)) {
+        r.designs.push(id);
+        r.design = id;
+      }
+    }
+    if (k === "vest" && AWARDS.some((a) => a.vest.id === id)) {
+      if (!won(r).some((a) => a.vest.id === id)) return;
+      r.vest = id;
+      buy = false;
+    } else if (k === "vest" || k === "short") {
+      const own = r[k === "vest" ? "vests" : "shorts"];
+      if (own.includes(id)) {
+        r[k] = id;
+        buy = false;
+      } else if (ok = pay(KIT_COST)) {
+        own.push(id);
+        r[k] = id;
+      }
+    }
+    if (!ok) return;
+    beep(buy ? [784, 988, 1175] : [784]);
+    save(r);
+    const y = scrollY;
+    shop();
+    scrollTo(0, y);
+    const n = $("shelves").querySelector(`[data-k="${k}"][data-id="${id}"]`);
+    if (n) n.focus({ preventScroll: true });
+  };
+  $("toRace").onclick = () => {
+    const r = me();
+    if (r.ready) return go("plan");
+    go("home");
+    $("start").click();
+  };
+
+  // src/sessions/crew.js
+  var CREW = [
+    [176, 347, "m", "short", "#1d1614", 3],
+    [128, 381, "f", "pony", "#94592b", 0],
+    [92, 351, "m", "fade", "#1d1614", 2],
+    [52, 386, "f", "braids", "#1d1614", 3],
+    [-46, 350, "n", "curly", "#b5481d", 1],
+    [-84, 383, "m", "bald", "#5a3420", 0],
+    [-128, 353, "f", "bun", "#d9a441", 1]
+  ].map(([dx, y, g, style, hair, k], i) => {
+    const skin = ["#e8b48c", "#f6d3b8", "#a8714a", "#55362a"][k];
+    return {
+      dx,
+      y,
+      look: {
+        vest: CLUB.vest,
+        shorts: SHORTS[[0, 1, 0, 5, 0, 1, 0][i]],
+        tier: 1 + i % 5,
+        shoe: SHOE_COLOURS[i * 5 % 12][0],
+        design: DESIGNS[i % 8],
+        fit: 0.75,
+        g,
+        style,
+        hair,
+        skin,
+        skinD: shade(skin),
+        h: ["tall", "mid", "mid", "short", "mid", "tall", "mid"][i],
+        shape: ["slim", "mid", "strong", "slim"][i % 4],
+        age: i === 5 ? "older" : "adult",
+        beard: i === 2 ? "short" : "none",
+        hips: "slim",
+        bust: "small"
+      }
+    };
   });
+
+  // src/sessions/track.js
+  var trackPlan = (rep, secs2) => {
+    const j = () => (Math.random() - 0.5) * 0.05, flip = Math.random() < 0.5, list = (TRACK.more ? [
+      [
+        [0, "steady"],
+        [0.16 + j(), "surge"],
+        [0.3 + j(), "float"],
+        [0.45 + j(), "steady"],
+        [0.6 + j(), "surge"],
+        [0.74 + j(), "float"],
+        [0.87, "steady"]
+      ],
+      flip ? [
+        [0, "steady"],
+        [0.15 + j(), "float"],
+        [0.29 + j(), "surge"],
+        [0.44 + j(), "float"],
+        [0.58 + j(), "surge"],
+        [0.72 + j(), "steady"],
+        [0.86, "float"]
+      ] : [
+        [0, "steady"],
+        [0.15 + j(), "surge"],
+        [0.29 + j(), "steady"],
+        [0.44 + j(), "surge"],
+        [0.58 + j(), "float"],
+        [0.72 + j(), "surge"],
+        [0.86, "float"]
+      ],
+      flip ? [
+        [0, "steady"],
+        [0.14 + j(), "surge"],
+        [0.28 + j(), "float"],
+        [0.42 + j(), "surge"],
+        [0.56 + j(), "float"],
+        [0.69 + j(), "steady"],
+        [0.82, "kick"]
+      ] : [
+        [0, "steady"],
+        [0.14 + j(), "float"],
+        [0.28 + j(), "steady"],
+        [0.42 + j(), "surge"],
+        [0.56 + j(), "steady"],
+        [0.69 + j(), "float"],
+        [0.82, "kick"]
+      ]
+    ] : [
+      [
+        [0, "steady"],
+        [0.4 + j(), "surge"],
+        [0.58 + j(), "steady"]
+      ],
+      flip ? [
+        [0, "steady"],
+        [0.2 + j(), "surge"],
+        [0.36 + j(), "float"],
+        [0.52 + j(), "steady"],
+        [0.7 + j(), "surge"],
+        [0.86 + j(), "steady"]
+      ] : [
+        [0, "steady"],
+        [0.2 + j(), "float"],
+        [0.36 + j(), "surge"],
+        [0.53 + j(), "steady"],
+        [0.68 + j(), "float"],
+        [0.82 + j(), "surge"]
+      ],
+      flip ? [
+        [0, "steady"],
+        [0.18 + j(), "float"],
+        [0.33 + j(), "surge"],
+        [0.5 + j(), "float"],
+        [0.64 + j(), "steady"],
+        [0.82, "kick"]
+      ] : [
+        [0, "steady"],
+        [0.2 + j(), "surge"],
+        [0.36 + j(), "steady"],
+        [0.52 + j(), "float"],
+        [0.68 + j(), "steady"],
+        [0.82, "kick"]
+      ]
+    ])[rep].map(([p, k]) => [p * secs2, k]);
+    const mean = list.reduce((s, [t, k], n) => s + ((list[n + 1] || [secs2])[0] - t) * TRACK.pace[k][0], 0) / secs2, at = (t) => {
+      let n = 0;
+      while (list[n + 1] && list[n + 1][0] <= t) n++;
+      return n;
+    };
+    return {
+      list,
+      at: (t) => {
+        const n = at(t), next = list[n + 1];
+        return {
+          n,
+          kind: list[n][1],
+          since: t - list[n][0],
+          next: next && next[1],
+          wait: next ? next[0] - t : 99,
+          share: (t - list[n][0]) / ((next ? next[0] : secs2) - list[n][0]),
+          speed: TRACK.pace[list[n][1]][0] / mean,
+          need: TRACK.need[rep] * TRACK.pace[list[n][1]][1],
+          hard: TRACK.pace[list[n][1]][2]
+        };
+      }
+    };
+  };
+  var makeSession = () => {
+    const T = TRACK, e = {
+      cad: 0,
+      legs: 0,
+      effort: 0.15,
+      maxed: false,
+      foot: null,
+      good: -9,
+      oops: -9,
+      count: 0,
+      v: 0,
+      marks: 0,
+      time: 0,
+      chain: 0,
+      best: 0,
+      steps: 0,
+      smooth: 0,
+      breaths: [],
+      air: 0,
+      airs: 0,
+      done: 0,
+      burst: 0
+    }, taps = [];
+    let step = 60 / T.need[0], easy = true;
+    e.grade = (dt, now) => {
+      easy = now.since < (now.n ? T.grace : 1.5);
+      if (easy) return;
+      const off = Math.abs(e.cad / now.need - 1);
+      e.time += dt;
+      e.marks += dt * Math.min(1, Math.max(0, 1 - (off - T.zone) / 0.28));
+    };
+    e.parts = () => ({
+      rhythm: e.time ? e.marks / e.time : 1,
+      smooth: e.steps ? Math.min(1, e.smooth / e.steps / 0.9) : 1,
+      air: e.done ? e.air / e.done : 1
+    });
+    e.score = () => {
+      const p = e.parts(), [a, b, c] = T.share;
+      return p.rhythm * a + p.smooth * b + p.air * c;
+    };
+    e.flow = () => e.chain >= T.flow && !e.maxed;
+    e.tap = (now, foot) => {
+      if (now - e.good < 1.5 && foot === e.foot || now - e.good < 0.05) {
+        e.oops = now;
+        e.chain = Math.max(0, Math.min(e.chain, T.flow + T.slip) - T.slip);
+        return false;
+      }
+      const gap = now - e.good;
+      e.foot = foot;
+      e.good = now;
+      e.oops = -9;
+      e.count++;
+      taps.push(now);
+      if (taps.length > 7) taps.shift();
+      if (!easy) {
+        const ok = Math.abs(gap / step - 1) < T.even;
+        e.steps++;
+        if (ok) {
+          e.smooth++;
+          e.best = Math.max(e.best, ++e.chain);
+        } else e.chain = Math.max(0, Math.min(e.chain, T.flow + T.slip) - T.slip);
+      }
+      return true;
+    };
+    e.run = (dt, clock, rep, gap, now) => {
+      step = 60 / now.need;
+      if (clock - e.good > 1.1) e.chain = 0;
+      e.cad += (tapRate(taps, clock) - e.cad) * Math.min(1, dt * (e.cad < 120 ? 8 : 4.5));
+      const q = e.cad / now.need;
+      let v = e.cad < 40 ? 0.4 : Math.min(1.15, 0.5 + 0.5 * q);
+      if (e.maxed) v = Math.min(v, 0.62);
+      else if (gap < 40 && q > 0.88 && q < 1.15) v = 1 + Math.max(-0.12, Math.min(0.12, gap * 0.025));
+      const top = 0.95 + 0.06 * rep / (T.reps - 1), goal = (v < 1 ? 0.3 + (v - 0.4) / 0.6 * (top - 0.3) : top + 3 * (v - 1)) + now.hard - (e.flow() ? T.ease : 0);
+      e.effort += (goal - e.effort) * dt / (e.maxed ? 4 : goal > e.effort ? T.rise : T.fall);
+      if (e.effort >= 1) {
+        e.effort = 1;
+        e.maxed = true;
+        e.chain = 0;
+        e.burst++;
+      } else if (e.maxed && e.effort < T.warn) e.maxed = false;
+      e.legs += ((e.cad > 40 ? Math.min(430, Math.max(110, e.cad)) : 100) - e.legs) * Math.min(1, dt * 8);
+      return e.v = v;
+    };
+    e.recover = (secs2) => {
+      e.breaths = [];
+      for (let t = T.breath.first; t < secs2 - 0.3; t += T.breath.every) e.breaths.push({ t, ok: null });
+      e.airs += e.breaths.length;
+    };
+    e.breathe = (t) => {
+      const b = e.breaths.find((b2) => b2.ok === null && Math.abs(t - b2.t) < T.breath.every / 2);
+      if (!b) return null;
+      b.ok = Math.abs(t - b.t) <= T.breath.near;
+      e.done++;
+      if (b.ok) e.air++;
+      return b.ok;
+    };
+    e.rest = (dt, t) => {
+      taps.length = 0;
+      e.cad = 0;
+      e.foot = null;
+      e.maxed = false;
+      e.chain = 0;
+      easy = true;
+      if (t !== void 0) {
+        for (const b of e.breaths)
+          if (b.ok === null && t > b.t + T.breath.near) {
+            b.ok = false;
+            e.done++;
+          }
+      }
+      const n = e.breaths.length, hit = e.breaths.filter((b) => b.ok).length;
+      e.effort += ((n ? 0.46 - 0.36 * hit / n : 0.15) - e.effort) * dt / 3;
+    };
+    return e;
+  };
+  var repTime = (r) => TRACK.metres / (profileOf(r).lt * 1.09) * 60;
+  var runTrack = (g) => {
+    const r = me(), T = TRACK;
+    if (g !== session || g.over || g.tap) return;
+    if (!payFor(g, r)) return go("shop");
+    if (!calm) tapeStart("vo2");
+    const e = g.e = makeSession(), goal = repTime(r), secs2 = T.secs[0] + (T.secs[1] - T.secs[0]) * look(r).fit, lk = { ...look(r), vest: CLUB.vest, track: {} }, times = g.times = [], groups = T.push.map((p) => goal / p), plans2 = T.push.map((_, i) => trackPlan(i, secs2));
+    if (calm) {
+      times.push(...groups);
+      g.over = true;
+      return trackEnd(g, groups);
+    }
+    let crewLegs = 0, state = "set", rep = 0, left = COUNT_SECS, mine = 0, group = 0, spent = 0, late = 0, off = 0, from = 0, lines = [0, 400 * PX, 800 * PX], legs = 0, was = 0, walk = 0, shown = 0, said = "", hush = 0, topped = false, done = null, piece = "", since = 0, plan2 = plans2[0].at(0), was2 = 0, told = -1, beat = 0, hitAt = 0, flowing = false, puff = -9, puffOk = true;
+    const WALK = 250, rest = () => Math.max(T.rest * 0.6, T.rest - late), feet = { L: $("trL"), R: $("trR") };
+    $("trCard").hidden = $("trWhere").hidden = true;
+    $("trPad").hidden = $("trStop").hidden = false;
+    $("trPad").focus({ preventScroll: true });
+    showPic();
+    const say = (words2, secs3 = 0) => {
+      if (words2 !== said) $("trShout").textContent = said = words2;
+      hush = was + secs3;
+    };
+    const pips2 = () => {
+      $("trPips").innerHTML = groups.map((_, i) => `<i class="${i < times.length ? "on" : i === rep && state !== "rest" ? "now" : ""}"></i>`).join("");
+    };
+    pips2();
+    const count2 = countIn((words2) => say(words2, words2 === "Go!" ? 0.9 : 0));
+    g.tap = (foot) => {
+      feet[foot].classList.add("down");
+      setTimeout(() => feet[foot].classList.remove("down"), 70);
+      if (state === "rest") {
+        const ok = e.breathe(walk);
+        if (ok !== null) {
+          puff = was;
+          puffOk = ok;
+          beep([ok ? 523 : 196], "sine", 0.1);
+        }
+      } else if (state === "run" && e.tap(performance.now() / 1e3, foot)) {
+        hitAt = Math.round(beat);
+        beat += (hitAt - beat) * 0.5;
+        beep([(foot === "L" ? 150 : 185) * (e.flow() ? 1.5 : 1)], "sine", 0.04);
+      }
+    };
+    g.peek = () => ({
+      plan: plan2,
+      walk,
+      breaths: e.breaths,
+      foot: e.foot,
+      chain: e.chain,
+      best: e.best,
+      burst: e.burst,
+      parts: e.parts(),
+      score: e.score(),
+      beat,
+      state,
+      rep,
+      mine,
+      group,
+      effort: e.effort,
+      cad: e.cad,
+      left,
+      maxed: e.maxed,
+      times
+    });
+    const coach = (gap) => e.maxed ? "Your legs are full of lactate! Ease off until the scale drops." : gap > 25 ? "The group is getting away. Lift your rhythm and close the gap!" : gap > 5 ? "You are slipping off the back. Quicker feet!" : gap < -8 ? "You are ahead of the group. Save something for the next rep." : e.effort > 0.9 ? "This is VO2 max work. Hang on to those light blue vests!" : mine > 640 ? "Into the last bend. Strong arms, tall and relaxed." : mine > 400 ? "One lap to go. Hold your place in the group." : e.flow() ? "You are flowing! Smooth and strong." : rep === TRACK.reps - 1 ? "The last rep, and the group is pushing on!" : "Good. Settle into the middle of the pack.";
+    const CALL = {
+      surge: "Surge! Quicker feet, go with them!",
+      float: "The group eases off. Slow your feet and recover.",
+      steady: "Back to a steady rhythm.",
+      kick: "Kick for home! Everything you have left!"
+    }, SOON2 = {
+      surge: "Get ready to surge...",
+      float: "Easing off soon...",
+      steady: "Steady again soon...",
+      kick: "Get ready to kick for the line..."
+    };
+    animate((tm) => {
+      if (g.over) return false;
+      const dt = Math.min(0.1, tm - was), now = performance.now() / 1e3;
+      was = tm;
+      count2(tm);
+      let gap = group - mine, pose = "run", speed2 = 1;
+      if (state === "set") {
+        left -= dt;
+        e.rest(dt);
+        pose = "rest";
+        speed2 = 0;
+        if (rep && left < 1.1) say("Get set...");
+        if (left <= 0) {
+          state = "run";
+          spent = late = mine = group = 0;
+          plan2 = plans2[rep].at(0);
+          was2 = 0;
+          told = -1;
+          beat = hitAt = 0;
+          if (rep) {
+            say(`Rep ${rep + 1} of ${T.reps}. Go!`, 2);
+            beep([988], "square", 0.25);
+          }
+          pips2();
+        }
+      } else if (state === "run") {
+        plan2 = plans2[rep].at(Math.min(spent, secs2 - 0.01));
+        beat += dt * plan2.need / 60;
+        e.run(dt, now, rep, gap, plan2);
+        e.grade(dt, plan2);
+        mine += dt * e.v * plan2.speed * 800 / secs2;
+        if (group < 800) group = Math.min(800, group + dt * plan2.speed * 800 / secs2 * Math.min(1, 0.4 + spent * 0.4));
+        else late += dt;
+        if (plan2.n !== was2) {
+          was2 = plan2.n;
+          if (!e.maxed) say(CALL[plan2.kind], 1.5);
+          beep(plan2.kind === "float" ? [587, 440] : plan2.kind === "steady" ? [523] : [587, 784, 988], "triangle", 0.09);
+        } else if (plan2.next && plan2.wait < 1.3 && told !== plan2.n) {
+          told = plan2.n;
+          if (!e.maxed) say(SOON2[plan2.next], 1.3);
+        }
+        if (e.flow() !== flowing) {
+          flowing = e.flow();
+          if (flowing) beep([784, 988, 1175], "sine", 0.08);
+        }
+        spent += dt;
+        gap = group - mine;
+        speed2 = e.v;
+        legs += stride(e, legs, dt, now - e.good, true);
+        if (e.cad < 40) pose = "rest";
+        if (e.maxed && !topped) {
+          topped = true;
+          beep([300, 240, 190], "triangle", 0.18);
+          say(coach(gap), 1.6);
+        }
+        if (!e.maxed) topped = false;
+        if (mine >= 800) {
+          mine = 800;
+          times.push(spent / (secs2 + 0.45) * groups[rep]);
+          const d = times[rep] - groups[rep];
+          walk = 0;
+          from = off = from + 800 * PX;
+          shown = gap = group - 800;
+          late = Math.max(0, late);
+          beep([784, 988]);
+          if (++rep === T.reps) {
+            state = "end";
+            done = tm;
+            say("That is the session. Superb work!");
+            $("trPad").hidden = $("trStop").hidden = true;
+          } else {
+            state = "rest";
+            left = rest();
+            e.recover(left - 1.6);
+            lines = [off, off + WALK + 24, off + WALK + 24 + 400 * PX, off + WALK + 24 + 800 * PX];
+            say(
+              d < groups[rep - 1] * 0.015 ? `${mmss(times[rep - 1])}. You stayed with the group! Now breathe.` : `${mmss(times[rep - 1])}. That was ${secsWord(d)} behind the group. Now breathe!`,
+              2.2
+            );
+          }
+          pips2();
+        } else {
+          off = from + mine * PX - 24 * Math.max(0, 1 - mine / 40);
+          if (tm > hush) say(coach(gap), 1.6);
+        }
+      } else {
+        walk += dt;
+        e.rest(dt, walk);
+        pose = "rest";
+        speed2 = 0.4 * Math.exp(-walk / 1.3);
+        off = from + WALK * (1 - Math.exp(-walk / 1.3));
+        shown *= Math.exp(-dt * 1.4);
+        gap = shown;
+        if (state === "rest") {
+          left -= dt;
+          if (tm > hush)
+            say(
+              left > 2.6 ? "Breathe! Tap each time the ring fills the circle." : `Rep ${rep + 1} of ${T.reps} is next. Back to the line...`
+            );
+          if (left <= 1.6) {
+            state = "set";
+            left = 1.6;
+            off = lines[1] - 24;
+            mine = group = 0;
+            beep([440, 440], "square", 0.5);
+          }
+        } else if (tm - done > 2.6) {
+          g.over = true;
+          trackEnd(g, groups);
+        }
+      }
+      if (pose === "rest") {
+        if (speed2 > 0.05) legs += dt * 5.4;
+        else legs += (Math.round(legs / Math.PI) * Math.PI - legs) * Math.min(1, dt * 6);
+      }
+      const step = 60 / T.need[Math.min(T.reps - 1, rep)], now2 = state + rep;
+      if (now2 !== piece) {
+        piece = now2;
+        since = tm;
+      }
+      if (state === "run") keepPlaying("dance" + rep, spent, step * 8, 9e3, 0.5, danceBar(step, rep));
+      else if (state === "set") keepPlaying("build" + rep, tm - since, 99, 5e3, 0.5, buildBar(left));
+      else if (state === "rest") keepPlaying("float" + rep, tm - since, step * 8, 3e3, 0.55, floatBar(step, rep));
+      else hushBand(0.5);
+      const { c, w } = fit($("trCv")), X = Math.min(w * 0.42, 380), q = (state === "run" ? mine : 0) % 400 / 100, bend = q % 2 < 1 ? Math.sin(Math.PI * q % Math.PI) : 0;
+      if (state === "set") off = lines.length > 3 ? lines[1] - 24 : -24;
+      if (state === "set") from = off + 24;
+      drawTrack(c, w, off, tm, g.night, bend, X, lines);
+      lines.forEach((z) => {
+        const x = X + z - off - 34;
+        if (x > -40 && x < w + 40) {
+          people(c, x, 318 + sag(x, X, bend), 1, state === "run" ? tm : 0);
+        }
+      });
+      const moving = state === "run" && group < 800;
+      crewLegs += dt * 10.4 * plan2.need / T.need[Math.min(T.reps - 1, rep)];
+      const crew = CREW.map((k, i) => {
+        const x = X + k.dx + gap * PX;
+        return [
+          k.y,
+          () => {
+            if (x > -60 && x < w + 60)
+              drawRunner(
+                c,
+                x,
+                k.y + sag(x, X, bend),
+                1.12,
+                moving ? crewLegs + i * 1.7 : speed2 > 0.05 && state !== "set" ? tm * 5.4 + i : Math.PI * i,
+                k.look,
+                moving ? "run" : "rest"
+              );
+          }
+        ];
+      });
+      crew.push([
+        367,
+        () => {
+          lk.mood = e.maxed || state !== "run" && e.effort > 0.7 ? "weary" : null;
+          drawRunner(c, X, 367, 1.3, legs, lk, state === "end" && tm - done > 0.8 ? "win" : pose);
+        }
+      ]);
+      crew.sort((a, b) => a[0] - b[0]).forEach((k) => k[1]());
+      if (tm < COUNT_SECS + 0.9) drawCount(c, w, tm);
+      if (state === "run" && e.flow()) drawFlow(c, X, tm, Math.min(1, (e.chain - T.flow) / 20));
+      if (state === "run") drawPaceSign(c, plan2);
+      if (state === "rest") drawBreath(c, w, e.breaths, walk, tm - puff, puffOk);
+      const m = lk.track.mouth.map((z) => z / ($("trCv").height / 420));
+      if (e.effort > 0.8) drawSweat(c, m[0], m[1], tm);
+      const top = 178 + Math.sin(tm * 5) * 3 + Math.min(0, m[1] - 225);
+      poly(
+        c,
+        [
+          [X - 9, top - 12],
+          [X + 9, top - 12],
+          [X, top]
+        ],
+        "#eaff3d"
+      );
+      c.lineWidth = 2;
+      c.strokeStyle = "#24102f";
+      c.stroke();
+      const clock = state === "run" ? spent / (secs2 + 0.45) * groups[rep] : state === "end" ? times[T.reps - 1] : state === "rest" ? Math.max(0, (left - 1.6) / (T.rest - 1.6) * T.jog) : 0;
+      drawMap(c, w - 104, 58, 46, 38, state === "run" ? mine : 0, state === "run" ? group : 0, [
+        mmss(clock),
+        state === "rest" ? "recovery" : `rep ${Math.min(T.reps, rep + (state === "end" ? 0 : 1))} of ${T.reps}`
+      ]);
+      $("trNeedle").style.left = e.effort * 100 + "%";
+      const beatIs = e.cad / plan2.need, oops = now - e.oops < 0.7, next = e.foot === "L" ? "R" : "L", where = (n) => Math.min(100, Math.max(0, (n - 70) / 2.6)), run = state === "run", inZone = run && Math.abs(beatIs - 1) <= T.zone;
+      {
+        const a = where(plan2.need * (1 - T.zone)), b = where(plan2.need * (1 + T.zone)), z = $("trZone");
+        z.style.left = a + "%";
+        z.style.width = b - a + "%";
+        z.className = run ? inZone ? "in" : "" : "off";
+        $("trBeat").style.left = where(e.cad) + "%";
+      }
+      $("trWord").textContent = state !== "run" ? state === "rest" ? puff > was - 0.7 ? puffOk ? "Lovely breath!" : "Not quite. Watch the ring" : "Breathe with the ring" : "Get ready" : oops ? `Now the ${next === "L" ? "left" : "right"} foot!` : e.maxed ? "Too much! Ease off" : e.cad < 40 ? "Left, right!" : beatIs < 1 - T.zone ? plan2.kind === "surge" || plan2.kind === "kick" ? "Quicker! Go with them" : "A bit quicker" : beatIs > 1 + T.zone ? plan2.kind === "float" ? "Slow your feet" : "A bit slower" : gap > 5 ? "Good. Close the gap" : e.flow() ? `Flow! ${e.chain} smooth steps` : "Perfect rhythm!";
+      $("trWord").classList.toggle("warn", run && (oops || e.maxed || gap > 25));
+      $("trRate").textContent = run && e.chain && !e.flow() ? `${e.chain} smooth ${e.chain === 1 ? "step" : "steps"}. ${T.flow} for flow` : `Score so far ${pct(e.score())}`;
+      if (state === "set" && !rep) $("trRate").textContent = "Watch the feet light up";
+      $("trDist").style.width = (state === "run" ? mine / 8 : state === "rest" ? 100 : 0) + "%";
+      $("trDistN").textContent = state === "run" ? `${Math.floor(mine / 10) * 10}m of 800m` : state === "rest" ? "800m done" : "0m of 800m";
+      $("trGap").textContent = state !== "run" ? "With the group" : Math.abs(gap) < 3 ? "In the group" : gap > 0 ? `${Math.round(gap)}m behind` : `${Math.round(-gap)}m ahead`;
+      for (const f in feet) {
+        const k = feet[f].classList;
+        k.toggle("flat", state !== "run" && state !== "rest");
+        k.toggle("bad", state === "run" && e.maxed);
+        k.toggle("due", state === "run" && oops && f === next);
+        k.toggle("dim", state === "run" && !e.maxed && !oops);
+        k.toggle("lit", state === "run" && !e.maxed && f === next && Math.floor(beat) > hitAt && beat % 1 < 0.5);
+        k.toggle("air", state === "rest");
+        feet[f].querySelector("b").textContent = state === "rest" ? "Breathe" : f === "L" ? "Left" : "Right";
+      }
+    });
+  };
+  var trackEnd = (g, groups) => {
+    hushBand();
+    const r = S.runners[g.id];
+    if (!r) return;
+    const kept = g.times.filter((t, i) => t < groups[i] * 1.015).length, was = profileOf(r).vo2, before = fitness(r);
+    const q = calm ? null : g.e.score(), p = calm ? null : g.e.parts(), got = earned(g, r, q);
+    const el = $("trEnd"), vo2 = profileOf(r).vo2;
+    $("trCard").hidden = $("trPad").hidden = $("trStop").hidden = true;
+    el.innerHTML = `${scoreLine(q)}<h2>${kept === TRACK.reps ? "You stayed with the group on every rep!" : kept ? `You stayed with the group on ${kept} of ${TRACK.reps} reps` : "Session done. All three reps finished!"}</h2>
+    <table><tr><th>Rep</th><th>Your time</th><th>Group</th><th>Gap</th></tr>${g.times.map((t, i) => {
+      const d = Math.round(t) - Math.round(groups[i]);
+      return `<tr><td>${i + 1}</td><td class="t">${mmss(Math.round(t))}</td><td class="t">${mmss(Math.round(groups[i]))}</td><td>${d > 0 ? `${secsWord(d)} behind` : d < 0 ? `${secsWord(-d)} ahead` : "Together"}</td></tr>`;
+    }).join("")}</table>
+    ${g.practice ? `<p><b>That was practice, so nothing has changed.</b> VO2 max is still ${was.toFixed(1)}. To get the training boost, run the session from the shop.</p>${boostLine(g, r, q, got)}` : `${boostLine(g, r, q, got)}<p>VO2 max: ${was.toFixed(1)} before, <b>${vo2.toFixed(1)} now</b>. ${fasterLine(r, before)}</p>`}
+    ${p ? `<table class="parts"><tr><th>Skill</th><th>How you did</th></tr><tr><td>Rhythm of the group</td><td><b>${pct(p.rhythm)}</b></td></tr><tr><td>Smooth steps</td><td><b>${pct(p.smooth)}</b>, best run of ${g.e.best}</td></tr><tr><td>Breathing</td><td><b>${g.e.air} of ${g.e.airs}</b> on time</td></tr></table><p class="small">Tip: ${g.e.burst ? "your effort hit the maximum. Slow right down when the group eases off, and save something for the surges." : p.air < Math.min(p.rhythm, p.smooth) ? "in the recovery, tap just as the ring reaches the edge of the circle." : p.smooth < p.rhythm ? "tap evenly, as if you were drumming. Let the lights on the feet set the beat." : p.rhythm < 0.9 ? "the signs tell you what is next. Change your rhythm as soon as the group does." : "that was superb running. Can you build an even longer flow?"}</p>` : ""}
+    <div class="row" style="justify-content:center">${g.practice ? '<button class="go" id="trAgain">Practise again</button><button id="trOut">Back to settings</button>' : '<button class="go" id="trOut">Back to the shop</button>'}</div>`;
+    el.style.pointerEvents = "none";
+    setTimeout(() => el.style.pointerEvents = "", 1e3);
+    el.hidden = false;
+    beep([523, 659, 784, 1047]);
+    $("trShout").textContent = "High fives all round. See you next week!";
+    el.scrollIntoView({ block: "nearest", behavior: calm ? "auto" : "smooth" });
+    if (g.practice) $("trAgain").onclick = () => openTrack(true);
+    $("trOut").onclick = () => go(g.practice ? "settings" : "shop");
+  };
+
+  // src/sessions/long.js
+  var makeLong = () => {
+    const L = LONG, e = {
+      t: 0,
+      rhythm: 1,
+      fuel: 1,
+      judged: 0,
+      beats: 0,
+      hits: 0,
+      offered: 0,
+      sips: 0,
+      sign: null,
+      v: 1,
+      word: "",
+      at: -9,
+      marks: 0,
+      missed: 0,
+      shown: -9,
+      clear: -9
+    };
+    const rest = (k) => k * L.beat >= e.shown && (!!e.sign || k * L.beat < e.clear);
+    e.resting = () => rest(Math.floor((e.t + L.early) / L.beat));
+    const reds = /* @__PURE__ */ new Set();
+    if (L.red) for (let k = 4; k < 200; k += L.red[0] + Math.floor(Math.random() * L.red[1])) reds.add(k);
+    e.red = (k) => reds.has(k);
+    e.score = () => (1 - L.drinks) * (e.beats ? e.marks / e.beats : 1) + L.drinks * (e.sips + e.missed ? e.sips / (e.sips + e.missed) : 1);
+    const mark2 = (k, ok, word) => {
+      e.judged = k;
+      e.beats++;
+      e.word = word;
+      e.at = e.t;
+      if (ok) e.hits++;
+      e.rhythm = Math.min(1, Math.max(0, e.rhythm + (ok ? L.gain : -L.lose)));
+      return ok;
+    };
+    e.run = () => {
+      const k = Math.floor((e.t + L.early) / L.beat), d = e.t - k * L.beat;
+      if (rest(k) || d > L.late && rest(k + 1)) return null;
+      if (d <= L.late) {
+        if (k <= e.judged) return null;
+        if (e.red(k)) return mark2(k, false, "red");
+        const far = d < 0 ? Math.max(0, -d - 0.12) / (L.early - 0.12) : Math.max(0, d - L.full) / (L.late - L.full);
+        e.marks += 1 - 0.4 * far;
+        return mark2(k, true, "ok");
+      }
+      if (d < L.beat / 2 || k + 1 <= e.judged || e.t < 1) {
+        e.word = "late";
+        e.at = e.t;
+        return null;
+      }
+      return mark2(k + 1, false, "early");
+    };
+    e.drink = () => {
+      if (!e.sign) {
+        e.word = "nosign";
+        e.at = e.t;
+        return false;
+      }
+      e.took = e.sign.gel ? "gel" : "water";
+      e.sign = null;
+      e.clear = e.t + L.breath;
+      e.sips++;
+      e.fuel = Math.min(1, e.fuel + L.sip);
+      e.word = "sip";
+      e.at = e.t;
+      return true;
+    };
+    e.step = (dt, gap, near) => {
+      e.t += dt;
+      const k = Math.floor((e.t - L.late) / L.beat);
+      if (k > e.judged) {
+        if (rest(k)) e.judged = k;
+        else if (e.red(k)) {
+          e.marks++;
+          mark2(k, true, "held");
+        } else mark2(k, false, "miss");
+      }
+      e.fuel = Math.max(0, e.fuel - dt / L.dry);
+      if (e.sign && e.t > e.sign.until) {
+        e.sign = null;
+        e.clear = e.t + L.breath;
+        e.missed++;
+        e.word = "dry";
+        e.at = e.t;
+      }
+      if (!near && !e.sign && e.t >= L.first + e.offered * L.every) {
+        e.shown = e.t;
+        e.sign = { gel: e.offered % 2 === 1, until: e.t + L.stay };
+        e.offered++;
+      }
+      e.v = 0.55 + 0.45 * e.rhythm;
+      if (e.rhythm > 0.9 && gap > 0.5) e.v = 1.14;
+      if (!e.fuel) e.v *= 0.8;
+      return e.v;
+    };
+    e.lit = () => e.t >= L.beat - 0.05 && e.t % L.beat < 0.45 && !e.resting() && !e.red(Math.floor(e.t / L.beat));
+    e.stop = () => {
+      const k = Math.floor((e.t + 1.1) / L.beat);
+      return e.red(k) && k > e.judged && e.t < k * L.beat + L.late && !rest(k);
+    };
+    return e;
+  };
+  var longKm = (r) => LONG.mins * profileOf(r).lt * 0.83 / 1e3;
+  var MATES = [
+    [CREW[0], 104, 349],
+    [CREW[3], 50, 386],
+    [CREW[5], -78, 351]
+  ].map(([q, dx, y]) => ({ dx, y, look: q.look }));
+  var longBrief = (g, r) => {
+    const R = g.route, km = longKm(r), paid = r.owedLong;
+    $("trH").textContent = `${g.practice ? "Long run practice" : "Long run"}: ${R.name}`;
+    $("trWhere").textContent = R.name;
+    $("trCv").setAttribute(
+      "aria-label",
+      `Your runner on a long run at ${R.name} with three clubmates in light blue vests`
+    );
+    $("trShout").textContent = "Your three clubmates are ready for an easy run.";
+    $("trPad").hidden = $("trStop").hidden = $("trEnd").hidden = true;
+    $("trCard").hidden = false;
+    $("trCard").innerHTML = `<h2>${LONG.mins} minutes with ${CLUB.name}</h2><p style="margin:6px 0 12px">A long, easy run builds endurance. You will cover about <b>${km.toFixed(1)} km</b> at ${esc(r.name)}’s easy pace of ${mmss(LONG.mins * 60 / km)} per km. It takes about a minute to play.</p>
+    <div class="how"><p><b>Run (right button).</b> A green light flashes every ${LONG.beat} seconds. Press once each time it flashes to stay with the group.<span class="byKey"> You can use <kbd>→</kbd> or <kbd>J</kbd>.</span></p>
+    <p style="margin-top:10px"><b>Drink (left button).</b> When the blue drink sign appears, press once before it goes. You will take some water or a running gel. The green light stops while the sign is up, so you only press one button at a time.<span class="byKey"> You can use <kbd>←</kbd> or <kbd>F</kbd>.</span></p>
+    <p style="margin-top:10px"><b>Take it easy.</b> Pressing too often breaks your rhythm. Miss your drinks and your energy runs out. If you drop back, get back on the beat and you will catch up.</p></div>
+    ${g.practice ? `<p style="margin-top:14px"><b>Choose a route to practise</b></p><div class="row" id="routes" style="margin-top:6px">${ROUTES.map((x) => `<button data-id="${x.id}" aria-pressed="${x === R}">${x.name}</button>`).join("")}</div>` : ""}
+    <p style="margin-top:12px">${g.practice ? "This is practice. It is free, and your fitness and points stay the same. You will get a score for how well you match the green lights and drink signs." : paid ? "You have already paid for this run. Finish it to get the training boost. " + SCORED() : `Finish the run to get the training boost. ${SCORED()} It costs ${TRAIN_COST} points. If you stop early, you can run it again without paying twice.`}</p>
+    <div class="row" style="margin-top:16px"><button class="go" id="trGo" style="min-height:54px;font-size:19px">${g.practice || paid ? "Start the run" : `Start the run for ${TRAIN_COST} points`}</button><button id="trBack">${g.practice ? "Back to settings" : "Back to the shop"}</button></div>`;
+    $("trBack").onclick = () => go(g.practice ? "settings" : "shop");
+    $("trGo").onclick = () => runLong(g);
+    warmUp("long");
+    if (g.practice)
+      $("routes").onclick = (e) => {
+        const b = e.target.closest("button");
+        if (!b) return;
+        openTrack(
+          true,
+          "long",
+          ROUTES.find((x) => x.id === b.dataset.id)
+        );
+        $("routes").querySelector(`[data-id="${b.dataset.id}"]`).focus({ preventScroll: true });
+      };
+    const lk = { ...look(r), vest: CLUB.vest };
+    animate((t) => {
+      const { c, w } = fit($("trCv")), X = Math.min(w * 0.36, 380);
+      drawRoute(c, w, R, t * 150, t, 0.5 / R.marks.length + t % 60 / 60 * (1 - 1 / R.marks.length));
+      longPack(c, w, X, 0, t * 7.2, lk, t * 7.4, "run", null);
+    });
+  };
+  var longPack = (c, w, X, ahead, ph, lk, legs, pose, sip) => [
+    ...MATES.map((q, i) => [
+      q.y,
+      () => {
+        const x = X + q.dx + ahead;
+        if (x > -60 && x < w + 60)
+          drawRunner(c, x, q.y, 1.16, pose === "rest" ? Math.PI * i : ph + i * 1.9, { ...q.look, sip }, pose);
+      }
+    ]),
+    [367, () => drawRunner(c, X, 367, 1.3, legs, lk, pose)]
+  ].sort((a, b) => a[0] - b[0]).forEach((q) => q[1]());
+  var runLong = (g) => {
+    const r = me();
+    if (g !== session || g.over || g.tap) return;
+    if (!payFor(g, r)) return go("shop");
+    if (!calm) tapeStart("long");
+    const R = g.route, L = LONG, km = longKm(r), e = g.e = makeLong(), lk = { ...look(r), vest: CLUB.vest, track: {} };
+    if (calm) {
+      g.over = true;
+      return longEnd(g, km, true);
+    }
+    let state = "set", left = COUNT_SECS, done = 0, gap = 0, off = 0, legs = 0, was = 0, sipAt = -9, sipOf = null, mateSip = -9, mateOf = null, said = "", hush = 0, stop = 0, seen = -1, beat = 0, dryAt = false, signed = false;
+    const feet = { L: $("lrDrink"), R: $("lrRun") };
+    $("trCard").hidden = true;
+    $("lrPad").hidden = $("trStop").hidden = false;
+    $("lrPad").focus({ preventScroll: true });
+    showPic();
+    const say = (words2, secs2 = 0) => {
+      if (words2 !== said) $("trShout").textContent = said = words2;
+      hush = was + secs2;
+    };
+    const count2 = countIn((words2) => say(words2, words2 === "Go!" ? 0.9 : 0));
+    g.tap = (foot) => {
+      feet[foot].classList.add("down");
+      setTimeout(() => feet[foot].classList.remove("down"), 90);
+      if (state !== "run") return;
+      if (foot === "R") {
+        if (e.run()) beep([200], "sine", 0.06);
+      } else if (e.drink()) {
+        sipAt = e.t;
+        sipOf = e.took;
+        beep([520, 660], "sine", 0.08);
+        say(
+          sipOf === "gel" ? "A running gel. Quick energy for tired legs!" : "A good drink of water. Perfect timing.",
+          2.4
+        );
+      }
+    };
+    g.peek = () => ({
+      state,
+      done,
+      gap,
+      t: e.t,
+      fuel: e.fuel,
+      rhythm: e.rhythm,
+      hits: e.hits,
+      beats: e.beats,
+      sips: e.sips,
+      offered: e.offered,
+      sign: !!e.sign,
+      lit: e.lit()
+    });
+    const WORDS = {
+      ok: "On the beat!",
+      early: "Too soon!",
+      late: "A bit late",
+      miss: "Missed one!",
+      sip: "Refreshed!",
+      nosign: "No sign yet",
+      dry: "Missed drink!",
+      red: "That was red!",
+      held: "Well held!"
+    };
+    animate((tm) => {
+      if (g.over) return false;
+      const dt = Math.min(0.1, tm - was);
+      was = tm;
+      count2(tm);
+      let pose = "run", v = 1;
+      if (state === "set") {
+        left -= dt;
+        pose = "rest";
+        v = 0;
+        if (left <= 0) {
+          state = "run";
+        }
+      } else if (state === "run") {
+        v = e.step(dt, gap, done > 0.94);
+        done += dt * v / L.secs;
+        gap = Math.min(L.wait, Math.max(0, gap + (1 - v) * dt * 24));
+        const k = Math.floor(e.t / L.beat);
+        if (k > beat) {
+          beat = k;
+          if (!e.resting()) beep([e.red(k) ? 300 : 1040], "sine", 0.05);
+        }
+        if (e.sign && !signed) {
+          mateSip = e.t + 0.9;
+          mateOf = e.sign.gel ? "gel" : "water";
+          beep([784, 784], "triangle", 0.1);
+          say(e.sign.gel ? "Drink sign! Press Drink to take a gel." : "Drink sign! Press Drink for some water.", 2.2);
+        }
+        signed = !!e.sign;
+        if (!e.fuel && !dryAt) say("Out of energy! Your legs feel heavy. Take the next drink.", 3);
+        dryAt = !e.fuel;
+        if (e.t > 0.9 && e.t < 1.1) say("Off you go. Press Run on each green light.", 1.8);
+        const m2 = Math.round(markAt(R, done) - 0.06);
+        if (m2 > seen && R.marks[m2] && tm > hush) {
+          seen = m2;
+          say(R.marks[m2][1], 4);
+        } else if (tm > hush) {
+          if (gap >= L.wait - 1) say("The group is waiting for you. Press on each green light.", 2.5);
+          else if (gap > 14) say("You are dropping back. Find the beat again.", 2.5);
+        }
+        if (done >= 1) {
+          done = 1;
+          stop = tm;
+          state = "end";
+          e.sign = null;
+          say("That is the long run done. Great company, great legs!");
+          beep([523, 659, 784]);
+          $("lrPad").hidden = $("trStop").hidden = true;
+        }
+      } else {
+        v = Math.exp(-(tm - stop) / 0.8);
+        pose = tm - stop > 1.2 ? "win" : "run";
+        gap *= Math.exp(-dt * 1.6);
+        if (tm - stop > 3) {
+          g.over = true;
+          return longEnd(g, km), false;
+        }
+      }
+      if (state === "run") keepPlaying("pop", e.t, L.beat, 4200, 0.6, popBar);
+      else if (state === "end") hushBand(0.7);
+      off += dt * v * 190;
+      legs += dt * (pose === "run" ? 7.6 * (0.55 + 0.45 * v) : 0);
+      const { c, w } = fit($("trCv")), X = Math.min(w * 0.36, 380), drinking = e.t - sipAt < 1.7, mates = state === "run" && e.t > mateSip && e.t < mateSip + 1.7;
+      lk.sip = drinking && state === "run" ? sipOf : null;
+      lk.mood = !e.fuel && state === "run" ? "weary" : null;
+      drawRoute(c, w, R, off, tm, done);
+      longPack(c, w, X, gap * PX, state === "end" ? legs : tm * 7.6, lk, legs, pose, mates ? mateOf : null);
+      const m = lk.track.mouth.map((z) => z / ($("trCv").height / 420)), top = 178 + Math.sin(tm * 5) * 3 + Math.min(0, m[1] - 225);
+      if (lk.mood) drawSweat(c, m[0], m[1], tm);
+      poly(
+        c,
+        [
+          [X - 9, top - 12],
+          [X + 9, top - 12],
+          [X, top]
+        ],
+        "#eaff3d"
+      );
+      c.lineWidth = 2;
+      c.strokeStyle = "#24102f";
+      c.stroke();
+      box(c, w - 142, 12, 130, 62, "#150a1be0", 12);
+      c.fillStyle = "#eaff3d";
+      c.textAlign = "center";
+      c.font = '800 38px "Barlow Condensed","Arial Narrow",sans-serif';
+      c.fillText(mmss(e.t / L.secs * L.mins * 60), w - 77, 46);
+      c.fillStyle = "#fff";
+      c.font = '700 14px "Atkinson Hyperlegible",sans-serif';
+      c.fillText(`${(done * km).toFixed(1)} of ${km.toFixed(1)} km`, w - 77, 64);
+      if (tm < COUNT_SECS + 0.9) drawCount(c, w, tm);
+      if (e.sign) drawDrinkSign(c, Math.min(w - 62, X + 250), 140, (e.sign.until - e.t) / L.stay, e.sign.gel, tm);
+      const lit = state === "run" && e.lit(), fresh = e.t - e.at < 1.1 && e.word, bad = fresh && !["ok", "sip", "held"].includes(e.word), halt = state === "run" && e.stop();
+      $("lrLamp").classList.toggle("on", lit);
+      $("lrLamp").classList.toggle("red", halt);
+      feet.R.classList.toggle("lit", lit);
+      feet.L.classList.toggle("lit", !!e.sign);
+      feet.L.classList.toggle("due", !!e.sign);
+      $("lrWord").textContent = state !== "run" ? "Get ready" : fresh ? WORDS[e.word] : e.sign ? "Drink now!" : "Run on green";
+      if (halt) $("lrWord").textContent = "Red! Do not press";
+      $("lrWord").classList.toggle("warn", !!bad || halt);
+      $("lrRate").textContent = state !== "run" ? "One press for each flash" : `Score ${pct(e.score())}. ${gap < 2 ? "With the group" : `${Math.round(gap)}m behind`}`;
+      $("lrDist").style.width = done * 100 + "%";
+      $("lrDistN").textContent = `${(done * km).toFixed(1)} of ${km.toFixed(1)} km`;
+      $("lrFuel").style.width = e.fuel * 100 + "%";
+      $("lrFuel").className = e.fuel < 0.3 ? "low" : "";
+      $("lrFuelN").textContent = Math.round(e.fuel * 100) + "%";
+    });
+  };
+  var longEnd = (g, km, still) => {
+    hushBand();
+    const r = S.runners[g.id];
+    if (!r) return;
+    const e = g.e, was = profileOf(r).endurance, before = fitness(r), share = e.beats ? e.hits / e.beats : 0, all = e.sips === e.offered, q = still ? null : e.score(), got = earned(g, r, q);
+    const next = nextRoute(r), el = $("trEnd"), now = profileOf(r).endurance;
+    $("trCard").hidden = $("lrPad").hidden = $("trStop").hidden = true;
+    el.innerHTML = `${scoreLine(q)}<h2>${still || q < 0.5 ? "Long run done!" : q >= 0.95 ? "A perfectly paced long run!" : q >= 0.8 ? "A strong, steady long run!" : "Long run done, and you kept at it!"}</h2><p>${g.route.name}, ${km.toFixed(1)} km with ${CLUB.name}.</p>
+    ${still ? "" : `<table><tr><th>Your run</th><th>Result</th></tr><tr><td>Green lights on the beat</td><td class="t">${e.hits} of ${e.beats}</td></tr><tr><td>Drinks and gels taken</td><td class="t">${e.sips} of ${e.offered}</td></tr></table>`}
+    ${g.practice ? "<p><b>That was practice, so nothing has changed.</b> To get the training boost, start the long run from the shop.</p>" + boostLine(g, r, q, got) : `${boostLine(g, r, q, got)}<p>Endurance score: ${was} before, <b>${now} now</b>. ${fasterLine(r, before)}</p>${r.train.long < topOf(r.train) ? `<p>Next long run: ${next.name}.</p>` : ""}`}
+    ${!still && !all ? '<p class="small">Tip: look for the blue sign. Every drink you take keeps your energy up.</p>' : !still && share < 0.8 ? '<p class="small">Tip: press once on each green light, then wait for the next. Slow and steady is the whole idea.</p>' : ""}
+    <div class="row" style="justify-content:center">${g.practice ? '<button class="go" id="trAgain">Try the next route</button><button id="trOut">Back to settings</button>' : '<button class="go" id="trOut">Back to the shop</button>'}</div>`;
+    el.style.pointerEvents = "none";
+    setTimeout(() => el.style.pointerEvents = "", 1e3);
+    el.hidden = false;
+    beep([523, 659, 784, 1047]);
+    $("trShout").textContent = "Time for a stretch and a snack with the group.";
+    el.scrollIntoView({ block: "nearest", behavior: calm ? "auto" : "smooth" });
+    if (g.practice)
+      $("trAgain").onclick = () => openTrack(true, "long", ROUTES[(ROUTES.indexOf(g.route) + 1) % ROUTES.length]);
+    $("trOut").onclick = () => go(g.practice ? "settings" : "shop");
+  };
+
+  // src/sessions/threshold.js
+  var makeThresh = () => {
+    const T = THRESH, [lo, hi] = T.zone, e = { push: T.start, x: T.start, lac: 0, stuck: 0, marks: 0, time: 0, reps: [], hill: 0 };
+    const near = () => Math.max(0, 1 - Math.max(0, lo - e.x, e.x - hi) / T.soft);
+    e.slope = (rep, t) => T.hills[rep].reduce((s, [a, b, by]) => s + by * Math.max(0, Math.min(1, t - a, b + 1 - t)), 0);
+    e.press = (way) => {
+      if (e.stuck > 0) return false;
+      e.push = Math.min(100, Math.max(0, e.push + way * T.press));
+      return true;
+    };
+    e.begin = () => {
+      e.push = e.x = T.start;
+      e.hill = 0;
+      e.stuck = 0;
+      e.reps.push([0, 0]);
+    };
+    e.step = (dt, rep, t) => {
+      e.push = Math.max(0, e.push - T.tire * dt);
+      if (e.stuck > 0) {
+        e.stuck -= dt;
+        e.push = 22;
+      }
+      e.hill = e.slope(rep, t);
+      const to = Math.min(100, Math.max(0, e.push + e.hill));
+      e.x += (to - e.x) * Math.min(1, dt * 6);
+      e.lac = Math.max(0, e.lac + dt * (e.x > hi ? 0.08 + (e.x - hi) / 90 : e.x < lo ? -0.12 : -0.03));
+      if (e.lac >= 1) {
+        e.lac = 0.55;
+        e.stuck = 1.8;
+        e.burnt = true;
+      }
+      if (t > 2.2) {
+        const q = e.stuck > 0 ? 0 : near(), me2 = e.reps[rep];
+        e.time += dt;
+        e.marks += dt * q;
+        me2[0] += dt * q;
+        me2[1] += dt;
+      }
+    };
+    e.rest = (dt) => {
+      e.x += (24 - e.x) * Math.min(1, dt * 2);
+      e.push = e.x;
+      e.hill *= Math.exp(-dt * 3);
+      e.lac = Math.max(0, e.lac - dt * 0.14);
+      e.stuck = 0;
+    };
+    e.where = () => e.stuck > 0 ? "stuck" : e.x < lo ? "low" : e.x > hi ? "high" : "in";
+    e.score = () => e.time ? e.marks / e.time : 1;
+    return e;
+  };
+  var threshKm = (r) => THRESH.mins * profileOf(r).lt / 1e3;
+  var threshBrief = (g, r) => {
+    const T = THRESH, km = threshKm(r), paid = r.owedLt;
+    $("trCv").setAttribute(
+      "aria-label",
+      "Your runner on the hills of Oxleas Wood with three clubmates in light blue vests"
+    );
+    $("trH").textContent = g.practice ? "Threshold run practice" : "Lactate threshold run";
+    $("trWhere").textContent = HILLS.name;
+    $("trShout").textContent = "Your three clubmates are warmed up and ready for the hills.";
+    $("trPad").hidden = $("trStop").hidden = $("trEnd").hidden = true;
+    $("trCard").hidden = false;
+    $("trCard").innerHTML = `<h2>${T.reps} x ${T.mins} minutes with ${CLUB.name}</h2><p style="margin:6px 0 12px">Your threshold is the fastest pace your body can hold while still clearing lactate from your legs. It should feel comfortably hard. For ${esc(r.name)} that is <b>${paces(r).lt} per km</b>, or about ${km.toFixed(1)} km in each rep. It takes about a minute to play.</p>
+    <div class="how"><p><b>Stay in the green.</b> Keep the white marker in the green zone in the middle of the scale.</p>
+    <p style="margin-top:10px"><b>Push (right button)</b> when it feels too easy. <b>Ease off (left button)</b> when it feels too hard. Each press moves the marker a little.<span class="byKey"> You can use <kbd>→</kbd> or <kbd>J</kbd> to push, and <kbd>←</kbd> or <kbd>F</kbd> to ease off.</span></p>
+    <p style="margin-top:10px"><b>Watch for hills.</b> Uphill feels harder, so ease off. Downhill feels easier, so push. A sign warns you before each one.</p>
+    <p style="margin-top:10px"><b>Mind the lactate.</b> It builds up when you run too hard. If it fills up, your legs give way for a moment.</p></div>
+    <p style="margin-top:12px">${g.practice ? "This is practice. It is free, and your fitness and points stay the same. You will get a score for how well you stay in the green zone." : paid ? "You have already paid for this session. Finish all three reps to get the training boost. " + SCORED() : `Finish all three reps to get the training boost. ${SCORED()} It costs ${TRAIN_COST} points. If you stop early, you can run it again without paying twice.`}</p>
+    <div class="row" style="margin-top:16px"><button class="go" id="trGo" style="min-height:54px;font-size:19px">${g.practice || paid ? "Start the session" : `Start the session for ${TRAIN_COST} points`}</button><button id="trBack">${g.practice ? "Back to settings" : "Back to the shop"}</button></div>`;
+    $("trBack").onclick = () => go(g.practice ? "settings" : "shop");
+    $("trGo").onclick = () => runThresh(g);
+    warmUp("lt");
+    const lk = { ...look(r), vest: CLUB.vest };
+    animate((t) => {
+      const { c, w } = fit($("trCv")), X = Math.min(w * 0.36, 380), n = HILLS.marks.length;
+      drawRoute(c, w, HILLS, t * 170, t, 0.5 / n + t % 50 / 50 * (1 - 1 / n));
+      longPack(c, w, X, 0, t * 8.4, lk, t * 8.6, "run", null);
+    });
+  };
+  var runThresh = (g) => {
+    const r = me(), T = THRESH;
+    if (g !== session || g.over || g.tap) return;
+    if (!payFor(g, r)) return go("shop");
+    if (!calm) tapeStart("lt");
+    const e = g.e = makeThresh(), km = threshKm(r), lk = { ...look(r), vest: CLUB.vest, track: {} }, feet = { L: $("ltEase"), R: $("ltPush") }, all = T.reps * T.secs + (T.reps - 1) * T.rest;
+    if (calm) {
+      g.over = true;
+      return threshEnd(g, km, true);
+    }
+    const early = COUNT_SECS - T.set;
+    let state = "set", rep = 0, t = -early, clock = -early, gone = 0, gap = 0, off = 0, legs = 0, was = 0, tilt = 0, said = "", hush = 0, stop = 0, seen = -1, warned = -1, last2 = "";
+    $("trCard").hidden = true;
+    $("ltPad").hidden = $("trStop").hidden = false;
+    $("ltPad").focus({ preventScroll: true });
+    showPic();
+    const say = (words2, secs2 = 0) => {
+      if (words2 !== said) $("trShout").textContent = said = words2;
+      hush = clock + secs2;
+    };
+    const count2 = countIn((words2) => say(words2, words2 === "Go!" ? 0.9 : 0));
+    g.tap = (foot) => {
+      feet[foot].classList.add("down");
+      setTimeout(() => feet[foot].classList.remove("down"), 90);
+      if (state === "run" && e.press(foot === "R" ? 1 : -1)) beep([foot === "R" ? 260 : 180], "sine", 0.05);
+    };
+    g.peek = () => ({ state, rep, t, x: e.x, push: e.push, hill: e.hill, lac: e.lac, where: e.where(), gap, clock });
+    const WORDS = {
+      in: "Right on threshold!",
+      low: "Too easy. Push!",
+      high: "Too hard. Ease off!",
+      stuck: "Heavy legs!"
+    };
+    animate((tm) => {
+      if (g.over) return false;
+      const dt = Math.min(0.1, tm - was);
+      was = tm;
+      t += dt;
+      clock += dt;
+      count2(tm);
+      let pose = "run", v = 1, sign = null;
+      if (state === "set") {
+        pose = "rest";
+        v = 0;
+        if (t >= T.set) {
+          state = "run";
+          t -= T.set;
+          e.begin();
+        }
+      } else if (state === "run") {
+        e.step(dt, rep, t);
+        gone += dt;
+        v = 1 + (e.x - e.hill - 50) * 4e-3;
+        const at2 = e.where();
+        gap = at2 === "in" ? gap * Math.exp(-dt * 0.9) : Math.min(
+          30,
+          Math.max(-9, gap + dt * (at2 === "high" ? -2.4 : 3 + (T.zone[0] - Math.min(T.zone[0], e.x)) * 0.22))
+        );
+        T.hills[rep].forEach((h, i) => {
+          if (t > h[0] - 1.5 && t < h[0] + 0.8) {
+            sign = h[2] > 0;
+            if (warned !== rep * 9 + i) {
+              warned = rep * 9 + i;
+              beep([587, 587], "triangle", 0.1);
+              say(
+                sign ? "Uphill ahead! Ease off to stay in the green." : "Downhill ahead! Push on to stay in the green.",
+                2.6
+              );
+            }
+          }
+        });
+        if (!rep && t > 0.9 && t < 1.1) say("Push until you reach the green zone.", 2);
+        if (e.burnt) {
+          e.burnt = false;
+          beep([300, 240, 190], "triangle", 0.16);
+          say("Too much lactate! Your legs need a moment.", 2.2);
+        }
+        const m2 = Math.round(markAt(HILLS, gone / all) - 0.06);
+        if (m2 > seen && HILLS.marks[m2] && clock > hush) {
+          seen = m2;
+          say(HILLS.marks[m2][1], 3.4);
+        } else if (clock > hush && gap > 14) say("The group is getting away. Push back into the green.", 2.4);
+        if (t >= T.secs) {
+          t -= T.secs;
+          e.reps[rep][2] = 1;
+          if (++rep === T.reps) {
+            state = "end";
+            stop = clock;
+            say("That is the session. Strong, steady running!");
+            beep([523, 659, 784]);
+            $("ltPad").hidden = $("trStop").hidden = true;
+          } else {
+            state = "rest";
+            beep([784, 988]);
+            say(
+              `Rep ${rep} done: ${pct(e.reps[rep - 1][0] / e.reps[rep - 1][1])}. Jog easily and let the lactate clear.`,
+              3
+            );
+          }
+        }
+      } else if (state === "rest") {
+        e.rest(dt);
+        gone += dt;
+        v = 0.6;
+        gap *= Math.exp(-dt * 1.5);
+        if (t >= T.rest) {
+          state = "run";
+          t -= T.rest;
+          e.begin();
+          say(`Rep ${rep + 1} of ${T.reps}. Push back up to the green!`, 2.2);
+          beep([660, 880]);
+        }
+      } else {
+        e.rest(dt);
+        v = Math.exp(-(clock - stop) / 0.8);
+        pose = clock - stop > 1.1 ? "win" : "run";
+        gap *= Math.exp(-dt * 1.6);
+        if (clock - stop > 2.6) {
+          g.over = true;
+          return threshEnd(g, km), false;
+        }
+      }
+      if (state === "end") hushBand(0.6);
+      else if (clock >= 0) keepPlaying("drive", clock, T.bar, 8e3, 0.5, driveBar);
+      off += dt * v * 235;
+      legs += dt * (pose === "run" ? 9 * (0.5 + 0.5 * v) : 0);
+      tilt += (e.hill / 23 * 0.075 - tilt) * Math.min(1, dt * 5);
+      lk.mood = e.stuck > 0 || e.lac > 0.8 ? "weary" : null;
+      const { c, w } = fit($("trCv")), X = Math.min(w * 0.36, 380);
+      c.fillStyle = HILLS.sky[0];
+      c.fillRect(0, 0, w, 210);
+      c.fillStyle = HILLS.verge;
+      c.fillRect(0, 210, w, 210);
+      c.save();
+      c.transform(1, -tilt, 0, 1, 0, tilt * X);
+      drawRoute(c, w, HILLS, off, tm, gone / all);
+      longPack(c, w, X, gap * PX, state === "end" ? legs : tm * 9, lk, legs, pose, null);
+      c.restore();
+      const m = lk.track.mouth.map((z) => z / ($("trCv").height / 420)), top = 178 + Math.sin(tm * 5) * 3 + Math.min(0, m[1] - 225);
+      if (lk.mood) drawSweat(c, m[0], m[1], tm);
+      poly(
+        c,
+        [
+          [X - 9, top - 12],
+          [X + 9, top - 12],
+          [X, top]
+        ],
+        "#eaff3d"
+      );
+      c.lineWidth = 2;
+      c.strokeStyle = "#24102f";
+      c.stroke();
+      const on = state === "run", part = on ? t / T.secs : state === "set" ? 0 : 1;
+      box(c, w - 142, 12, 130, 62, "#150a1be0", 12);
+      c.fillStyle = "#eaff3d";
+      c.textAlign = "center";
+      c.font = '800 38px "Barlow Condensed","Arial Narrow",sans-serif';
+      c.fillText(mmss(part * T.mins * 60), w - 77, 46);
+      c.fillStyle = "#fff";
+      c.font = '700 14px "Atkinson Hyperlegible",sans-serif';
+      c.fillText(state === "rest" ? "recovery jog" : `rep ${Math.min(rep + 1, T.reps)} of ${T.reps}`, w - 77, 64);
+      if (tm < COUNT_SECS + 0.9) drawCount(c, w, tm);
+      if (sign !== null) drawHillSign(c, Math.min(w - 66, X + 250), 132, sign, tm);
+      const at = on ? e.where() : "";
+      $("ltNeedle").style.left = Math.min(98, Math.max(2, e.x)) + "%";
+      feet.R.classList.toggle("lit", at === "low");
+      feet.L.classList.toggle("lit", at === "high");
+      const word = on ? WORDS[at] : state === "rest" ? "Recover" : "Get ready";
+      if (word !== last2) {
+        $("ltWord").textContent = last2 = word;
+        $("ltWord").classList.toggle("warn", at === "high" || at === "stuck");
+      }
+      $("ltRate").textContent = e.time ? `Score ${pct(e.score())}. ${gap > 2 ? `${Math.round(gap)}m behind` : gap < -2 ? `${Math.round(-gap)}m ahead` : "With the group"}` : "Keep the marker in the green";
+      $("ltDist").style.width = part * 100 + "%";
+      $("ltDistN").textContent = `${(part * km).toFixed(1)} of ${km.toFixed(1)} km`;
+      $("ltLac").style.width = Math.min(1, e.lac) * 100 + "%";
+      $("ltLac").className = e.lac > 0.65 ? "high" : "";
+      $("ltLacN").textContent = Math.round(Math.min(1, e.lac) * 100) + "%";
+    });
+  };
+  var threshEnd = (g, km, still) => {
+    hushBand();
+    const r = S.runners[g.id];
+    if (!r) return;
+    const e = g.e, was = paces(r).lt, before = fitness(r), q = still ? null : e.score(), got = earned(g, r, q), el = $("trEnd");
+    $("trCard").hidden = $("ltPad").hidden = $("trStop").hidden = true;
+    el.innerHTML = `${scoreLine(q)}<h2>${still || q < 0.5 ? "Threshold session done!" : q >= 0.95 ? "Perfect threshold running!" : q >= 0.8 ? "Strong, controlled running!" : "Session done, and you kept at it!"}</h2><p>${THRESH.reps} x ${THRESH.mins} minutes at ${HILLS.name} with ${CLUB.name}, about ${(km * THRESH.reps).toFixed(1)} km of hard running.</p>
+    ${still ? "" : `<table><tr><th>Rep</th><th>Score</th></tr>${e.reps.map((x, i) => `<tr><td>Rep ${i + 1}</td><td class="t">${pct(x[0] / x[1])}</td></tr>`).join("")}</table>`}
+    ${g.practice ? "<p><b>That was practice, so nothing has changed.</b> To get the training boost, start the threshold run from the shop.</p>" + boostLine(g, r, q, got) : `${boostLine(g, r, q, got)}<p>Threshold pace: ${was} per km before, <b>${paces(r).lt} now</b>. ${fasterLine(r, before)}</p>`}
+    ${!still && q < 0.8 ? '<p class="small">Tip: get ready when you see a hill sign. Uphill, ease off. Downhill, push. Then do the opposite when the hill ends.</p>' : ""}
+    <div class="row" style="justify-content:center">${g.practice ? '<button class="go" id="trAgain">Practise again</button><button id="trOut">Back to settings</button>' : '<button class="go" id="trOut">Back to the shop</button>'}</div>`;
+    el.style.pointerEvents = "none";
+    setTimeout(() => el.style.pointerEvents = "", 1e3);
+    el.hidden = false;
+    beep([523, 659, 784, 1047]);
+    $("trShout").textContent = "High fives all round. Time for a warm-down jog.";
+    el.scrollIntoView({ block: "nearest", behavior: calm ? "auto" : "smooth" });
+    if (g.practice) $("trAgain").onclick = () => openTrack(true, "lt");
+    $("trOut").onclick = () => go(g.practice ? "settings" : "shop");
+  };
 
   // src/sessions/session.js
   var wasNight = Math.random() < 0.5;
@@ -22712,10 +23540,17 @@
       goals: [],
       pass: [`${TICK} Yours`, "Run as often as you like"]
     };
-    return `<div class="shelf"><h2>Wobbly beach run</h2><p class="small">Open to everybody! How far can you run along the beach without falling over? You move each part of the legs yourself, so even one step is harder than it sounds.</p>${chBuilds(r, "beach")}${chNeeds(r, q)}<div class="items"><button class="whole" data-k="beach" data-id="beach" ${did || r.pts >= T.cost ? "" : "disabled"}>${chPic(r, q, beachPic())}${did ? "Run on the beach" : "Try the wobbly beach run"}<small>Your score is how far you get. Each shell makes you a little fitter. Win one at ${T.shells.map((x) => x[0]).join(", ").replace(
-      /, (\d+)$/,
-      " and $1"
-    )} metres.</small>${r.beachTop ? `<small class="good"><b>Your best: ${beachM(r.beachTop)}</b></small>` : ""}<span class="shells">${beachRow(r)}</span><small>${did ? "Free" : T.cost + " points once, and then every run is free"}</small></button></div></div>`;
+    return shelfPage(r, q, {
+      title: "Wobbly beach run",
+      about: "Open to everybody! How far can you run along the beach without falling over? You move each part of the legs yourself, so even one step is harder than it sounds.",
+      place: "beach",
+      can: did || r.pts >= T.cost,
+      label: did ? "Run on the beach" : "Try the wobbly beach run",
+      how: `Your score is how far you get. Each shell makes you a little fitter. Win one at ${T.shells.map((x) => x[0]).join(", ").replace(/, (\d+)$/, " and $1")} metres.`,
+      win: r.beachTop ? `Your best: ${beachM(r.beachTop)}` : "",
+      more: `<span class="shells">${beachRow(r)}</span>`,
+      price: `<small>${did ? "Free" : T.cost + " points once, and then every run is free"}</small>`
+    });
   };
   var BEACH_KEYS = { Q: "beQ", W: "beW", O: "beO", P: "beP" };
   var beachBrief = (g, r) => {
@@ -24006,802 +24841,29 @@
   var chNeeds = (r, q) => {
     const k = chState(r, q);
     if (k === "done") return "";
-    const row = ([what, how, share], i) => `<li class="${share >= 1 ? "ok" : ""}"><i>${share >= 1 ? TICK : i + 1}</i><span><b>${what}</b><small>${how}</small>${share < 1 ? `<span class="meter"><i style="width:${share * 100}%"></i></span>` : ""}</span></li>`;
-    return `<div class="needs"><h3>${k === "locked" ? "What you need to unlock it" : "Unlocked! What you need to start"}</h3><ul>${[...q.goals, [`${q.cost} points to enter${!q.flat && offOf(r, q.id) ? `, ${offOf(r, q.id)}% off${oneDay() ? " today" : ""}` : ""}`, q.paid ? "Already paid" : r.pts >= q.cost ? `You have ${r.pts}` : `You have ${r.pts}. Earn ${q.cost - r.pts} more by answering questions`, q.paid ? 1 : Math.min(1, r.pts / q.cost)]].map(row).join("")}</ul></div>`;
+    const row2 = ([what, how, share], i) => `<li class="${share >= 1 ? "ok" : ""}"><i>${share >= 1 ? TICK : i + 1}</i><span><b>${what}</b><small>${how}</small>${share < 1 ? `<span class="meter"><i style="width:${share * 100}%"></i></span>` : ""}</span></li>`;
+    return `<div class="needs"><h3>${k === "locked" ? "What you need to unlock it" : "Unlocked! What you need to start"}</h3><ul>${[...q.goals, [`${q.cost} points to enter${!q.flat && offOf(r, q.id) ? `, ${offOf(r, q.id)}% off${oneDay() ? " today" : ""}` : ""}`, q.paid ? "Already paid" : r.pts >= q.cost ? `You have ${r.pts}` : `You have ${r.pts}. Earn ${q.cost - r.pts} more by answering questions`, q.paid ? 1 : Math.min(1, r.pts / q.cost)]].map(row2).join("")}</ul></div>`;
   };
 
-  // src/pages/profile.js
-  var nameShut = () => {
-    $("proNameForm").hidden = true;
-    $("proName").hidden = false;
+  // src/challenges/list.js
+  var chosen = "";
+  var choose = (k) => chosen = k;
+  var masterLine = (r, k) => {
+    const q = masterQ(r, k), s = chState(r, q);
+    if (s === "locked") return "";
+    const now = { done: "won", paid: "already paid for" }[s] || `${q.cost} points`;
+    return `<small class="mDone">${MASTER_STAR}Master level: ${now}</small>`;
   };
-  $("proName").onclick = () => {
-    $("proNameMsg").textContent = "";
-    $("proNameForm").hidden = false;
-    $("proName").hidden = true;
-    $("proNameIn").value = me().name;
-    $("proNameIn").focus();
-    $("proNameIn").select();
+  var row = (r, k) => {
+    const { T, name, wins } = CHALLENGE[k], c = chalOf(k), did = c.did(r), open = c.open(r), free = did || PLAY[k].paid(r), price = free ? did || k === "beach" ? "Free" : "Already paid for" : `${T.cost} points${T.cost < T.full ? ` <s>${T.full}</s>` : ""}`;
+    return `<button class="chRow ${open ? "" : "locked"}" data-k="chal" data-id="${k}"><span class="chThumb">${PLAY[k].scene()}${open ? "" : LOCK}${did ? `<span class="chWon">${c.pic(r)}${r.train[k + "2"] ? masterBadge(k, true) : ""}</span>` : ""}</span><span class="chWords"><b>${name}</b><small class="good">${secsWord(chGain(r, k))} faster over 5k</small><small>${wins(r)[0]}</small><span class="chCost"><b>${open ? "" : "Locked. "}${price}</b>${offOf(r, k) ? `<b class="sale">${offOf(r, k)}% off</b>` : ""}</span>${masterLine(r, k)}</span></button>`;
   };
-  $("proNameNo").onclick = () => {
-    nameShut();
-    $("proNameMsg").textContent = "";
-    $("proName").focus();
+  var chalList = (r, keys) => {
+    const one = keys.filter((k) => masterFirst(r, k)).length, two = keys.filter((k) => r.train[k + "2"]).length;
+    return `<div class="shelf"><h2>Choose a challenge</h2><p class="small">Tap one to see all about it. You have won <b>${one} of ${keys.length}</b> first trophies, and <b>${two} of ${keys.length}</b> master trophies.</p><div class="chList">${keys.map((k) => row(r, k)).join("")}</div></div>`;
   };
-  $("proNameForm").onsubmit = (e) => {
-    e.preventDefault();
-    const r = me(), n = $("proNameIn").value.trim().replace(/\s+/g, " ").slice(0, 16), like = (x) => x.trim().toLowerCase() === n.toLowerCase(), say = (w) => {
-      $("proNameMsg").textContent = w;
-    };
-    if (!n) return;
-    if (n === r.name) {
-      nameShut();
-      return say("");
-    }
-    if (Object.values(S.runners).some((x) => x.id !== r.id && like(x.name)))
-      return say(`There is already a runner called ${n} on this device. Try another name.`);
-    if (boardAll().some(
-      (x) => !x.real && x.id !== r.id && x.fid !== r.id && x.id !== r.from && x.fid !== r.from && like(x.name)
-    ) || Object.entries(dayGot).some(([id, x]) => id !== r.id && id !== r.from && like(x.name)))
-      return say(
-        `Somebody on the leaderboard is already called ${n}. Add an initial, so that people can tell you apart.`
-      );
-    const was = r.name;
-    r.name = n;
-    r.named = Date.now();
-    save(r);
-    beep([659, 880]);
-    nameShut();
-    profile();
-    say(
-      `Done! ${was} is now ${n}. All your results, medals and trophies have come with you, and the leaderboards will show your new name.`
-    );
-    $("proName").focus({ preventScroll: true });
-  };
-  var band = (list, v) => list.filter((b) => v >= b[0]).pop()[1];
-  var dial = (v, lo, hi, list, text, label) => {
-    const at = (x, q) => {
-      const a = Math.PI * (1 - Math.min(1, Math.max(0, (x - lo) / (hi - lo))));
-      return `${(110 + q * Math.cos(a)).toFixed(1)} ${(108 - q * Math.sin(a)).toFixed(1)}`;
-    };
-    return `<svg class="dial" viewBox="0 0 220 122" role="img" aria-label="${label}: ${text}, ${band(list, v)}"><path d="M${at(lo, 88)}A88 88 0 0 1 ${at(hi, 88)}" stroke="#e6d8e0"/><path d="M${at(lo, 88)}A88 88 0 0 1 ${at(v, 88)}" stroke="#c4381d"/>${list.slice(1).map((b) => `<path d="M${at(b[0], 79)}L${at(b[0], 97)}" style="stroke:#fff;stroke-width:3"/>`).join(
-      ""
-    )}<text x="110" y="92" text-anchor="middle">${text}</text><text x="110" y="114" text-anchor="middle" class="b">${band(list, v)}</text></svg>`;
-  };
-  var hms = (s) => {
-    s = Math.round(s);
-    const h = Math.floor(s / 3600);
-    return h ? `${h}:${String(Math.floor(s % 3600 / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}` : mmss(s);
-  };
-  var trainingTab = (r) => {
-    const n = sessions(r), t = r.train;
-    const top = TRAINING.filter((x) => t[x.id] < topOf(t)).sort((a, c) => nextSaves(r, c.id) - nextSaves(r, a.id))[0], thin = ["lt", "vo2"].filter((k) => spare(t, k) > 0), next = inOrder("coach").find((k) => CHALLENGE[k].next && !hiddenYet(k) && !t[k] && PLAY[k].open(r));
-    $("proSys").innerHTML = stageLine(r) + TRAINING.map((x) => {
-      const wait = roadWait(t, x.id);
-      return `<div class="bar"><div><span>${x.sys}</span><span>${blk(t[x.id])} of ${MASTER.max} blocks${thin.includes(x.id) ? ", held back" : ""}</span></div>${roadBar(t[x.id])}${wait ? `<small class="wait">${LOCK}${wait}</small>` : ""}</div>`;
-    }).join("") + (Object.keys(BUILD.of).some((k) => doneOf(r)[k]) ? `<h3 style="margin:16px 0 6px">Built by challenges</h3><table><tr><th>Challenge</th><th>Off your 5k</th></tr>${CHALLENGES.filter(
-      (c) => doneOf(r)[c.id]
-    ).map((c) => {
-      const have = doneOf(r)[c.id];
-      return `<tr><td>${c.name}<br><small>${have < 1 ? `${shellsOf(r)} of ${BEACH.shells.length} shells. ` : ""}Builds ${buildsList(c.id)}</small></td><td class="t">${secsWord(chHas(r, c.id))}</td></tr>${t[c.id + "2"] ? `<tr><td>${MASTER_STAR}Master level: ${MASTER_CH[c.id].title}</td><td class="t">${secsWord(chHas(r, c.id + "2"))}</td></tr>` : ""}`;
-    }).join("")}</table>` : "") + `<p style="margin-top:14px"><b>Coach’s advice:</b> ${!top ? next ? `Every system is fully trained. Your next step is ${CHALLENGE[next].next}!` : ((x) => x ? `Every system is fully trained. Your next step is the master level: ${x.c.name}!` : "You have mastered everything in the game. Now go and race!")(promoMaster(r).find((x) => ["paid", "ready", "short"].includes(x.state))) : `${thin.length ? "Some hard training is held back because the base underneath is too small. " : ""}${((n2) => n2 >= 1 ? `${top.name} would help most next, saving about ${secsWord(n2)}.` : `${top.name} are nearly finished. You only need ${blk(topOf(t) - t[top.id])} of a block to reach ${topOf(t)}.`)(Math.round(nextSaves(r, top.id)))}`}</p>`;
-    const steps = [
-      ["Build the base", "Long and easy runs come first", t.long >= 4],
-      ["Raise the threshold", "Hold a faster pace for longer", t.long >= 4 && t.lt >= 4],
-      ["Sharpen VO2 max", "Add hard intervals on top", Math.min(t.long, t.lt, t.vo2) >= 4],
-      ["Develop all three", "9 blocks of each", Math.min(t.long, t.lt, t.vo2) >= 9],
-      ["Reach your peak", `${TRAIN_MAX} blocks of each`, Math.min(t.long, t.lt, t.vo2) >= TRAIN_MAX],
-      ["Join the elite", `${ELITE.max} blocks of each`, Math.min(t.long, t.lt, t.vo2) >= ELITE.max],
-      [
-        "Become a master",
-        `${MASTER.max} blocks of each, in master sessions`,
-        Math.min(t.long, t.lt, t.vo2) >= MASTER.max
-      ]
-    ], now = steps.findIndex((s) => !s[2]);
-    $("proSteps").innerHTML = steps.map(
-      (s, i) => `<li${i === now ? ' class="now"' : ""}><b>${s[0]}</b> <span>${s[2] ? "Done" : i === now ? "You are here" : "To come"}</span><br><small>${s[1]}</small></li>`
-    ).join("");
-    const log = r.log || [], rounds = [...new Set(log.map((x) => x[1]))].slice(-6).reverse();
-    $("proLog").innerHTML = `<p>${n ? `${blk(n)} ${blk(n) === 1 ? "block" : "blocks"}, or about ${Math.round(n * BLOCK_WEEKS)} weeks of training.` : "No training yet. Buy your first block in the shop."}</p>${rounds.length ? `<table><tr><th>After round</th><th>Training added</th></tr>${rounds.map(
-      (q) => `<tr><td>${q}</td><td>${TRAINING.map((x) => [x, log.filter((l) => l[1] === q && l[0] === x.id)]).filter((a) => a[1].length).map((a) => {
-        const got = a[1].filter((l) => l[2] != null).map((l) => l[2] + "%");
-        return `${a[0].sys}${a[1].length > 1 ? " x " + a[1].length : ""}${got.length ? ` (score ${got.join(", ")})` : ""}`;
-      }).join(", ")}</td></tr>`
-    ).join("")}</table>` : ""}`;
-  };
-  var fitnessTab = (r) => {
-    const p = profileOf(r);
-    $("proVo2").innerHTML = dial(p.vo2, 32, 76, VO2_BANDS, p.vo2.toFixed(1), "VO2 max");
-    $("proEnd").innerHTML = dial(p.endurance, 3400, 10400, END_BANDS, String(p.endurance), "Endurance score");
-    $("proLt").innerHTML = `<div class="big">${perKm(p.lt)} per km</div><p>${perKm(p.lt / 1.609344)} per mile. It uses about ${Math.round(p.share * 100)}% of ${esc(r.name)}’s VO2 max.</p>`;
-    $("proZones").innerHTML = `<table><tr><th>Zone</th><th>Pace per km</th></tr>${ZONES.map((z, i) => `<tr><td><i class="z z${i + 1}">${i + 1}</i><b>${z.name}</b><br><small>${z.use}</small></td><td class="t">${!z.from ? `Slower than ${perKm(p.lt * z.to)}` : z.to > 2 ? `Faster than ${perKm(p.lt * z.from)}` : `${perKm(p.lt * z.to)} to ${perKm(p.lt * z.from)}`}</td></tr>`).join("")}</table>`;
-    const V = r.races.filter((x2) => x2.vo2), el = $("proTrend");
-    if (V.length < 2) {
-      el.innerHTML = "<p>Your VO2 max will be plotted here once you have run two more races.</p>".replace(
-        "two more races",
-        V.length ? "one more race" : "two more races"
-      );
-      return;
-    }
-    const W = Math.max(250, el.clientWidth), H = 190, lo = Math.floor(Math.min(...V.map((x2) => x2.vo2)) / 5) * 5, hi = Math.ceil((Math.max(...V.map((x2) => x2.vo2)) + 0.1) / 5) * 5, x = (i) => 36 + i / (V.length - 1) * (W - 56), y = (v) => 14 + (hi - v) / (hi - lo) * (H - 44);
-    let s = "";
-    for (let v = lo; v <= hi; v += 5)
-      s += `<path d="M30 ${y(v)}H${W - 8}" stroke="#e6dbe2"/><text x="24" y="${y(v) + 5}" text-anchor="end" fill="#5f4d69">${v}</text>`;
-    s += `<path d="${V.map((q, i) => (i ? "L" : "M") + x(i) + " " + y(q.vo2)).join("")}" fill="none" stroke="#c4381d" stroke-width="2"/>` + V.map(
-      (q, i) => `<circle cx="${x(i)}" cy="${y(q.vo2)}" r="${V.length < 40 ? 4.5 : 2}" fill="#c4381d" stroke="#fff" stroke-width="${V.length < 40 ? 2 : 0}"><title>${q.vo2.toFixed(1)} at ${cname(q.c)}</title></circle>`
-    ).join("");
-    el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="VO2 max at each race, from ${V[0].vo2} to ${V[V.length - 1].vo2}">${s}<text x="36" y="${H - 6}" fill="#5f4d69">Older races</text><text x="${W - 8}" y="${H - 6}" text-anchor="end" fill="#5f4d69">Latest</text></svg>`;
-  };
-  var estimates = (r) => {
-    const p = profileOf(r), b = best(r.races);
-    $("proRaces").innerHTML = `<table><tr><th>Distance</th><th>Time</th><th>Per km</th></tr>${p.races.map(([a, d, s]) => `<tr${d === 5e3 ? ' class="me"' : ""}><td>${a}</td><td class="t">${hms(s)}</td><td class="t">${mmss(Math.round(s / d * 1e3))}</td></tr>`).join("")}</table><p class="small" style="margin-top:10px">${b ? `Personal best so far: ${mmss(b.t)} for 5k. ` : ""}These are for a flat course on a calm day, in your current shoes and kit.</p>`;
-  };
-  var profile = () => {
-    const r = me(), p = profileOf(r), five = p.races[2][2];
-    $("proH").textContent = `${r.name}’s runner profile`;
-    faceCard();
-    jog($("proCv"), r, course(r).id, 2, won(r).pop());
-    $("proN").innerHTML = [
-      [p.vo2.toFixed(1), "VO2 max"],
-      [perKm(p.lt), "threshold pace per km"],
-      [p.endurance, "endurance score"],
-      [mmss(Math.round(five)), "flat 5k estimate"]
-    ].map(([a, l]) => `<div><span class="big">${a}</span>${l}</div>`).join("");
-    {
-      const now = streakNow(r), done = r.streak && r.streak.last >= today(), top = bestStreak(r), next = nextGift(r), more = next && next.day - now, skin = look(r).skin || "#e8b48c";
-      $("proStreak").innerHTML = `<h2>Training streak</h2><div class="top2"><div class="count"><svg viewBox="0 0 58 74" aria-hidden="true"><path d="M29 72C6 72 4 48 17 32c1 6 4 8 7 8C21 24 28 10 40 3c-2 14 15 24 14 44-1 15-11 25-25 25z" fill="${now ? "#ff5a1f" : "#cfc4d4"}"/><path d="M29 72c-13 0-15-14-6-24 1 4 3 5 5 5 0-9 4-15 9-19 0 9 8 14 7 24-1 8-7 14-15 14z" fill="${now ? "#ffd23d" : "#f2e9ef"}"/></svg><b id="streakN">${now}</b><span>${now === 1 ? "day" : "days"} in a row<br><small>Longest: ${plural(top, "day")}</small></span></div>
-      <ol class="week" aria-label="The last seven days">${weekOf(r).map(
-        ([d, on], i) => `<li class="${on ? "on" : ""}${i === 6 ? " now" : ""}"><i>${on ? "✓" : ""}</i><span aria-hidden="true">${i === 6 ? "Today" : d}</span><span class="sr">${i === 6 ? "Today" : plural(6 - i, "day") + " ago"}: ${on ? "played" : "not played"}</span></li>`
-      ).join("")}</ol></div>
-      <p style="margin-top:12px">${done ? "You have played today. Come back tomorrow to keep your streak going." : now ? `Play today to make it ${now + 1} days!` : "Start a round, a training session or a race today to begin a streak."}</p>
-      ${next ? `<div class="next">${streakPic(next, skin)}<p><b>Next reward: ${next.name}</b><br>${plural(more, "more day")} in a row to win it.</p></div>` : '<p style="margin-top:12px"><b>You have won every streak reward!</b></p>'}<button id="proGifts" style="margin-top:14px">See all streak rewards</button>`;
-      $("proFit").onclick = () => {
-        repTabs.open = "fitness";
-        go("report");
-      };
-      $("proGifts").onclick = () => {
-        shopTabs.open = "prizes";
-        go("shop");
-        $("shopCard").scrollIntoView();
-      };
-    }
-  };
-
-  // src/pages/challenges.js
-  var chalGot = [];
-  var chalAt = 0;
-  var chalRow = (x) => {
-    if (!Array.isArray(x) || !FID.test(x[0]) || typeof x[1] !== "string" || !x[1].trim() || !x[2] || typeof x[2] !== "object")
-      return null;
-    const d = x[2], t = d.train && typeof d.train === "object" ? d.train : {}, r = { id: x[0], fid: x[0], name: x[1].trim().slice(0, 16), train: {}, races: [] };
-    for (const k of ["vo2", "lt", "long"]) r.train[k] = Number.isFinite(t[k]) ? Math.max(0, Math.min(99, t[k])) : 0;
-    for (const k of TROPHIES) if (t[k] === 1) r.train[k] = 1;
-    for (const k of Object.keys(MASTER_CH))
-      if (t[k + "2"] === 1) {
-        r.train[k + "2"] = 1;
-        if (Number.isInteger(t[k + "2s"]) && t[k + "2s"] > 0 && t[k + "2s"] <= 1e6) r.train[k + "2s"] = t[k + "2s"];
-      }
-    for (const k of Object.values(CHALLENGE).flatMap((C) => Object.keys(C.scores)))
-      if (Number.isInteger(d[k]) && d[k] > 0 && d[k] <= 1e6) r[k] = d[k];
-    if (r.train.oly && !(r.olyTop < 4)) delete r.train.oly;
-    if (r.train.cross && !(r.crossTop < 4)) delete r.train.cross;
-    return r;
-  };
-  var chalPeople = () => {
-    const all = new Map(chalGot.filter((r) => !S.gone[r.id]).map((r) => [r.id, r])), races = Object.fromEntries(
-      boardAll().filter((r) => !r.real).map((r) => [r.fid || r.id, r.races])
-    );
-    for (const r of Object.values(S.runners)) if (worth(r)) all.set(r.id, r);
-    return [...all.values()].map((r) => S.runners[r.id] ? r : { ...r, races: races[r.id] || [] });
-  };
-  var chalState = (c, r) => c.did(r) ? 0 : c.part(r) ? 1 : c.open(r) ? 2 : 3;
-  var chalSort = (c, list) => list.map((r) => ({ r, s: chalState(c, r) })).sort((a, b) => a.s - b.s || (a.s < 2 ? c.rank(a.r) - c.rank(b.r) : 0) || a.r.name.localeCompare(b.r.name));
-  var chalDraw = () => {
-    const people2 = chalPeople();
-    $("chalList").innerHTML = CHALLENGES.map((c) => {
-      const list = chalSort(c, people2), did = list.filter((x) => !x.s), top = did[0] || list.find((x) => x.s === 1), open = list.filter((x) => x.s === 2).length;
-      return `<button class="chalRow" data-h="${c.id}">${c.pic()}<span><b>${c.name}</b><small>${did.length ? `Finished by ${did.length}` : "Nobody has finished it yet"}${top ? `. Best: ${esc(top.r.name)}${did.length && c.score(top.r) === "Finished" ? "" : `, ${top.s ? c.part(top.r).replace("Best so far: ", "") : c.score(top.r)}`}` : open && c.id !== "beach" ? `. ${open} ready to try` : ""}</small></span>${CHEV}</button>`;
-    }).join("");
-  };
-  var readChal = async () => {
-    if (!cloudOn || Date.now() - chalAt < 8e3) return false;
-    chalAt = Date.now();
-    try {
-      const got = await rpc("wr_challenges");
-      if (!Array.isArray(got)) return false;
-      chalGot = got.map(chalRow).filter(Boolean);
-      return true;
-    } catch {
-      chalAt = 0;
-      return null;
-    }
-  };
-  var chalTable = () => {
-    const c = chalOf(chalId), list = chalSort(c, chalPeople()), did = list.filter((x) => !x.s), group = (s, title, cell) => {
-      const g = list.filter((x) => x.s === s);
-      return g.length ? `<h3 style="margin:18px 0 4px">${title}</h3><table>${s ? "" : "<tr><th>Place</th><th>Runner</th><th>Score</th></tr>"}${g.map((x, i) => `<tr class="${x.r.id === S.active ? "me" : ""}">${s ? "" : `<td>${i + 1}</td>`}<td>${faceBit(x.r)}${x.r.races.length ? nameTap(x.r) : esc(x.r.name)}</td><td${s < 2 ? ' class="t"' : ""}>${cell(x.r)}</td></tr>`).join("")}</table>` : "";
-    };
-    $("chalN").innerHTML = [
-      [did.length, did.length === 1 ? "runner has finished it" : "runners have finished it"],
-      [list.filter((x) => x.s === 1).length, "had a go, not finished yet"],
-      [list.filter((x) => x.s === 2).length, "ready to try it"],
-      [list.filter((x) => x.s === 3).length, "still to unlock it"]
-    ].filter((x, i) => c.id !== "beach" || i < 3).map(([a, l]) => `<div><span class="big">${a}</span>${l}</div>`).join("");
-    $("chalAll").innerHTML = masterTable(c) + group(0, "Finished", (r) => `${c.score(r)}${c.extra(r) ? `<small class="pbTag">${c.extra(r)}</small>` : ""}`) + group(1, "Had a go", (r) => c.part(r)) + group(
-      2,
-      c.id === "beach" ? "Not tried yet" : "Unlocked and ready to try",
-      () => c.id === "beach" ? "Open to everybody" : "Ready to go"
-    ) + group(3, "Still to unlock", (r) => c.need(r)) || "<p>Nobody is here yet.</p>";
-  };
-  var chalPage = async () => {
-    const c = chalOf(chalId);
-    $("chalH").textContent = c.name;
-    $("chalPic").innerHTML = c.pic();
-    $("chalPick").value = c.id;
-    $("chalMsg").textContent = c.about;
-    chalTable();
-    const got = await readChal();
-    if (view !== "chalSec" || chalId !== c.id) return;
-    if (got === null) $("chalMsg").textContent = `${c.about} Some scores could not be fetched just now.`;
-    chalTable();
-  };
-  $("chalPick").onchange = () => {
-    setChalId($("chalPick").value);
-    chalPage();
-  };
-  var chalMine = (r) => CHALLENGES.map((c) => {
-    const s = chalState(c, r);
-    return `<button class="chalRow${s ? " off" : ""}" data-h="${c.id}">${c.pic(r)}<span><b>${c.name}</b><small>${s === 0 ? `Finished${c.score(r) === "Finished" ? "" : `: ${c.score(r)}`}${c.extra(r) ? `, ${c.extra(r)}` : ""}` : s === 1 ? c.id === "beach" ? `Best so far: ${c.part(r)}` : c.part(r) : s === 2 ? c.id === "beach" ? "Not tried yet" : "Unlocked and ready to try" : c.need(r)}</small>${r.train[c.id + "2"] ? `<small class="mDone">${MASTER_STAR}Master level won${masterWord(r, c.id) ? `: ${masterWord(r, c.id)}` : ""}</small>` : ""}</span>${CHEV}</button>`;
-  }).join("");
-
-  // src/pages/questions.js
-  var quizGot = [];
-  var quizAt = 0;
-  var quizDraw = () => {
-    const all = new Map(quizGot.map((x) => [x[0], { id: x[0], name: x[1], n: x[2], ok: x[3] }]));
-    for (const r of Object.values(S.runners)) {
-      const [n, ok] = answersOf(r);
-      if (n) all.set(r.id, { id: r.id, name: r.name, n, ok });
-    }
-    const rows = [...all.values()].sort((a, b) => b.n - a.n || b.ok - a.ok), known = new Set(
-      boardAll().filter((r) => !r.real && r.races.length).map((r) => r.fid || r.id)
-    );
-    $("quizAll").innerHTML = rows.length ? `<table><tr><th>Runner</th><th>Answered</th><th>Right first time</th></tr>${rows.map((x) => `<tr class="${x.id === S.active ? "me" : ""}"><td>${faceBit(x)}${known.has(x.id) ? nameTap({ id: x.id, name: x.name }) : esc(x.name)}</td><td class="t">${x.n}</td><td class="t">${share100(x.ok, x.n)}<small class="pbTag">${x.ok} right</small></td></tr>`).join("")}</table>` : "<p>Answer some questions to appear here.</p>";
-  };
-  var readQuiz = async () => {
-    quizDraw();
-    if (!cloudOn || Date.now() - quizAt < 8e3) return;
-    quizAt = Date.now();
-    try {
-      const got = await rpc("wr_quiz");
-      quizGot = got.filter(
-        (x) => Array.isArray(x) && FID.test(x[0]) && typeof x[1] === "string" && [2, 3].every((i) => Number.isInteger(x[i]) && x[i] >= 0) && x[3] <= x[2]
-      );
-      if (view === "board") quizDraw();
-    } catch {
-      quizAt = 0;
-    }
-  };
-
-  // src/pages/person.js
-  var personId = null;
-  var courseId = null;
-  var chalId = null;
-  var trail = [];
-  var setCourseId = (v) => courseId = v;
-  var setChalId = (v) => chalId = v;
-  var setId = (v, id) => {
-    if (v === "person") personId = id;
-    if (v === "courseSec") courseId = id;
-    if (v === "chalSec") chalId = id;
-  };
-  var visit = (v, id) => {
-    if (["person", "courseSec", "chalSec"].includes(view))
-      trail.push([view, { person: personId, courseSec: courseId, chalSec: chalId }[view]]);
-    else trail = [[view, null]];
-    setId(v, id);
-    go(v);
-  };
-  var goBack = () => {
-    const [v, id] = trail.pop() || ["board", null];
-    setId(v, id);
-    go(v);
-  };
-  var CHEV = '<svg viewBox="0 0 8 12" aria-hidden="true"><path d="M1.5 1.5L6 6l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
-  var courseTap = (id) => `<button class="nameTap plain" data-c="${esc(id)}" aria-label="See every result at ${cname(id)}">${cname(id)}</button>`;
-  var share100 = (n, of) => of ? `${Math.round(n / of * 100)}%` : "None yet";
-  var answersOf = (r) => Object.values(r.st || {}).reduce((a, s) => [a[0] + s[1], a[1] + s[0]], [0, 0]);
-  var nameTap = (r) => r.real ? who(r) : `<button class="nameTap" data-p="${esc(r.fid || r.id)}" aria-label="See ${esc(r.name)}’s trophies">${esc(r.name)}${CHEV}</button>`;
-  for (const k of [
-    "best",
-    "latest",
-    "quizAll",
-    "personPbs",
-    "courseAll",
-    "courseN",
-    "pbs",
-    "chalList",
-    "chalAll",
-    "personChal"
-  ])
-    $(k).onclick = (e) => {
-      const b = e.target.closest("[data-p],[data-c],[data-h]");
-      if (b)
-        b.dataset.h ? visit("chalSec", b.dataset.h) : b.dataset.p ? visit("person", b.dataset.p) : visit("courseSec", b.dataset.c);
-    };
-  $("personBack").onclick = $("courseBack").onclick = $("chalBack").onclick = goBack;
-  var person = async () => {
-    const id = personId, own = S.runners[id], seen = boardAll().find((x) => !x.real && (x.fid || x.id) === id);
-    if (!own && !seen) return go("board");
-    if (own) return personShow(own, own.races.length);
-    $("personFace").innerHTML = faceBit(seen).replace("tiny", "mid1");
-    $("personH").textContent = seen.name;
-    $("personMsg").textContent = `Fetching ${seen.name}’s trophies…`;
-    $("personAll").hidden = true;
-    const quizJob = readQuiz();
-    let card = null, failed = false;
-    try {
-      card = cloudOn ? await rpc("wr_card", { p_id: id }) : null;
-    } catch {
-      failed = true;
-    }
-    await quizJob;
-    if (view !== "person" || personId !== id) return;
-    let r = null;
-    if (card)
-      try {
-        const { results, parkruns, seen_at, topics, scores, ...rest } = card, got = readShared(id, JSON.stringify([card.name, results]));
-        r = tidySave({ ...newRunner(card.name), ...rest, races: got ? got.races : [] });
-        r.last = seen_at;
-      } catch {
-        r = null;
-      }
-    if (r)
-      return personShow(
-        r,
-        card.parkruns,
-        (quizGot.find((x) => x[0] === id) || []).slice(2),
-        card.scores && typeof card.scores === "object" ? card.scores : {}
-      );
-    $("personMsg").textContent = failed ? "The trophies could not be fetched just now. Check your connection and try again." : `${seen.name} has not moved to this website yet, so only race times are shown.`;
-    personTimes(seen);
-    $("personAll").hidden = false;
-    $("personTop").hidden = true;
-  };
-  var personTimes = (r) => {
-    $("personPbs").innerHTML = `<table><tr><th>Parkrun</th><th>Best</th></tr>${[...COURSES, ...PLACES].map((c) => [c, best(r.races, c.id)]).filter((x) => x[1]).map(([c, x]) => `<tr><td>${courseTap(c.id)}</td><td class="t">${mmss(x.t)}</td></tr>`).join("") || '<tr><td colspan="2">No races yet</td></tr>'}</table>`;
-  };
-  var topicsShow = (r, seen) => {
-    const fair = (v) => Array.isArray(v) && Number.isInteger(v[0]) && Number.isInteger(v[1]) && v[1] > 0 && v[0] >= 0 && v[0] <= v[1], sets = Object.keys(SETS).map((k) => {
-      const list = KEYS[k].filter((t) => fair(seen[t])).map((t) => [TOPIC[t].name, seen[t][0], seen[t][1]]).sort((a, b) => b[2] - a[2]);
-      return { k, list, ok: list.reduce((a, x) => a + x[1], 0), n: list.reduce((a, x) => a + x[2], 0) };
-    }).filter((x) => x.n).sort((a, b) => b.n - a.n);
-    return sets.length ? `<p class="small" style="margin:4px 0 6px">Each bar shows how many were right first time. A full bar means all of them.</p><p style="margin:0 0 12px">Working on now: <b>${SETS[setOf(r)].name}</b></p>${sets.map((x, i) => `<details class="topicSet"${i ? "" : " open"}><summary><b>${SETS[x.k].name}</b> <span><b>${share100(x.ok, x.n)}</b> of ${x.n}</span></summary>${x.list.map(([name, ok, n]) => `<div class="bar"><div><span>${name}</span><span><b>${share100(ok, n)}</b> (${ok} of ${n})</span></div><span class="meter"><i style="width:${ok / n * 100}%"></i></span></div>`).join("")}</details>`).join("")}` : '<p style="margin-top:4px">No questions answered yet.</p>';
-  };
-  var personShow = (r, parkruns, quiz2 = answersOf(r), topics = r.st || {}) => {
-    $("personTopics").innerHTML = topicsShow(r, topics);
-    $("personChal").innerHTML = chalMine(r);
-    const b = best(r.races), rank = boardAll().filter((x) => !x.real && x.races.length).map((x) => [x.fid || x.id, best(x.races).t]).sort((a, c) => a[1] - c[1]).findIndex((x) => x[0] === personId) + 1, blocks = sessions(r), cups = cupsWon(r).length, medals = won(r).length + [...TROPHIES, ...Object.keys(MASTER_CH).map((k) => k + "2")].filter((k) => r.train[k]).length + (shellsOf(r) === BEACH.shells.length ? 1 : 0);
-    $("personFace").innerHTML = faceBit(r).replace("tiny", "mid1");
-    $("personH").textContent = r.name;
-    $("personMsg").textContent = `${rank ? `Number ${rank} on the leaderboard. ` : ""}${STAGES.filter((x) => blocks >= x[0]).pop()[1]}.`;
-    $("personAll").hidden = $("personTop").hidden = false;
-    $("personN").innerHTML = [
-      [b ? mmss(b.t) : "None yet", "5k personal best"],
-      [medals, medals === 1 ? "medal or badge" : "medals and badges"],
-      [cups, cups === 1 ? "trophy" : "trophies"],
-      [Number.isInteger(parkruns) ? parkruns : r.races.length, "parkruns"],
-      [Math.floor(blocks + 1e-6), "training blocks"],
-      [r.streak ? r.streak.best : 0, "day best streak"],
-      [quiz2[0] || 0, quiz2[0] === 1 ? "question answered" : "questions answered"],
-      [share100(quiz2[1], quiz2[0]), "right first time"]
-    ].map(([a, l]) => `<div><span class="big">${a}</span>${l}</div>`).join("");
-    $("personCups").innerHTML = cabinetShow(r).replace(/<p>.*?<\/p>/g, "");
-    $("personMedals").innerHTML = medalsShow(r, "Not yet");
-    personTimes(r);
-    jog($("personCv"), r, b ? r.races[r.races.length - 1].c : "peninsula");
-  };
-  $("courseOpen").onclick = () => visit("courseSec", $("course").value);
-  var askPic = () => {
-    const r = me(), show = r && cloudOn && picsKnown && worth(r) && !r.hide && faceOf(r.id) && !pics[r.id] && !(S.picWait || {})[r.id] && (S.picWant || {})[r.id] !== false && !(S.picAsk || {})[r.id];
-    if (!show) {
-      if (!$("picAskMsg").textContent) $("picAsk").hidden = true;
-      return;
-    }
-    $("picAsk").hidden = false;
-    $("picAskRow").hidden = false;
-    $("picAskMsg").textContent = "";
-    $("picAskFace").innerHTML = facePic(r);
-    $("picAskP").textContent = `Would you like to show ${r.name}’s photo on everybody’s leaderboard? Anyone who opens the website could see it. If you are under 18, ask a parent first.`;
-  };
-  var asked = (id) => {
-    S.picAsk = { ...S.picAsk, [id]: 1 };
-    local();
-  };
-  $("picYes").onclick = async () => {
-    const id = S.active;
-    $("picYes").disabled = true;
-    $("picAskMsg").textContent = "Saving…";
-    const ok = await sharePic(id, true);
-    $("picYes").disabled = false;
-    if (ok) {
-      asked(id);
-      $("picAskRow").hidden = true;
-    }
-    $("picAskMsg").textContent = ok ? "Done! You can change this at any time on your Profile page." : "That could not be saved just now. Check your connection and try again.";
-    if (ok && view === "board") board();
-  };
-  $("picNo").onclick = () => {
-    asked(S.active);
-    mark("picWant", S.active, false);
-    $("picAsk").hidden = true;
-  };
-
-  // src/pages/progress.js
-  var report = () => {
-    const r = me(), b = best(r.races), tot = Object.values(r.st).reduce((a, s) => [a[0] + s[0], a[1] + s[1]], [0, 0]);
-    $("repH").textContent = `${r.name}’s progress`;
-    $("repN").innerHTML = [
-      [b ? mmss(b.t) : "None yet", "5k personal best"],
-      [r.races.length, "parkruns"],
-      [tot[1], "questions answered"],
-      [tot[1] ? Math.round(tot[0] / tot[1] * 100) + "%" : "None yet", "right first time"]
-    ].map(([a, l]) => `<div><span class="big">${a}</span>${l}</div>`).join("");
-    const set = setOf(r), ALL = BANK[set], laps = lapsOf(r)[set];
-    $("topicSet").textContent = $("missSet").textContent = SETS[set].name;
-    $("bars").innerHTML = KEYS[set].map((k) => {
-      const [a, n] = r.st[k] || [0, 0];
-      return `<div class="bar"><div><span>${TOPIC[k].name}</span><span>${n ? `${a} of ${n}` : "Not tried yet"}</span></div><span class="meter"><i style="width:${n ? a / n * 100 : 0}%"></i></span></div>`;
-    }).join("");
-    $("pbs").innerHTML = `<table><tr><th>Parkrun</th><th>Best</th><th>Runs</th></tr>${COURSES.map((c) => {
-      const x = best(r.races, c.id);
-      return `<tr><td>${courseTap(c.id)}</td><td class="t">${x ? mmss(x.t) : "Not run"}</td><td>${r.races.filter((y) => y.c === c.id).length}</td></tr>`;
-    }).join("")}</table>`;
-    const left = missedOf(r).length, learnt = laps ? ALL.length : ALL.filter((q) => r.seen[q.id] && !r.missed[q.id] && !(r.cur && r.cur.q === q.id && !r.cur.done)).length;
-    $("learnt").textContent = `${learnt} of ${ALL.length} questions learnt${left ? `, ${left} to recap` : ""}.${learnt === ALL.length ? " You have learnt them all, so they now come round again." : ""}`;
-    $("tens").textContent = r.tens ? `${plural(r.tens, "perfect round")}, and ${plural(topRounds(r), "round")} of 9 or 10 out of 10.` : topRounds(r) ? `${plural(topRounds(r), "round")} of 9 out of 10. Get all ten right first time to see the celebration!` : "No perfect rounds yet. Get all ten right first time to see the celebration!";
-    $("learntBar").style.width = learnt / ALL.length * 100 + "%";
-    $("missed").innerHTML = learn(missedOf(r)) || "<p>Nothing to revisit yet.</p>";
-    $("cheer").textContent = cheer(r);
-    $("trophies").innerHTML = cabinetShow(r);
-    $("cabinet").innerHTML = AWARDS.map((a, i) => {
-      const x = wonBy(r, a);
-      return `<div class="cup">${medalSvg(a, x)}<div><b>${a.name}</b><br><small>${x ? `Won with ${mmss(x.t)} on ${day(x.at)}` : `Break ${minutes(a.n)} to win the ${a.medal[0]} medal and ${winsOf(a)}`}</small></div>${x ? `<button data-a="${i}" aria-label="Watch the ${a.name}">Watch</button>` : ""}</div>`;
-    }).join("") + `<div class="cup beachCup"><div><b>Wobbly beach run</b><br><small>${r.beachTop ? `Best run: ${beachM(r.beachTop)}` : "See how far you can get along the beach without falling over. It is open to everybody in the shop"}</small><div class="shells">${beachRow(r)}</div></div></div>` + inOrder("shop").filter((k) => CHALLENGE[k].prize && (IS_OPEN[k] || r.train[k])).map((k) => {
-      const has = r.train[k], { prize, watch } = CHALLENGE[k];
-      return `<div class="cup">${PLAY[k].pic(r)}<div><b>${prize.name}</b><br><small>${PLAY[k].cup(r)[has ? 0 : 1]}</small></div>${has ? `<button data-a="${k}" aria-label="Watch ${watch}">Watch</button>` : ""}</div>`;
-    }).join("") + masterCups(r);
-    repTabs.draw();
-    ["learn", "races", "fitness", "training", "awards"].forEach((k) => {
-      $("rep-" + k).hidden = k !== repTabs.open;
-    });
-    if (repTabs.open === "races") {
-      chart(r);
-      estimates(r);
-    }
-    if (repTabs.open === "fitness") fitnessTab(r);
-    if (repTabs.open === "training") trainingTab(r);
-  };
-  var chart = (r) => {
-    const el = $("chart"), R = r.races;
-    $("read").textContent = R.length > 1 ? "Move over the chart to see each race." : "";
-    if (!R.length) {
-      el.innerHTML = '<p style="margin-top:10px">Your times will be plotted here after the first race.</p>';
-      return;
-    }
-    const goal = (nextAward(r) || AWARDS[AWARDS.length - 1]).t, W = Math.max(260, el.clientWidth), H = 230, l = 46, rt = 14, t = 14, b = 30, hi = Math.ceil(Math.max(...R.map((x2) => x2.t), goal) / 120) * 120, lo = Math.min(goal - 60, Math.floor(Math.min(...R.map((x2) => x2.t)) / 120) * 120), y = (v) => t + (hi - v) / (hi - lo) * (H - t - b), x = (i) => R.length < 2 ? (l + W - rt) / 2 : l + 8 + i / (R.length - 1) * (W - rt - l - 16);
-    let s = "";
-    const step = hi - lo > 480 ? 240 : 120;
-    for (let v = hi; v > lo; v -= step)
-      if (Math.abs(y(v) - y(goal)) > 16)
-        s += `<path d="M${l} ${y(v)}H${W - rt}" stroke="#e6dbe2"/><text x="${l - 6}" y="${y(v) + 5}" text-anchor="end" fill="#5f4d69">${v / 60}:00</text>`;
-    s += `<path d="M${l} ${y(goal)}H${W - rt}" stroke="#5f4d69" stroke-dasharray="5 5"/><text x="${l - 6}" y="${y(goal) + 5}" text-anchor="end" fill="#24102f" font-weight="700">${mmss(goal)}</text><text x="${l + 4}" y="${y(goal) + 17}" fill="#24102f">${nextAward(r) ? "next award" : "award time"}</text>`;
-    s += `<path d="${R.map((q, i) => (i ? "L" : "M") + x(i) + " " + y(q.t)).join("")}" fill="none" stroke="#c4381d" stroke-width="2"/>` + (R.length < 40 ? R.map(
-      (q, i) => `<circle cx="${x(i)}" cy="${y(q.t)}" r="4.5" fill="#c4381d" stroke="#fff" stroke-width="2"/>`
-    ).join("") : "");
-    s += `<text x="${x(0)}" y="${H - 8}" fill="#5f4d69" text-anchor="${R.length < 2 ? "middle" : "start"}">Race 1</text>${R.length > 1 ? `<text x="${W - rt}" y="${H - 8}" fill="#5f4d69" text-anchor="end">Race ${R.length}</text>` : ""}<circle id="dot" r="7" fill="none" stroke="#24102f" stroke-width="2.5" visibility="hidden"/>`;
-    el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Finish time in each race, from ${mmss(R[0].t)} to ${mmss(R[R.length - 1].t)}">${s}</svg>`;
-    el.firstChild.onpointermove = (e) => {
-      const q = e.currentTarget.getBoundingClientRect(), px = (e.clientX - q.left) / q.width * W;
-      let i = R.reduce((m, _, k) => Math.abs(x(k) - px) < Math.abs(x(m) - px) ? k : m, 0);
-      $("dot").setAttribute("cx", x(i));
-      $("dot").setAttribute("cy", y(R[i].t));
-      $("dot").setAttribute("visibility", "visible");
-      $("read").textContent = `Race ${i + 1}: ${mmss(R[i].t)} at ${cname(R[i].c)}, ${day(R[i].at)}`;
-    };
-  };
-  $("previews").onclick = $("cabinet").onclick = (e) => {
-    const b = e.target.closest("button");
-    if (b)
-      (b.dataset.a || "").startsWith("m:") ? finale(masterPrize(b.dataset.a.slice(2))) : CHALLENGE[b.dataset.a] ? PLAY[b.dataset.a].party() : b.dataset.a === "ten" ? perfectTen(true) : finale(AWARDS[b.dataset.a]);
-  };
-
-  // src/pages/shop.js
-  var vestSvg = (v) => `<svg viewBox="0 0 60 60" aria-hidden="true"><defs><clipPath id="${v.id}"><path d="M14 4h7q9 12 18 0h7q-1 12 6 18v34H8V22q7-6 6-18z"/></clipPath></defs><g clip-path="url(#${v.id})"><path d="M0 0h60v60H0z" fill="${v.c}"/><g fill="${v.d}">${{
-    hoops: '<path d="M0 20h60v7H0zM0 34h60v7H0zM0 48h60v7H0z"/>',
-    sash: '<path d="M8 6h14l34 50H40z"/>',
-    halves: '<path d="M0 36l60-10v34H0z"/>',
-    side: '<path d="M8 18h7v42H8zM45 18h7v42h-7z"/>',
-    chevron: '<path d="M0 22l30 14 30-14v9L30 45 0 31z"/>',
-    band: '<path d="M0 24h60v11H0zM0 39h60v4H0z"/>',
-    bolt: '<path d="M34 14L16 38h12l-6 20 24-28H33l9-16z"/>',
-    stars: [
-      [20, 28, 6],
-      [40, 27, 5],
-      [30, 40, 7],
-      [18, 50, 5],
-      [43, 50, 6]
-    ].map(
-      ([x, y, q]) => `<path d="M${Array.from({ length: 10 }, (_, i) => {
-        const a = i / 10 * TAU - TAU / 4, z = i & 1 ? q * 0.45 : q;
-        return (x + Math.cos(a) * z).toFixed(1) + " " + (y + Math.sin(a) * z).toFixed(1);
-      }).join("L")}z"/>`
-    ).join(""),
-    flames: '<path d="M0 60l8-26 7 9 7-19 8 17 8-15 6 13 8-10 8 31z"/><path d="M10 60l8-12 5-9 7 13 8-11 10 19z" fill="#ffd23d"/>',
-    rainbow: RAINBOW.map((k, i) => `<path d="M0 ${22 + i * 5}h60v5H0z" fill="${k}"/>`).join("")
-  }[v.style] || ""}</g></g><path d="M14 4h7q9 12 18 0h7q-1 12 6 18v34H8V22q7-6 6-18z" fill="none" stroke="#24102f" stroke-width="1.5"/></svg>`;
-  var shortSvg = (v) => `<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M10 12h40l5 34H34l-4-16-4 16H5z" fill="${v.c}" stroke="#24102f" stroke-width="1.5"/>${v.style === "side" ? `<path d="M10 14l-4 31h6l4-31zM50 14l4 31h-6l-4-31z" fill="${v.d}"/>` : ""}<path d="M10 12h40v5H10z" fill="#0003"/></svg>`;
-  var WORN = { wrist: 1, ear: 1, pack: 1, sock: 1 };
-  var streakShelf = (r) => {
-    const now = streakNow(r), skin = look(r).skin || "#e8b48c";
-    return `<div class="shelf" id="streakShelf"><h2>Training streak rewards</h2><p class="small">These cannot be bought. Play on days in a row to win them, and they are yours for good. ${now ? `Your streak is ${plural(now, "day")}` : "Play today to start a streak"}${bestStreak(r) > now ? `, and your longest is ${plural(bestStreak(r), "day")}` : ""}.</p><div class="items">${STREAK.gifts.map((q) => {
-      const has = hasGift(r, q), on = r[q.slot] === q.id, paint = q.slot === "colour";
-      return `<button data-k="streak" data-id="${q.id}" ${paint ? "" : `aria-pressed="${on}"`} ${has && !paint ? "" : "disabled"} ${has ? 'class="got"' : ""}>${streakPic(q, skin)}${q.name}<small>${!has ? `${q.day} days in a row` : paint ? "Won. For hats, sunglasses and carbon shoes" : on ? WORN[q.slot] || q.slot === "design" ? "Wearing. Tap to take off" : "Wearing" : q.slot === "design" && !r.tier ? "Won. Needs carbon shoes" : "Wear this"}</small></button>`;
-    }).join("")}</div></div>`;
-  };
-  var putOn = (r, q) => {
-    r[q.slot] = r[q.slot] !== q.id ? q.id : q.slot === "design" ? "plain" : WORN[q.slot] ? null : q.id;
-  };
-  var shopTabs = makeTabs(
-    "shopTabs",
-    "tab",
-    [
-      ["train", "Training"],
-      ["goals", "Challenges"],
-      ["race", "Race day"],
-      ["shoes", "Shoes"],
-      ["kit", "Kit"],
-      ["prizes", "Prizes"]
-    ],
-    () => "shelves",
-    () => shop(),
-    "shopCard"
-  );
-  var repTabs = makeTabs(
-    "repTabs",
-    "rtab",
-    [
-      ["learn", "Learning"],
-      ["races", "Race results"],
-      ["fitness", "Fitness"],
-      ["training", "Training"],
-      ["awards", "Awards"]
-    ],
-    (k) => "rep-" + k,
-    () => report(),
-    "repTabs"
-  );
-  var roadBar = (n) => `<span class="meter road"><i style="width:${Math.min(1, n / MASTER.max) * 100}%"></i>${[TRAIN_MAX, ELITE.max].map((x) => `<u style="left:${x / MASTER.max * 100}%"></u>`).join("")}</span>`;
-  var roadWait = (t, k) => {
-    const top = topOf(t);
-    if (t[k] < top || top === MASTER.max) return "";
-    const l = TRAINING.filter((x) => t[x.id] < top).map(
-      (x) => `${x.id === "vo2" ? "VO2 max" : x.sys.toLowerCase()} (${blk(t[x.id])} so far)`
-    );
-    return `Blocks ${top + 1} to ${top === TRAIN_MAX ? ELITE.max : MASTER.max} open when you have ${top} of ${l.join(" and ")}`;
-  };
-  var stageLine = (r) => {
-    const t = r.train, now = masterOpen(t) ? 2 : eliteOpen(t) ? 1 : 0, tops = [TRAIN_MAX, ELITE.max, MASTER.max], next = now < 2 && ["long", "lt", "vo2"].reduce((n, k) => n + Math.max(0, tops[now] - t[k]), 0);
-    return `<ol class="stages">${["Training", "Elite", "Master"].map((n, i) => `<li class="${i < now || sessions(r) >= MASTER.max * 3 ? "done" : i === now ? "now" : ""}"${i === now ? ' aria-current="step"' : ""}><b>${i > now ? LOCK : ""}${n}</b><small>${i ? `blocks ${tops[i - 1] + 1} to ${tops[i]}` : `blocks 1 to ${tops[0]}`}</small></li>`).join("")}</ol><p class="small">${now === 2 ? sessions(r) >= MASTER.max * 3 - 1e-6 ? "You have finished all the training there is!" : "You are in master training. The sessions are harder, and each block depends on how accurate you are. These blocks also open the last master levels under Challenges." : `${plural(Math.ceil(next - 1e-6), "more block")} to open ${now ? "master" : "elite"} training, when all three kinds reach ${tops[now]}.`}</p>`;
-  };
-  var prizeRow = (a) => {
-    const r = me();
-    const has = hasPrize(r, a), skin = look(r).skin || "#e8b48c", full = wearsAll(r, a);
-    return `<h3 style="margin:16px 0 8px">${a.outfit}: ${has ? "won" : `${howTo(a).replace(/^./, (x) => x.toLowerCase())} to win`}</h3><div class="items"><button class="whole" data-k="prize" data-id="${a.n}:all" aria-pressed="${full}" ${has ? "" : "disabled"}>${prizePic(a, "all", skin)}Whole outfit<small>${full ? "Wearing" : has ? "Wear it all" : howTo(a)}</small></button>${(a.master && !has ? [] : PARTS).map(([k, n]) => {
-      const p = pieceOf(a, k), on = r[k] === p.id;
-      return `<button data-k="prize" data-id="${a.n}:${k}" aria-pressed="${on}" ${has ? "" : "disabled"}>${prizePic(a, k, skin)}${p.name}<small>${on ? k === "vest" || k === "short" ? "Wearing" : "Wearing. Tap to take off" : has ? "Wear this" : n}</small></button>`;
-    }).join("")}</div>`;
-  };
-  var shop = () => {
-    const r = me(), c = course(r);
-    $("pts").textContent = `${r.pts} points`;
-    $("guess").textContent = `${sky(r).name} at ${c.name}. Predicted time: about ${mmss(predict(r, c) + weatherCost(sky(r), c))}. ${r.name} is now: ${stage(r).toLowerCase()}.`;
-    $("toRace").textContent = r.ready ? `Race at ${c.name}` : r.cur ? "Finish your round to race" : `Answer ${roundSize()} questions to race`;
-    const kit = (list, own, on, k, svg) => list.map((v) => {
-      const has = own.includes(v.id);
-      return `<button data-k="${k}" data-id="${v.id}" aria-pressed="${on === v.id}" ${!has && r.pts < KIT_COST ? "disabled" : ""}>${svg(v)}${v.name}<small>${on === v.id ? "Wearing" : has ? "Wear this" : KIT_COST + " points"}</small></button>`;
-    }).join("");
-    const shelf = {
-      train: () => `<div class="shelf"><h2>Training</h2><p class="small">${TRAIN_COST} points a block, and each block stands for about ${BLOCK_WEEKS} weeks of running. This makes the biggest difference. Build your base first: hard blocks only count for half until there is enough easy running behind them.</p>${stageLine(r)}<div class="items" style="grid-template-columns:repeat(auto-fill,minmax(172px,1fr))">${TRAINING.map(
-        (t) => {
-          const n = r.train[t.id], top = topOf(r.train), full = n >= top, weak = SUPPORT[t.id] && !full && n < TRAIN_MAX && n + 1 > SUPPORT[t.id](r.train);
-          return `<button data-k="train" data-id="${t.id}" ${full || r.pts < TRAIN_COST && !r[OWED[t.id]] ? "disabled" : ""}>${t.name}<small>${t.note}</small><small><b>${t.doing(paces(r))}</b></small>${roadBar(n)}${OWED[t.id] && !full ? `<small class="${r[OWED[t.id]] ? "junk" : ""}"><b>${r[OWED[t.id]] ? "Already paid for. Finish your session" : t.id === "long" ? `You run this one yourself. Next route: ${nextRoute(r).name}` : `You run this one yourself ${t.id === "lt" ? "on the hills" : "on the track"}`}</b></small>` : ""}${top > TRAIN_MAX && !full ? `<small class="good"><b>${top > ELITE.max ? "Master training: harder, and it needs more accuracy" : "Elite training"}</b></small>` : ""}<small>${full ? top === MASTER.max ? `All ${top} blocks done!` : `${top} of ${MASTER.max} blocks done. ${roadWait(r.train, t.id)}` : `${blk(n)} of ${MASTER.max} blocks done. ${sessionSaves(r, t.id)}`}</small>${weak ? `<small class="junk">Needs more ${t.id === "lt" ? "long runs" : "long and threshold runs"} first</small>` : ""}</button>`;
-        }
-      ).join("")}</div></div>`,
-      goals: () => {
-        const all = promoKeys(), k = saleNow(), top = k && (offOf(r, k) || saleDay().star === k) ? k : "";
-        return trophyMap(r, all) + saleNews() + [...top ? [top] : [], ...all.filter((x) => x !== top)].map((x) => `<div id="ch-${x}">${PLAY[x].shelf(r)}${masterShelf(r, x)}</div>`).join("");
-      },
-      race: () => `<div class="shelf"><h2>Race pacers</h2><p class="small">Choose one to run your next race with you. A pacer also cuts the time you lose if your race plan does not suit the day, and the stars cut it most. Changed your mind? Tap again to get the points back, or tap another pacer to swap.</p><div class="items pacers">${PACERS.map(
-        (f) => {
-          const on = !!r.fuel[f.id], had = pacerOf(r.fuel), purse = r.pts + (had ? had.cost : 0);
-          return `<button class="pacer" data-k="fuel" data-id="${f.id}" aria-pressed="${on}" ${!on && purse < f.cost ? "disabled" : ""}><canvas id="cv-${f.id}" aria-hidden="true"></canvas><span>${f.name}${f.from ? `<small>${f.from}</small>` : ""}<small>${f.note}</small><small class="good"><b>Saves ${f.saves} seconds</b></small><small>${on ? "Ready for the next race" : f.cost + " points"}</small></span></button>`;
-        }
-      ).join(
-        ""
-      )}</div><p class="small" style="margin-top:10px">The star pacers are make-believe, and none of them is connected with the game.</p></div>
-  ${[
-        [
-          "good",
-          "Sleep, food and drink",
-          "Get ready for your next race. Each one lasts for one race, but training lasts for good. Changed your mind? Tap again to get the points back."
-        ],
-        ["junk", "Junk food", "Cheap and tempting, but it slows you down in your next race."]
-      ].map(
-        ([kind, h, p]) => `<div class="shelf"><h2>${h}</h2><p class="small">${p}</p><div class="items">${FUEL.filter((f) => f.kind === kind).map(
-          (f) => `<button data-k="fuel" data-id="${f.id}" aria-pressed="${!!r.fuel[f.id]}" ${!r.fuel[f.id] && r.pts < f.cost ? "disabled" : ""}>${f.name}<small>${f.note}</small>${f.energy ? `<small class="good"><b>+${f.energy}% race energy</b></small>` : ""}<small class="${kind}">${f.saves > 0 ? `Saves ${f.saves} seconds` : `Slows you by ${-f.saves} seconds`}</small><small>${r.fuel[f.id] ? "Ready for the next race" : f.cost + " points"}</small></button>`
-        ).join("")}</div></div>`
-      ).join("")}`,
-      shoes: () => `<div class="shelf"><h2>Carbon shoes</h2><p class="small">Buy them in order. Each pair is faster than the last, and you keep your colour and design.</p><div class="items">${SHOES.slice(
-        1
-      ).map((s, i) => {
-        const n = i + 1, has = r.tier >= n;
-        return `<button data-k="shoe" data-id="${n}" aria-pressed="${r.tier === n}" ${has || n !== r.tier + 1 || r.pts < s.cost ? "disabled" : ""}>${shoePic(n, r.shoe, look(r).design)}${s.name}<small>${n > r.tier ? `Saves ${s.saves - SHOES[r.tier].saves} seconds${r.tier ? " more than your shoes now" : ""}` : n === r.tier ? `Saving you ${s.saves} seconds` : `Saved ${s.saves} seconds`}</small><small>${r.tier === n ? "Wearing" : has ? "Upgraded" : s.cost + " points"}</small></button>`;
-      }).join("")}</div></div>
-  <div class="shelf"><h2>Shoe colours and designs</h2>${r.tier ? `<p class="small">Colours are free. Designs cost ${DESIGN_COST} points each and are all about style.</p><div class="row" style="gap:14px;padding:4px;margin-bottom:14px">${[...SHOE_COLOURS, ...newColours(r)].map(([h, n]) => `<button class="sw" data-k="colour" data-id="${h}" style="background:${h}" aria-label="${n} shoes" title="${n}" aria-pressed="${r.shoe === h}"></button>`).join("")}</div><div class="items">${DESIGNS.map(
-        (d) => {
-          const has = d.id === "plain" || (r.designs || []).includes(d.id), on = (r.design || "plain") === d.id;
-          return `<button data-k="design" data-id="${d.id}" aria-pressed="${on}" ${!has && r.pts < DESIGN_COST ? "disabled" : ""}>${shoePic(r.tier, r.shoe, d)}${d.name}<small>${on ? "Wearing" : has ? "Wear this" : DESIGN_COST + " points"}</small></button>`;
-        }
-      ).join("")}</div>` : '<p class="small">Buy your first carbon shoes to unlock 12 colours and 8 designs.</p>'}</div>`,
-      kit: () => `<div class="shelf"><h2>Running vests</h2><p class="small">Swapping your T-shirt for any vest saves ${KIT_SAVES} seconds. After that, it is all about style.</p><div class="items">${kit(VESTS, r.vests, r.vest, "vest", vestSvg)}</div></div>
-  <div class="shelf"><h2>Running shorts</h2><p class="small">Any pair saves ${KIT_SAVES} seconds.</p><div class="items">${kit(SHORTS, r.shorts, r.short, "short", shortSvg)}</div></div>
-  ${[
-        ["glass", "Sunglasses", GLASSES, r.glasses || [], look(r).glasses, r.glassC || EXTRA_COLOURS[0][0]],
-        ["hat", "Hats", HATS, r.hats || [], look(r).hat, r.hatC || EXTRA_COLOURS[2][0]]
-      ].map(
-        ([k, h, list, own, on, col]) => `<div class="shelf"><h2>${h}</h2><p class="small">${EXTRA_COST} points a style, and every colour is free. All about looking cool, so they save no time. Tap what you are wearing to take it off.</p>${own.length ? `<div class="row" style="gap:14px;padding:4px;margin-bottom:14px">${[...EXTRA_COLOURS, ...newColours(r)].map(([x, n]) => `<button class="sw" data-k="${k}C" data-id="${x}" style="background:${x}" aria-label="${n} ${h.toLowerCase()}" title="${n}" aria-pressed="${col === x}"></button>`).join("")}</div>` : ""}<div class="items">${list.map(([id, n]) => {
-          const has = own.includes(id), worn = on && on.style === id;
-          return `<button data-k="${k}" data-id="${id}" aria-pressed="${!!worn}" ${!has && r.pts < EXTRA_COST ? "disabled" : ""}>${wearPic(k, id, col, look(r).skin || "#e8b48c")}${n}<small>${worn ? "Wearing. Tap to take off" : has ? "Wear this" : EXTRA_COST + " points"}</small></button>`;
-        }).join("")}</div></div>`
-      ).join("")}`,
-      prizes: () => `${streakShelf(r)}
-  <div class="shelf"><h2>Award vests</h2><p class="small">These cannot be bought. Win each one, with its medal, by breaking the time.</p><div class="items">${AWARDS.filter(
-        (a) => !a.kit
-      ).map((a) => {
-        const v = a.vest, has = wonBy(r, a), on = r.vest === v.id;
-        return `<button data-k="vest" data-id="${v.id}" aria-pressed="${on}" ${has ? "" : "disabled"}>${vestSvg(v)}${v.name}<small>${on ? "Wearing" : has ? "Wear this" : `Break ${minutes(a.n)} to win`}</small></button>`;
-      }).join("")}</div></div>
-  <div class="shelf"><h2>Champion outfits</h2><p class="small">Finishing the ultra marathon, the Kenya camp, the two-hour marathon or the Oregon 1500m wins a whole outfit.${[
-        ...LAUNCHES
-      ].reverse().map((k) => IS_OPEN[k] ? ` So does ${CHALLENGE[k].launch.outfit}.` : "").join(
-        ""
-      )} So does an Olympic or a European cross country medal, and so does every award from 17 minutes down. Wear it all, or mix and match the pieces.</p>${PRIZES.filter(
-        (a) => !a.master && !hiddenYet(trophyOf(a))
-      ).map(prizeRow).join("")}</div>
-  <div class="shelf"><h2>Master outfits</h2><p class="small">There is one to win in the master level of every challenge. The master level opens when you have finished the challenge itself, and all ${ELITE.max} blocks of each kind of training.</p>${MASTER_PRIZES.filter(
-        (a) => !hiddenYet(a.master)
-      ).map(prizeRow).join("")}</div>`
-    };
-    $("shelves").innerHTML = shelf[shopTabs.open]();
-    $("shopPts").textContent = `${plural(r.pts, "point")} to spend`;
-    shopTabs.draw();
-    $("shelves").setAttribute("aria-labelledby", "tab-" + shopTabs.open);
-    if (shopTabs.open === "race")
-      PACERS.forEach((f, i) => {
-        const { c: x, w } = fit($("cv-" + f.id), 190);
-        drawRunner(x, w / 2 + 8, 183, 0.82, 0.75, PACER_LOOKS[f.id]);
-      });
-    jog($("shopCv"), r, c.id, 2.2);
-  };
-  $("shelves").onclick = (e) => {
-    const b = e.target.closest("button");
-    if (!b || b.disabled) return;
-    const r = me(), { k, id } = b.dataset, pay = (n2) => r.pts >= n2 && (r.pts -= n2, true);
-    if (k === "jump") {
-      const el = $("ch-" + id);
-      el.scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" });
-      el.tabIndex = -1;
-      return el.focus({ preventScroll: true });
-    }
-    if (k === "master") return openMaster(id);
-    if (CHALLENGE[k]) return PLAY[k].start(false);
-    if (k === "train" && OWED[id]) return openTrack(false, id);
-    let ok = true, buy = true;
-    if (k === "train") {
-      keepOld(r);
-      ok = r.train[id] < topOf(r.train) && pay(TRAIN_COST) && !!++r.train[id];
-      if (ok) (r.log = r.log || []).push([id, r.rounds]);
-    }
-    if (k === "shoe") ok = +id === r.tier + 1 && pay(SHOES[id].cost) && !!(r.tier = +id);
-    if (k === "glassC" || k === "hatC") {
-      r[k] = id;
-      buy = false;
-    }
-    if (k === "glass" || k === "hat") {
-      const bag = k === "hat" ? "hats" : "glasses", own = r[bag] = r[bag] || [];
-      if (own.includes(id)) {
-        r[k] = r[k] === id ? null : id;
-        buy = false;
-      } else if (ok = pay(EXTRA_COST)) {
-        own.push(id);
-        r[k] = id;
-      }
-    }
-    if (k === "prize") {
-      const [n2, part] = id.split(":"), a = PRIZES.find((x) => String(x.n) === n2);
-      if (!a || !hasPrize(r, a)) return;
-      if (part === "all") wearAll(r, a);
-      else {
-        const p = pieceOf(a, part).id;
-        r[part] = r[part] === p && part !== "vest" && part !== "short" ? null : p;
-      }
-      buy = false;
-    }
-    if (k === "streak") {
-      const q = STREAK.gifts.find((x) => x.id === id);
-      if (!q || q.slot === "colour" || !hasGift(r, q)) return;
-      putOn(r, q);
-      buy = false;
-    }
-    if (k === "colour") {
-      r.shoe = id;
-      buy = false;
-    }
-    if (k === "fuel") {
-      const f = FUEL.find((x) => x.id === id);
-      if (r.fuel[id]) {
-        delete r.fuel[id];
-        r.pts += f.cost;
-        buy = false;
-      } else {
-        const had = f.kind === "pacer" && pacerOf(r.fuel);
-        if (had && r.pts + had.cost >= f.cost) {
-          delete r.fuel[had.id];
-          r.pts += had.cost;
-        }
-        ok = pay(f.cost) && (r.fuel[id] = 1);
-      }
-    }
-    if (k === "design") {
-      r.designs = r.designs || [];
-      if (id === "plain" || r.designs.includes(id)) {
-        r.design = id;
-        buy = false;
-      } else if (ok = pay(DESIGN_COST)) {
-        r.designs.push(id);
-        r.design = id;
-      }
-    }
-    if (k === "vest" && AWARDS.some((a) => a.vest.id === id)) {
-      if (!won(r).some((a) => a.vest.id === id)) return;
-      r.vest = id;
-      buy = false;
-    } else if (k === "vest" || k === "short") {
-      const own = r[k === "vest" ? "vests" : "shorts"];
-      if (own.includes(id)) {
-        r[k] = id;
-        buy = false;
-      } else if (ok = pay(KIT_COST)) {
-        own.push(id);
-        r[k] = id;
-      }
-    }
-    if (!ok) return;
-    beep(buy ? [784, 988, 1175] : [784]);
-    save(r);
-    const y = scrollY;
-    shop();
-    scrollTo(0, y);
-    const n = $("shelves").querySelector(`[data-k="${k}"][data-id="${id}"]`);
-    if (n) n.focus({ preventScroll: true });
-  };
-  $("toRace").onclick = () => {
-    const r = me();
-    if (r.ready) return go("plan");
-    go("home");
-    $("start").click();
-  };
+  var back = '<button class="chBack" data-k="chalBack"><span aria-hidden="true">←</span> All challenges</button>';
+  var chalDetails = (r, k) => `<div id="ch-${k}" tabindex="-1">${back}${PLAY[k].shelf(r)}${MASTER_CH[k] && !hiddenYet(k) ? masterShelf(r, k) : ""}${back}</div>`;
 
   // src/pages/soon.js
   var SOON = [...LAUNCHES].sort((a, b) => opensAt(CHALLENGE[a].T) - opensAt(CHALLENGE[b].T));
@@ -24850,6 +24912,13 @@
       newDay();
     } else soonTick();
   };
+  var allChallenges = () => {
+    choose("");
+    shopTabs.open = "goals";
+    go("shop");
+    $("shopCard").scrollIntoView();
+  };
+  $("homeGoals").onclick = allChallenges;
   var newDay = () => {
     if (LAUNCHES.some((k) => hiddenYet(k) && isDue(CHALLENGE[k].T)) && view === "home" && $("finale").hidden && !document.hidden && !(document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))
       flush().then(() => location.reload());
@@ -24863,10 +24932,7 @@
     el.hidden = false;
     el.innerHTML = `<div class="promoPic">${PLAY[x.k].scene()}<span>Challenge of the day</span>${x.master ? "" : saleTag(r, x.k)}</div>${saleNews()}<div class="promoIn"><h2>${x.c.name}</h2><p><b>${x.master ? `${MASTER_CH[x.k].goal}.` : CHALLENGE[x.k].invite}</b></p>${x.state === "done" ? "" : chChips(r, x.master ? x.k + "2" : x.k)}<p>${words2}</p><div class="row"><button class="go" id="promoGo">${label}</button><button id="promoAll">See all challenges</button><button id="promoNo">Not today</button></div></div>`;
     $("promoGo").onclick = () => promoGo(x);
-    $("promoAll").onclick = () => {
-      shopTabs.open = "goals";
-      go("shop");
-    };
+    $("promoAll").onclick = allChallenges;
     $("promoNo").onclick = () => {
       promoOff = today();
       el.hidden = true;
@@ -24945,12 +25011,12 @@
     const old = setOf(r), best2 = Math.max(r.lvl || 0, ...Object.values(r.side || {}).map((x) => x && x.lvl || 0));
     if (!SETS[k] || k === old) return;
     if (r.cur && !r.cur.done && !r.cur.tried.length) delete r.seen[r.cur.q];
-    const back = (r.side || {})[k] || {};
+    const back2 = (r.side || {})[k] || {};
     r.side = { ...r.side, [old]: { cur: r.cur, lvl: r.lvl } };
     delete r.side[k];
     r.set = k;
-    r.cur = back.cur || null;
-    r.lvl = didIn(r, k) < 20 ? Math.max(back.lvl || 0, Math.min(1.5, best2 * 0.6)) : back.lvl || 0;
+    r.cur = back2.cur || null;
+    r.lvl = didIn(r, k) < 20 ? Math.max(back2.lvl || 0, Math.min(1.5, best2 * 0.6)) : back2.lvl || 0;
   };
 
   // src/pages/bank.js
@@ -25672,13 +25738,6 @@
     return `<div class="shelf masterBox"><div class="masterHead">${badge}<div><h3>${MASTER_STAR}Master level</h3><h2>${M.title}</h2></div></div><p><b>To win:</b> ${M.goal.replace(/^./, (x) => x.toLowerCase())}.</p><h3>What makes it harder</h3><ul>${MASTER_NOTES[k]().map((x) => `<li>${x}</li>`).join("")}</ul>
   <ul class="wins"><li>${TICK}<span>${a.name}, your second trophy for this challenge</span></li><li>${TICK}<span>The ${a.outfit} outfit</span></li><li>${TICK}<span>${secs2} faster over 5k, for good: ${t1} to <b>${t2}</b></span></li></ul>${chNeeds(r, q)}
   <button class="go" data-k="master" data-id="${k}" ${["locked", "short"].includes(s) ? "disabled" : ""}>${{ locked: "Locked", short: `You need ${plural(q.cost - r.pts, "more point")}`, ready: `Try the master level for ${q.cost} points`, paid: "Already paid for. Try again", done: "Play it again for free" }[s]}</button>${q.did && masterWord(r, k) ? `<p class="small">Your best: <b>${masterWord(r, k)}</b></p>` : ""}</div>`;
-  };
-  var trophyMap = (r, keys) => {
-    const one = keys.filter((k) => masterFirst(r, k)).length, two = keys.filter((k) => r.train[k + "2"]).length, elite = masterOpen(r.train);
-    return `<div class="shelf"><h2>Your trophies</h2><p class="small">Every challenge has two trophies. Finish the challenge to win the first one. ${elite ? "Then win the master level, which is much harder, for the second." : `The second is for the master level, which is much harder. It opens when you have finished the challenge and all ${ELITE.max} blocks of each kind of training.`}</p><p><b>${one} of ${keys.length}</b> first trophies, and <b>${two} of ${keys.length}</b> master trophies.</p><div class="tMap">${keys.map((k) => {
-      const c = chalOf(k), q = masterQ(r, k), s = chState(r, q), did = masterFirst(r, k);
-      return `<button data-k="jump" data-id="${k}"><span class="tTwo">${c.pic(r)}${masterBadge(k, q.did)}</span><b>${c.name}</b><small class="${s === "done" ? "" : did && s !== "locked" ? "good" : ""}">${!did ? c.open(r) ? "Ready for the first trophy" : "Locked" : s === "done" ? "Both trophies won!" : s === "locked" ? `Master level: needs ${masterBlocks(k)} blocks of each` : "Master level is open!"}</small></button>`;
-    }).join("")}</div></div>`;
   };
   var asMaster = false;
   var openMaster = (k) => {
@@ -27878,6 +27937,7 @@ ${tame(p.backup.code)}`;
     }
     if (!me() && !["board", "person", "courseSec", "chalSec"].includes(v)) v = "hello";
     if (v !== "bank") setBankAsk(false);
+    if (!["shop", "track"].includes(v)) choose("");
     const same = v === view;
     view = v;
     if (!same) {
@@ -27916,6 +27976,7 @@ ${tame(p.backup.code)}`;
       settings
     })[v]();
     if (!same) scrollTo(0, 0);
+    if (!same && v === "shop") showChosen();
     if (["quiz", "plan", "track"].includes(view)) playDay();
   };
   document.querySelectorAll("header [data-go]").forEach((b) => b.onclick = () => go(b.dataset.go));

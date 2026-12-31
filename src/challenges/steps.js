@@ -16,6 +16,7 @@ import { offerKit } from '../pages/finale.js';
 import { showPic } from '../sessions/session.js';
 import { masterEnd } from './master/page.js';
 import { chBuilds, chNeeds, chPic } from './needs.js';
+import { choose } from './list.js';
 import { PLAY } from './play.js';
 import { setBackTo } from '../pages/stage.js';
 
@@ -25,7 +26,13 @@ const partyTape = k => (k === 'camp' ? 'race-party' : tapeOf(k) + 'party');
 export const outOf = g => () => go(g.practice ? 'settings' : 'shop');
 export const outWords = g => (g.practice ? 'Back to settings' : 'Back to the shop');
 
-/* THE SHOP
+/* THE SHOP: the page that a challenge has in the shop. The start button comes first, so nobody has to look for it, and then everything there is to know. q: see needs.js. can: whether the button works. price: goes under it. */
+export const shelfPage = (r, q, { title, about, place, can, label, how, win, more = '', price }) => {
+  const k = q.id,
+    needs = chNeeds(r, q);
+  return `<div class="shelf"><h2>${title}</h2><div class="items"><button class="whole chStart" data-k="${k}" data-id="${place}" ${can ? '' : 'disabled'}>${chPic(r, q, PLAY[k].scene())}<span class="chGo">${label}</span>${more}${price}</button></div>${q.open ? '' : needs}<p>${about}</p><p><b>How to do it:</b> ${how}</p>${win ? `<p class="good"><b>${win}</b></p>` : ''}${chBuilds(r, k)}${q.open ? needs : ''}</div>`;
+};
+/* what goes on it, for all of them but the beach run.
    title: if it is not its name. about: what it is. place: where it is. rule: how to unlock it, in a few words. goals: the same as a list, for needs.js. pass: what the picture says instead of "Run it again for free".
    start: the button, [before it is won, after]. how: what to do. win: what is won, or the best so far. more: anything else. after: what follows the price. */
 export const shelfOf = (
@@ -50,7 +57,19 @@ export const shelfOf = (
     did = r.train[k],
     paid = r[owedOf(k)],
     q = { id: k, open, did, paid, cost: T.cost, rule, goals, pass };
-  return `<div class="shelf"><h2>${title || name}</h2><p class="small">${about}</p>${chBuilds(r, k)}${chNeeds(r, q)}<div class="items"><button class="whole" data-k="${k}" data-id="${place}" ${open && (did || paid || r.pts >= T.cost) ? '' : 'disabled'}>${chPic(r, q, PLAY[k].scene())}${start[did ? 1 : 0]}<small>${how}</small><small class="good"><b>${win}</b></small>${more}<small class="${paid && !did ? 'junk' : ''}">${!open ? '' : did ? 'Free' : paid ? '<b>Already paid for. Try again</b>' : `${T.cost} points${after}`}</small></button></div></div>`;
+  return shelfPage(r, q, {
+    title: title || name,
+    about,
+    place,
+    can: open && (did || paid || r.pts >= T.cost),
+    label: start[did ? 1 : 0],
+    how,
+    win: `${win}.`.replace(/([.!?])\.$/, '$1'),
+    more,
+    price: !open
+      ? ''
+      : `<small class="${paid && !did ? 'junk' : ''}">${did ? 'Free' : paid ? '<b>Already paid for. Try again</b>' : `${T.cost} points${after}`}</small>`,
+  });
 };
 
 /* THE PAGE BEFORE THE START */
@@ -61,6 +80,7 @@ export const openChallenge = (k, practice) => {
   if (!practice && (!IS_OPEN[k] || !P.open(r) || (!P.paid(r) && r.pts < CHALLENGE[k].T.cost))) return;
   const g = { practice, kind: k, id: r.id, fun: practice || P.free(r) };
   go('home');
+  if (!practice) choose(k);
   setSession(g);
   go('track');
 };

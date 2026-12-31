@@ -16,10 +16,10 @@ import { animate, frame, go, running, session, setFrame, view } from '../../page
 import { collect } from '../../pages/finale.js';
 import { showPic } from '../../sessions/session.js';
 import { masterEnd } from '../master/page.js';
-import { TICK, chBuilds, chNeeds, chPic, chTable } from '../needs.js';
-import { BEACH_PM, beachPic, beachShell, drawBeach, drawBeachRun, makeBeach } from './race.js';
+import { TICK, chBuilds, chTable } from '../needs.js';
+import { BEACH_PM, beachShell, drawBeach, drawBeachRun, makeBeach } from './race.js';
 import { OLY_TEXT } from '../olympic/race.js';
-import { briefPage, openChallenge, outOf, outWords, payEntry, showEnd } from '../steps.js';
+import { briefPage, openChallenge, outOf, outWords, payEntry, showEnd, shelfPage } from '../steps.js';
 
 export const beachM = cm => `${(Math.floor(cm / 10) / 10).toFixed(1)} metres`,
   beachRow = r =>
@@ -50,13 +50,21 @@ export const beachShelf = r => {
       goals: [],
       pass: [`${TICK} Yours`, 'Run as often as you like'],
     };
-  return `<div class="shelf"><h2>Wobbly beach run</h2><p class="small">Open to everybody! How far can you run along the beach without falling over? You move each part of the legs yourself, so even one step is harder than it sounds.</p>${chBuilds(r, 'beach')}${chNeeds(r, q)}<div class="items"><button class="whole" data-k="beach" data-id="beach" ${did || r.pts >= T.cost ? '' : 'disabled'}>${chPic(r, q, beachPic())}${did ? 'Run on the beach' : 'Try the wobbly beach run'}<small>Your score is how far you get. Each shell makes you a little fitter. Win one at ${T.shells
-    .map(x => x[0])
-    .join(', ')
-    .replace(
-      /, (\d+)$/,
-      ' and $1',
-    )} metres.</small>${r.beachTop ? `<small class="good"><b>Your best: ${beachM(r.beachTop)}</b></small>` : ''}<span class="shells">${beachRow(r)}</span><small>${did ? 'Free' : T.cost + ' points once, and then every run is free'}</small></button></div></div>`;
+  return shelfPage(r, q, {
+    title: 'Wobbly beach run',
+    about:
+      'Open to everybody! How far can you run along the beach without falling over? You move each part of the legs yourself, so even one step is harder than it sounds.',
+    place: 'beach',
+    can: did || r.pts >= T.cost,
+    label: did ? 'Run on the beach' : 'Try the wobbly beach run',
+    how: `Your score is how far you get. Each shell makes you a little fitter. Win one at ${T.shells
+      .map(x => x[0])
+      .join(', ')
+      .replace(/, (\d+)$/, ' and $1')} metres.`,
+    win: r.beachTop ? `Your best: ${beachM(r.beachTop)}` : '',
+    more: `<span class="shells">${beachRow(r)}</span>`,
+    price: `<small>${did ? 'Free' : T.cost + ' points once, and then every run is free'}</small>`,
+  });
 };
 const BEACH_KEYS = { Q: 'beQ', W: 'beW', O: 'beO', P: 'beP' };
 export const beachBrief = (g, r) => {

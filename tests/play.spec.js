@@ -1,7 +1,7 @@
 /* DOES IT PLAY? Each check opens the game in a browser and uses it as a player would. A check fails by throwing. */
 const assert = require('assert/strict');
 const { test } = require('./test.js');
-const { shows } = require('./moves.js');
+const { challengesWith, shows } = require('./moves.js');
 const ALL = ['camp', 'two', 'ultra', 'horse', 'tube', 'steam', 'mile', 'oly', 'cross'];
 const kit = p => p.me(r => [r.vest, r.short, r.sock, r.hat, r.glass].map(x => x || '').join());
 
@@ -31,14 +31,7 @@ test('master levels stay locked until there is enough training', async ({ game }
   const p = await game.open(),
     open = async (n, more) => {
       await p.runner(n, more);
-      await p.page('shop', '#tab-goals');
-      return p.evaluate(() =>
-        [...document.querySelectorAll('#shelves [data-k=master]')]
-          .filter(b => !b.disabled)
-          .map(b => b.dataset.id)
-          .sort()
-          .join(),
-      );
+      return (await challengesWith(p, () => '[data-k=master]:not([disabled])')).sort().join();
     };
   assert.equal(await open(14), '');
   assert.equal(await open(17.9), '');
@@ -247,6 +240,91 @@ test('the fastest possible 5k is still one the game will keep', async ({ game })
     ),
     limit = await p.evaluate(() => TIMES.fast);
   assert.ok(best > limit, `${Math.round(best)} seconds is not over ${limit}`);
+});
+
+test('the challenges are a short list, and each one opens on a page of its own', async ({ game }) => {
+  const p = await game.open();
+  await p.runner([20, 18, 14], {
+    pts: 400,
+    train: { steam: 0, oly: 0, mile: 0 },
+    olyTop: undefined,
+    mileTop: undefined,
+  });
+  await p.page('shop', '#tab-goals');
+  const tall = await p.evaluate(() => document.getElementById('shelves').offsetHeight);
+  assert.ok(tall < 1800, `the list is ${tall} tall, and it should not need much scrolling`);
+  const row = await p.words('#shelves [data-id=steam]');
+  assert.match(row, /^Beat the Steam Train \d+ seconds faster over 5k The brass engine whistle \d+ points/);
+  assert.match(await p.words('#shelves [data-id=oly]'), /Locked\. \d+ points/);
+  assert.match(await p.words('#shelves [data-id=camp]'), /Free/);
+  assert.doesNotMatch(await p.words('#shelves'), /How hard it is|What makes it harder|What you need/);
+
+  /* everything about it is on its page, and the button can be seen without scrolling */
+  await p.locator('#shelves [data-id=steam]').scrollIntoViewIfNeeded();
+  await p.click('#shelves [data-id=steam]');
+  const all = await p.words('#shelves');
+  for (const x of [
+    /One of the hardest/,
+    /How to do it/,
+    /VO2 max/,
+    /How hard it is/,
+    /What you need to start/,
+    /Master level/,
+  ])
+    assert.match(all, x);
+  assert.equal(await p.locator('#shelves [data-k=chal]').count(), 0, 'the list has gone');
+  const box = await p.locator('#shelves [data-k=steam]').boundingBox();
+  assert.ok(box.y > 0 && box.y + box.height <= 800, 'the start button is on the screen');
+
+  /* back to the same place in the list */
+  await p.locator('#shelves [data-k=chalBack]').first().click();
+  assert.equal(await p.evaluate(() => document.activeElement.dataset.id), 'steam');
+
+  /* a locked one says what to do, and cannot be started */
+  await p.click('#shelves [data-id=oly]');
+  assert.match(await p.words('#shelves'), /What you need to unlock it/);
+  assert.ok(await p.isDisabled('#shelves [data-k=oly]'));
+  await p.click('#tab-goals');
+  assert.ok(await p.isVisible('#shelves [data-id=mile]'), 'the tab goes back to the list');
+
+  /* after a challenge, its page is open. Anywhere else, and the list is back. */
+  await p.click('#shelves [data-id=steam]');
+  await p.click('#shelves [data-k=steam]');
+  await p.click('#trBack');
+  assert.ok(await p.isVisible('#ch-steam'));
+  await p.runner(22, { pts: 900 });
+  await p.page('shop', '#tab-goals');
+  await p.click('#shelves [data-id=camp]');
+  await p.click('#shelves [data-k=master]');
+  await p.click('#trBack');
+  assert.ok(await p.isVisible('#ch-camp'), 'and the same after the master level');
+  await p.page('home');
+  await p.page('shop');
+  assert.ok(await p.isVisible('#shelves [data-id=mile]'));
+});
+
+test('on the Run page, what can be played now comes before what opens later', async ({ game }) => {
+  const p = await game.open({ at: '2026-12-31T09:00:00Z' });
+  await p.runner(18, { train: { horse: 0, steam: 0, tube: 0 }, horseTop: undefined });
+  await p.page('home');
+  const seen = await p.evaluate(() =>
+    ['new-horse', 'promo', 'soon']
+      .map(id => document.getElementById(id))
+      .filter(x => x.checkVisibility())
+      .sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top)
+      .map(x => x.id),
+  );
+  assert.deepEqual(seen, ['new-horse', 'promo', 'soon']);
+  /* and the way to the list goes straight there */
+  await p.click('#promoAll');
+  assert.ok((await p.locator('#shopTabs').boundingBox()).y < 200);
+  assert.ok(await p.isVisible('#shelves [data-id=horse]'));
+  /* there is a button for it even when the challenge of the day has been put away */
+  await p.page('home');
+  await p.click('#promoNo');
+  assert.ok(!(await p.isVisible('#promo')));
+  await p.click('#homeGoals');
+  assert.ok(await p.isVisible('#shelves [data-id=horse]'));
 });
 
 test('the medal tables have a place for everything', async ({ game }) => {

@@ -6,6 +6,7 @@ import { today } from '../core/saves.js';
 import { flush } from '../online/saving.js';
 import { RULES } from '../online/rules.js';
 import { go, view } from './moving.js';
+import { choose } from '../challenges/list.js';
 import { promoGo, promoOf, promoWords, saleNews, saleTag } from './today.js';
 import { shopTabs } from './shop.js';
 import { chChips } from '../challenges/needs.js';
@@ -70,6 +71,14 @@ export const soonAgain = () => {
     newDay();
   } else soonTick();
 };
+/* from the Run page straight to the list of challenges */
+const allChallenges = () => {
+  choose('');
+  shopTabs.open = 'goals';
+  go('shop');
+  $('shopCard').scrollIntoView();
+};
+$('homeGoals').onclick = allChallenges;
 /* the page is opened again when the day comes, if somebody has left it open */
 export const newDay = () => {
   if (
@@ -92,10 +101,7 @@ export const promoCard = r => {
   el.hidden = false;
   el.innerHTML = `<div class="promoPic">${PLAY[x.k].scene()}<span>Challenge of the day</span>${x.master ? '' : saleTag(r, x.k)}</div>${saleNews()}<div class="promoIn"><h2>${x.c.name}</h2><p><b>${x.master ? `${MASTER_CH[x.k].goal}.` : CHALLENGE[x.k].invite}</b></p>${x.state === 'done' ? '' : chChips(r, x.master ? x.k + '2' : x.k)}<p>${words}</p><div class="row"><button class="go" id="promoGo">${label}</button><button id="promoAll">See all challenges</button><button id="promoNo">Not today</button></div></div>`;
   $('promoGo').onclick = () => promoGo(x);
-  $('promoAll').onclick = () => {
-    shopTabs.open = 'goals';
-    go('shop');
-  };
+  $('promoAll').onclick = allChallenges;
   $('promoNo').onclick = () => {
     promoOff = today();
     el.hidden = true;

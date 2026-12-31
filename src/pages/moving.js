@@ -17,7 +17,8 @@ import { playDay } from './finale.js';
 import { home } from './home.js';
 import { bank, setBankAsk } from './bank.js';
 import { sum } from './cabinet.js';
-import { shop } from './shop.js';
+import { shop, showChosen } from './shop.js';
+import { choose } from '../challenges/list.js';
 import { plan } from './plan.js';
 import { board } from './board.js';
 import { person } from './person.js';
@@ -92,6 +93,7 @@ export const go = v => {
   } /* a session left early earns nothing, but it stays paid for */
   if (!me() && !['board', 'person', 'courseSec', 'chalSec'].includes(v)) v = 'hello';
   if (v !== 'bank') setBankAsk(false);
+  if (!['shop', 'track'].includes(v)) choose('');
   const same = v === view;
   view = v;
   if (!same) {
@@ -143,6 +145,7 @@ export const go = v => {
     settings,
   })[v]();
   if (!same) scrollTo(0, 0);
+  if (!same && v === 'shop') showChosen(); // after a challenge, its own page is where you were
   if (['quiz', 'plan', 'track'].includes(view)) playDay();
 };
 document.querySelectorAll('header [data-go]').forEach(b => (b.onclick = () => go(b.dataset.go)));

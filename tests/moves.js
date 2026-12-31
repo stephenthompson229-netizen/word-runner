@@ -76,4 +76,26 @@ const tour = async (p, what) => {
   }
 };
 
-module.exports = { mine, shows, calm, closing, race, round, win, tour };
+/* opens the page of every challenge in the list under Shop, Challenges, and goes back again. Gives the ones that have a button like this. */
+const challengesWith = async (p, button) => {
+  await p.page('shop', '#tab-goals');
+  const have = [];
+  for (const k of await p.$$eval('#shelves [data-k=chal]', l => l.map(b => b.dataset.id))) {
+    await p.click(`#shelves [data-k=chal][data-id=${k}]`);
+    assert.equal(await p.locator('#ch-' + k).count(), 1, `the page of ${k}`);
+    if (await p.locator('#shelves ' + button(k)).count()) have.push(k);
+    await p.locator('#shelves [data-k=chalBack]').first().click();
+  }
+  return have;
+};
+module.exports = {
+  challengesWith,
+  mine,
+  shows,
+  calm,
+  closing,
+  race,
+  round,
+  win,
+  tour,
+};
