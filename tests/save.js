@@ -1,10 +1,11 @@
-/* ARE THE RULES FOR A SAVE RIGHT? These test src/core/saves.js by itself, without a browser, so they take a moment. The rest of what happens to saves is in history.js. */
+/* ARE THE RULES FOR A SAVE RIGHT? These test src/core/saves.js by itself, without a browser, so they take a moment. The rest of what happens to saves is in history.js. The list of the functions in the database is checked here too. */
 const assert = require('assert/strict'),
   fs = require('fs'),
   path = require('path'),
   vm = require('vm'),
   { fileOf, AHEAD } = require('./lib.js'),
-  { core } = require('./build.js');
+  { makeDb } = require('./db.js'),
+  { core, functions } = require('./build.js');
 
 /* the saves were made on a calendar that is ahead of the real one, like the phones in the other tests */
 const world = vm.createContext({ AHEAD });
@@ -214,6 +215,26 @@ const checks = {
     assert.deepEqual(r.streak, { n: 1, best: 9, last: 51 });
     assert.deepEqual(r.dq, { [now]: [3, 5], [now - 1]: [1, 5] });
     assert.deepEqual([r.name, r.rev, r.pts], ['Newer', 9, FULL.pts]);
+  },
+  'supabase/functions.sql has every function in the database, as it is now': async () => {
+    const db = await makeDb();
+    try {
+      const all = () =>
+        db.look(
+          "select n.nspname || '.' || p.proname as name, pg_get_functiondef(p.oid) as code, p.proacl::text as who from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname in ('public', 'wr') order by 1",
+        );
+      const before = await all();
+      const listed = [...functions().matchAll(/^create or replace function ([\w.]+)/gm)].map(x => x[1]);
+      assert.deepEqual(
+        listed,
+        before.map(f => f.name),
+      );
+      /* nothing changes when they are all made again from the list */
+      await db.run(functions());
+      assert.deepEqual(await all(), before);
+    } finally {
+      await db.close();
+    }
   },
 };
 module.exports = { checks };

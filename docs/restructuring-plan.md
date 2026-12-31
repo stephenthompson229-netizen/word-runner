@@ -181,7 +181,13 @@ The plan was:
 
 One piece of code does the paying, counting in, buttons, stopping, result and prize. Each challenge keeps its own rules, drawing and words. Start with steam, tube and horse, which have the best tests.
 
-### Step 8. Tidy the database files (small)
+### Step 8. Tidy the database files (small): done, except for the list of challenges
+
+`supabase/functions.sql` has the current version of each of the 28 functions, with the file that it comes from and whether the game may call it. It is made by the same command as `game.js`. A test builds the database from the change files, makes every function again from this one, and checks that nothing changed.
+
+The list of challenges is left for the next new challenge. That needs a change to the live database anyway, and until then it would be a risk with nothing to gain.
+
+The plan was:
 
 Keep the change files as history, and add one file with the current version of each function. A test checks that the two agree. Later, let `wr_card` and `wr_challenges` read a list of challenges, so that a new one needs one line.
 

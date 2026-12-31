@@ -4,18 +4,12 @@ const fs = require('fs'),
   path = require('path'),
   { PGlite } = require('@electric-sql/pglite'),
   { pgcrypto } = require('@electric-sql/pglite/contrib/pgcrypto');
-const DIR = path.join(__dirname, '..', 'supabase'),
-  FILES = [
-    'setup.sql',
-    ...fs
-      .readdirSync(DIR)
-      .filter(f => /^\d+_.*\.sql$/.test(f))
-      .sort(),
-  ];
+const { changes } = require('./build.js');
+const DIR = path.join(__dirname, '..', 'supabase');
 const makeDb = async () => {
   const pg = new PGlite({ extensions: { pgcrypto } });
   await pg.exec('create role anon nologin;');
-  for (const f of FILES)
+  for (const f of changes())
     try {
       await pg.exec(fs.readFileSync(path.join(DIR, f), 'utf8'));
     } catch (e) {
@@ -47,6 +41,6 @@ const makeDb = async () => {
   };
   /* the owner's view, for looking at what was stored */
   const look = async (sql, args) => (await pg.query(sql, args)).rows;
-  return { call, look, types, close: () => pg.close() };
+  return { call, look, run: sql => pg.exec(sql), types, close: () => pg.close() };
 };
 module.exports = { makeDb };

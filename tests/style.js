@@ -15,11 +15,12 @@ const prettier = how => run('prettier/bin/prettier.cjs', how, '--log-level', 'wa
 const eslint = (...more) =>
   run('eslint/bin/eslint.js', '-c', 'tests/eslint.config.js', '--max-warnings', '0', ...more, '.');
 
-/* fresh: game.js was what src/ makes, before the tests began */
+/* fresh: game.js and supabase/functions.sql were what the build makes, before the tests began */
 const check = fresh => {
   const bad = [];
-  console.log(fresh ? 'ok   game.js is made from src' : 'FAIL game.js is made from src');
-  if (!fresh) bad.push('game.js is not what the files in src make. `node tests/run.js build` makes it again');
+  console.log(`${fresh ? 'ok  ' : 'FAIL'} game.js is made from src, and functions.sql from the other database files`);
+  if (!fresh)
+    bad.push('game.js or supabase/functions.sql is not up to date. `node tests/run.js build` makes them again');
   const out = leftOut();
   console.log(out.length ? `FAIL every file in src is in the game: ${out}` : 'ok   every file in src is in the game');
   if (out.length) bad.push(`${out}: nothing uses it. If it is still wanted, import it in src/main.js`);

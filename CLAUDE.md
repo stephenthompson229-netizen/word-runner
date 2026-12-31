@@ -14,4 +14,5 @@ Real players have weeks of progress in this game. Anything pushed to `main` goes
 - A new challenge has an entry in `CHALLENGE` in `challenges.js`, one in `PLAY` in `src/challenges/play.js`, a folder in `src/challenges`, and its harder level in `src/core/master.js` and `src/challenges/master/rules.js`. Its pages are built with `src/challenges/steps.js` and its party with `startParty`, so do not write out the paying, the buttons or the prize again. The lists in the game are made from those, so do not write out a list of challenges anywhere else.
 - A new challenge goes in the lists in `tests/pages.js`, `tests/sessions.js` and `tests/hardness.js`. The first one then finds every place in the game that it is missing from.
 - The tests must reach the share of functions in `tests/coverage.js`. Raise that number when it goes up. Do not lower it.
+- To change the database, add a new numbered file in `supabase`. Never change an old one, or `supabase/functions.sql`, which is made from the others. A new file does nothing until the owner runs it, so the game has to go on working without it.
 - The repository is public: no personal details in code, tests or commit messages.
