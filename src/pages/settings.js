@@ -2,12 +2,13 @@
    S.show holds the switches for this device: practice and previews. Both start off. */
 import { $ } from '../core/tools.js';
 import { S, dirty, local, me, save } from '../core/save.js';
-import { note, queue } from '../online/saving.js';
+import { TROPHIES, newRunner } from '../core/saves.js';
 import { muteLabel } from '../sound/countdown.js';
-import { go } from './moving.js';
+import { note, queue } from '../online/saving.js';
 import { faceOf, setFace } from '../online/photos.js';
-import { openTrack } from '../sessions/session.js';
 import { showSave } from '../online/backup.js';
+import { go } from './moving.js';
+import { openTrack } from '../sessions/session.js';
 import { PLAY } from '../challenges/play.js';
 
 const SESSIONS = {

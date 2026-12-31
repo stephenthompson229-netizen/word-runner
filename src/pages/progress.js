@@ -1,20 +1,21 @@
 /* PROGRESS */
 import { $, day, mmss, plural } from '../core/tools.js';
-import { BANK, KEYS, SETS, TOPIC, lapsOf, missedOf, setOf } from '../questions/bank.js';
 import { me } from '../core/save.js';
 import { best } from '../core/fitness.js';
 import { medalSvg, nextAward, wonBy } from '../core/awards.js';
 import { IS_OPEN } from '../core/opening.js';
 import { winsOf } from '../core/looks.js';
+import { BANK, KEYS, SETS, TOPIC, lapsOf, missedOf, setOf } from '../questions/bank.js';
 import { estimates, fitnessTab, trainingTab } from './profile.js';
 import { finale, perfectTen } from './finale.js';
 import { cabinetShow, cheer, learn, topRounds } from './cabinet.js';
 import { repTabs } from './shop.js';
-import { masterCups } from '../challenges/master.js';
-import { beachM, beachRow } from '../challenges/beach.js';
 import { cname } from './board.js';
 import { courseTap } from './person.js';
+import { masterCups } from '../challenges/master/page.js';
+import { beachM, beachRow } from '../challenges/beach/page.js';
 import { PLAY } from '../challenges/play.js';
+import { masterPrize } from '../core/master.js';
 
 export const report = () => {
   const r = me(),

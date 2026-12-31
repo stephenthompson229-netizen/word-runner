@@ -2,12 +2,12 @@
    WR1- then the name, runner id and results as base64url, then a dot and a check so that a cut-off code is refused. */
 import { $, KEY, hash, mmss } from '../core/tools.js';
 import { S, dirty, local, me, save } from '../core/save.js';
-import { queue } from './saving.js';
-import { boardAll, readShared } from './shared.js';
 import { best } from '../core/fitness.js';
 import { beep } from '../sound/sound.js';
-import { go, view } from '../pages/moving.js';
+import { queue } from './saving.js';
+import { boardAll, readShared } from './shared.js';
 import { LINK, codesIn, from64, readSave, savesIn, sendBackup, squash, tame, wild } from './backup.js';
+import { go, view } from '../pages/moving.js';
 import { board, cname } from '../pages/board.js';
 
 export const makeCode = r => {

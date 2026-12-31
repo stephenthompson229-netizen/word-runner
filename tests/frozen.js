@@ -18,7 +18,7 @@ const read = p =>
       TWO_PRIZE,
       MILE_PRIZE,
       OLY_PRIZE,
-      ...MASTER_PRIZES,
+      ...WR.MASTER_PRIZES,
       ...AWARDS,
     ])
       kit[a.n] = [a.vest.id, ...Object.values(a.kit || {}).map(x => x.id)].join();
@@ -31,11 +31,11 @@ const read = p =>
         ultra: () => ULTRA.clock,
       },
       at = (k, level) => {
-        setLevel(level);
+        WR.setLevel(level);
         try {
           return Math.round(clock[k]() * 1000) / 1000;
         } finally {
-          setLevel('');
+          WR.setLevel('');
         }
       };
     return {
@@ -62,7 +62,7 @@ const read = p =>
         'race plans': ids(STRATEGIES),
         'streak gifts': ids(STREAK.gifts),
         looks: LOOKS.flatMap(l => l.of.map(o => `${l.id} ${o[0]}`)),
-        challenges: Object.keys(MASTER_CH),
+        challenges: Object.keys(WR.MASTER_CH),
         'prize outfits': Object.entries(kit).map(([n, k]) => `${n}: ${k}`),
         questions: Object.keys(WR.Q).sort(),
       },

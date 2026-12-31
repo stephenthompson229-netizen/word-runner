@@ -2,6 +2,7 @@
    The words are recorded in voices/countdown.json, and shown in large letters. */
 import { $ } from '../core/tools.js';
 import { S, local } from '../core/save.js';
+import { calm } from '../drawing/art.js';
 import { ac, beep, wake } from './sound.js';
 import { hushBand } from './bands.js';
 import { tape } from './tape.js';

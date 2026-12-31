@@ -24,46 +24,39 @@ import { useSet } from './pages/home.js';
 import { answer, quizKeys } from './questions/round.js';
 import { makeEffort, raceEnergy, runKeys, runKeysUp, runRace } from './pages/race.js';
 import { makeSession, repTime, trackPlan } from './sessions/track.js';
-import { masterEnd, openMaster } from './challenges/master.js';
+import { masterEnd, openMaster } from './challenges/master/page.js';
 import { openTrack } from './sessions/session.js';
 import { longKm, makeLong } from './sessions/long.js';
 import { makeThresh } from './sessions/threshold.js';
-import { makeCamp, openCamp } from './challenges/camp.js';
-import { makeTwo, openTwo } from './challenges/two.js';
-import { jakeCalls, openUltra, ultraParty } from './challenges/ultra.js';
-import { horseParty, openHorse } from './challenges/horse.js';
-import { openTube, tubeParty } from './challenges/tube.js';
-import { openSteam, steamKeys, steamKeysUp, steamLetGo, steamParty } from './challenges/steam.js';
-import { makeMile, openMile } from './challenges/mile.js';
-import { olyParty, openOly } from './challenges/olympic.js';
-import { crossParty, openCross } from './challenges/cross.js';
-import { beachKeys, beachKeysUp, letGo, openBeach } from './challenges/beach.js';
+import { makeCamp, openCamp } from './challenges/camp/page.js';
+import { makeTwo, openTwo } from './challenges/two/page.js';
+import { jakeCalls, openUltra, ultraParty } from './challenges/ultra/page.js';
+import { horseParty, openHorse } from './challenges/horse/page.js';
+import { openTube, tubeParty } from './challenges/tube/page.js';
+import { openSteam, steamKeys, steamKeysUp, steamLetGo, steamParty } from './challenges/steam/page.js';
+import { makeMile, openMile } from './challenges/mile/page.js';
+import { olyParty, openOly } from './challenges/olympic/page.js';
+import { crossParty, openCross } from './challenges/cross/page.js';
+import { beachKeys, beachKeysUp, letGo, openBeach } from './challenges/beach/page.js';
 import { addCodes, makeCode, readCode } from './online/codes.js';
 import { packSave, readSave, tidySave } from './online/backup.js';
 import { CHALLENGES, PLAY, chalOf } from './challenges/play.js';
 import { dayTabs } from './pages/daily.js';
 import { report } from './pages/progress.js';
-import './online/shared.js';
-import './core/opening.js';
-import './pages/name.js';
-import './pages/design.js';
-import './pages/settings.js';
-import './pages/photo.js';
-import './pages/today.js';
-import './pages/change.js';
-import './pages/bank.js';
-import './pages/cabinet.js';
-import './pages/shop.js';
-import './pages/tabs.js';
-import './pages/plan.js';
-import './sessions/master.js';
-import './sessions/crew.js';
-import './challenges/needs.js';
-import './pages/board.js';
-import './pages/person.js';
-import './pages/challenges.js';
-import './pages/parkrun.js';
-import './pages/questions.js';
+import { makeSteam } from './challenges/steam/race.js';
+import { makeTube } from './challenges/tube/race.js';
+import { makeHorse } from './challenges/horse/race.js';
+import { makeUltra } from './challenges/ultra/race.js';
+import { makeBeach } from './challenges/beach/race.js';
+import { makeCross } from './challenges/cross/race.js';
+import { makeOly } from './challenges/olympic/race.js';
+import { newRunner, today } from './core/saves.js';
+import './shows/legends.js';
+import { MASTER_CH, MASTER_PRIZES } from './core/master.js';
+import { PARKSONGS } from './sound/tunes.js';
+import { MASTER_NOTES, MASTER_RULES, setLevel } from './challenges/master/rules.js';
+
+// the shows for the fastest awards, which add themselves to the others
 
 $('chalPick').innerHTML = CHALLENGES.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
 /* ---------- what the page listens to ----------
@@ -144,6 +137,12 @@ const recordBars = async (kind, bars, rep = 0) => {
   return { len, rate, data: (await job).getChannelData(0) };
 };
 window.WR = {
+  MASTER_CH,
+  MASTER_PRIZES,
+  MASTER_RULES,
+  MASTER_NOTES,
+  setLevel,
+  PARKSONGS,
   PLAY,
   trackPlan,
   openMaster,

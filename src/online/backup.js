@@ -1,18 +1,21 @@
 /* SAVE CODES
    One runner's whole progress, for carrying on with another device. WRSAVE- then z (compressed) or p (plain), the record as base64url, a dot and a check.
    Learnt questions are packed into 3 bytes each to keep the code short. */
-import { $, HOME, KEY, hash } from '../core/tools.js';
-import { Q, SETS } from '../questions/bank.js';
+import { $, KEY, hash } from '../core/tools.js';
 import { S, dirty, local, me, noSave, online, save, settled } from '../core/save.js';
-import { showKey } from './saving.js';
-import { findKeys, loadSaves, openKeys } from './devices.js';
 import { course, predict, profileOf } from '../core/fitness.js';
 import { look } from '../core/looks.js';
+import { checkSave, joinRaces, joinSaves, joinWins, newRunner, sameLap, winList } from '../core/saves.js';
+import { drawRunner } from '../drawing/art.js';
 import { beep } from '../sound/sound.js';
+import { Q, SETS } from '../questions/bank.js';
+import { showKey } from './saving.js';
+import { findKeys, loadSaves, openKeys } from './devices.js';
+import { addCodes } from './codes.js';
 import { go, view } from '../pages/moving.js';
 import { setNewcomer } from '../pages/design.js';
-import { addCodes } from './codes.js';
 import { report } from '../pages/progress.js';
+import { HOME } from './address.js';
 
 const to64 = u => {
   let s = '';

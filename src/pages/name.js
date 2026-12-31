@@ -1,6 +1,8 @@
 /* NAME */
 import { $, KEY } from '../core/tools.js';
 import { S, local, me, save } from '../core/save.js';
+import { newRunner } from '../core/saves.js';
+import { drawRunner, drawScene, fit } from '../drawing/art.js';
 import { beep } from '../sound/sound.js';
 import { animate, go } from './moving.js';
 import { setNewcomer } from './design.js';

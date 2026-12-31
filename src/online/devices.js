@@ -1,12 +1,13 @@
 /* KEEPING DEVICES IN STEP: personal links, fetching what another device has saved, and joining two copies of a runner */
 import { $, KEY } from '../core/tools.js';
 import { S, dirty, local, me, setCloudNote, setSettled, settled } from '../core/save.js';
+import { joinSaves } from '../core/saves.js';
 import { cloudOn, findKey, flush, isOnline, keyOf, merge, note, pulled, queue, rpc, setPulled } from './saving.js';
 import { readBoardOnline } from './shared.js';
-import { go, view } from '../pages/moving.js';
-import { setNewcomer } from '../pages/design.js';
 import { faceKey, faceOf, isPic, setFace } from './photos.js';
 import { keep, listed, progressOf, putAll, readSave, sameRunner, savesIn, tidySave } from './backup.js';
+import { go, view } from '../pages/moving.js';
+import { setNewcomer } from '../pages/design.js';
 import { openDay, readDays } from '../pages/daily.js';
 
 /* the same game open in two tabs: take in what the other one saved, so neither writes over the other */

@@ -1,14 +1,16 @@
 /* COMING SOON
    Challenges that have not opened yet, with a clock counting down to each one. The card goes by itself when the last one has opened. */
 import { $ } from '../core/tools.js';
-import { flush } from '../online/saving.js';
 import { LAUNCHES, hiddenYet, isDue, opensAt } from '../core/opening.js';
-import { go, view } from './moving.js';
+import { today } from '../core/saves.js';
+import { flush } from '../online/saving.js';
 import { RULES } from '../online/rules.js';
+import { go, view } from './moving.js';
 import { promoGo, promoOf, promoWords, saleNews, saleTag } from './today.js';
 import { shopTabs } from './shop.js';
 import { chChips } from '../challenges/needs.js';
 import { PLAY } from '../challenges/play.js';
+import { MASTER_CH } from '../core/master.js';
 
 const SOON = [...LAUNCHES].sort((a, b) => opensAt(CHALLENGE[a].T) - opensAt(CHALLENGE[b].T));
 export const opensWhen = T => {

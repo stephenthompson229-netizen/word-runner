@@ -1,9 +1,9 @@
 /* ADDING A PHOTO: choosing it, moving it into the circle, and who may see it */
 import { $, esc } from '../core/tools.js';
 import { S, me, save } from '../core/save.js';
-import { cloudOn, worth } from '../online/saving.js';
+import { today } from '../core/saves.js';
 import { beep } from '../sound/sound.js';
-import { go, view } from './moving.js';
+import { cloudOn, worth } from '../online/saving.js';
 import {
   FACE,
   crop,
@@ -19,6 +19,7 @@ import {
   willShare,
 } from '../online/photos.js';
 import { RULES, askShut, setAskShut } from '../online/rules.js';
+import { go, view } from './moving.js';
 
 export const faceCard = () => {
   const r = me(),

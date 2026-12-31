@@ -20,16 +20,19 @@ import {
 import { PRIZES, bestStreak, hasGift, hasPrize, howTo, newColours, streakNow, won, wonBy } from '../core/awards.js';
 import { IS_OPEN, LAUNCHES, hiddenYet, trophyOf } from '../core/opening.js';
 import { PARTS, look, pieceOf, wearAll, wearsAll } from '../core/looks.js';
+import { TAU, calm, drawRunner, fit, prizePic, shoePic, wearPic } from '../drawing/art.js';
 import { beep } from '../sound/sound.js';
-import { OWED, blk, go, jog, nextRoute } from './moving.js';
 import { roundSize } from '../online/rules.js';
+import { OWED, blk, go, jog, nextRoute } from './moving.js';
 import { offOf, promoKeys, saleDay, saleNews, saleNow } from './today.js';
 import { makeTabs } from './tabs.js';
-import { masterShelf, openMaster, trophyMap } from '../challenges/master.js';
+import { report } from './progress.js';
 import { openTrack } from '../sessions/session.js';
+import { masterShelf, openMaster, trophyMap } from '../challenges/master/page.js';
 import { LOCK } from '../challenges/needs.js';
 import { PLAY } from '../challenges/play.js';
-import { report } from './progress.js';
+import { streakPic } from '../shows/streak.js';
+import { MASTER_PRIZES } from '../core/master.js';
 
 const vestSvg = v =>
   `<svg viewBox="0 0 60 60" aria-hidden="true"><defs><clipPath id="${v.id}"><path d="M14 4h7q9 12 18 0h7q-1 12 6 18v34H8V22q7-6 6-18z"/></clipPath></defs><g clip-path="url(#${v.id})"><path d="M0 0h60v60H0z" fill="${v.c}"/><g fill="${v.d}">${

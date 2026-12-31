@@ -5,16 +5,35 @@ import { IS_OPEN } from '../core/opening.js';
 import { pct } from '../pages/moving.js';
 import { hms } from '../pages/profile.js';
 import { mileParty, party, twoParty } from '../pages/finale.js';
-import { campBrief, campOpen, campPic, campShelf, openCamp } from './camp.js';
-import { openTwo, twoBrief, twoPic, twoShelf, twoTime } from './two.js';
-import { openUltra, ultraBrief, ultraNeed, ultraOpen, ultraParty, ultraPic, ultraShelf, ultraTime } from './ultra.js';
-import { horseBrief, horseParty, horseShelf, horseSoFar, horseTime, openHorse } from './horse.js';
-import { openTube, tubeBrief, tubeParty, tubeSecs, tubeShelf } from './tube.js';
-import { openSteam, steamBrief, steamNeed, steamOpen, steamParty, steamShelf, steamTime } from './steam.js';
-import { mileBrief, mileOpen, mileShelf, openMile } from './mile.js';
-import { olyBrief, olyOpen, olyParty, olyPlace, olyShelf, olyTime, openOly } from './olympic.js';
-import { crossBrief, crossOpen, crossParty, crossPlace, crossShelf, openCross } from './cross.js';
-import { beachBrief, beachM, beachShelf, openBeach } from './beach.js';
+import { campBrief, campOpen, campPic, campShelf, openCamp } from './camp/page.js';
+import { openTwo, twoBrief, twoPic, twoShelf, twoTime } from './two/page.js';
+import {
+  openUltra,
+  ultraBrief,
+  ultraNeed,
+  ultraOpen,
+  ultraParty,
+  ultraPic,
+  ultraShelf,
+  ultraTime,
+} from './ultra/page.js';
+import { horseBrief, horseParty, horseShelf, horseSoFar, horseTime, openHorse } from './horse/page.js';
+import { openTube, tubeBrief, tubeParty, tubeSecs, tubeShelf } from './tube/page.js';
+import { openSteam, steamBrief, steamNeed, steamOpen, steamParty, steamShelf, steamTime } from './steam/page.js';
+import { mileBrief, mileOpen, mileShelf, openMile } from './mile/page.js';
+import { olyBrief, olyOpen, olyParty, olyPlace, olyShelf, olyTime, openOly } from './olympic/page.js';
+import { crossBrief, crossOpen, crossParty, crossPlace, crossShelf, openCross } from './cross/page.js';
+import { beachBrief, beachM, beachShelf, openBeach } from './beach/page.js';
+import { olyBadge, olyNth, olyPic } from './olympic/race.js';
+import { badgePic } from './camp/party.js';
+import { twoBadge } from './two/show.js';
+import { mileBadge, milePic } from './mile/show.js';
+import { crossBadge, crossPic } from './cross/race.js';
+import { beachPic, beachShell } from './beach/race.js';
+import { ultraBadge } from './ultra/race.js';
+import { horseBadge, horsePic } from './horse/race.js';
+import { tubeBadge, tubePic } from './tube/race.js';
+import { steamBadge, steamPic } from './steam/race.js';
 
 export const blocksDone = (r, top) => TRAINING.reduce((a, t) => a + Math.min(top, r.train[t.id] || 0), 0),
   medalWord = p => (OLY_MEDALS[p] ? OLY_MEDALS[p].name : olyNth(p));

@@ -1,23 +1,32 @@
 /* FINALE */
 import { $, esc, mmss, plural, secsWord } from '../core/tools.js';
-import { setOf } from '../questions/bank.js';
 import { S, countDay, me, save } from '../core/save.js';
 import { nextGift, weekOf, wonBy } from '../core/awards.js';
 import { PARTS, look, pieceOf, wearAll, winsOf } from '../core/looks.js';
+import { calm, drawFinale, drawRunner } from '../drawing/art.js';
 import { ac, bang, beep, music, noise, stopMusic, tone } from '../sound/sound.js';
 import { hushBand, keepPlaying, songBar, songLen } from '../sound/bands.js';
 import { tapeStart } from '../sound/voices.js';
-import { go, running, view } from './moving.js';
-import { hms } from './profile.js';
+import { PARKSONGS } from '../sound/tunes.js';
+import { setOf } from '../questions/bank.js';
+import { last } from '../questions/round.js';
 import { faceOf } from '../online/photos.js';
 import { RULES } from '../online/rules.js';
+import { go, running, view } from './moving.js';
+import { hms } from './profile.js';
 import { promoGo, promoOf, promoWords, saleTag } from './today.js';
-import { last } from '../questions/round.js';
 import { cupName } from './cabinet.js';
 import { putOn } from './shop.js';
-import { HEROES } from '../challenges/camp.js';
+import { HEROES } from '../challenges/camp/page.js';
 import { chGain } from '../challenges/needs.js';
-import { jakeHush } from '../challenges/ultra.js';
+import { jakeHush } from '../challenges/ultra/page.js';
+import { masterBadge } from '../challenges/master/rules.js';
+import { drawParty } from '../challenges/camp/party.js';
+import { CEREMONY, drawTwoParty, popAt, twoDance } from '../challenges/two/show.js';
+import { MILERS, drawMileParty } from '../challenges/mile/show.js';
+import { PERFECT_LAND, PERFECT_STAR, drawPerfect } from '../shows/perfect.js';
+import { drawStreak } from '../shows/streak.js';
+import { MASTER_CH } from '../core/master.js';
 
 /* the photo in the award nights and parties, in a gold frame with stars going round it. Nothing shows for a runner with no photo. */
 export const showFinFace = r => {

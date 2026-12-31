@@ -1,6 +1,7 @@
 /* SAVING
    Every runner is one record. rev goes up with each save, so the newest copy wins; race results from both copies are kept. */
 import { KEY } from './tools.js';
+import { today } from './saves.js';
 import { keyOf, queue } from '../online/saving.js';
 
 export let S = { v: 1, active: null, runners: {}, friends: {}, gone: {}, mute: false },

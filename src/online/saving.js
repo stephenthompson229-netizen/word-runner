@@ -17,10 +17,11 @@ import {
   setTimer,
   timer,
 } from '../core/save.js';
+import { answered, joinSaves, newRunner, sameLap, winList } from '../core/saves.js';
 import { resultsOf } from './shared.js';
-import { go, view } from '../pages/moving.js';
 import { faceOf, picWaiting, setFace } from './photos.js';
 import { keep, tidySave } from './backup.js';
+import { go, view } from '../pages/moving.js';
 
 const LETTERS = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
 

@@ -1,24 +1,27 @@
 /* HOME */
 import { $, esc, mmss, plural } from '../core/tools.js';
-import { SETS, setOf } from '../questions/bank.js';
 import { S, holdOn, local, me } from '../core/save.js';
 import { best, course, sessions, sky, stage } from '../core/fitness.js';
 import { medalSvg, nextAward, streakNow, won, wonBy } from '../core/awards.js';
 import { IS_OPEN, hiddenYet } from '../core/opening.js';
+import { today } from '../core/saves.js';
+import { SETS, setOf } from '../questions/bank.js';
+import { facePic } from '../online/photos.js';
+import { abuseCard, freshen, noteCard, readRules, sized } from '../online/rules.js';
+import { keep } from '../online/backup.js';
 import { blk, go, jog } from './moving.js';
 import { editLook } from './design.js';
-import { facePic } from '../online/photos.js';
 import { photoAsk } from './photo.js';
-import { abuseCard, freshen, noteCard, readRules, sized } from '../online/rules.js';
 import { newCard } from './today.js';
 import { newDay, promoCard, soonCard } from './soon.js';
 import { didIn } from './change.js';
 import { topRounds } from './cabinet.js';
-import { masterQ } from '../challenges/master.js';
-import { chState } from '../challenges/needs.js';
-import { keep } from '../online/backup.js';
-import { PLAY } from '../challenges/play.js';
 import { dayCard, readDays } from './daily.js';
+import { masterQ } from '../challenges/master/page.js';
+import { chState } from '../challenges/needs.js';
+import { PLAY } from '../challenges/play.js';
+import { MASTER_STAR, masterBadge } from '../challenges/master/rules.js';
+import { MASTER_CH } from '../core/master.js';
 
 /* a place for the master trophy of each challenge, in the same order as the first badges. It is always there, so everybody can see what comes next. Your own ones say Locked until the master level opens. */
 const masterMedals = (r, none) => {

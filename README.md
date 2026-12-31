@@ -6,13 +6,15 @@ A running game: answer ten questions, train your runner, then race a 5k against 
 - The game is written in small files in `src`, and `src/main.js` starts it. `node tests/run.js build` joins them up into `game.js`, which is what players get. Never change `game.js` by hand.
   - `src/core` has the sums and the saving: how fast a runner is, awards, what they wear. It needs nothing from the other folders, except to save online.
   - `src/online` sends and fetches, `src/sound` has the music and voices, and `src/pages` has a file for each page.
-  - `src/sessions` has the training, `src/challenges` the big challenges, and `src/questions` the rounds of questions.
-- The other scripts share their names with everything: `settings.js` has the numbers to change, and the rest are mostly questions and drawings.
+  - `src/sessions` has the training, and `src/questions` the rounds of questions.
+  - `src/challenges` has a folder for each big challenge. `race.js` or `show.js` is its rules, drawings, music and party, and `page.js` is what the player does: its part of the shop, and the pages before, during and after.
+  - `src/drawing` has the runner and the places, and `src/shows` the celebrations.
+- The scripts next to `game.js` share their names with everything: `settings.js` has the numbers to change, `challenges.js` the facts about the challenges, and the rest are the questions.
 - Progress saves by itself to Supabase. Nobody needs an account: each runner has a personal link.
 - `config.js` says which Supabase project to use. Its key is the public one.
 - The files in `supabase` create the database. Run them in order, once, in a new project: `setup.sql`, then `02_runner_page.sql`, `03_parkruns_and_questions.sql`, `04_photos.sql`, `05_topics.sql`, `06_challenges.sql`, `07_topic_scores.sql`, `08_copies.sql`, `09_spare_codes.sql`, `10_ultra.sql`, `11_daily.sql`, then `12_admin.sql`.
-- `saves.js` has everything that is kept about a player: what a new one starts with, what is allowed, and what happens when two copies of a player meet.
-- `challenges.js` has one entry for each challenge, and every list of the challenges is made from it. `PLAY` in `src/challenges/play.js` has what each one does, and `master.js` has its harder level.
+- `src/core/saves.js` has everything that is kept about a player: what a new one starts with, what is allowed, and what happens when two copies of a player meet.
+- `challenges.js` has one entry for each challenge, and every list of the challenges is made from it. `PLAY` in `src/challenges/play.js` has what each one does, and `src/challenges/master/rules.js` has the rules of its harder level.
 - `style.css` is how the game looks, and `admin.css` is how the owner's page looks.
 - `voices` holds the recorded voices. They are fetched after the page has appeared, and phones keep them, and the songs, for good. So when one of them changes, raise its own `?v=` number in `src/sound`.
 - When a script or a style file changes, raise the `?v=` number on every script and style line in `index.html` and `admin.html`, so phones fetch the new version.

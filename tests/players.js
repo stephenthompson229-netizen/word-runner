@@ -462,13 +462,13 @@ window.PLAYERS = (() => {
   /* n goes at one challenge. Gives the share won, from 0 to 100, and the middle score. */
   const many = (kind, master, who, n) => {
     seed(kind + master + who);
-    setLevel(master ? kind : '');
+    WR.setLevel(master ? kind : '');
     try {
       const l = Array.from({ length: n }, () => play(kind, SKILL[who]));
       const mid = l.map(x => x[1]).sort((a, b) => a - b)[n >> 1];
       return [Math.round((l.filter(x => x[0]).length / n) * 100), Math.round(mid * 10) / 10];
     } finally {
-      setLevel('');
+      WR.setLevel('');
     }
   };
 

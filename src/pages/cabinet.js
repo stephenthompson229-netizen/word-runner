@@ -1,12 +1,12 @@
 /* THE TROPHY CABINET
    R.tens counts rounds with all ten right first time, and r.nines rounds with exactly nine. A top round is either. In a longer round it is all of them, or all but one. During admin abuse, a perfect round counts from PERFECT_FROM questions. Shorter ones are too easy. Each shelf has a trophy for reaching these numbers. */
 import { $, esc, plural } from '../core/tools.js';
-import { Q, rich } from '../questions/bank.js';
 import { me } from '../core/save.js';
+import { Q, rich } from '../questions/bank.js';
+import { last } from '../questions/round.js';
 import { go } from './moving.js';
 import { perfectTen } from './finale.js';
 import { changeCard } from './change.js';
-import { last } from '../questions/round.js';
 import { repTabs } from './shop.js';
 import { dayWords, openDay, readDays, shareDay } from './daily.js';
 

@@ -3,8 +3,8 @@ import { $, esc } from '../core/tools.js';
 import { S } from '../core/save.js';
 import { cloudOn, rpc } from '../online/saving.js';
 import { FID, boardAll } from '../online/shared.js';
-import { view } from './moving.js';
 import { faceBit } from '../online/photos.js';
+import { view } from './moving.js';
 import { answersOf, nameTap, share100 } from './person.js';
 
 export let quizGot = [],

@@ -3,6 +3,7 @@ import { $ } from '../core/tools.js';
 import { me, save } from '../core/save.js';
 import { course } from '../core/fitness.js';
 import { look } from '../core/looks.js';
+import { calm, drawRunner, drawScene, fit } from '../drawing/art.js';
 import { beep } from '../sound/sound.js';
 import { animate, go } from './moving.js';
 

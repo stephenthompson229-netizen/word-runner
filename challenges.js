@@ -1,14 +1,16 @@
 /* THE CHALLENGES. One entry for each, in the order that they were added. Every list of the challenges in the game and on the owner's page is made from these, so a new challenge goes here, and then it is everywhere.
-   What each one does is in PLAY in game.js, and its harder level is in master.js.
+   What each one does is in PLAY in src/challenges/play.js, and its harder level is in src/challenges/master.
 
    T: its settings, with the price.    prize: the trophy and the outfit. The beach run has shells instead.
    name: in full.    short: under its medal.    the: false when "the" does not go before the name.    about: on its page on the leaderboard.    invite: when it is the challenge of the day.
    how: what to do to win the outfit.    when: what to do to win everything.    wins: what else there is to win, the most exciting first.    practise, preview, watch: its buttons on the Settings and Progress pages.    next: what the coach calls it.
-   scores: what is kept about the best try, and shared on the leaderboard, as [low or high, the least it can be, the most]. low: a smaller number is better. high: a bigger one is.    counts: the same, but for this runner only.    place: the one with the best place in the race, and the last place that wins the trophy.
+   scores: what is kept about the best try, and shared on the leaderboard, as [low or high, the least it can be, the most]. low: a smaller number is better. high: a bigger one is.    counts: the same, but for this runner only.    master: is a low or a high score better in the master level?    place: the one with the best place in the race, and the last place that wins the trophy.
    tune: its music.    looks: the styles that its page uses.    pad: its buttons.    press: the word on the drink button.    keys: which button each key presses.
    launch: for one that opens on a date, which is from in its settings. soon: what to say before that. outfit: how the outfit is won, in a sentence that starts "So does". */
 const FEET = { arrowleft: 'L', f: 'L', arrowright: 'R', j: 'R' };
 const STEER = { ...FEET, arrowup: 'D', d: 'D' };
+/* the jackpot goes up each time the horses win */
+const horsePot = r => Math.min(HORSE.pot[2], HORSE.pot[0] + HORSE.pot[1] * (r.horseTries || 0));
 const CHALLENGE = {
   camp: {
     T: CAMP,
@@ -23,6 +25,7 @@ const CHALLENGE = {
     preview: 'Kenya party',
     watch: 'the altitude camp party',
     next: 'the altitude camp in Kenya',
+    master: 'high',
     scores: { campTop: ['high', 0, 1e6] },
     tune: 'kenya',
     looks: ['camp'],
@@ -44,6 +47,7 @@ const CHALLENGE = {
     preview: 'Two-hour marathon ceremony',
     watch: 'the two-hour marathon ceremony',
     next: 'the two-hour marathon at Monza',
+    master: 'low',
     scores: { twoTop: ['low', TWO.from - TWO.gain, TWO.goal] },
     tune: 'two',
     looks: ['camp', 'mile'],
@@ -64,6 +68,7 @@ const CHALLENGE = {
     preview: '1500m party',
     watch: 'the 1500m party',
     next: 'the world-class 1500m in Oregon',
+    master: 'high',
     scores: { mileTop: ['high', 0, MILE.points] },
     tune: 'mile',
     looks: ['camp', 'mile'],
@@ -90,6 +95,7 @@ const CHALLENGE = {
     preview: 'Olympic medal ceremony',
     watch: 'the Olympic medal ceremony',
     next: 'the Olympic 1500m final in London',
+    master: 'low',
     scores: { olyTop: ['low', 1, 10], olyBest: ['low', 0, 1e6] },
     place: ['olyTop', 3],
     tune: 'oly',
@@ -112,6 +118,7 @@ const CHALLENGE = {
     preview: 'Cross country medal ceremony',
     watch: 'the cross country medal ceremony',
     next: 'the European cross country',
+    master: 'low',
     scores: { crossTop: ['low', 1, 14], crossBest: ['low', 0, 1e6] },
     place: ['crossTop', 3],
     tune: 'cross',
@@ -129,6 +136,7 @@ const CHALLENGE = {
     when: 'Collect all four shells and you get',
     wins: () => ['Four seashells to collect', 'Free runs for ever, to beat your best'],
     practise: 'the wobbly beach run',
+    master: 'high',
     scores: { beachTop: ['high', 0, 1e6] },
     counts: { beach: ['high', 1, 1], beachRuns: ['high', 0, 1e6] },
     tune: 'beach',
@@ -152,6 +160,7 @@ const CHALLENGE = {
     preview: 'Ultra marathon party',
     watch: 'the ultra marathon party',
     next: 'the ultra marathon',
+    master: 'high',
     scores: { ultraBest: ['low', 0, 1e6] },
     tune: 'ultra',
     looks: ['ultra'],
@@ -178,6 +187,7 @@ const CHALLENGE = {
     preview: 'Man v Horse feast',
     watch: 'the Man v Horse feast',
     next: 'Man v Horse',
+    master: 'low',
     scores: { horseTop: ['low', 1, 4], horseBest: ['low', 0, 1e6] },
     place: ['horseTop', 1],
     counts: { horseTries: ['high', 0, 1e6] },
@@ -205,6 +215,7 @@ const CHALLENGE = {
     preview: 'Party on the train',
     watch: 'the party on the train',
     next: 'Race the Tube',
+    master: 'low',
     scores: { tubeBest: ['low', 0, 1e6] },
     tune: 'tube',
     looks: ['tube'],
@@ -230,6 +241,7 @@ const CHALLENGE = {
     preview: 'Party at the station',
     watch: 'the party at the station',
     next: 'Beat the Steam Train',
+    master: 'low',
     scores: { steamBest: ['low', 0, 1e6] },
     tune: 'steam',
     looks: ['steam'],

@@ -1,13 +1,16 @@
 /* A PAGE FOR EACH BIG CHALLENGE: how everybody did, and what this runner has done. */
 import { $, esc } from '../core/tools.js';
 import { S } from '../core/save.js';
+import { TROPHIES } from '../core/saves.js';
 import { cloudOn, rpc, worth } from '../online/saving.js';
 import { FID, boardAll } from '../online/shared.js';
-import { view } from './moving.js';
 import { faceBit } from '../online/photos.js';
-import { masterTable, masterWord } from '../challenges/master.js';
+import { view } from './moving.js';
 import { CHEV, chalId, nameTap, setChalId } from './person.js';
+import { masterTable, masterWord } from '../challenges/master/page.js';
 import { CHALLENGES, chalOf } from '../challenges/play.js';
+import { MASTER_STAR } from '../challenges/master/rules.js';
+import { MASTER_CH } from '../core/master.js';
 
 let chalGot = [],
   chalAt = 0;

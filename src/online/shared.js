@@ -2,6 +2,7 @@
    Everybody's results come from the online store. board.js holds the results from before the game had one. */
 import { S } from '../core/save.js';
 import { cloudOn, rpc } from './saving.js';
+import { BOARD } from './oldboard.js';
 import { view } from '../pages/moving.js';
 import { board } from '../pages/board.js';
 

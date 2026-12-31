@@ -1617,7 +1617,7 @@ const STEAM_PRIZE = {
 };
 /* WHAT EACH CHALLENGE BUILDS. hard: how hard it is, from 1 to 5. The rest is how the gain is shared out between VO2 max, the threshold, and the aerobic base and endurance, and adds up to 1.
    Every step of hard is worth BUILD.step of the runner's fitness, which is about half a percent off their 5k time. So a harder challenge gives more, and the seconds get smaller as the runner gets faster. base: endurance score points for each step that goes to the base.
-   The gain comes once, the first time the challenge is finished. The beach run gives a quarter of its gain for each shell. The sums are in game.js (lift). */
+   The gain comes once, the first time the challenge is finished. The beach run gives a quarter of its gain for each shell. The sums are in src/core/fitness.js (lift). */
 const BUILD = {
   step: 0.006,
   base: 85,

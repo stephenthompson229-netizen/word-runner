@@ -4,12 +4,27 @@ import { S, me, save } from '../core/save.js';
 import { best, course, pacerOf, predict, profileOf, sky, strat, weatherCost } from '../core/fitness.js';
 import { shownTo, won } from '../core/awards.js';
 import { look } from '../core/looks.js';
+import {
+  box,
+  calm,
+  drawFinish,
+  drawKm,
+  drawRunner,
+  drawScene,
+  drawSick,
+  drawSweat,
+  drawWeather,
+  fit,
+  people,
+  rnd,
+} from '../drawing/art.js';
 import { ac, beep, noise, tone } from '../sound/sound.js';
 import { hushBand, keepPlaying, songBar, songLen } from '../sound/bands.js';
 import { tapeStart } from '../sound/voices.js';
 import { COUNT_SECS, countIn, drawCount, hushCount } from '../sound/countdown.js';
+import { PARKSONGS } from '../sound/tunes.js';
 import { animate, go, running, session, setRunning, view } from './moving.js';
-import { showResult } from '../challenges/beach.js';
+import { showResult } from '../challenges/beach/page.js';
 
 /* how the taps change the race. adj is seconds gained or lost so far; step returns how fast the runner is moving on screen, where 1 is normal. */
 export const raceEnergy = fuel => 100 + FUEL.reduce((s, f) => s + ((fuel[f.id] && f.energy) || 0), 0);

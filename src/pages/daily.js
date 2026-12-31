@@ -3,15 +3,17 @@
    dayGot: runner id -> { name, days: { day: [right, answered] } } */
 import { $, esc, plural } from '../core/tools.js';
 import { S, dirty, local, me } from '../core/save.js';
+import { joinDays, today } from '../core/saves.js';
 import { cloudOn, rpc } from '../online/saving.js';
 import { FID, boardAll } from '../online/shared.js';
-import { go, view } from './moving.js';
 import { faceBit } from '../online/photos.js';
 import { RULES, setDayPicked } from '../online/rules.js';
+import { LINK, listed, sendBackup } from '../online/backup.js';
+import { go, view } from './moving.js';
 import { goQuiz, toQuiz } from './today.js';
 import { makeTabs } from './tabs.js';
-import { LINK, listed, sendBackup } from '../online/backup.js';
 import { nameTap } from './person.js';
+import { olyNth } from '../challenges/olympic/race.js';
 
 export let dayGot = {},
   dayAt = 0;

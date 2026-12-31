@@ -1,20 +1,22 @@
 /* SOMEBODY'S PAGE
    Opened by tapping a name on the leaderboard. Runners on this device are drawn from here; everybody else's trophies and kit come from the online store. */
 import { $, esc, mmss } from '../core/tools.js';
-import { KEYS, SETS, TOPIC, setOf } from '../questions/bank.js';
 import { S, local, me } from '../core/save.js';
-import { cloudOn, rpc, worth } from '../online/saving.js';
-import { boardAll, readShared } from '../online/shared.js';
 import { best, sessions, shellsOf } from '../core/fitness.js';
 import { won } from '../core/awards.js';
-import { go, jog, view } from './moving.js';
+import { TROPHIES, newRunner } from '../core/saves.js';
+import { KEYS, SETS, TOPIC, setOf } from '../questions/bank.js';
+import { cloudOn, rpc, worth } from '../online/saving.js';
+import { boardAll, readShared } from '../online/shared.js';
 import { faceBit, faceOf, facePic, mark, pics, picsKnown, sharePic } from '../online/photos.js';
+import { tidySave } from '../online/backup.js';
+import { go, jog, view } from './moving.js';
 import { medalsShow } from './home.js';
 import { cabinetShow, cupsWon } from './cabinet.js';
-import { tidySave } from '../online/backup.js';
 import { board, cname, who } from './board.js';
 import { chalMine } from './challenges.js';
 import { quizGot, readQuiz } from './questions.js';
+import { MASTER_CH } from '../core/master.js';
 
 export let personId = null,
   courseId = null,

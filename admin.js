@@ -1,5 +1,5 @@
 /* The control room: the owner's page for changing the game while it is live. The password is checked in the database (supabase/12_admin.sql), so nothing here is secret.
-   What it saves is read by "the owner's settings" in game.js. */
+   What it saves is read by src/online/rules.js. */
 {
   const $ = id => document.getElementById(id),
     KEEP = 'word-runner-owner';

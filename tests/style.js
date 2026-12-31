@@ -2,6 +2,7 @@
    check gives a list of what is wrong. tidy puts right everything that can be put right by itself. */
 const path = require('path');
 const { spawnSync } = require('child_process');
+const { leftOut } = require('./build.js');
 const ROOT = path.join(__dirname, '..');
 const run = (tool, ...more) => {
   const r = spawnSync(process.execPath, [path.join(__dirname, 'node_modules', tool), ...more], {
@@ -19,6 +20,9 @@ const check = fresh => {
   const bad = [];
   console.log(fresh ? 'ok   game.js is made from src' : 'FAIL game.js is made from src');
   if (!fresh) bad.push('game.js is not what the files in src make. `node tests/run.js build` makes it again');
+  const out = leftOut();
+  console.log(out.length ? `FAIL every file in src is in the game: ${out}` : 'ok   every file in src is in the game');
+  if (out.length) bad.push(`${out}: nothing uses it. If it is still wanted, import it in src/main.js`);
   for (const [name, { ok, text }] of [
     ['the layout', prettier('--check')],
     ['mistakes and unused names', eslint()],

@@ -1,7 +1,6 @@
 /* RUNNER PROFILE */
 import { $, esc, mmss, plural, secsWord } from '../core/tools.js';
 import { S, me, save } from '../core/save.js';
-import { boardAll } from '../online/shared.js';
 import {
   best,
   course,
@@ -17,15 +16,20 @@ import {
 import { bestStreak, nextGift, streakNow, weekOf, won } from '../core/awards.js';
 import { hiddenYet } from '../core/opening.js';
 import { look } from '../core/looks.js';
+import { today } from '../core/saves.js';
 import { beep } from '../sound/sound.js';
+import { boardAll } from '../online/shared.js';
 import { blk, go, jog } from './moving.js';
 import { faceCard } from './photo.js';
 import { repTabs, roadBar, roadWait, shopTabs, stageLine } from './shop.js';
-import { promoMaster } from '../challenges/master.js';
-import { LOCK, buildsList, chHas } from '../challenges/needs.js';
 import { cname } from './board.js';
-import { CHALLENGES, PLAY } from '../challenges/play.js';
 import { dayGot } from './daily.js';
+import { promoMaster } from '../challenges/master/page.js';
+import { LOCK, buildsList, chHas } from '../challenges/needs.js';
+import { CHALLENGES, PLAY } from '../challenges/play.js';
+import { MASTER_STAR } from '../challenges/master/rules.js';
+import { streakPic } from '../shows/streak.js';
+import { MASTER_CH } from '../core/master.js';
 
 /* a new name. Everything a runner has done belongs to their id, so it all stays theirs, and every leaderboard shows the new name. */
 export const nameShut = () => {

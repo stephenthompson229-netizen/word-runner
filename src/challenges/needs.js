@@ -6,7 +6,8 @@ import { best, fitness, kitSaves, perKm, profileOf, shellsOf } from '../core/fit
 import { secs } from '../core/awards.js';
 import { blk } from '../pages/moving.js';
 import { offOf, oneDay, saleBar, saleTag } from '../pages/today.js';
-import { campOpen } from './camp.js';
+import { campOpen } from './camp/page.js';
+import { MASTER_CH } from '../core/master.js';
 
 export const fastGoal = r => {
   const b = best(r.races),

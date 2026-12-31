@@ -3,11 +3,12 @@
 import { $, esc, plural } from '../core/tools.js';
 import { me } from '../core/save.js';
 import { LAUNCHES, hiddenYet } from '../core/opening.js';
-import { go, session, view } from './moving.js';
+import { owedOf, today } from '../core/saves.js';
 import { RULES, dateNow, roundSize, tidyPlan } from '../online/rules.js';
-import { openMaster, promoMaster } from '../challenges/master.js';
-import { chChips } from '../challenges/needs.js';
 import { listed } from '../online/backup.js';
+import { go, session, view } from './moving.js';
+import { openMaster, promoMaster } from '../challenges/master/page.js';
+import { chChips } from '../challenges/needs.js';
 import { CHALLENGES, PLAY } from '../challenges/play.js';
 
 /* sale days (SALES in settings.js). Every price in the game reads T.cost, so the discount is taken off here once. A price that is on the screen before the start stays the same past midnight. */

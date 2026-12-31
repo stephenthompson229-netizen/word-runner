@@ -1,6 +1,8 @@
 /* AWARDS AND STREAKS: what a runner has won, what comes next, and the days in a row. */
 import { mmss } from './tools.js';
 import { trophyOf } from './opening.js';
+import { today } from './saves.js';
+import { MASTER_PRIZES } from './master.js';
 
 export const shownTo = r => (Number.isInteger(r.shown) ? r.shown : AWARDS.findIndex(a => a.t === 690));
 /* an award is won by the first race under its time, so it is worked out from the saved races */

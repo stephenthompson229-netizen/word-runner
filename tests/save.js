@@ -1,9 +1,10 @@
-/* ARE THE RULES FOR A SAVE RIGHT? These test saves.js by itself, without a browser, so they take a moment. The rest of what happens to saves is in history.js. */
+/* ARE THE RULES FOR A SAVE RIGHT? These test src/core/saves.js by itself, without a browser, so they take a moment. The rest of what happens to saves is in history.js. */
 const assert = require('assert/strict'),
   fs = require('fs'),
   path = require('path'),
   vm = require('vm'),
-  { fileOf, AHEAD } = require('./lib.js');
+  { fileOf, AHEAD } = require('./lib.js'),
+  { core } = require('./build.js');
 
 /* the saves were made on a calendar that is ahead of the real one, like the phones in the other tests */
 const world = vm.createContext({ AHEAD });
@@ -14,12 +15,10 @@ vm.runInContext(
   }; }`,
   world,
 );
-for (const f of ['settings.js', 'master.js', 'challenges.js', 'saves.js'])
-  vm.runInContext(String(fileOf(f)), world, { filename: f });
-const { SAVE, CHALLENGE, MASTER_CH, newRunner, checkSave, joinSaves, joinWins, answered } = vm.runInContext(
-  '({ SAVE, CHALLENGE, MASTER_CH, newRunner, checkSave, joinSaves, joinWins, answered })',
-  world,
-);
+for (const f of ['settings.js', 'challenges.js']) vm.runInContext(String(fileOf(f)), world, { filename: f });
+vm.runInContext(core(), world, { filename: 'core' });
+const { SAVE, MASTER_CH, newRunner, checkSave, joinSaves, joinWins, answered, today } = vm.runInContext('CORE', world),
+  CHALLENGE = vm.runInContext('CHALLENGE', world);
 const known = { Q: { q1: {}, q2: {} }, SETS: { en: 1 } },
   plain = v => JSON.parse(JSON.stringify(v)),
   check = r => plain(checkSave(plain(r), known)),
@@ -166,6 +165,7 @@ const checks = {
     }
   },
   'two copies keep every trophy, and what was owed for it is gone': async () => {
+    assert.deepEqual(Object.keys(MASTER_CH).sort(), Object.keys(CHALLENGE).sort(), 'they all have a master level');
     const T = Object.keys(MASTER_CH).flatMap(k => (CHALLENGE[k].prize ? [k, k + '2'] : [k + '2']));
     assert.equal(T.length, 19);
     for (const k of T) {
@@ -183,7 +183,7 @@ const checks = {
   'two copies keep every race, answer, name and streak': async () => {
     const at = 1.76e12,
       race = n => ({ id: 'race' + n, c: 'peninsula', t: 900, at: at + n }),
-      now = vm.runInContext('today()', world),
+      now = today(),
       a = {
         ...FULL,
         rev: 5,

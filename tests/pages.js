@@ -446,7 +446,7 @@ const everywhere = {
     const lists = await p.evaluate(() => ({
       CHALLENGE: Object.keys(CHALLENGE),
       PLAY: Object.keys(WR.PLAY),
-      MASTER_CH: Object.keys(MASTER_CH),
+      MASTER_CH: Object.keys(WR.MASTER_CH),
       'the leaderboard': [...document.querySelectorAll('#chalPick option')].map(o => o.value),
     }));
     for (const [name, list] of Object.entries(lists)) assert.deepEqual(list.sort(), [...TEN].sort(), name);
@@ -469,12 +469,12 @@ const everywhere = {
         need(k, 'scores', Object.keys(C.scores).length);
         for (const h of Object.values({ ...C.scores, ...C.counts }))
           need(k, 'low or high', ['low', 'high'].includes(h[0]) && h[1] < h[2] + 1);
-        need(k, 'music', PARKSONGS[C.tune]);
+        need(k, 'music', WR.PARKSONGS[C.tune]);
         need(k, 'looks', Array.isArray(C.looks));
         need(k, 'buttons', document.getElementById(C.pad));
         need(k, 'fitness to win', BUILD.of[k]);
-        need(k, 'master rules', MASTER_RULES[k] && MASTER_RULES[k][0]() === C.T);
-        need(k, 'master notes', MASTER_NOTES[k] && MASTER_NOTES[k]().every(text));
+        need(k, 'master rules', WR.MASTER_RULES[k] && WR.MASTER_RULES[k][0]() === C.T);
+        need(k, 'master notes', WR.MASTER_NOTES[k] && WR.MASTER_NOTES[k]().every(text));
         if (C.launch) for (const x of ['soon', 'outfit']) need(k, 'launch ' + x, text(C.launch[x]));
         for (const x of ['pic', 'scene', 'medal', 'score', 'shelf']) need(k, x, text(does[x](r)));
         for (const x of ['start', 'brief', 'says']) need(k, x, typeof does[x] === 'function');
@@ -576,7 +576,7 @@ const everywhere = {
       const outfits = await p.evaluate(() =>
         [STEAM_PRIZE, TUBE_PRIZE, HORSE_PRIZE, OLY_PRIZE, CROSS_PRIZE, TWO_PRIZE, MILE_PRIZE, ULTRA_PRIZE, CAMP_PRIZE]
           .map(a => a.outfit)
-          .concat(Object.values(MASTER_CH).map(m => m.out[0])),
+          .concat(Object.values(WR.MASTER_CH).map(m => m.out[0])),
       );
       assert.equal(outfits.length, 19);
       for (const o of outfits) assert.ok(prizes.includes(o.toLowerCase()), `the ${o} outfit is not under Prizes`);

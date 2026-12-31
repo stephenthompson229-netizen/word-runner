@@ -4,6 +4,8 @@ import { $, esc, mmss } from '../core/tools.js';
 import { S, me } from '../core/save.js';
 import { fitness, paces, profileOf } from '../core/fitness.js';
 import { look } from '../core/looks.js';
+import { HILLS, drawHillSign, drawRoute, markAt } from '../drawing/routes.js';
+import { box, calm, drawSweat, fit, poly } from '../drawing/art.js';
 import { beep } from '../sound/sound.js';
 import { driveBar, hushBand, keepPlaying } from '../sound/bands.js';
 import { tapeStart, warmUp } from '../sound/voices.js';

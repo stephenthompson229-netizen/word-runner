@@ -1,0 +1,211 @@
+/* THE MASTER LEVEL OF EACH CHALLENGE: its name, what to do, and what there is to win. Its rules and drawings are in src/challenges/master, and which score is better is in challenges.js. */
+/* the master level of each challenge. title: its name. short: under its medal, if that is not the same as for the challenge. goal: what to do to win it. gate: how many blocks of each kind of master training it needs, on top of all the elite ones. word: the score in words.
+   out: the outfit, as [name, style, three colours, hat [name, style, colour], glasses [name, style, colour]]. */
+const clockWord = s => {
+    s = Math.round(s);
+    return `${Math.floor(s / 3600)}:${String(Math.floor((s % 3600) / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+  },
+  minWord = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+export const MASTER_CH = {
+  camp: {
+    title: 'Summit camp in Kenya',
+    gate: 0,
+    goal: 'Finish the run, with at least 65% of it in the green',
+    word: n => `${n}%`,
+    trophy: 'Summit trophy',
+    out: [
+      'Mountain storm',
+      'storm',
+      '#0b7a3b',
+      '#ffcf33',
+      '#e0313f',
+      ['Summit cap', 'cap', '#0b7a3b'],
+      ['Glacier goggles', 'goggles', '#ffcf33'],
+    ],
+  },
+  ultra: {
+    title: 'Ultra marathon in the heat',
+    gate: 0,
+    goal: 'Reach Mount Fuji, with at least 80% of the way at a steady pace',
+    word: n => `${n}% steady`,
+    trophy: 'Mount Fuji trophy',
+    out: [
+      'Red dragon',
+      'dragon',
+      '#c8202f',
+      '#ffcf33',
+      '#ffffff',
+      ['Red dragon hat', 'dragon', '#c8202f'],
+      ['Dragon fire shades', 'flame', '#ffcf33'],
+    ],
+  },
+  cross: {
+    title: 'European cross country: gold only',
+    gate: 0,
+    goal: 'Win the race. Only first place counts',
+    word: minWord,
+    trophy: 'King of the mud trophy',
+    out: [
+      'Mud king',
+      'suit',
+      '#5b1fd0',
+      '#ffcf33',
+      '#ffffff',
+      ['Mud king cap', 'cap', '#5b1fd0'],
+      ['Mud king shades', 'sport', '#ffcf33'],
+    ],
+  },
+  beach: {
+    title: 'Windy beach run',
+    gate: 0,
+    goal: 'Run 75 metres in the wind without falling over',
+    word: n => `${(n / 100).toFixed(1)} metres`,
+    trophy: 'Stormy seas trophy',
+    out: [
+      'Coral shark',
+      'shark',
+      '#ff7a59',
+      '#ffe0a0',
+      '#ffffff',
+      ['Coral fin hat', 'shark', '#ff7a59'],
+      ['Beach diving goggles', 'shark', '#0f6fa8'],
+    ],
+  },
+  two: {
+    title: 'Marathon in 1:59:40',
+    short: '1:59:40',
+    gate: 2,
+    goal: 'Help Eliud Kipchoge finish in under 1:59:40',
+    word: clockWord,
+    trophy: '1:59:40 trophy',
+    out: [
+      'Record pacer',
+      'suit',
+      '#17131f',
+      '#2bff88',
+      '#ffffff',
+      ['Record pacer cap', 'cap', '#17131f'],
+      ['Laser shades', 'sport', '#2bff88'],
+    ],
+  },
+  mile: {
+    title: 'Oregon 1500m: record pace',
+    gate: 2,
+    goal: 'Stay with the stars, and score at least 210 points',
+    word: n => `${n} points`,
+    trophy: 'Record pace trophy',
+    out: [
+      'Black and gold',
+      'mile',
+      '#17131f',
+      '#ffcf33',
+      '#ffffff',
+      ['Black and gold cap', 'cap', '#17131f'],
+      ['Golden shades', 'sport', '#ffcf33'],
+    ],
+  },
+  horse: {
+    title: 'Man v Horse: the champions',
+    gate: 2,
+    goal: 'Get home before three faster horses',
+    word: clockWord,
+    trophy: 'Champion rider’s cup',
+    out: [
+      'Derby winner',
+      'final',
+      '#5b1fd0',
+      '#ffcf33',
+      '#ffffff',
+      ['Champion’s ears and mane', 'horse', '#e9e3dc'],
+      ['Derby goggles', 'sport', '#ffcf33'],
+    ],
+  },
+  tube: {
+    title: 'Race the Tube: express train',
+    gate: 4,
+    goal: 'Catch a much faster train',
+    word: n => `${(n / 10).toFixed(1)} seconds`,
+    trophy: 'Midnight express trophy',
+    out: [
+      'Midnight express',
+      'storm',
+      '#17131f',
+      '#2bff88',
+      '#ff2bd6',
+      ['Night camera', 'tube', '#2bff88'],
+      ['Neon shades', 'sport', '#ff2bd6'],
+    ],
+  },
+  steam: {
+    title: 'Beat the Steam Train: flying express',
+    gate: 4,
+    goal: 'Get home before a faster engine',
+    word: clockWord,
+    trophy: 'Flying express trophy',
+    out: [
+      'Flying express',
+      'steam',
+      '#0f5c3a',
+      '#c8202f',
+      '#ffcf4a',
+      ['Express driver’s cap', 'steam', '#0f5c3a'],
+      ['Brass goggles', 'round', '#ffcf4a'],
+    ],
+  },
+  oly: {
+    title: 'Olympic final: gold only',
+    gate: 4,
+    goal: 'Win the race. Only gold counts',
+    word: n => `${minWord(Math.floor(n / 100))}.${String(n % 100).padStart(2, '0')}`,
+    trophy: 'Double champion trophy',
+    out: [
+      'Double champion',
+      'final',
+      '#ffcf33',
+      '#17131f',
+      '#ffffff',
+      ['Golden visor', 'visor', '#ffcf33'],
+      ['Champion’s shades', 'sport', '#17131f'],
+    ],
+  },
+};
+/* the prizes, made in the same way as the ones in settings.js. master: the challenge that each belongs to */
+export const MASTER_PRIZES = Object.entries(MASTER_CH).map(
+  ([
+    k,
+    {
+      trophy,
+      title,
+      out: [name, style, c, d, e, hat, glass],
+    },
+  ]) => {
+    const long = style === 'suit',
+      it = (part, words) => ({
+        id: `m2${part}${k}`,
+        name: `${name} ${words}`,
+        c,
+        d,
+        e,
+        style,
+        ...(long ? { long } : {}),
+      });
+    return {
+      n: k + '2',
+      master: k,
+      name: trophy,
+      title,
+      outfit: name,
+      medal: ['master', '#ffcf4a', '#6a2fd0'],
+      label: '★',
+      sky: ['#12062b', '#6a2fd0'],
+      vest: it('v', long ? 'tracksuit top' : 'vest'),
+      kit: {
+        short: it('s', long ? 'tracksuit trousers' : 'shorts'),
+        sock: { ...it('x', 'socks'), long: undefined, style: long ? 'mile' : style },
+        hat: { id: `m2h${k}`, name: hat[0], c: hat[2], style: hat[1] },
+        glass: { id: `m2g${k}`, name: glass[0], c: glass[2], style: glass[1] },
+      },
+    };
+  },
+);
+export const masterPrize = k => MASTER_PRIZES.find(a => a.master === k);

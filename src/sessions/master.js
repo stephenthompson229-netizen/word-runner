@@ -2,8 +2,10 @@
 import { $ } from '../core/tools.js';
 import { me } from '../core/save.js';
 import { session } from '../pages/moving.js';
-import { asMaster, masterBrief } from '../challenges/master.js';
 import { track } from './session.js';
+import { asMaster, masterBrief } from '../challenges/master/page.js';
+import { MASTER_NOTES, MASTER_RULES, MASTER_STAR, setLevel } from '../challenges/master/rules.js';
+import { MASTER_CH } from '../core/master.js';
 
 export const masterNote = (k, head) =>
   `<div class="masterNote"><h2>${MASTER_STAR}${head}</h2><ul>${MASTER_NOTES[k]()

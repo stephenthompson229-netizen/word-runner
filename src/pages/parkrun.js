@@ -3,8 +3,8 @@ import { $, esc, mmss } from '../core/tools.js';
 import { S, me } from '../core/save.js';
 import { cloudOn, rpc } from '../online/saving.js';
 import { FID, boardAll } from '../online/shared.js';
-import { jog, view } from './moving.js';
 import { faceBit } from '../online/photos.js';
+import { jog, view } from './moving.js';
 import { cname, when } from './board.js';
 import { courseId, nameTap, setCourseId } from './person.js';
 

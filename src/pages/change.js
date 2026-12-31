@@ -1,14 +1,14 @@
 /* FANCY A CHANGE?
    After every RULES.ask.changeAfter rounds with one question set, the page after the round suggests three others. Sets the runner has never tried come first, in an order that suits the one they are on. */
 import { $ } from '../core/tools.js';
-import { KEYS, SETS, setOf } from '../questions/bank.js';
 import { save } from '../core/save.js';
 import { beep } from '../sound/sound.js';
+import { KEYS, SETS, setOf } from '../questions/bank.js';
+import { last } from '../questions/round.js';
 import { RULES } from '../online/rules.js';
+import { listed } from '../online/backup.js';
 import { useSet } from './home.js';
 import { bankNow } from './bank.js';
-import { last } from '../questions/round.js';
-import { listed } from '../online/backup.js';
 
 const CHANGE_TO = {
   en: ['y6m', 'sn', 'es', 'gk'],

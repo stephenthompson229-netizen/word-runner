@@ -20,6 +20,8 @@ import {
 import { tape, wavOf } from './tape.js';
 import { addVoice, viaTape, voices, voicesSoon } from './voices.js';
 import { COUNT_SECS } from './countdown.js';
+import { PARKSONGS } from './tunes.js';
+import { addCrowd, crossTimes, crowdWarm } from '../challenges/cross/race.js';
 
 export const SONG_FILES = {
   ultra: {

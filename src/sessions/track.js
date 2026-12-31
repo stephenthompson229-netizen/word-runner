@@ -3,6 +3,20 @@ import { $, mmss, secsWord } from '../core/tools.js';
 import { S, me } from '../core/save.js';
 import { fitness, profileOf } from '../core/fitness.js';
 import { look } from '../core/looks.js';
+import {
+  calm,
+  drawBreath,
+  drawFlow,
+  drawMap,
+  drawPaceSign,
+  drawRunner,
+  drawSweat,
+  drawTrack,
+  fit,
+  people,
+  poly,
+  sag,
+} from '../drawing/art.js';
 import { beep } from '../sound/sound.js';
 import { buildBar, danceBar, floatBar, hushBand, keepPlaying } from '../sound/bands.js';
 import { tapeStart } from '../sound/voices.js';

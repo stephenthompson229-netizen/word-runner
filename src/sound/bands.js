@@ -3,6 +3,8 @@
 import { S } from '../core/save.js';
 import { APPLE, ac, noise, tone } from './sound.js';
 import { follow, tapeStop, viaTape } from './voices.js';
+import { PARKSONGS } from './tunes.js';
+import { ANTHEM, ANTHEM_CHORDS, ANTHEM_KEYS, ANTHEM_LOW } from '../challenges/olympic/race.js';
 
 export let jam = null;
 export const setJam = v => (jam = v);

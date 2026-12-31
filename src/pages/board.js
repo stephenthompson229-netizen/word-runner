@@ -1,13 +1,14 @@
 /* LEADERBOARD */
 import { $, day, esc, mmss } from '../core/tools.js';
 import { S, me } from '../core/save.js';
-import { note } from '../online/saving.js';
-import { boardAll, readBoardOnline } from '../online/shared.js';
 import { best } from '../core/fitness.js';
 import { beaten, nextRecord, recName } from '../core/awards.js';
-import { view } from './moving.js';
+import { calm } from '../drawing/art.js';
+import { note } from '../online/saving.js';
+import { boardAll, readBoardOnline } from '../online/shared.js';
 import { faceFor, faceOf, facePic, readPics } from '../online/photos.js';
 import { readyShare } from '../online/codes.js';
+import { view } from './moving.js';
 import { askPic, courseTap, nameTap } from './person.js';
 import { chalDraw, readChal } from './challenges.js';
 import { readQuiz } from './questions.js';

@@ -29,8 +29,6 @@ export const hash = s => {
 
 export const KEY = 'word-runner-save';
 
-export const HOME = location.origin + location.pathname.replace(/index\.html$/, '');
-
 export const shade = h =>
   '#' +
   [1, 3, 5]

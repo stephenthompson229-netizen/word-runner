@@ -2,13 +2,13 @@
    Every question bank, with how much of it this runner has done. It also comes up by itself, to check the bank, when somebody starts a round after a break of BANK_GAP or has never answered a question on this device.
    S.lastQ: runner id -> when they last answered or picked a bank here. It stays on this device. */
 import { $ } from '../core/tools.js';
-import { BANK, KEYS, SETS, TOPIC, lapsOf, setOf } from '../questions/bank.js';
 import { S, me, save } from '../core/save.js';
 import { beep } from '../sound/sound.js';
+import { BANK, KEYS, SETS, TOPIC, lapsOf, setOf } from '../questions/bank.js';
+import { startRound } from '../questions/round.js';
 import { go } from './moving.js';
 import { useSet } from './home.js';
 import { didIn } from './change.js';
-import { startRound } from '../questions/round.js';
 
 export const BANK_GAP = 2 * 36e5,
   bankNow = r => {

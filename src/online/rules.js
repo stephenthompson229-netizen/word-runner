@@ -3,6 +3,7 @@
    days: a plan for a date, and every: the plan for all other days. all: the discount on every challenge, off: a different one for some, star: the challenge of the day, or '' to let the game choose. */
 import { $ } from '../core/tools.js';
 import { S, local, me } from '../core/save.js';
+import { today } from '../core/saves.js';
 import { cloudOn, flush, rpc } from './saving.js';
 import { view } from '../pages/moving.js';
 import { photoAsk } from '../pages/photo.js';

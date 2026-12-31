@@ -1,4 +1,6 @@
 /* WHICH CHALLENGES HAVE OPENED */
+import { TROPHIES } from './saves.js';
+
 /* when a challenge opens: a date alone means midnight on this phone */
 export const opensAt = T =>
   T.from.length > 10

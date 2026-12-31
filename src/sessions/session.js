@@ -3,17 +3,20 @@ import { $, esc, mmss } from '../core/tools.js';
 import { me, save } from '../core/save.js';
 import { fitness, grownTo, keepOld, masterOpen, topOf } from '../core/fitness.js';
 import { look } from '../core/looks.js';
+import { ROUTES } from '../drawing/routes.js';
+import { drawRunner, drawTrack, fit } from '../drawing/art.js';
 import { warmUp } from '../sound/voices.js';
 import { OWED, animate, blk, boostFor, go, nextRoute, pct, session, setSession } from '../pages/moving.js';
 import { roadWait } from '../pages/shop.js';
 import { repTime, runTrack } from './track.js';
-import { PADS, PAGE_LOOKS } from '../challenges/master.js';
 import { CREW } from './crew.js';
 import { longBrief } from './long.js';
 import { threshBrief } from './threshold.js';
-import { ltWords } from '../challenges/camp.js';
+import { PADS, PAGE_LOOKS } from '../challenges/master/page.js';
+import { ltWords } from '../challenges/camp/page.js';
 import { gainTimes } from '../challenges/needs.js';
 import { PLAY } from '../challenges/play.js';
+import { levelOf } from '../challenges/master/rules.js';
 
 /* practice swaps between day and night each time, so both are easy to see. Real sessions are a surprise. */
 let wasNight = Math.random() < 0.5,

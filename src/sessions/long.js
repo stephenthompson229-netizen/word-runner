@@ -3,6 +3,8 @@ import { $, esc, mmss } from '../core/tools.js';
 import { S, me } from '../core/save.js';
 import { fitness, profileOf, topOf } from '../core/fitness.js';
 import { look } from '../core/looks.js';
+import { ROUTES, drawDrinkSign, drawRoute, markAt } from '../drawing/routes.js';
+import { box, calm, drawRunner, drawSweat, fit, poly } from '../drawing/art.js';
 import { beep } from '../sound/sound.js';
 import { hushBand, keepPlaying, popBar } from '../sound/bands.js';
 import { tapeStart, warmUp } from '../sound/voices.js';

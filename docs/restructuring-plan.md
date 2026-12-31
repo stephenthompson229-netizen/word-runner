@@ -131,20 +131,21 @@ One entry for each challenge holds its name, price, unlock rule, prize, outfit, 
 
 ### Step 5. Describe a save once (medium): done
 
-`SAVE` in `saves.js` has every field, and the three ways that two copies can meet use the same joining. The old and new versions gave the same answer 617,000 times, on every old save in the tests and on pairs of changed copies of them. `tests/save.js` tests the rules without a browser.
+`SAVE` in `src/core/saves.js` has every field, and the three ways that two copies can meet use the same joining. The old and new versions gave the same answer 617,000 times, on every old save in the tests and on pairs of changed copies of them. `tests/save.js` tests the rules without a browser.
 
 
 One table lists every saved field: what is allowed, and how two copies join (keep the best, keep the lowest, add up). Checking and joining both read from it. The old and new versions run side by side on every old save in the tests, and must agree exactly, before the old one is removed.
 
 *Risk: the highest here, because it touches players' progress. That is why it is alone and compared.*
 
-### Step 6. Split up `game.js` (large): the split is done, waiting to be released
+### Step 6. Split up `game.js` (large): done, the second part waiting to be released
 
 `game.js` is now made from 65 files in `src`, joined up by esbuild. The split was done by a program and checked by another: every one of the 823 things made in the old file is in the new one, word for word, except for the listeners, which now have names and are started in one place in `src/main.js`. Because that could be proved, it was one release and not many.
 
 - `game.js` is kept in the repository, and a test checks that it is what `src` makes. It still has its `?v=` number, so phones that are open notice a new version as before, and no old files have to be kept.
 - The tests workflow can publish the site after the tests pass. It starts doing so when the owner changes Settings, Pages, Source from "Deploy from a branch" to "GitHub Actions". Until then the site is published from `main` as before.
-- Still to do: the drawings and rules of each challenge, which are in scripts of their own next to `game.js`, and one file for each set of questions, fetched when wanted.
+- The drawings and rules moved into `src` in a second release, with a folder for each challenge, and the same proof. What the owner's page needs too, `settings.js` and `challenges.js`, stays as it was.
+- The questions are still fetched before the page opens, on purpose. Fetching a set only when it is wanted would save about a second on a slow phone. But starting a set again, making a backup, reading one and checking a save all look up every question. If a set did not arrive, a player could lose what they had learnt.
 
 The plan was:
 
