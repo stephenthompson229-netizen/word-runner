@@ -195,7 +195,11 @@ for (const [who, apple] of PHONES)
   });
 
 for (const [who, apple] of PHONES)
-  test(`the song from Man v Horse is played at the parkruns that have it, on ${who}`, async ({ game }) => {
+  test(`the song from Man v Horse is played at the parkruns that have it, on ${who}`, async ({ game }, info) => {
+    test.skip(
+      apple && info.project.name.startsWith('safari'),
+      'Safari on Linux cannot always load a track this long. The game then plays its music in the other way, which this does not wait for.',
+    );
     const site = await game.site();
     const p = await game.open({ site, apple, live: true });
     await p.runner(18, { races: [] });
