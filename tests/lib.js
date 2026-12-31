@@ -141,6 +141,12 @@ const quickClock = () => {
   window.cancelAnimationFrame = n => [waiting, drawing].forEach(l => l.delete(n));
 };
 
+/* Tracks are not loaded or played. Safari's engine on Linux can stop for ever, even on an empty page, when a track is changed for another one that was only just set. That does not happen at the speed of a real game, but it does when time goes by faster. So with that engine, only the tests that are `live` have tracks. */
+const noTracks = () => {
+  HTMLMediaElement.prototype.play = () => Promise.resolve();
+  Object.defineProperty(HTMLMediaElement.prototype, 'src', { get: () => '', set() {} });
+};
+
 /* start() gives { open, site, stop }. site() gives a site of its own, and open() gives a new phone with the game open on it.
    live: animate as in a real game. Without it the page asks for reduced motion, and every challenge finishes at once as a win.
    fast: the same as live, but time goes by as fast as this computer can draw it.
@@ -235,6 +241,7 @@ const start = async ({ safari = false } = {}) => {
       };
     });
     if (fast) await ctx.addInitScript(quickClock);
+    if (safari && !live) await ctx.addInitScript(noTracks);
     if (save)
       await ctx.addInitScript(s => {
         try {
@@ -245,7 +252,7 @@ const start = async ({ safari = false } = {}) => {
         } catch {}
       }, save);
     const p = await ctx.newPage();
-    p.setDefaultTimeout(9000);
+    p.setDefaultTimeout(safari ? 20000 : 9000); // Safari's engine is slower here, because it draws without a graphics chip
     p.setDefaultNavigationTimeout(30000); // the first page takes a while when four browsers start at once
     p.errors = [];
     coverage.listen(p);
@@ -330,4 +337,4 @@ const start = async ({ safari = false } = {}) => {
   };
 };
 
-module.exports = { start, fileOf, liveRef, git, ROOT, AHEAD };
+module.exports = { start, noTracks, fileOf, liveRef, git, ROOT, AHEAD };
