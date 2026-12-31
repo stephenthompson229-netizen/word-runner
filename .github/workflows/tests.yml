@@ -13,7 +13,7 @@ jobs:
   test:
     name: ${{ matrix.part }}
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -46,11 +46,9 @@ jobs:
           node-version: 22
       - run: npm ci
         working-directory: tests
-      # this takes less than a minute, but once it stopped for ever, so then it is started again
-      - run: timeout -k 10 240 npx playwright install --with-deps $BROWSER || npx playwright install --with-deps $BROWSER
+      # GitHub's computers have what Chrome's engine needs. Safari's needs a lot more from Ubuntu, which takes half a minute, or a quarter of an hour when their server is slow.
+      - run: npx playwright install ${{ startsWith(matrix.part, 'safari') && '--with-deps webkit' || 'chromium-headless-shell' }}
         working-directory: tests
-        env:
-          BROWSER: ${{ startsWith(matrix.part, 'safari') && 'webkit' || 'chromium-headless-shell' }}
       - run: node tests/run.js ${{ matrix.part }}
         env:
           # which functions are used is counted here, but not for the layout, for the tests without a browser, in the two that need the game at its full speed, or in Safari's engine, which has the same tests again
