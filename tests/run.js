@@ -1,9 +1,10 @@
 /* The tests for the game. GitHub runs them on every push: see .github/workflows/tests.yml.
      cd tests && npm install           once, to fetch what the tests use
-     node tests/run.js                 the quick ones: style, history, hardness, play, pages and sound
+     node tests/run.js                 the quick ones: style, save, history, hardness, play, pages and sound
      node tests/run.js all             everything
    Or one kind at a time, and part of a name to pick some of them:
      node tests/run.js style           is the code laid out in the usual way, with no mistakes or unused names?
+     node tests/run.js save            are the rules for a save right? A second or two, without a browser.
      node tests/run.js history         is every player safe?           history "two phones"
      node tests/run.js hardness        how hard is it?                 hardness steam,tube
      node tests/run.js play            does it play?
@@ -23,12 +24,14 @@ const play = require('./play.js');
 const pages = require('./pages.js');
 const sessions = require('./sessions.js');
 const sound = require('./sound.js');
+const save = require('./save.js');
 const safe = require('./history.js');
 const frozen = require('./frozen.js');
 const style = require('./style.js');
 
 const PARTS = Object.fromEntries(Object.entries(sessions.parts).map(([k, list]) => [`sessions-${k}`, list]));
 const CHECKS = {
+  save: save.checks,
   history: safe.checks,
   play: play.checks,
   pages: pages.checks,
@@ -37,9 +40,9 @@ const CHECKS = {
   real: play.real,
 };
 const GROUPS = {
-  quick: ['style', 'history', 'hardness', 'play', 'pages', 'sound'],
+  quick: ['style', 'save', 'history', 'hardness', 'play', 'pages', 'sound'],
   sessions: Object.keys(PARTS),
-  all: ['style', 'history', 'hardness', 'play', 'pages', 'sound', ...Object.keys(PARTS), 'real'],
+  all: ['style', 'save', 'history', 'hardness', 'play', 'pages', 'sound', ...Object.keys(PARTS), 'real'],
 };
 
 const [what = 'quick', part = ''] = process.argv.slice(2);

@@ -20,6 +20,7 @@ jobs:
         part:
           [
             style,
+            save,
             history,
             play,
             pages,
@@ -45,10 +46,10 @@ jobs:
         working-directory: tests
       - run: node tests/run.js ${{ matrix.part }}
         env:
-          # which functions are used is counted here, but not for the layout, or in the two that need the game at its full speed
-          COVER: ${{ !contains(fromJSON('["style", "hardness", "real"]'), matrix.part) && 'cover' || '' }}
+          # which functions are used is counted here, but not for the layout, for saves by themselves, or in the two that need the game at its full speed
+          COVER: ${{ !contains(fromJSON('["style", "save", "hardness", "real"]'), matrix.part) && 'cover' || '' }}
       - uses: actions/upload-artifact@v7
-        if: ${{ !contains(fromJSON('["style", "hardness", "real"]'), matrix.part) }}
+        if: ${{ !contains(fromJSON('["style", "save", "hardness", "real"]'), matrix.part) }}
         with:
           name: cover-${{ matrix.part }}
           path: cover

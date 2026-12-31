@@ -6,6 +6,7 @@ A running game: answer ten questions, train your runner, then race a 5k against 
 - Progress saves by itself to Supabase. Nobody needs an account: each runner has a personal link.
 - `config.js` says which Supabase project to use. Its key is the public one.
 - The files in `supabase` create the database. Run them in order, once, in a new project: `setup.sql`, then `02_runner_page.sql`, `03_parkruns_and_questions.sql`, `04_photos.sql`, `05_topics.sql`, `06_challenges.sql`, `07_topic_scores.sql`, `08_copies.sql`, `09_spare_codes.sql`, `10_ultra.sql`, `11_daily.sql`, then `12_admin.sql`.
+- `saves.js` has everything that is kept about a player: what a new one starts with, what is allowed, and what happens when two copies of a player meet.
 - `challenges.js` has one entry for each challenge, and every list of the challenges is made from it. `PLAY` in `game.js` has what each one does, and `master.js` has its harder level.
 - `style.css` is how the game looks, and `admin.css` is how the owner's page looks.
 - `voices` holds the recorded voices. They are fetched after the page has appeared, and phones keep them, and the songs, for good. So when one of them changes, raise its own `?v=` number in `game.js`.
@@ -15,6 +16,7 @@ A running game: answer ten questions, train your runner, then race a 5k against 
 - `admin.html` is the owner's control room, for discounts, reminders and leaderboards. It is locked with a password that is checked in the database. `supabase/12_admin.sql` says how to make a new set-up link.
 - `tests` checks the game. GitHub runs all of it each time anything is pushed (`.github/workflows/tests.yml`). To make a release, push to a branch, wait for "All tests passed", and then move the same commit to `main`. To run it on your own computer: `npm install` and `npx playwright install chromium` inside `tests`, once, and then `node tests/run.js` for the quick ones, or `node tests/run.js all` for everything. It cannot reach the real leaderboard.
   - `history.js` makes sure that every player is safe. It opens saves made by playing 18 old versions of the game, moves players between phones through a copy of the online save, and goes from the live version to the new one.
+  - `save.js` tests the rules for a save by themselves, in a second or two.
   - `play.js` uses the game in a browser. `pages.js` does everything there is to do on the quieter pages, and checks that every challenge is in each place that has a list of them.
   - `sound.js` checks that the voices and songs arrive, and that the game goes on without them.
   - `sessions.js` plays the race, the training and every challenge from start to finish: winning, losing and stopping. The players are in `players.js`.

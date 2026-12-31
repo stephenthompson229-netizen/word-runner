@@ -118,7 +118,7 @@ The second line below was a mistake in the plan. GitHub Pages marks every file a
 
 *The first download drops by about 40%. The question sets wait until step 6, because saves and progress look up questions from every set.*
 
-### Step 4. Describe each challenge once (medium): done, waiting to be released
+### Step 4. Describe each challenge once (medium): done
 
 `challenges.js` has one entry for each challenge, with its facts, and `PLAY` in `game.js` has one with what it does. `master.js` has the harder level. The shop, the medals, the prizes, the leaderboards, the owner's page, the practice buttons, the coach's advice, the keys and the lists that join two saves all come from these. A test says what is missing from an entry that is not finished.
 
@@ -129,7 +129,10 @@ One entry for each challenge holds its name, price, unlock rule, prize, outfit, 
 
 *This is the most valuable step. Afterwards a new challenge is one entry and its own files.*
 
-### Step 5. Describe a save once (medium)
+### Step 5. Describe a save once (medium): done, waiting to be released
+
+`SAVE` in `saves.js` has every field, and the three ways that two copies can meet use the same joining. The old and new versions gave the same answer 617,000 times, on every old save in the tests and on pairs of changed copies of them. `tests/save.js` tests the rules without a browser.
+
 
 One table lists every saved field: what is allowed, and how two copies join (keep the best, keep the lowest, add up). Checking and joining both read from it. The old and new versions run side by side on every old save in the tests, and must agree exactly, before the old one is removed.
 

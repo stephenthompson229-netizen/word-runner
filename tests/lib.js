@@ -303,4 +303,4 @@ const pool = async (jobs, n) => {
   );
   return out;
 };
-module.exports = { start, pool, fileOf, liveRef, git, ROOT };
+module.exports = { start, pool, fileOf, liveRef, git, ROOT, AHEAD };

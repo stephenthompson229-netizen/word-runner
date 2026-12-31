@@ -355,50 +355,6 @@
         ? 'This browser is not keeping your progress. Send yourself a backup from the Settings page before you close the game.'
         : cloudNote;
   };
-  /* r.named: when the runner last changed their name. The newest name wins wherever two copies of a runner meet. */
-  const newName = (a, b) => {
-    const x = (b.named || 0) > (a.named || 0) ? b : a;
-    return { name: x.name, ...(x.named ? { named: x.named } : {}) };
-  };
-  /* What has been won stays won. Wherever two copies of a runner meet, the trophies and the best scores of both are kept, and everything else comes from the one that is kept. LESS: a smaller number is better. MORE: a bigger one is. */
-  const keptBy = how =>
-      Object.values(CHALLENGE).flatMap(C =>
-        Object.entries({ ...C.scores, ...C.counts }).flatMap(([k, h]) => (h === how ? [k] : [])),
-      ),
-    LESS = keptBy('low'),
-    MORE = ['tens', 'nines', ...keptBy('high')];
-  /* what the save calls a challenge that is paid for, but not won yet */
-  const owedOf = k => 'owed' + k[0].toUpperCase() + k.slice(1);
-  const joinWins = (keep, other) => {
-    const r = { ...keep, train: { ...keep.train } },
-      a = r.train,
-      b = other.train,
-      most = (o, k, x, less) => {
-        if (x && (!o[k] || (less ? x < o[k] : x > o[k]))) o[k] = x;
-      };
-    for (const k of LESS) most(r, k, other[k], true);
-    for (const k of MORE) most(r, k, other[k]);
-    for (const [k, M] of Object.entries(MASTER_CH)) {
-      if (b[k] && !a[k]) {
-        a[k] = 1;
-        delete r[owedOf(k)];
-      }
-      if (b[k + '2'] && !a[k + '2']) {
-        a[k + '2'] = 1;
-        if (r.owed2) {
-          r.owed2 = { ...r.owed2 };
-          delete r.owed2[k];
-        }
-      }
-      most(a, k + '2s', b[k + '2s'], M.low);
-    }
-    return r;
-  };
-  const winList = r =>
-    [...LESS, ...MORE].map(k => r[k] || 0).join() +
-    Object.keys(MASTER_CH)
-      .map(k => [k, k + '2', k + '2s'].map(q => r.train[q] || 0))
-      .join();
   const merge = (id, json) => {
     if (REAL.some(p => (p.off && p.id === id) || p.was === id)) return; // taken off every board, or an old copy
     let n;
@@ -431,48 +387,25 @@
       S.runners[id] = n;
       return;
     }
-    /* questions answered, leaving out one that is still on the screen */
-    const did = q => Object.keys(q.seen).filter(k => !(q.cur && q.cur.q === k && !q.cur.done));
     const ids = q =>
       q.races
         .map(x => x.id)
         .sort()
-        .join() + did(q).length;
+        .join() + answered(q).length;
     if (n.rev === o.rev && ids(n) === ids(o) && winList(n) === winList(o)) return;
-    const all = {};
-    (n.rev > o.rev ? [...o.races, ...n.races] : [...n.races, ...o.races]).forEach(x => (all[x.id] = x));
-    const races = Object.values(all).sort((a, b) => a.at - b.at);
     const playing = id === S.active && ['quiz', 'race', 'sum', 'track'].includes(view),
       keep = playing || o.rev >= n.rev ? o : n;
     /* questions learnt or missed on either device count on both */
     const other = keep === o ? n : o,
-      seen = { ...keep.seen },
-      missed = { ...keep.missed };
-    if ((o.laps || 0) === (n.laps || 0))
-      did(other).forEach(k => {
-        if (!seen[k]) {
-          seen[k] = 1;
-          if (other.missed[k]) missed[k] = other.missed[k];
-        }
-      });
-    S.runners[id] = {
-      ...joinWins(keep, other),
-      ...newName(keep, other),
-      races,
-      seen,
-      missed,
-      streak: joinStreak(o.streak, n.streak),
-      dq: joinDays(o.dq, n.dq),
-      rev: Math.max(o.rev, n.rev),
-    };
+      r = (S.runners[id] = joinSaves(keep, other, sameLap(o, n) ? answered(other) : []));
     /* write back only when the online copy is missing something, so two open devices settle down */
     if (
-      races.length !== n.races.length ||
-      did(S.runners[id]).length > did(n).length ||
-      S.runners[id].name !== n.name ||
-      winList(S.runners[id]) !== winList(n)
+      r.races.length !== n.races.length ||
+      answered(r).length > answered(n).length ||
+      r.name !== n.name ||
+      winList(r) !== winList(n)
     ) {
-      S.runners[id].rev++;
+      r.rev++;
       dirty.add(id);
     } else if (o.rev > n.rev) dirty.add(id);
   };
@@ -634,24 +567,10 @@
         on = c.rounds > o.rounds,
         main = on ? c : o,
         other = on ? o : c,
-        all = {};
-      [...o.races, ...c.races].forEach(x => (all[x.id] = x));
-      const seen = { ...other.seen, ...main.seen },
-        missed = { ...main.missed };
-      for (const q of Object.keys(other.missed)) if (!main.seen[q]) missed[q] = other.missed[q];
-      const { from, ...keepIt } = joinWins(main, other);
-      S.runners[id] = {
-        ...keepIt,
-        ...newName(keepIt, other),
-        ...(o.from ? { from: o.from } : {}),
-        id,
-        seen,
-        missed,
-        streak: joinStreak(o.streak, c.streak),
-        dq: joinDays(o.dq, c.dq),
-        races: Object.values(all).sort((a, b) => a.at - b.at),
-        rev: Math.max(o.rev, c.rev) + 1,
-      };
+        r = joinSaves(main, other, Object.keys(other.seen));
+      delete r.from;
+      if (o.from) r.from = o.from;
+      S.runners[id] = { ...r, id, rev: r.rev + 1 };
       dirty.add(id);
       let f = null;
       try {
@@ -846,50 +765,6 @@
     }
   };
 
-  const newRunner = name => {
-    const id = 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-    return {
-      v: 1,
-      id,
-      rev: 0,
-      name,
-      pts: 0,
-      earned: 0,
-      lvl: 0,
-      rounds: 0,
-      ready: false,
-      vests: [],
-      shorts: [],
-      vest: null,
-      short: null,
-      tier: 0,
-      shoe: SHOE_COLOURS[0][0],
-      designs: [],
-      design: 'plain',
-      glasses: [],
-      glass: null,
-      glassC: EXTRA_COLOURS[0][0],
-      hats: [],
-      hat: null,
-      sock: null,
-      wrist: null,
-      ear: null,
-      pack: null,
-      streak: null,
-      hatC: EXTRA_COLOURS[2][0],
-      train: { vo2: 0, lt: 0, long: 0 },
-      log: [],
-      old: null,
-      fuel: {},
-      seen: {},
-      missed: {},
-      st: {},
-      races: [],
-      cur: null,
-      body: firstLook(),
-    };
-  };
-
   /* ---------- how fast the runner is ---------- */
   const sessions = r => r.train.vo2 + r.train.lt + r.train.long;
   /* Jack Daniels' running equations: oxygen used at a speed (metres a minute), and the share of VO2 max that can be held for t minutes */
@@ -1068,10 +943,6 @@
   /* the pieces of the prize outfits. */
   /* training streaks. r.streak is { n: days in a row, best: the longest ever, last: the last day played, counted from 1970 in the player's own time zone }.
    Items depend on the longest streak, so they are never lost. */
-  const today = () => {
-    const d = new Date();
-    return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);
-  };
   const bestStreak = r => (r.streak ? r.streak.best : 0),
     streakNow = r => (r.streak && today() - r.streak.last <= 1 ? r.streak.n : 0);
   const streakItem = (slot, id) => (id ? STREAK.gifts.find(q => q.slot === slot && q.id === id) : undefined),
@@ -1090,23 +961,6 @@
   const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
   /* two copies of a runner: the one played last knows the streak, and the longest counts from either */
   /* r.dq: questions answered on each of the last eight days, as day -> [right first time, answered]. The day is the player's own date (today). */
-  const DQ_KEEP = 8,
-    dqFair = v =>
-      Array.isArray(v) && v.length === 2 && v.every(n => Number.isInteger(n) && n >= 0 && n < 1e4) && v[0] <= v[1],
-    dqMost = (a, b) => (!a || (b && (b[1] > a[1] || (b[1] === a[1] && b[0] > a[0]))) ? b : a);
-  const joinDays = (a, b) => {
-    const o = {};
-    for (const q of [a, b])
-      if (q && typeof q === 'object')
-        for (const [d, v] of Object.entries(q))
-          if (/^\d{5}$/.test(d) && dqFair(v) && d > today() - DQ_KEEP && d < today() + 2) o[d] = dqMost(o[d], v);
-    return o;
-  };
-  const joinStreak = (a, b) => {
-    if (!a || !b) return a || b || null;
-    const x = a.last > b.last || (a.last === b.last && a.n >= b.n) ? a : b;
-    return { ...x, best: Math.max(a.best, b.best) };
-  };
   /* counts today, once. Gives back what to celebrate, or null when today is already counted. */
   const countDay = r => {
     const now = today(),
@@ -1132,9 +986,7 @@
   /* the challenges that had opened when the page did, and nothing changes until it is opened again */
   const IS_OPEN = Object.fromEntries(Object.entries(CHALLENGE).map(([k, C]) => [k, !C.launch || isDue(C.T)])),
     hiddenYet = k => IS_OPEN[k] === false;
-  /* the challenges with a trophy of their own, which is kept with the training. The beach run has shells instead. */
-  const TROPHIES = Object.keys(CHALLENGE).filter(k => CHALLENGE[k].prize),
-    trophyOf = a => TROPHIES.find(k => CHALLENGE[k].prize === a);
+  const trophyOf = a => TROPHIES.find(k => CHALLENGE[k].prize === a);
   const PRIZES = [
       ...inOrder('shop').flatMap(k => CHALLENGE[k].prize || []),
       ...AWARDS.filter(a => a.kit),
@@ -3007,15 +2859,15 @@
    Set on admin.html and kept online. RULES holds a tidy copy, and the last one read is kept on this device for when it is offline. With none, the game uses SALES in settings.js and the usual values here.
    days: a plan for a date, and every: the plan for all other days. all: the discount on every challenge, off: a different one for some, star: the challenge of the day, or '' to let the game choose. */
   const RULES_KEY = 'word-runner-rules',
-    whole = (n, lo, hi, or) => (Number.isFinite(n) ? Math.min(hi, Math.max(lo, Math.round(n))) : or),
+    wholeIn = (n, lo, hi, or) => (Number.isFinite(n) ? Math.min(hi, Math.max(lo, Math.round(n))) : or),
     isObj = x => !!x && typeof x === 'object' && !Array.isArray(x);
   const words = (t, n) => (typeof t === 'string' ? t.trim().slice(0, n) : ''),
     BOARD_PARTS = ['fast', 'latest', 'chal', 'quiz', 'recs'];
   const tidyPlan = d => {
     const off = {};
     for (const k of Object.keys(CHALLENGE))
-      if (isObj(d.off) && Number.isFinite(d.off[k])) off[k] = whole(d.off[k], 0, 90, 0);
-    return { name: words(d.name, 40), all: whole(d.all, 0, 90, 0), off, star: CHALLENGE[d.star] ? d.star : '' };
+      if (isObj(d.off) && Number.isFinite(d.off[k])) off[k] = wholeIn(d.off[k], 0, 90, 0);
+    return { name: words(d.name, 40), all: wholeIn(d.all, 0, 90, 0), off, star: CHALLENGE[d.star] ? d.star : '' };
   };
   const tidyRules = x => {
     const a = isObj(x) ? x : {},
@@ -3030,10 +2882,10 @@
       every: tidyPlan(isObj(a.every) ? a.every : {}),
       ask: {
         photo: ask.photo !== false,
-        photoEach: whole(ask.photoEach, 1, 10, 2),
-        photoPts: whole(ask.photoPts, 10, 500, 50),
+        photoEach: wholeIn(ask.photoEach, 1, 10, 2),
+        photoPts: wholeIn(ask.photoPts, 10, 500, 50),
         change: ask.change !== false,
-        changeAfter: whole(ask.changeAfter, 1, 50, 5),
+        changeAfter: wholeIn(ask.changeAfter, 1, 50, 5),
         streak: ask.streak !== false,
         promo: ask.promo !== false,
       },
@@ -12979,113 +12831,8 @@
     return tame(`WRSAVE-${b}.${hash(b)}`);
   };
   /* a code can be edited by anybody, so only plain values get through, and the runner has to work before it is accepted */
-  const PLAIN = /^[\w #.,:()-]{0,60}$/;
-  const clean = (v, deep = 0) => {
-    if (v === null || typeof v === 'boolean' || Number.isFinite(v)) return v;
-    if (typeof v === 'string' && PLAIN.test(v)) return v;
-    if (!v || typeof v !== 'object' || deep > 7) throw 0;
-    if (Array.isArray(v)) {
-      if (v.length > 5000) throw 0;
-      return v.map(x => clean(x, deep + 1));
-    }
-    return Object.fromEntries(
-      Object.entries(v).map(([k, x]) => {
-        if (!PLAIN.test(k) || ['__proto__', 'constructor', 'prototype'].includes(k)) throw 0;
-        return [k, clean(x, deep + 1)];
-      }),
-    );
-  };
-  const goodRound = u =>
-    u &&
-    typeof u === 'object' &&
-    Q[u.q] &&
-    ['order', 'tried', 'miss', 'topics'].every(k => Array.isArray(u[k])) &&
-    u.slots &&
-    typeof u.slots === 'object' &&
-    u.order.length === 4 &&
-    u.order.every(o => Number.isInteger(o) && o >= 0 && o < 4) &&
-    (u.size === undefined || (Number.isInteger(u.size) && u.size >= 3 && u.size <= 30)) &&
-    [undefined, 1].includes(u.two) &&
-    (u.hard === undefined || Array.isArray(u.hard)) &&
-    (u.second === undefined || Number.isInteger(u.second)) &&
-    ['n', 'ok', 'pts'].every(k => Number.isInteger(u[k]))
-      ? u
-      : null;
   const tidySave = raw => {
-    if (!raw || typeof raw !== 'object' || typeof raw.name !== 'string' || !raw.name.trim()) throw 0;
-    const base = newRunner('x'),
-      r = { ...base, ...clean({ ...raw, name: '' }), name: raw.name.trim().slice(0, 16) };
-    const kind = v => (Array.isArray(v) ? 'list' : typeof v);
-    for (const k of Object.keys(base)) if (base[k] !== null && (r[k] === null || kind(r[k]) !== kind(base[k]))) throw 0;
-    /* two devices could once join up as a first place with no trophy. It was won, so the trophy goes back. */
-    if (r.horseTop === 1 && !r.train.horse) r.train.horse = 1;
-    const whole = (n, top) => Number.isInteger(n) && n >= 0 && n <= top;
-    if (
-      r.v !== 1 ||
-      r.friend ||
-      !/^r[a-z0-9]{6,20}$/.test(r.id) ||
-      !whole(r.rev, 1e9) ||
-      !whole(r.pts, 1e7) ||
-      !whole(r.earned, 1e7) ||
-      !whole(r.rounds, 1e6) ||
-      !SHOES[r.tier] ||
-      !['vo2', 'lt', 'long'].every(k => r.train[k] >= 0 && r.train[k] <= MASTER.max) ||
-      !TROPHIES.every(k => [undefined, 0, 1].includes(r.train[k])) ||
-      (r.olyTop !== undefined && !(whole(r.olyTop, 10) && r.olyTop)) ||
-      !!r.train.oly !== r.olyTop < 4 ||
-      (r.horseTop !== undefined && !(whole(r.horseTop, 4) && r.horseTop)) ||
-      !!r.train.horse !== (r.horseTop === 1) ||
-      (r.crossTop !== undefined && !(whole(r.crossTop, 14) && r.crossTop)) ||
-      !!r.train.cross !== r.crossTop < 4 ||
-      [
-        'tens',
-        'nines',
-        'beachTop',
-        'beachRuns',
-        'campTop',
-        'olyBest',
-        'crossBest',
-        'ultraBest',
-        'horseBest',
-        'horseTries',
-        'tubeBest',
-        'steamBest',
-      ].some(k => r[k] !== undefined && !whole(r[k], 1e6)) ||
-      ![undefined, 1].includes(r.beach) ||
-      (r.twoTop !== undefined && !(whole(r.twoTop, TWO.goal) && r.twoTop >= TWO.from - TWO.gain)) ||
-      (r.mileTop !== undefined && !whole(r.mileTop, MILE.points)) ||
-      Object.keys(MASTER_CH).some(
-        k =>
-          ![undefined, 0, 1].includes(r.train[k + '2']) ||
-          (r.train[k + '2s'] !== undefined && !whole(r.train[k + '2s'], 1e6)),
-      ) ||
-      (r.streak &&
-        !(
-          whole(r.streak.n, 1e5) &&
-          r.streak.n &&
-          whole(r.streak.best, 1e5) &&
-          r.streak.best >= r.streak.n &&
-          whole(r.streak.last, today() + 2)
-        ))
-    )
-      throw 0;
-    r.dq = joinDays(r.dq);
-    if (r.photoPts !== 1) delete r.photoPts;
-    if (!(r.named > 1.7e12 && r.named < Date.now() + 1728e5)) delete r.named;
-    if (r.set && !SETS[r.set]) delete r.set;
-    r.cur = goodRound(r.cur);
-    if (r.side) for (const x of Object.values(r.side)) x.cur = goodRound(x.cur);
-    r.races = r.races.filter(
-      x =>
-        x &&
-        /^[a-z0-9]{4,20}$/.test(x.id) &&
-        COURSES.some(c => c.id === x.c) &&
-        Number.isInteger(x.t) &&
-        x.t > TIMES.fast &&
-        x.t < TIMES.slow &&
-        x.at > 1.7e12 &&
-        x.at < Date.now() + 1728e5,
-    );
+    const r = checkSave(raw, { Q, SETS });
     const c = document.createElement('canvas').getContext('2d');
     drawRunner(c, 100, 300, 1, 1, look(r));
     profileOf(r);
@@ -13146,23 +12893,9 @@
   const putSave = (n, quiet) => {
     const o = sameRunner(n);
     if (o) {
-      const all = {};
-      [...o.races, ...n.races].forEach(x => (all[x.id] = x));
-      n.races = Object.values(all).sort((a, b) => a.at - b.at);
-      if ((o.laps || 0) === (n.laps || 0))
-        Object.keys(o.seen).forEach(k => {
-          if (!n.seen[k]) {
-            n.seen[k] = 1;
-            if (o.missed[k]) n.missed[k] = o.missed[k];
-          }
-        });
-      n.streak = joinStreak(o.streak, n.streak);
-      n.dq = joinDays(o.dq, n.dq);
-      Object.assign(n, newName(n, o));
-      n = joinWins(n, o);
+      n = joinSaves(n, o, sameLap(o, n) ? Object.keys(o.seen) : []);
       n.id = o.id;
       if (o.from) n.from = o.from;
-      n.rev = Math.max(o.rev, n.rev);
     } else {
       for (const f of Object.values(S.friends))
         if (!f.real && f.fid === n.id) {
@@ -13203,7 +12936,7 @@
           more = n.races.filter(x => !has.has(x.id)),
           both = joinWins(o, n);
         if (more.length || winList(both) !== winList(o)) {
-          S.runners[o.id] = { ...both, races: [...o.races, ...more].sort((a, b) => a.at - b.at) };
+          S.runners[o.id] = { ...both, races: joinRaces(o.races, n.races) };
           save(S.runners[o.id]);
         }
         lead = lead || o.id;

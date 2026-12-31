@@ -456,7 +456,7 @@ const everywhere = {
         need(k, 'wins', C.wins(r).length > 1 && C.wins(r).every(text));
         need(k, 'scores', Object.keys(C.scores).length);
         for (const h of Object.values({ ...C.scores, ...C.counts }))
-          need(k, 'low or high', ['low', 'high'].includes(h));
+          need(k, 'low or high', ['low', 'high'].includes(h[0]) && h[1] < h[2] + 1);
         need(k, 'music', PARKSONGS[C.tune]);
         need(k, 'looks', Array.isArray(C.looks));
         need(k, 'buttons', document.getElementById(C.pad));
