@@ -1276,20 +1276,25 @@ sup {
     height: min(37svh, 400px);
   }
 }
-#hoPad {
+#hoPad,
+#swPad {
   grid-template: 'g g' auto 'u s' 1fr 'd s' 1fr 'b b' auto/1fr 1.15fr;
   gap: 12px;
 }
-#hoUp {
+#hoUp,
+#swUp {
   grid-area: u;
 }
-#hoDown {
+#hoDown,
+#swDown {
   grid-area: d;
 }
-#hoGo {
+#hoGo,
+#swDive {
   grid-area: s;
 }
-#hoPad .foot {
+#hoPad .foot,
+#swPad .foot {
   min-height: 88px;
   background: #a8e6f0;
   box-shadow: 0 6px 0 #3a93a8;
@@ -1299,13 +1304,15 @@ sup {
   justify-content: center;
   gap: 4px;
 }
-#hoPad .foot svg {
+#hoPad .foot svg,
+#swPad .foot svg {
   width: 38px;
   height: 22px;
   fill: var(--ink);
   pointer-events: none;
 }
-#hoPad .foot b {
+#hoPad .foot b,
+#swPad .foot b {
   font-size: 30px;
   line-height: 1;
 }
@@ -1314,10 +1321,12 @@ sup {
   box-shadow: 0 6px 0 #b98a08;
   gap: 12px;
 }
-#hoGo b {
+#hoGo b,
+#swDive b {
   font-size: 42px !important;
 }
-#hoPad #hoGo.none {
+#hoPad #hoGo.none,
+#swPad #swDive.none {
   background: #d6cbdb;
   box-shadow: 0 6px 0 #9b8ca6;
 }
@@ -1341,7 +1350,8 @@ sup {
 #hoPips i.on {
   background: #d3202f;
 }
-#hoPad .foot.due {
+#hoPad .foot.due,
+#swPad .foot.due {
   background: #d3202f;
   color: #fff;
   box-shadow: 0 6px 0 #7c0f19;
@@ -1351,18 +1361,41 @@ sup {
 #hoPad .foot.due svg {
   fill: #fff;
 }
-#hoPad .foot:disabled {
+#hoPad .foot:disabled,
+#swPad .foot:disabled {
   opacity: 1;
   background: #cfc4d4;
   box-shadow: 0 6px 0 #9b8ca6;
   color: #6b5c76;
 }
-#hoPad .foot:disabled svg {
+#hoPad .foot:disabled svg,
+#swPad .foot:disabled svg {
   fill: #8d7ba0;
 }
-#hoPad .foot.down {
+#hoPad .foot.down,
+#swPad .foot.down {
   transform: translateY(5px);
   box-shadow: none;
+}
+#swPad #swDive {
+  background: #23b5d8;
+  box-shadow: 0 6px 0 #0f6f8f;
+}
+#swPad #swDive.lit {
+  background: #17386b;
+  color: #fff;
+}
+#swBreath {
+  background: #23b5d8;
+}
+#swDist {
+  background: var(--vis);
+}
+.hoKey.swKey canvas {
+  width: 76px;
+  height: 76px;
+  background: linear-gradient(#cdeffa 45%, #37b3cf 45%);
+  border-radius: 10px;
 }
 #hoLegs {
   background: #f08a1c;
@@ -1392,12 +1425,14 @@ sup {
   flex: none;
 }
 @media (max-width: 639px) and (max-height: 700px) {
-  #hoPad .foot {
+  #hoPad .foot,
+  #swPad .foot {
     min-height: 70px;
   }
 }
 @media (max-width: 639px) {
-  #track.horse #trCv {
+  #track.horse #trCv,
+  #track.swim #trCv {
     height: min(38svh, 400px);
   }
 }

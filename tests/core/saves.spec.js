@@ -23,7 +23,9 @@ const OLD = JSON.parse(fs.readFileSync(path.join(__dirname, '../saves.json'))).f
   ),
   FULL = OLD.at(-1);
 /* the best tries at the challenges, written out here on purpose, so that a slip in challenges.js is noticed. A few of the most and least that they can be are here too. */
-const LOW = 'twoTop olyTop olyBest crossTop crossBest ultraBest horseTop horseBest tubeBest steamBest'.split(' '),
+const LOW = 'twoTop olyTop olyBest crossTop crossBest ultraBest horseTop horseBest tubeBest steamBest swimBest'.split(
+    ' ',
+  ),
   HIGH = 'campTop mileTop beach beachTop beachRuns horseTries tens nines'.split(' '),
   LIMITS = {
     olyTop: [1, 10],
@@ -75,6 +77,7 @@ test('what cannot be true is refused', async () => {
     ['seen', []],
     ['shoe', '<b>'],
     ['steamBest', -1],
+    ['swimBest', -1],
     ['streak', { n: 5, best: 4, last: 1 }],
     ['beach', 2],
   ])

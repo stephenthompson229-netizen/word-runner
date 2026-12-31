@@ -1,4 +1,4 @@
-/* CAN EVERY SESSION BE PLAYED? The three training sessions and the ten challenges, played from start to finish by the simulated players in players.js.
+/* CAN EVERY SESSION BE PLAYED? The three training sessions and every challenge, played from start to finish by the simulated players in players.js.
    They press the real buttons on the real page. The page draws everything, but its clock runs as fast as this computer can manage: see `fast` in lib.js.
    The 5k race is here too. This checks that each one can be won, lost and stopped, and what that does to the runner. How hard they are is checked in hardness.spec.js.
    This file is what those tests share. */
@@ -17,6 +17,7 @@ const CHALLENGES = {
   horse: { paid: 'owedHorse', fresh: { horseTop: undefined } },
   tube: { paid: 'owedTube' },
   steam: { paid: 'owedSteam' },
+  swim: { paid: 'owedSwim' },
   mile: { paid: 'owedMile', fresh: { mileTop: undefined } },
   oly: { paid: 'owedOly', fresh: { olyTop: undefined } },
   cross: { paid: 'owedCross', fresh: { crossTop: undefined } },

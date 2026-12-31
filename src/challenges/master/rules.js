@@ -8,6 +8,7 @@ import { drawUltraBadge } from '../ultra/race.js';
 import { drawHorseMedal } from '../horse/race.js';
 import { drawTicket } from '../tube/race.js';
 import { drawSteamMedal } from '../steam/race.js';
+import { drawSwimMedal } from '../swim/sea.js';
 import { drawOlyMedal } from '../olympic/race.js';
 import { CROSS_WORDS } from '../cross/race.js';
 import { drawShell } from '../beach/race.js';
@@ -87,6 +88,7 @@ export const MASTER_RULES = {
   ],
   tube: [() => TUBE, { train: [4.2, 26, 32.6] }],
   steam: [() => STEAM, { home: 64, clock: 5213 }],
+  swim: [() => SWIM, { shut: 66 }],
   oly: [() => OLY, { first: true, rivals: { power: [0.055, 0.12] } }],
   cross: [() => CROSS, { first: true, gain: 0.32, kick: { rivals: [0.105, 0.2] } }],
   beach: [
@@ -173,6 +175,7 @@ const drawMasterBadge = (c, k, x, y, R, won) => {
     horse: () => drawHorseMedal(c, 0, 0, r, 1, won),
     tube: () => drawTicket(c, 0, 0, r, 1, won),
     steam: () => drawSteamMedal(c, 0, 0, r, 1, won),
+    swim: () => drawSwimMedal(c, 0, 0, r, 1, won),
     oly: () => drawOlyMedal(c, 0, 0, r, 1, won ? 1 : 0),
     cross: () => drawOlyMedal(c, 0, 0, r, 1, won ? 1 : 0, CROSS_WORDS),
     beach: () => drawShell(c, 0, r * 0.05, r * 0.8, '#ffd75a', '#a8730a', won),
@@ -259,6 +262,10 @@ Object.assign(MASTER_NOTES, {
   steam: () => [
     'The engine is faster, so you have to get home sooner.',
     'You will need smooth landings all the way, and full steam as often as you can.',
+  ],
+  swim: () => [
+    'The Neptune shuts a few minutes earlier, so there is no time to lose.',
+    'You will need nearly every pearl, and hardly any bumps.',
   ],
   oly: () => ['A medal is not enough this time. You have to win gold.', 'The other runners have a stronger finish.'],
 });

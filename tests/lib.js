@@ -236,6 +236,7 @@ const start = async () => {
             horse: 1,
             tube: 1,
             steam: 1,
+            swim: 1,
             mile: 1,
             oly: 1,
             cross: 1,

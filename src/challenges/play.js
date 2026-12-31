@@ -10,6 +10,7 @@ import { ultraBrief, ultraNeed, ultraOpen, ultraParty, ultraPic, ultraShelf, ult
 import { horseBrief, horseParty, horseShelf, horseSoFar, horseTime } from './horse/page.js';
 import { tubeBrief, tubeParty, tubeSecs, tubeShelf } from './tube/page.js';
 import { steamBrief, steamNeed, steamOpen, steamParty, steamShelf, steamTime } from './steam/page.js';
+import { swimBrief, swimParty, swimShelf, swimTime } from './swim/page.js';
 import { mileBrief, mileOpen, mileParty, mileShelf } from './mile/page.js';
 import { olyBrief, olyOpen, olyParty, olyPlace, olyShelf, olyTime } from './olympic/page.js';
 import { crossBrief, crossOpen, crossParty, crossPlace, crossShelf } from './cross/page.js';
@@ -24,6 +25,7 @@ import { ultraBadge } from './ultra/race.js';
 import { horseBadge, horsePic } from './horse/race.js';
 import { tubeBadge, tubePic } from './tube/race.js';
 import { steamBadge, steamPic } from './steam/race.js';
+import { swimBadge, swimPic } from './swim/sea.js';
 import { owedOf } from '../core/saves.js';
 import { openChallenge } from './steps.js';
 
@@ -268,6 +270,24 @@ export const PLAY = Object.fromEntries(
         e.end === 'done',
         Math.max(1, Math.min(STEAM.clock - 1, e.clock())),
         `The express got home first. You had ${Math.max(0.1, STEAM.miles - e.d / STEAM.mile).toFixed(1)} miles to go. Smooth landings fill the boiler, and full steam wins races`,
+      ],
+    },
+    swim: {
+      pic: r => swimBadge(!r || !!r.train.swim),
+      score: r => swimTime(r) || 'Finished',
+      rank: r => r.swimBest || 1e6,
+      scene: () => swimPic(),
+      shelf: r => swimShelf(r),
+      brief: (g, r) => swimBrief(g, r),
+      party: () => swimParty(),
+      cup: r => [
+        `Won by swimming from Seasalter to the Old Neptune before it shut.${r.swimBest ? ` Your best time is ${swimTime(r)}` : ''}`,
+        `Get to the Old Neptune in time in the New Year’s Swim to win this and the ${SWIM_PRIZE.outfit} outfit. It is open to everybody in the shop`,
+      ],
+      says: e => [
+        e.end === 'done',
+        e.clock(),
+        'The Neptune has shut. Go round the nets and boats, dive under the sails, and stay where the current helps you',
       ],
     },
   }).map(([k, does]) => [

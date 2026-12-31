@@ -8,6 +8,7 @@
    lag: seconds to react. jit: how uneven the hands are, in seconds. lapse: the chance of missing something. taps: taps a minute.
    ahead, surge: Man v Horse, seconds they read ahead, and how well they time a surge.
    hills: the steam train, how much of the shape of a hill they expect.
+   current: the New Year's Swim, how well they use it. ahead is the same as for the horses.
    away: the tube, seconds a thumb is off the Run button for another press. sprint: taps a minute in the tube, where thumbs are busy. */
 window.PLAYERS = (() => {
   const SKILL = {
@@ -17,6 +18,7 @@ window.PLAYERS = (() => {
       lapse: 0.12,
       taps: 330,
       horse: { lag: 0.45, jit: 0.14, lapse: 0.16, ahead: 0.8, surge: 0.35 },
+      swim: { lag: 0.5, jit: 0.15, lapse: 0.15, ahead: 1.1, current: 0.2 },
       steam: { lag: 0.36, jit: 0.12, lapse: 0.14, hills: 0.2 },
       tube: { lag: 0.55, jit: 0.16, lapse: 0.12, sprint: 300, away: 0.45 },
     },
@@ -26,6 +28,7 @@ window.PLAYERS = (() => {
       lapse: 0.06,
       taps: 390,
       horse: { lag: 0.33, jit: 0.09, lapse: 0.08, ahead: 1.1, surge: 0.6 },
+      swim: { lag: 0.37, jit: 0.1, lapse: 0.08, ahead: 1.6, current: 0.5 },
       steam: { lag: 0.29, jit: 0.08, lapse: 0.07, hills: 0.45 },
       tube: { lag: 0.42, jit: 0.1, lapse: 0.06, sprint: 350, away: 0.35 },
     },
@@ -35,6 +38,7 @@ window.PLAYERS = (() => {
       lapse: 0.03,
       taps: 435,
       horse: { lag: 0.25, jit: 0.06, lapse: 0.04, ahead: 1.5, surge: 0.85 },
+      swim: { lag: 0.28, jit: 0.065, lapse: 0.04, ahead: 2.1, current: 0.8 },
       steam: { lag: 0.23, jit: 0.055, lapse: 0.035, hills: 0.7 },
       tube: { lag: 0.32, jit: 0.07, lapse: 0.025, sprint: 390, away: 0.26 },
     },
@@ -44,6 +48,7 @@ window.PLAYERS = (() => {
       lapse: 0.01,
       taps: 480,
       horse: { lag: 0.2, jit: 0.035, lapse: 0.012, ahead: 2, surge: 1 },
+      swim: { lag: 0.2, jit: 0.04, lapse: 0.012, ahead: 2.6, current: 1 },
       steam: { lag: 0.18, jit: 0.03, lapse: 0.01, hills: 0.9 },
       tube: { lag: 0.25, jit: 0.045, lapse: 0.008, sprint: 460, away: 0.18 },
     },
@@ -292,6 +297,96 @@ window.PLAYERS = (() => {
         }
       };
     },
+    /* reads the four lanes ahead and takes the cheapest way through, dives when a sail is close, and gets ready for the wind */
+    swim: (e, { swim: q }) => {
+      const U = 26;
+      const K = Math.round((q.ahead * SWIM.speed) / U);
+      let to = 1;
+      let plan = 0;
+      let look = 0;
+      let dive = 0;
+      /* what each stretch of each lane would cost. A thing that moves is put where they will meet. */
+      const costs = () => {
+        const d = e.me.d;
+        const C = Array.from({ length: K }, () => [0, 0, 0, 0]);
+        for (const g of e.near) {
+          if (g.hit || g.x > d + 520) continue;
+          let a, b;
+          if (g.kind === 'foil') {
+            if (g.x > d) continue;
+            const s = (d - g.x) / (g.v - SWIM.speed * Math.max(0.5, e.me.v));
+            a = d + (s - 0.35) * SWIM.speed;
+            b = d + (s + 0.35) * SWIM.speed;
+          } else {
+            if (g.x + g.len < d) continue;
+            const closing = 1 - g.v / SWIM.speed;
+            a = d + (g.x - SWIM.body - d) / closing;
+            b = d + (g.x + g.len - d) / closing;
+          }
+          const cost = g.kind === 'pearl' ? -0.4 : g.kind === 'net' || g.kind === 'boat' ? 1.7 : 1.4;
+          const last = Math.min(K - 1, Math.floor((b - d + 10) / U));
+          for (let k = Math.max(0, Math.floor((a - d - 14) / U)); k <= last; k++) C[k][g.lane] += cost;
+        }
+        for (let k = 0; k < K; k++) for (let l = 0; l < 4; l++) C[k][l] -= e.flowAt(d + k * U, l) * 0.045 * q.current;
+        return C;
+      };
+      /* the lane to be in next, working back from the furthest stretch */
+      const bestLane = C => {
+        let best = [0, 0, 0, 0];
+        let step = [];
+        for (let k = K - 1; k >= 0; k--) {
+          const nb = [];
+          const st = [];
+          for (let l = 0; l < 4; l++) {
+            nb[l] = 1e9;
+            for (const n of [l, l - 1, l + 1])
+              if (n >= 0 && n < 4) {
+                const v = (n === l ? C[k][l] : 0.09 + C[k][l] * 0.7 + C[k][n] * 0.6) + best[n];
+                if (v < nb[l] - 1e-9) {
+                  nb[l] = v;
+                  st[l] = n;
+                }
+              }
+          }
+          best = nb;
+          step = st;
+        }
+        return step[e.line];
+      };
+      const close = s =>
+        s.kind === 'foil'
+          ? s.x < e.me.d && (e.me.d - s.x) / (s.v - SWIM.speed) < 0.75
+          : s.x > e.me.d && (s.x - e.me.d) / (SWIM.speed - s.v) < 0.5;
+      return t => {
+        if (t >= look) {
+          look = t + 0.05;
+          const C = costs();
+          const lane = bestLane(C);
+          if (lane !== e.line && !plan) {
+            to = lane;
+            plan = t + Math.max(0, q.lag * 0.5 + nz() * q.jit) + (rnd() < q.lapse ? 0.5 : 0);
+          }
+          if (!dive && !e.under) {
+            const sail = e.near.some(
+              s => !s.hit && ['surf', 'kite', 'foil'].includes(s.kind) && s.lane === e.line && close(s),
+            );
+            const g = e.gust;
+            const n = e.line + (g ? g.way : 0);
+            const blow = g && g.t < 0 && g.t > -0.6 && n >= 0 && n < 4 && C.slice(3, 12).some(c => c[n] > 1);
+            if (sail || blow) dive = t + Math.max(0.02, q.lag * 0.6 + nz() * q.jit) + (rnd() < q.lapse * 2 ? 0.5 : 0);
+          }
+        }
+        if (dive && t >= dive) {
+          e.dive();
+          dive = 0;
+        }
+        if (plan && t >= plan) {
+          if (e.line !== to) e.move(Math.sign(to - e.line));
+          plan = 0;
+          look = t + 0.12;
+        }
+      };
+    },
     /* holds on the way down, lets go on the way up, and trusts the landing ring */
     steam: (e, { steam: q }) => {
       const plan = [];
@@ -432,6 +527,7 @@ window.PLAYERS = (() => {
     cross: { make: () => WR.makeCross(), most: 200, result: e => [e.place() <= (CROSS.first ? 1 : 3), e.place()] },
     horse: { make: () => WR.makeHorse(), most: 200, result: e => [e.place() === 1, e.me.done || 200] },
     steam: { make: () => WR.makeSteam(), most: 200, result: e => [e.t < STEAM.home, e.t] },
+    swim: { make: () => WR.makeSwim(), most: 90, result: e => [e.end === 'done', e.t] },
     tube: { make: () => WR.makeTube(), most: 90, result: e => [e.end === 'done', e.leap || 99] },
     beach: {
       make: () => {
@@ -503,6 +599,7 @@ window.PLAYERS = (() => {
       tap: f => click(f === 'L' ? 'olEase' : 'olPush'),
     },
     horse: { move: pushOrEase('hoDown', 'hoUp'), go: () => click('hoGo') },
+    swim: { move: pushOrEase('swDown', 'swUp'), dive: () => click('swDive') },
     tube: {
       tap: () => {
         thumb = !thumb;

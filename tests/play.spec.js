@@ -2,7 +2,7 @@
 const assert = require('assert/strict');
 const { test } = require('./test.js');
 const { challengesWith, shows } = require('./moves.js');
-const ALL = ['camp', 'two', 'ultra', 'horse', 'tube', 'steam', 'mile', 'oly', 'cross'];
+const ALL = ['camp', 'two', 'ultra', 'horse', 'tube', 'steam', 'swim', 'mile', 'oly', 'cross'];
 const kit = p => p.me(r => [r.vest, r.short, r.sock, r.hat, r.glass].map(x => x || '').join());
 
 const answer = async (p, id) => {
@@ -37,7 +37,7 @@ test('master levels stay locked until there is enough training', async ({ game }
   assert.equal(await open(17.9), '');
   assert.equal(await open(18), 'beach,camp,cross,ultra');
   assert.equal(await open(20), 'beach,camp,cross,horse,mile,two,ultra');
-  assert.equal((await open(22)).split(',').length, 10);
+  assert.equal((await open(22)).split(',').length, 11);
   assert.ok(!(await open(24, { train: { camp: 0 } })).includes('camp'), 'the first level has to be finished first');
   await p.runner(18);
   await p.evaluate(() => WR.openMaster('oly'));
@@ -50,7 +50,8 @@ for (const k of ALL) {
     await p.runner(22);
     const was = await kit(p),
       before = await p.me(r => [r.pts, WR.fitness(r)]),
-      rules = () => p.evaluate(() => JSON.stringify([CAMP, TWO, ULTRA, HORSE, TUBE, STEAM, MILE, OLY, CROSS, BEACH])),
+      rules = () =>
+        p.evaluate(() => JSON.stringify([CAMP, TWO, ULTRA, HORSE, TUBE, STEAM, SWIM, MILE, OLY, CROSS, BEACH])),
       normal = await rules();
     await p.evaluate(k => WR.openMaster(k), k);
     await p.click('#trGo');
@@ -332,7 +333,7 @@ test('the medal tables have a place for everything', async ({ game }) => {
   await p.runner(18, { beachTop: 4000, train: { mile2: 1 } });
   const t = await p.words('#medals');
   assert.match(t, /Beach 2 of 4/);
-  assert.match(t, /1 of 10 won/);
+  assert.match(t, /1 of 11 won/);
   assert.match(t, /Kenya To win/);
   assert.match(t, /Steam Locked/);
   await p.page('board');
@@ -370,3 +371,98 @@ for (const w of [320, 390, 1100]) {
     }
   });
 }
+
+test('the rules of the New Year’s Swim', async ({ game }) => {
+  const p = await game.open();
+  const got = await p.evaluate(() => {
+    /* one thing in the water in front of a swimmer in still water, and what happened */
+    const meet = (kind, act) => {
+      const e = WR.makeSwim(() => 0.5);
+      e.cols.length = 0;
+      for (const q of e.flows) q.fill(0);
+      e.near = [{ kind, id: 1, lane: 1, to: 1, row: 1, x: 90, len: 40, v: 0 }];
+      for (let i = 0; i < 90; i++) {
+        if (i === 10) act(e);
+        e.step(1 / 60);
+      }
+      return { hit: e.count[kind], far: Math.round(e.me.d), breath: e.breath };
+    };
+    const nothing = () => {};
+    const out = { free: meet('none', nothing).far };
+    for (const k of ['net', 'boat', 'surf', 'kite', 'foil', 'pearl'])
+      out[k] = { stay: meet(k, nothing), dive: meet(k, e => e.dive()), move: meet(k, e => e.move(1)) };
+    /* the wind moves a swimmer one lane, unless they are under the water */
+    const blow = under => {
+      const e = WR.makeSwim(() => 0.5);
+      e.gust = { way: 1, t: -0.1 };
+      if (under) e.dive();
+      e.step(0.2);
+      return e.line;
+    };
+    out.wind = [blow(false), blow(true)];
+    /* breath runs out */
+    const e = WR.makeSwim();
+    const dives = [];
+    for (let i = 0; i < 4; i++) {
+      dives.push(e.dive());
+      e.under = 0;
+    }
+    out.dives = dives.join();
+    /* the pub shuts on time, and getting there a moment before is enough */
+    const end = (d, t) => {
+      const e = WR.makeSwim();
+      e.me.d = d;
+      e.t = t;
+      e.near = [];
+      e.step(0.5);
+      return e.end;
+    };
+    const long = SWIM.metres * SWIM.metre;
+    out.ends = [end(long - 1, SWIM.shut - 0.4), end(long - 500, SWIM.shut - 0.4), end(long - 500, 5)];
+    /* somebody who never presses anything never gets there in time */
+    out.idle = Array.from({ length: 40 }, () => {
+      const e = WR.makeSwim();
+      while (!e.end) e.step(1 / 30);
+      return e.end;
+    }).filter(x => x !== 'shut').length;
+    return out;
+  });
+  for (const k of ['net', 'boat', 'surf', 'kite', 'foil']) {
+    assert.equal(got[k].stay.hit, 1, `${k} stops a swimmer`);
+    assert.ok(got[k].stay.far < got.free, `${k} costs time`);
+    assert.equal(got[k].move.hit, 0, `there is a way round a ${k}`);
+    assert.equal(got[k].dive.hit, ['net', 'boat'].includes(k) ? 1 : 0, `diving at a ${k}`);
+  }
+  assert.ok(got.pearl.stay.far > got.free, 'a pearl is worth having');
+  assert.deepEqual(got.wind, [2, 1]);
+  assert.equal(got.dives, 'dive,dive,empty,empty');
+  assert.deepEqual(got.ends, ['done', 'shut', '']);
+  assert.equal(got.idle, 0);
+});
+
+test('the landlord brings ale to a grown-up, and ginger beer to a child or a teenager', async ({ game }) => {
+  const p = await game.open();
+  await p.runner(18);
+  for (const [age, drink] of [
+    ['', 'pint of ale'],
+    ['adult', 'pint of ale'],
+    ['older', 'pint of ale'],
+    ['teen', 'ginger beer'],
+    ['child', 'ginger beer'],
+  ]) {
+    await p.evaluate(age => {
+      const r = WR.S().runners[WR.S().active];
+      if (age) r.body = { ...Object.fromEntries(LOOKS.map(l => [l.id, l.of[0][0]])), age };
+      WR.PLAY.swim.party();
+    }, age);
+    const said = await p.innerText('#finT');
+    assert.ok(said.includes(drink), `${age || 'no age chosen'}: ${said}`);
+    if (drink !== 'pint of ale') assert.doesNotMatch(said, /\bale\b/);
+    await p.click('#finX');
+    /* and the pages before it say the same */
+    await p.evaluate(() => WR.openChallenge('swim', true));
+    const card = await p.words('#trCard');
+    assert.ok(card.includes(drink) && (drink === 'pint of ale' || !/\bale\b/.test(card)), `${age}, before the start`);
+  }
+  assert.deepEqual(p.errors, []);
+});

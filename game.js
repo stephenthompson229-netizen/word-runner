@@ -716,6 +716,22 @@
         ["Brass goggles", "round", "#ffcf4a"]
       ]
     },
+    swim: {
+      title: "New Year’s Swim: early closing",
+      gate: 4,
+      goal: "Get to the Neptune before it shuts early",
+      word: clockWord,
+      trophy: "Neptune’s trident trophy",
+      out: [
+        "King Neptune",
+        "swim",
+        "#0f6f73",
+        "#ffcf4a",
+        "#7be0c8",
+        ["Neptune’s crown", "crown", "#ffcf4a"],
+        ["Deep sea goggles", "swim", "#7be0c8"]
+      ]
+    },
     oly: {
       title: "Olympic final: gold only",
       gate: 4,
@@ -7515,9 +7531,9 @@
       v.height = 200;
       const c = v.getContext("2d");
       c.scale(2, 2);
-      for (let row2 = 0; row2 < 7; row2++)
+      for (let row3 = 0; row3 < 7; row3++)
         for (let i = 0; i < 42; i++) {
-          const n = row2 * 61 + i, x = (i * 11.9 + row2 % 2 * 6) % 500, y = 8 + row2 * 14 + (rnd(n + k * 77) > 0.6 ? -2.6 : 0);
+          const n = row3 * 61 + i, x = (i * 11.9 + row3 % 2 * 6) % 500, y = 8 + row3 * 14 + (rnd(n + k * 77) > 0.6 ? -2.6 : 0);
           disc(
             c,
             x,
@@ -7713,15 +7729,15 @@
     });
   };
   var drawOlyMap = (c, x, y, wide, e, t) => {
-    const row2 = 12, h = row2 * 4, me2 = e.me, sx = (wide - 14) / 38, at = (d) => x + 7 + (d - me2.d + 13) * sx, ly = (l) => y + 6 + row2 * (l + 0.5);
+    const row3 = 12, h = row3 * 4, me2 = e.me, sx = (wide - 14) / 38, at = (d) => x + 7 + (d - me2.d + 13) * sx, ly = (l) => y + 6 + row3 * (l + 0.5);
     box(c, x, y, wide, h + 12, "#150a1bd8", 10);
     box(c, x + 5, y + 6, wide - 10, h, "#a83c26", 3);
-    for (let i = 1; i < 4; i++) box(c, x + 5, y + 6 + row2 * i - 0.5, wide - 10, 1, "#ffffff90");
+    for (let i = 1; i < 4; i++) box(c, x + 5, y + 6 + row3 * i - 0.5, wide - 10, 1, "#ffffff90");
     if (OLY.metres - me2.d < 24) box(c, at(OLY.metres), y + 6, 3, h, "#fff");
     [-1, 1].forEach((z) => {
       if (e.room(z)) {
         const l = Math.round(me2.want) + z;
-        box(c, at(me2.d - 3.3), y + 7 + row2 * l, 6.6 * sx, row2 - 2, "#2bff8866", 3);
+        box(c, at(me2.d - 3.3), y + 7 + row3 * l, 6.6 * sx, row3 - 2, "#2bff8866", 3);
       }
     });
     e.men.forEach((q) => {
@@ -8505,9 +8521,9 @@
       v.height = 130;
       const c = v.getContext("2d");
       c.scale(2, 2);
-      for (let row2 = 0; row2 < 2; row2++)
+      for (let row3 = 0; row3 < 2; row3++)
         for (let i = 0; i < 34; i++) {
-          const n = row2 * 57 + i, x = (i * 14.7 + row2 * 7) % 500, y = 28 + row2 * 9 - (rnd(n + k * 41) > 0.55 ? 3 : 0);
+          const n = row3 * 57 + i, x = (i * 14.7 + row3 * 7) % 500, y = 28 + row3 * 9 - (rnd(n + k * 41) > 0.55 ? 3 : 0);
           disc(
             c,
             x,
@@ -10794,9 +10810,9 @@
       }
     }
     box(c, 0, back2 - 84, w, 88, "#39436b");
-    for (let row2 = 0; row2 < 4; row2++)
+    for (let row3 = 0; row3 < 4; row3++)
       for (let i = 0; i * 17 < w + 17; i++) {
-        const n = row2 * 97 + i, x = i * 17 + row2 % 2 * 8, y = back2 - 68 + row2 * 19 - hop(b * 0.5 + rnd(n)) * 5;
+        const n = row3 * 97 + i, x = i * 17 + row3 % 2 * 8, y = back2 - 68 + row3 * 19 - hop(b * 0.5 + rnd(n)) * 5;
         disc(c, x, y + 8, 7, GO[Math.floor(rnd(n) * 5)] + "b0", 7);
         disc(c, x, y - 2, 4.4, ["#e8b48c", "#8a5a3c", "#c98f68", "#5c3a28"][n % 4]);
         if (rnd(n + 5) > 0.8 && Math.sin(t * 7 + n * 3) > 0.9) disc(c, x, y - 8, 10, "#fffffff0");
@@ -11254,9 +11270,9 @@
         );
     }
     box(c, 0, back2 - 96, w, 100, "#141c45");
-    for (let row2 = 0; row2 < 5; row2++)
+    for (let row3 = 0; row3 < 5; row3++)
       for (let i = 0; i * 17 < w + 17; i++) {
-        const n = row2 * 97 + i, x = i * 17 + row2 % 2 * 8, wave = Math.max(0, Math.sin(b * 0.8 - x / 150)) ** 4, y = back2 - 80 + row2 * 19 - wave * 13;
+        const n = row3 * 97 + i, x = i * 17 + row3 % 2 * 8, wave = Math.max(0, Math.sin(b * 0.8 - x / 150)) ** 4, y = back2 - 80 + row3 * 19 - wave * 13;
         disc(c, x, y + 8, 7, GO[Math.floor(rnd(n) * 5)] + "b0", 7);
         disc(c, x, y - 2, 4.4, ["#e8b48c", "#8a5a3c", "#c98f68", "#5c3a28"][n % 4]);
         if (wave > 0.4) {
@@ -12955,7 +12971,7 @@
     }
     return v;
   };
-  var drawHorse = (c, x, y, s, ph, q, pose = "run", rider = true) => {
+  var drawHorse = (c, x, y, s, ph, q, pose = "run", rider2 = true) => {
     const run = pose === "run", dark = tint(q.coat, 0.72), lit = tint(q.coat, 1.18), leg = (hx, hy, p, back2, f) => {
       const a = run ? 0.78 * Math.sin(p) : back2 ? 0.04 : -0.02, b = run ? Math.max(0, Math.cos(p)) * (back2 ? 1.05 : 1.5) + 0.12 : 0.02, k = [hx + Math.sin(a) * 27, hy + Math.cos(a) * 27], e = [k[0] + Math.sin(a - b) * 27, k[1] + Math.cos(a - b) * 27];
       limb(c, [hx, hy], k, back2 ? 13 : 11, f);
@@ -13088,7 +13104,7 @@
         c.strokeStyle = i % 2 ? tint(q.mane, 1.3) : q.mane;
         c.stroke();
       }
-      if (rider) limb(c, [44, -34], [4, -24], 1.6, "#2a1a14");
+      if (rider2) limb(c, [44, -34], [4, -24], 1.6, "#2a1a14");
       c.restore();
     };
     head();
@@ -13126,7 +13142,7 @@
     c.lineWidth = 7;
     c.strokeStyle = "#3a2118";
     c.stroke();
-    if (rider) {
+    if (rider2) {
       const up = run ? 4 + 3 * Math.sin(ph + 1) : 0, hip = [-6, -92 - up], neck = run ? [13, -118 - up] : [-1, -124], hand = run ? [38, -100] : [22, -98], knee = [12, -82 - up * 0.3], foot = [2, -58];
       limb(c, foot, [9, -56], 6, "#17131f");
       limb(c, hip, knee, 11, "#f4f0e6");
@@ -14407,14 +14423,14 @@
       while (k === last2 && list.length > 1);
       return last2 = k;
     }, put = (x, need, kind) => e.things.push({ x, need, kind });
-    let row2 = 0, was = "";
+    let row3 = 0, was = "";
     const some = (x, zone) => {
       if (!deck.length) deck = ["shout", "dodge", "shout", "dodge", "shout", "dodge"].sort(() => dice() - 0.5);
       let q = deck.pop();
-      if (q === was && ++row2 > 1) {
+      if (q === was && ++row3 > 1) {
         q = q === "shout" ? "dodge" : "shout";
-        row2 = 0;
-      } else if (q !== was) row2 = 0;
+        row3 = 0;
+      } else if (q !== was) row3 = 0;
       was = q;
       put(x, q, pick((q === "shout" ? TU_SHOUT : TU_DODGE)[zone]));
     };
@@ -17257,6 +17273,1489 @@
     ]
   };
 
+  // src/challenges/swim/race.js
+  var SAILS = { surf: 1, foil: 1, kite: 1 };
+  var swimLong = () => SWIM.metres * SWIM.metre;
+  var swimWay = (d) => {
+    const m = d / SWIM.metre;
+    let i = 0;
+    while (SWIM.way[i + 1] && SWIM.way[i + 1][0] <= m) i++;
+    return i;
+  };
+  var makeSea = (dice) => {
+    const T = SWIM, things = [], cols = [], flows = [], any = (l) => l[Math.floor(dice() * l.length)], end = swimLong();
+    let last2 = -1;
+    for (let x = 0; x < end + T.stretch * 3; x += T.stretch) {
+      const q = [0, 0, 0, 0], good = any([0, 1, 2, 3].filter((k) => k !== last2));
+      last2 = good;
+      if (x > 0) {
+        q[good] = 1;
+        q[any([0, 1, 2, 3].filter((k) => k !== good))] = -1;
+        if (dice() < 0.5) q[any([0, 1, 2, 3].filter((k) => !q[k]))] = -1;
+      }
+      flows.push(q);
+    }
+    let line = 1, n = 0;
+    for (let x = 620; x < end - 300; ) {
+      const [, , , gap, many, kinds] = T.way[swimWay(x)], was = line;
+      n++;
+      if (dice() < 0.6) line = Math.max(0, Math.min(3, line + (dice() < 0.5 ? 1 : -1)));
+      cols.push({ x, line });
+      const rest = [0, 1, 2, 3].filter((k) => k !== line).sort(() => dice() - 0.5);
+      if (was !== line && dice() < 0.7) rest.sort((a, b) => (b === was) - (a === was));
+      const shut = rest.slice(0, many + (dice() < 0.35 ? 1 : 0));
+      for (const lane2 of shut) {
+        const kind = any(kinds);
+        if (kind === "net") things.push({ kind, lane: lane2, x: x - 20, len: 70 + dice() * 60, v: 0 });
+        else if (kind === "boat") things.push({ kind, lane: lane2, x: x + 60, len: 84, v: -T.move.boat });
+        else if (kind === "surf") things.push({ kind, lane: lane2, x, len: 30, v: -T.move.surf });
+        else {
+          const from = lane2 === 0 ? 1 : lane2 === 3 ? 2 : lane2 + (dice() < 0.5 ? 1 : -1);
+          things.push({ kind: "kite", lane: from, to: lane2, x, len: 30, v: -T.move.kite });
+        }
+      }
+      if (n % 3 === 0) {
+        const side = dice() < 0.4 ? line : line === 0 ? 1 : line === 3 ? 2 : line + (dice() < 0.5 ? 1 : -1);
+        things.push({ kind: "pearl", lane: side, x: x + gap * 0.62, len: 0, v: 0 });
+      }
+      x += gap;
+    }
+    for (const q of things) {
+      q.id = things.indexOf(q);
+      q.row = q.lane;
+      q.at = q.x - T.see;
+      if (q.v) q.x += -q.v / T.speed * T.see;
+    }
+    return { things: things.sort((a, b) => a.at - b.at), cols, flows };
+  };
+  var makeSwim = (dice = Math.random) => {
+    const T = SWIM, long = swimLong(), sea = makeSea(dice), me2 = { d: 0, v: 0, row: 1 }, e = {
+      me: me2,
+      line: 1,
+      t: 0,
+      breath: 1,
+      under: 0,
+      // seconds of the dive that are left
+      fast: 0,
+      // seconds of pearl power that are left
+      stuck: 0,
+      why: "",
+      run: 0,
+      // rows passed without touching anything
+      end: "",
+      news: [],
+      near: [],
+      // what is in the water around the swimmer
+      gust: null,
+      foil: null,
+      count: { net: 0, boat: 0, surf: 0, kite: 0, foil: 0, pearl: 0, dives: 0, blown: 0, best: 0 },
+      cols: sea.cols,
+      flows: sea.flows
+    };
+    let next = 0, col = 0, safe = 0, windy = T.gust.first, wing = T.foil.first, ids = sea.things.length;
+    e.flowAt = (d, lane2) => (e.flows[Math.floor(d / T.stretch)] || [])[lane2] || 0;
+    e.move = (way) => {
+      if (e.end || e.stuck > 0) return false;
+      const to = Math.max(0, Math.min(3, e.line + way));
+      if (to === e.line) return false;
+      e.line = to;
+      return true;
+    };
+    e.dive = () => {
+      if (e.end || e.stuck > 0 || e.under > 0) return "";
+      if (e.breath < T.dive.cost) return "empty";
+      e.breath -= T.dive.cost;
+      e.under = T.dive.secs;
+      e.count.dives++;
+      return "dive";
+    };
+    const hit = (q) => {
+      q.hit = e.t;
+      e.count[q.kind]++;
+      e.why = q.kind;
+      e.stuck = T.hit[q.kind];
+      e.fast = 0;
+      e.run = 0;
+      safe = T.hit[q.kind] + 0.9;
+      e.news.push(q.kind);
+    };
+    const wind = (dt) => {
+      const g = e.gust;
+      if (!g) {
+        windy -= dt;
+        if (windy <= 0 && me2.d < long - 700) {
+          e.gust = { way: e.line === 0 ? 1 : e.line === 3 ? -1 : dice() < 0.5 ? 1 : -1, t: -T.gust.warn };
+          e.news.push("wind");
+        }
+        return;
+      }
+      const was = g.t;
+      g.t += dt;
+      if (was < 0 && g.t >= 0) {
+        if (e.under > 0) e.news.push("ducked");
+        else if (!e.stuck && e.move(g.way)) {
+          g.blew = true;
+          e.count.blown++;
+          e.news.push("blown");
+        } else e.news.push("held");
+      }
+      if (g.t > T.gust.secs) {
+        e.gust = null;
+        windy = T.gust.gap[0] + dice() * (T.gust.gap[1] - T.gust.gap[0]);
+      }
+    };
+    const wings = (dt) => {
+      wing -= dt;
+      if (wing > 0 || me2.d > long - 800) return;
+      wing = T.foil.gap[0] + dice() * (T.foil.gap[1] - T.foil.gap[0]);
+      const q = { kind: "foil", id: ids++, lane: e.line, row: e.line, x: me2.d - T.foil.back, len: 34, v: T.move.foil };
+      e.near.push(q);
+      e.foil = q;
+      e.news.push("behind");
+    };
+    const step = (dt) => {
+      const was = me2.d;
+      e.t += dt;
+      e.breath = Math.min(1, e.breath + T.rest * dt);
+      e.under = Math.max(0, e.under - dt);
+      e.fast = Math.max(0, e.fast - dt);
+      e.stuck = Math.max(0, e.stuck - dt);
+      safe = Math.max(0, safe - dt);
+      wind(dt);
+      wings(dt);
+      me2.row += Math.sign(e.line - me2.row) * Math.min(Math.abs(e.line - me2.row), dt / T.swap);
+      e.flow = e.flowAt(me2.d, Math.round(me2.row));
+      let v = 1 + e.flow * (e.flow > 0 ? T.current[0] : T.current[1]) + Math.min(T.flow[1], e.run * T.flow[0]);
+      if (e.fast > 0) v += T.pearl.plus;
+      if (e.stuck > 0) v = T.slow;
+      me2.v += (v - me2.v) * Math.min(1, dt * 7);
+      me2.d += me2.v * T.speed * dt;
+      while (sea.things[next] && sea.things[next].at <= me2.d) e.near.push(sea.things[next++]);
+      for (const q of e.near) {
+        q.x += q.v * dt;
+        if (q.kind === "kite" && q.lane !== q.to && q.x - me2.d < T.swerve) {
+          q.lane = q.to;
+          q.swerved = true;
+        }
+        q.row += Math.sign(q.lane - q.row) * Math.min(Math.abs(q.lane - q.row), dt * 2.6);
+        if (q.hit || Math.abs(q.row - me2.row) > 0.55 || me2.d < q.x - T.body || me2.d > q.x + q.len) continue;
+        if (q.kind === "pearl") {
+          q.hit = e.t;
+          e.count.pearl++;
+          e.fast = T.pearl.secs;
+          e.breath = Math.min(1, e.breath + T.pearl.breath);
+          e.news.push("pearl");
+        } else if (!safe && !(SAILS[q.kind] && e.under > 0)) hit(q);
+      }
+      e.near = e.near.filter((q) => q.x + q.len > me2.d - 700 && q.x < me2.d + 1800);
+      if (e.foil && (e.foil.hit || e.foil.x > me2.d + 60)) e.foil = null;
+      while (e.cols[col] && e.cols[col].x + 90 < me2.d) {
+        col++;
+        if (!safe) {
+          e.run++;
+          e.count.best = Math.max(e.count.best, e.run);
+          if (e.run % 8 === 0) e.news.push("flow");
+        }
+      }
+      if (me2.d >= long) {
+        me2.done = e.t - dt + dt * (long - was) / (me2.d - was);
+        if (me2.done < T.shut) e.end = "done";
+      }
+      if (!e.end && e.t >= T.shut) e.end = "shut";
+    };
+    e.step = (dt) => {
+      while (dt > 1e-6 && !e.end) {
+        const k = Math.min(dt, 1 / 60);
+        step(k);
+        dt -= k;
+      }
+    };
+    e.clock = () => Math.max(1, Math.round((me2.done || e.t) * T.clock));
+    e.left = () => Math.max(0, (T.shut - e.t) * T.clock);
+    e.behind = () => (e.t - me2.d / long * T.shut) * T.clock;
+    return e;
+  };
+
+  // src/challenges/swim/beach.js
+  var kept = {};
+  var stamp = (c, key, w, h, draw, x, y, s = 1) => {
+    if (!kept[key]) {
+      const v = document.createElement("canvas");
+      v.width = w * 2;
+      v.height = h * 2;
+      const b = v.getContext("2d");
+      b.scale(2, 2);
+      b.translate(w / 2, h - 4);
+      b.lineCap = b.lineJoin = "round";
+      draw(b);
+      if (!document.fonts.check('800 20px "Barlow Condensed"'))
+        return c.drawImage(v, x - w / 2 * s, y - (h - 4) * s, w * s, h * s);
+      kept[key] = v;
+    }
+    c.drawImage(kept[key], x - w / 2 * s, y - (h - 4) * s, w * s, h * s);
+  };
+  var window2 = (c, x, y, w, h, light) => {
+    box(c, x - 2, y - 2, w + 4, h + 4, "#1c2430", 1);
+    box(c, x, y, w, h, light, 1);
+    limb(c, [x + w / 2, y], [x + w / 2, y + h], 1.4, "#1c2430");
+    limb(c, [x, y + h / 2], [x + w, y + h / 2], 1.6, "#1c2430");
+  };
+  var pubWalls = (c, shut) => {
+    const pane = shut ? "#54606e" : "#ffe08a", roof = "#5d4a48";
+    box(c, 74, -50, 62, 50, "#f3f0e6");
+    for (let i = 1; i < 9; i++) limb(c, [74, -50 + i * 5.6], [136, -50 + i * 5.6], 0.7, "#cfc9ba");
+    box(c, 71, -55, 68, 7, "#1c2430", 1);
+    window2(c, 82, -38, 18, 17, pane);
+    window2(c, 110, -38, 18, 17, pane);
+    [-46, 44].forEach((x) => {
+      box(c, x - 7, -146, 14, 34, "#a4553c");
+      for (let i = 0; i < 5; i++) limb(c, [x - 7, -142 + i * 6], [x + 7, -142 + i * 6], 0.8, "#d28a6c");
+      box(c, x - 9, -149, 18, 5, "#7c3d2b");
+      box(c, x - 5, -156, 4, 8, "#c8704e");
+      box(c, x + 1, -156, 4, 8, "#c8704e");
+    });
+    poly(
+      c,
+      [
+        [-84, -96],
+        [-62, -134],
+        [62, -134],
+        [84, -96]
+      ],
+      roof
+    );
+    for (let i = 1; i < 6; i++)
+      limb(c, [-84 + i * 3.7, -96 - i * 6.3], [84 - i * 3.7, -96 - i * 6.3], 0.8, "rgba(255,255,255,.16)");
+    box(c, -76, -98, 152, 98, "#fbf9f1");
+    for (let i = 1; i < 18; i++) limb(c, [-76, -98 + i * 5.5], [76, -98 + i * 5.5], 0.8, "#d5d0c2");
+    box(c, 66, -98, 10, 98, "rgba(40,40,70,.1)");
+    box(c, -80, -99, 160, 5, "#1c2430", 1);
+    [-66, -13, 40].forEach((x) => window2(c, x, -89, 26, 22, pane));
+    OLY_TEXT(c, "THE OLD NEPTUNE", 0, -48.5, 18.5, "#17202c", 144);
+    box(c, -76, -14, 152, 14, "#1c2430");
+    window2(c, -66, -40, 32, 25, pane);
+    window2(c, 34, -40, 32, 25, pane);
+    box(c, -17, -43, 34, 43, "#1c2430", 2);
+    box(c, -13, -39, 26, 39, shut ? "#17386b" : "#ffd98a");
+    if (shut) {
+      limb(c, [0, -39], [0, 0], 1.4, "#0e2446");
+      disc(c, 4, -18, 1.6, "#ffcf4a");
+      box(c, -15, -34, 30, 13, "#d3202f", 2);
+      OLY_TEXT(c, "SHUT", 0, -24, 11.5, "#fff", 26);
+    }
+    [-25, 25].forEach((x) => {
+      limb(c, [x, -44], [x, -38], 1, "#1c2430");
+      disc(c, x, -34, 6, "#2f8f5b", 4);
+      [-4, 0, 4].forEach((k, i) => disc(c, x + k, -36 + i % 2 * 3, 2.1, ["#ff6fae", "#ffd23d", "#e2321f"][i]));
+    });
+  };
+  var pubSign = (c, x, y, t) => {
+    limb(c, [x, y + 62], [x, y - 22], 3.4, "#1c2430");
+    limb(c, [x, y - 20], [x + 24, y - 20], 3, "#1c2430");
+    c.save();
+    c.translate(x + 15, y - 18);
+    c.rotate(Math.sin(t * 3) * 0.14);
+    box(c, -12, 2, 24, 31, "#ffcf4a", 2);
+    box(c, -10, 4, 20, 27, "#17618f", 1);
+    disc(c, -2, 14, 4.2, "#f0c4a4");
+    disc(c, -2, 19, 5, "#fff", 5.4);
+    disc(c, -2, 9.8, 4.6, "#ffcf4a", 1.6);
+    limb(c, [6.4, 8], [6.4, 29], 1.4, "#ffcf4a");
+    limb(c, [3.6, 9], [9.2, 9], 1.2, "#ffcf4a");
+    [3.6, 9.2].forEach((k) => limb(c, [k, 6], [k, 9], 1.2, "#ffcf4a"));
+    c.restore();
+  };
+  var drawNeptune = (c, x, y, s, t, shut) => {
+    stamp(c, shut ? "pubShut" : "pub", 300, 168, (b) => pubWalls(b, shut), x, y, s);
+    if (!shut)
+      for (let i = 0; i < 6; i++) {
+        const k = (t * 0.28 + i / 6) % 1;
+        disc(c, x + (-46 + k * 34) * s, y - (156 + k * 26) * s, (3 + k * 8) * s, `rgba(255,255,255,${0.55 * (1 - k)})`);
+      }
+    c.save();
+    c.translate(x, y);
+    c.scale(s, s);
+    pubSign(c, -100, -62, t);
+    if (!shut) drawBunting(c, -96, 78, -104, 7, t);
+    c.restore();
+  };
+  var drawBench = (c, x, y, s) => stamp(
+    c,
+    "bench",
+    90,
+    44,
+    (b) => {
+      const wood = "#a9713f", dark = "#7b4c28";
+      limb(b, [-20, -26], [-29, 0], 4, dark);
+      limb(b, [20, -26], [29, 0], 4, dark);
+      limb(b, [-34, -13], [34, -13], 3, dark);
+      box(b, -36, -32, 72, 6, wood, 1.5);
+      box(b, -36, -32, 72, 2, "#cf9a63", 1);
+      box(b, -42, -16, 84, 5, wood, 1.5);
+    },
+    x,
+    y,
+    s
+  );
+  var drawDrink = (c, x, y, s, kind, k = 1) => {
+    c.save();
+    c.translate(x, y);
+    c.scale(s, s);
+    const glass = [
+      [-6.4, -21],
+      [6.4, -21],
+      [4.8, 0],
+      [-4.8, 0]
+    ];
+    poly(c, glass, "rgba(255,255,255,.55)");
+    c.save();
+    c.beginPath();
+    glass.forEach((p) => c.lineTo(...p));
+    c.clip();
+    const top = -19 * k;
+    box(c, -8, top, 16, 30, { ale: "#b4601c", ginger: "#f1c95a", water: "#a9dcf2" }[kind]);
+    box(c, -3.6, top, 2.4, 30, "rgba(255,255,255,.4)");
+    if (kind === "ginger") [0, 1, 2, 3].forEach((i) => disc(c, -2 + i * 1.8, -4 - i * 3.6, 0.8, "#fff"));
+    c.restore();
+    if (kind === "ale") {
+      box(c, -7, top - 4, 14, 6, "#fff6dc", 2.6);
+      disc(c, -3, top - 4, 3.2, "#fff6dc");
+      disc(c, 3, top - 4.4, 3.4, "#fff6dc");
+    }
+    if (kind === "ginger") {
+      limb(c, [1, -8], [6, -31], 1.8, "#e2321f");
+      limb(c, [6, -31], [11, -32], 1.8, "#e2321f");
+    }
+    c.beginPath();
+    glass.forEach((p) => c.lineTo(...p));
+    c.closePath();
+    c.lineWidth = 1;
+    c.strokeStyle = "rgba(255,255,255,.9)";
+    c.stroke();
+    c.restore();
+  };
+  var drawGull = (c, x, y, s, t, i = 0) => {
+    const f = Math.sin(t * 7 + i * 2) * 5;
+    c.save();
+    c.translate(x, y);
+    c.scale(s, s);
+    c.beginPath();
+    c.moveTo(-16, -5 - f);
+    c.quadraticCurveTo(-7, -8, 0, 0);
+    c.quadraticCurveTo(7, -8, 16, -5 - f);
+    c.lineWidth = 3.4;
+    c.strokeStyle = "#fff";
+    c.stroke();
+    limb(c, [-17, -5.6 - f], [-13.6, -6 - f], 3.2, "#2b2b36");
+    limb(c, [17, -5.6 - f], [13.6, -6 - f], 3.2, "#2b2b36");
+    disc(c, 0, 0, 6, "#fff", 3);
+    disc(c, 6, -1.4, 2.8, "#fff");
+    limb(c, [8.4, -1.2], [11, -0.6], 1.6, "#ffae1a");
+    c.restore();
+  };
+  var HUTS = ["#e4576b", "#2f8fc9", "#f1bd3a", "#35a07f", "#8a62c4", "#ff8f6b", "#7ccfe0"];
+  var ART = {
+    hut: [
+      58,
+      72,
+      (c, i) => {
+        const q = HUTS[i % 7];
+        [-18, 18].forEach((x) => limb(c, [x, 0], [x, -10], 4, "#7b5a3a"));
+        box(c, -22, -44, 44, 36, q);
+        for (let k = -16; k < 22; k += 8) limb(c, [k, -44], [k, -9], 1.2, "rgba(255,255,255,.55)");
+        poly(
+          c,
+          [
+            [-27, -43],
+            [0, -64],
+            [27, -43]
+          ],
+          i % 3 ? "#fff" : "#17386b"
+        );
+        poly(
+          c,
+          [
+            [-17, -44],
+            [0, -57],
+            [17, -44]
+          ],
+          q
+        );
+        box(c, -8, -36, 16, 28, "#fff", 1);
+        box(c, -6, -34, 12, 26, ["#17386b", "#c8202f", "#12805a"][i % 3]);
+        limb(c, [-24, -8], [24, -8], 3, "#fff");
+        if (i % 2) limb(c, [-14, -8], [-18, 0], 2.4, "#d8d2c4");
+      }
+    ],
+    caravan: [
+      86,
+      46,
+      (c, i) => {
+        disc(c, 0, -5, 6, "#24202e");
+        disc(c, 0, -5, 2.6, "#cfd4dc");
+        box(c, -36, -38, 72, 32, "#fdfaf0", 11);
+        box(c, -36, -20, 72, 6, HUTS[i % 7]);
+        [-28, -6].forEach((x) => box(c, x, -32, 17, 10, "#9fd6ea", 2));
+        box(c, 16, -33, 12, 26, "#fff", 2);
+        limb(c, [36, -9], [44, -7], 2.6, "#6b6b76");
+      }
+    ],
+    chalet: [
+      80,
+      62,
+      (c, i) => {
+        box(c, -32, -36, 64, 36, ["#cfe4ea", "#f4e2c4", "#dfeccb"][i % 3]);
+        for (let k = 1; k < 6; k++) limb(c, [-32, -36 + k * 6], [32, -36 + k * 6], 0.8, "rgba(60,60,90,.18)");
+        poly(
+          c,
+          [
+            [-37, -35],
+            [-20, -56],
+            [20, -56],
+            [37, -35]
+          ],
+          "#5b7182"
+        );
+        window2(c, -25, -28, 14, 12, "#dff3fa");
+        window2(c, 11, -28, 14, 12, "#dff3fa");
+        box(c, -6, -28, 12, 28, "#17618f", 1);
+        limb(c, [-36, -10], [36, -10], 1.6, "#fff");
+        for (let k = -34; k < 36; k += 6) limb(c, [k, -10], [k, 0], 1.4, "#fff");
+      }
+    ],
+    icecream: [
+      108,
+      72,
+      (c) => {
+        [-28, 26].forEach((x) => {
+          disc(c, x, -6, 7.6, "#24202e");
+          disc(c, x, -6, 3.2, "#cfd4dc");
+        });
+        box(c, -46, -44, 82, 38, "#ffd3e2", 5);
+        poly(
+          c,
+          [
+            [36, -40],
+            [44, -28],
+            [48, -24],
+            [48, -7],
+            [34, -7]
+          ],
+          "#ffd3e2"
+        );
+        box(c, 34, -38, 8, 12, "#aee0f0", 2);
+        box(c, -46, -20, 94, 5, "#ff6fae");
+        box(c, -36, -38, 44, 18, "#fff", 2);
+        box(c, -34, -36, 40, 13, "#7a4a62", 1);
+        for (let i = 0; i < 6; i++) box(c, -38 + i * 8, -42, 8, 6, i % 2 ? "#fff" : "#ff6fae", 1);
+        poly(
+          c,
+          [
+            [-8, -45],
+            [6, -45],
+            [-1, -30]
+          ],
+          "#d99a4a"
+        );
+        disc(c, -1, -50, 8, "#fffbe8");
+        disc(c, -1, -57, 5, "#fffbe8");
+        limb(c, [2, -57], [8, -65], 3, "#6b3f22");
+        OLY_TEXT(c, "ICES", 22, -26, 11, "#c2185b");
+      }
+    ],
+    punch: [
+      54,
+      84,
+      (c) => {
+        for (let i = 0; i < 6; i++) box(c, -21 + i * 7, -60, 7, 60, i % 2 ? "#fff" : "#d3202f");
+        box(c, -17, -58, 34, 22, "#241638");
+        poly(
+          c,
+          [
+            [-25, -60],
+            [0, -78],
+            [25, -60]
+          ],
+          "#ffd23d"
+        );
+        limb(c, [0, -78], [0, -82], 1.4, "#24102f");
+        [
+          [-7, "#e2321f", "#ffcf4a"],
+          [7, "#2f8dff", "#fff"]
+        ].forEach(([x, f, h]) => {
+          disc(c, x, -40, 4.6, f, 5);
+          disc(c, x, -47, 3.8, "#f0b48c");
+          poly(
+            c,
+            [
+              [x - 4, -49],
+              [x + 4, -49],
+              [x, -56]
+            ],
+            h
+          );
+        });
+        limb(c, [-3, -42], [4, -50], 1.8, "#8a5a34");
+        box(c, -21, -36, 42, 4, "#ffd23d");
+      }
+    ],
+    chips: [
+      92,
+      74,
+      (c) => {
+        box(c, -38, -46, 76, 46, "#1f6f9a", 2);
+        box(c, -31, -34, 62, 17, "#fff3c9");
+        box(c, -35, -17, 70, 5, "#fff", 1);
+        for (let i = 0; i < 10; i++)
+          poly(
+            c,
+            [
+              [-40 + i * 8, -46],
+              [-32 + i * 8, -46],
+              [-32 + i * 8, -36],
+              [-36 + i * 8, -33],
+              [-40 + i * 8, -36]
+            ],
+            i % 2 ? "#fff" : "#1b3f8f"
+          );
+        box(c, -36, -64, 72, 17, "#ffd23d", 3);
+        OLY_TEXT(c, "FISH & CHIPS", 0, -51, 14, "#17386b", 66);
+        disc(c, -17, -21, 6, "#e8a94a", 3);
+        [6, 10, 14, 18].forEach((x, i) => limb(c, [x, -18], [x + 1, -26 - i % 2 * 3], 2.4, "#ffd76a"));
+      }
+    ],
+    deck: [
+      70,
+      40,
+      (c, i) => {
+        [-17, 15].forEach((x, k) => {
+          const q = ["#e2321f", "#2f8dff", "#12924a", "#ff8a1f"][(i + k) % 4];
+          limb(c, [x - 12, 0], [x + 12, -28], 2.4, "#b98452");
+          limb(c, [x + 12, 0], [x - 10, -14], 2.4, "#b98452");
+          c.beginPath();
+          c.moveTo(x + 12, -28);
+          c.quadraticCurveTo(x + 4, -6, x - 10, -12);
+          c.lineWidth = 7;
+          c.strokeStyle = q;
+          c.stroke();
+          c.lineWidth = 2.2;
+          c.strokeStyle = "#fff";
+          c.stroke();
+        });
+      }
+    ],
+    windbreak: [
+      84,
+      36,
+      (c, i) => {
+        for (let k = 0; k < 6; k++) {
+          box(
+            c,
+            -36 + k * 12,
+            -26,
+            12,
+            22,
+            [
+              ["#e2321f", "#ffd23d", "#2f8dff"],
+              ["#12924a", "#fff", "#ff8a1f"]
+            ][i % 2][k % 3]
+          );
+        }
+        [-36, -12, 12, 36].forEach((x) => limb(c, [x, 0], [x, -30], 2.4, "#a9713f"));
+      }
+    ],
+    castle: [
+      66,
+      44,
+      (c) => {
+        poly(
+          c,
+          [
+            [-28, 0],
+            [-22, -14],
+            [18, -14],
+            [24, 0]
+          ],
+          "#e8c06a"
+        );
+        [-18, -2, 14].forEach((x, i) => {
+          box(c, x - 6, -26 - (i === 1 ? 6 : 0), 12, 18, "#f2cd7c");
+          [-5, -1, 3].forEach((k) => box(c, x + k, -29 - (i === 1 ? 6 : 0), 3, 4, "#f2cd7c"));
+        });
+        limb(c, [-2, -35], [-2, -42], 1.2, "#7b5a3a");
+        poly(
+          c,
+          [
+            [-2, -42],
+            [7, -39],
+            [-2, -36]
+          ],
+          "#e2321f"
+        );
+        poly(
+          c,
+          [
+            [24, -14],
+            [32, -14],
+            [30, 0],
+            [26, 0]
+          ],
+          "#2f8dff"
+        );
+      }
+    ],
+    heap: [
+      84,
+      40,
+      (c) => {
+        for (let i = 0; i < 60; i++) {
+          const k = rnd(i), h = (1 - Math.abs(k * 2 - 1)) * 28;
+          disc(c, -36 + k * 72, -3 - rnd(i + 60) * h, 4.2, ["#e9e4da", "#c9c3bd", "#a9a5a8", "#f6f2ea"][i % 4], 2.8);
+        }
+      }
+    ],
+    boatUp: [
+      82,
+      38,
+      (c, i) => {
+        c.beginPath();
+        c.moveTo(-36, -17);
+        c.quadraticCurveTo(0, -9, 36, -20);
+        c.quadraticCurveTo(28, 0, 10, 0);
+        c.lineTo(-18, 0);
+        c.quadraticCurveTo(-32, -2, -36, -17);
+        c.fillStyle = ["#17618f", "#c8202f", "#1f5b3c"][i % 3];
+        c.fill();
+        limb(c, [-36, -17], [36, -20], 3, "#fff");
+        limb(c, [-10, -14], [24, -31], 2.4, "#b98452");
+      }
+    ],
+    cottage: [
+      72,
+      84,
+      (c, i) => {
+        const q = ["#1f2733", "#f7f4ea", "#9ccbd9", "#f3d9b0", "#e9b7b4"][i % 5];
+        box(c, -28, -52, 56, 52, q);
+        for (let k = 1; k < 10; k++)
+          limb(c, [-28, -52 + k * 5.2], [28, -52 + k * 5.2], 0.8, i % 5 ? "rgba(30,30,60,.16)" : "rgba(255,255,255,.18)");
+        box(c, 10, -78, 9, 18, "#a4553c");
+        poly(
+          c,
+          [
+            [-33, -51],
+            [-14, -72],
+            [14, -72],
+            [33, -51]
+          ],
+          ["#8f4a36", "#5b5561"][i % 2]
+        );
+        window2(c, -22, -44, 14, 13, "#fff0c0");
+        window2(c, 8, -44, 14, 13, "#fff0c0");
+        window2(c, -22, -22, 14, 13, "#fff0c0");
+        box(c, 7, -25, 14, 25, ["#e2321f", "#17618f", "#12805a"][i % 3], 1);
+      }
+    ],
+    stores: [
+      120,
+      92,
+      (c) => {
+        box(c, -50, -60, 100, 60, "#a8492f");
+        for (let i = 0; i < 90; i++)
+          box(c, -48 + rnd(i) * 92, -57 + Math.floor(rnd(i + 90) * 13) * 4.4, 6, 2.4, i % 2 ? "#c06a4c" : "#8f3a24");
+        poly(
+          c,
+          [
+            [-54, -59],
+            [0, -86],
+            [54, -59]
+          ],
+          "#5b4a4a"
+        );
+        box(c, -44, -56, 88, 14, "#f7f4ea", 1);
+        OLY_TEXT(c, "WHITSTABLE OYSTERS", 0, -45.6, 12, "#17386b", 82);
+        [-38, 20].forEach((x) => window2(c, x, -34, 18, 16, "#ffe9a8"));
+        box(c, -11, -32, 22, 32, "#1f5b3c", 1);
+      }
+    ],
+    club: [
+      110,
+      96,
+      (c) => {
+        box(c, -44, -34, 88, 34, "#f7f7f2", 1);
+        box(c, -46, -38, 92, 6, "#17386b");
+        for (let i = 0; i < 5; i++) window2(c, -38 + i * 16, -28, 11, 12, "#bfe6f2");
+        limb(c, [28, -38], [28, -92], 2.6, "#f7f7f2");
+        limb(c, [14, -72], [42, -72], 2, "#f7f7f2");
+        [0, 1, 2, 3].forEach(
+          (i) => box(c, 29 + i % 2, -90 + i * 13, 11, 8, ["#e2321f", "#ffd23d", "#2f8dff", "#12924a"][i], 1)
+        );
+        OLY_TEXT(c, "SAILING CLUB", -8, -6, 11, "#17386b", 62);
+      }
+    ],
+    rock: [
+      60,
+      66,
+      (c) => {
+        box(c, -24, -36, 48, 36, "#ff9ccb", 3);
+        poly(
+          c,
+          [
+            [-29, -36],
+            [0, -56],
+            [29, -36]
+          ],
+          "#fff"
+        );
+        OLY_TEXT(c, "ROCK", 0, -21, 15, "#fff", 40, "#c2185b");
+        [-14, -5, 4, 13].forEach((x, i) => {
+          limb(c, [x, -2], [x, -14], 4, ["#ff5fa2", "#fff", "#7be0c8", "#ffd23d"][i]);
+          disc(c, x, -14, 2.2, "#fff");
+        });
+      }
+    ],
+    donkey: [
+      70,
+      56,
+      (c, i) => {
+        const q = ["#8d8078", "#6f5a4a"][i % 2];
+        [-14, -8, 10, 16].forEach((x) => limb(c, [x, -18], [x, 0], 4, q));
+        disc(c, 0, -23, 20, q, 9.6);
+        limb(c, [16, -26], [23, -40], 8, q);
+        disc(c, 27, -41, 8, q, 5);
+        disc(c, 32, -39, 3.8, "#e9e0d6", 3.4);
+        limb(c, [21, -45], [18, -54], 3.6, q);
+        limb(c, [25, -45], [25, -54], 3.6, q);
+        disc(c, 27, -42.6, 1.1, "#17131f");
+        box(c, -10, -34, 20, 12, "#d3202f", 3);
+        box(c, -10, -25, 20, 3, "#ffd23d");
+        limb(c, [-19, -24], [-24, -14], 2, q);
+      }
+    ],
+    start: [
+      130,
+      104,
+      (c) => {
+        [-52, 52].forEach((x) => limb(c, [x, 0], [x, -88], 6, "#17386b"));
+        box(c, -60, -96, 120, 34, "#ffd23d", 5);
+        box(c, -57, -93, 114, 28, "#17386b", 4);
+        OLY_TEXT(c, "NEW YEAR’S SWIM", 0, -80, 15, "#fff", 104);
+        OLY_TEXT(c, "SEASALTER", 0, -68, 11, "#eaff3d", 90);
+      }
+    ]
+  };
+  var STANDS = {
+    marsh: ["caravan", "chalet", "deck", "caravan", "boatUp", "chalet", "windbreak"],
+    oysters: ["heap", "boatUp", "chalet", "heap", "castle", "chips", "deck"],
+    huts: ["hut", "hut", "hut", "icecream", "hut", "hut", "windbreak", "punch", "hut", "hut", "deck", "donkey", "castle"],
+    club: ["club", "boatUp", "hut", "hut", "rock", "boatUp", "deck", "chips"],
+    kites: ["hut", "hut", "windbreak", "icecream", "hut", "hut", "donkey", "donkey", "castle", "deck"],
+    town: ["cottage", "cottage", "stores", "cottage", "cottage", "heap", "cottage", "chips", "cottage"]
+  };
+  var FAR = 0.62;
+  var row = null;
+  var beachRow = () => {
+    if (row) return row;
+    row = [{ kind: "start", x: -20, i: 0 }];
+    const end = swimLong() * FAR;
+    let x = 90, i = 0;
+    while (x < end - 190) {
+      const kinds = STANDS[SWIM.way[swimWay(x / FAR)][1]], kind = kinds[i % kinds.length], wide = ART[kind][0] * 0.9;
+      row.push({ kind, x: x + wide / 2, i });
+      x += wide + (kind === "hut" || kind === "cottage" ? 2 : 16 + rnd(i) * 26);
+      i++;
+    }
+    return row;
+  };
+  var drawBeachSide = (c, w, X, d, t, base) => {
+    const g = c.createLinearGradient(0, 0, 0, base - 30);
+    g.addColorStop(0, "#2a9be0");
+    g.addColorStop(0.65, "#9fdcf5");
+    g.addColorStop(1, "#fdf1d2");
+    c.fillStyle = g;
+    c.fillRect(0, 0, w, base);
+    const sx = w * 0.78, sy = 62;
+    c.save();
+    c.translate(sx, sy);
+    c.rotate(t * 0.12);
+    for (let i = 0; i < 12; i++) {
+      c.rotate(TAU / 12);
+      poly(
+        c,
+        [
+          [-5, 36],
+          [5, 36],
+          [0, 58 + 5 * Math.sin(t * 3 + i)]
+        ],
+        "rgba(255,240,150,.55)"
+      );
+    }
+    c.restore();
+    disc(c, sx, sy, 33, "rgba(255,246,190,.5)");
+    disc(c, sx, sy, 25, "#fff2a0");
+    along(w, d * 0.03 + t * 26, 250, 100, (x, i) => cloud(c, x, 74 + rnd(i) * 34, 0.6 + rnd(i + 9) * 0.5));
+    c.beginPath();
+    c.moveTo(0, base);
+    for (let x = 0; x <= w + 20; x += 20) {
+      const k = (x + d * 0.16) / 150;
+      c.lineTo(x, base - 58 - 13 * Math.sin(k) - 7 * Math.sin(k * 2.3));
+    }
+    c.lineTo(w + 20, base);
+    c.closePath();
+    c.fillStyle = "#7fb873";
+    c.fill();
+    along(w, d * 0.28, 44, 40, (x, i) => {
+      if (rnd(i + 5) < 0.35) return disc(c, x, base - 40, 15, "#4f9460", 13);
+      const h = 14 + rnd(i) * 14;
+      box(c, x - 15, base - 34 - h, 30, h + 20, ["#e9dcc4", "#d9a98a", "#f4efe2", "#c98a6a"][Math.floor(rnd(i + 2) * 4)]);
+      poly(
+        c,
+        [
+          [x - 18, base - 33 - h],
+          [x, base - 46 - h],
+          [x + 18, base - 33 - h]
+        ],
+        "#8d5a48"
+      );
+    });
+    box(c, 0, base - 26, w, 34, "#e2c48e");
+    box(c, 0, base - 26, w, 4, "#c9a56c");
+    along(
+      w,
+      d * FAR,
+      13,
+      10,
+      (x, i) => disc(c, x, base - 18 + rnd(i) * 22, 2.4, ["#b98f5c", "#f4e3bf", "#a9835a", "#d3b07a"][i & 3], 1.5)
+    );
+    const at = (x) => X + 26 + x - d * FAR;
+    for (const q of beachRow()) {
+      const x = at(q.x);
+      if (x < -90 || x > w + 90) continue;
+      const [wide, high, draw] = ART[q.kind], many = { hut: 7, caravan: 7, chalet: 3, deck: 4, windbreak: 2, boatUp: 3, cottage: 10, donkey: 2 }[q.kind] || 1;
+      stamp(c, q.kind + q.i % many, wide, high, (b) => draw(b, q.i % many), x, base - 14 - q.i % 2 * 3);
+      if (q.kind === "start") drawBunting(c, x - 58, x + 58, base - 74, 5, t);
+    }
+    const px = at(swimLong() * FAR + 40);
+    if (px < w + 190) {
+      drawNeptune(c, px, base - 12, 0.92, t);
+      [-150, 170].forEach((k) => drawBench(c, px + k, base - 4, 0.62));
+    }
+    along(w, d * FAR, 62, 30, (x, i) => {
+      const m = i * 62 / FAR / SWIM.metre;
+      if (rnd(i + 31) > (m < 160 || m > 2700 ? 0.9 : 0.42)) return;
+      c.save();
+      c.translate(x + rnd(i) * 30, base - 1);
+      c.scale(0.52, 0.52);
+      people(c, 0, 0, i, t);
+      disc(c, 0, -56, 7.4, ["#e2321f", "#12924a", "#2f6fd8", "#ffd23d"][i & 3], 4.6);
+      disc(c, 0, -62, 3, "#fff");
+      c.restore();
+    });
+    along(
+      w,
+      d * 0.3 - t * 34,
+      340,
+      40,
+      (x, i) => drawGull(c, x, 42 + rnd(i) * 60 + 6 * Math.sin(t * 1.4 + i), 0.55 + rnd(i + 3) * 0.3, t, i)
+    );
+    along(w, d * FAR, 420, 60, (x) => {
+      for (let k = 0; k < 7; k++) box(c, x + k * 6, base - 20 + k * 5, 4.4, 20 - k, k % 2 ? "#6e5138" : "#80603f", 1);
+    });
+  };
+
+  // src/challenges/swim/sea.js
+  var BASE = 206;
+  var ROWS = [246, 290, 337, 388];
+  var swimX = (w) => Math.max(84, Math.min(230, w * 0.23));
+  var swimRow = (r) => {
+    const i = Math.max(0, Math.min(2, Math.floor(r)));
+    return ROWS[i] + (ROWS[i + 1] - ROWS[i]) * (r - i);
+  };
+  var sizeOf = (r) => 0.84 + r * 0.09;
+  var rider = (c, f, skin, lean, hands) => {
+    c.save();
+    c.rotate(lean);
+    limb(c, [-4, 0], [-1, -13], 5, "#1d2230");
+    limb(c, [7, 0], [1, -13], 5, "#1d2230");
+    limb(c, [0, -13], [0, -27], 9, f);
+    limb(c, [0, -25], hands, 4, f);
+    disc(c, ...hands, 2.4, skin);
+    disc(c, 0, -35, 5.6, skin);
+    disc(c, 1, -37.4, 5.8, "#e2321f", 4);
+    c.restore();
+  };
+  var SKINS = ["#f0c4a4", "#8a5a3c", "#c98f68", "#5c3a28"];
+  var wake2 = (c, x, k, t) => {
+    for (let i = 0; i < 5; i++)
+      disc(c, x + i * 9 * k, 1 + Math.sin(t * 9 + i) * 1.4, 7 - i, `rgba(255,255,255,${0.75 - i * 0.13})`, 2.6);
+  };
+  var SEA_ART = {
+    /* oyster nets: orange floats round a net full of shells, with a flag at each end */
+    net: (c, t, i, len = 96) => {
+      const L = len / 2 + 8;
+      disc(c, 0, 2, L, "rgba(24,44,60,.5)", 13);
+      c.save();
+      c.beginPath();
+      c.ellipse(0, 2, L, 13, 0, 0, TAU);
+      c.clip();
+      c.beginPath();
+      for (let k = -L - 30; k < L + 30; k += 9) {
+        c.moveTo(k, -14);
+        c.lineTo(k + 26, 18);
+        c.moveTo(k + 26, -14);
+        c.lineTo(k, 18);
+      }
+      c.lineWidth = 1.3;
+      c.strokeStyle = "rgba(214,255,190,.8)";
+      c.stroke();
+      for (let k = 0; k < len / 11; k++)
+        disc(c, -L + 14 + k * 11, 1 + rnd(k + i) * 9 - 4, 4.6, k % 2 ? "#d8d2cc" : "#a7a2a6", 3);
+      c.restore();
+      const n = Math.round(len / 8);
+      for (let k = 0; k < n; k++) {
+        const a = k / n * TAU, y = 2 + Math.sin(a) * 13 + Math.sin(t * 4 + k) * 1.1;
+        disc(c, Math.cos(a) * L, y, 4.4, "#ff7a1a", 4);
+        disc(c, Math.cos(a) * L - 1.2, y - 1.4, 1.3, "#ffd7a8");
+      }
+      [-L, L].forEach((x) => {
+        limb(c, [x, 2], [x, -30], 2.2, "#3a2a1c");
+        poly(
+          c,
+          [
+            [x, -31],
+            [x + 13 + Math.sin(t * 9) * 2, -26],
+            [x, -20]
+          ],
+          "#e2321f"
+        );
+      });
+    },
+    /* a little sailing boat, coming the other way */
+    boat: (c, t, i) => {
+      c.save();
+      c.rotate(Math.sin(t * 2 + i) * 0.05 - 0.06);
+      c.save();
+      c.scale(1, 0.74);
+      c.globalAlpha = 0.9;
+      limb(c, [2, -10], [2, -92], 3, "#7b5a3a");
+      c.beginPath();
+      c.moveTo(6, -90);
+      c.quadraticCurveTo(44, -50, 40, -18);
+      c.lineTo(6, -18);
+      c.closePath();
+      c.fillStyle = ["#d3202f", "#fff", "#ffb52e", "#17618f"][i % 4];
+      c.fill();
+      [-66, -44].forEach((y) => limb(c, [6, y], [22 + (y + 66) * 0.7, y + 4], 1.2, "rgba(20,10,40,.25)"));
+      c.beginPath();
+      c.moveTo(-1, -84);
+      c.quadraticCurveTo(-28, -46, -40, -16);
+      c.lineTo(-1, -20);
+      c.closePath();
+      c.fillStyle = "#fdf7e6";
+      c.fill();
+      OLY_TEXT(c, String(i % 8 + 2), 22, -34, 19, i % 4 === 1 ? "#17386b" : "#fff");
+      c.restore();
+      [10, 26].forEach((x, k) => {
+        limb(c, [x, -10], [x, -20], 8, ["#ffd23d", "#ff7a1a"][k]);
+        disc(c, x, -27, 4.6, SKINS[(i + k) % 4]);
+        disc(c, x, -29.4, 4.8, "#17386b", 3);
+      });
+      c.beginPath();
+      c.moveTo(-46, -14);
+      c.lineTo(42, -12);
+      c.quadraticCurveTo(40, 6, 26, 7);
+      c.lineTo(-28, 7);
+      c.quadraticCurveTo(-42, 2, -46, -14);
+      c.fillStyle = ["#fff", "#17386b", "#1f5b3c"][i % 3];
+      c.fill();
+      limb(c, [-45, -12], [42, -10], 3, "#a9713f");
+      c.restore();
+      disc(c, -36, 6, 15, "rgba(255,255,255,.8)", 3.4);
+      disc(c, 2, 8, 40, "rgba(255,255,255,.5)", 3);
+    },
+    surf: (c, t, i) => {
+      wake2(c, 24, 1, t);
+      c.save();
+      c.translate(0, Math.sin(t * 6 + i) * 1.6);
+      poly(
+        c,
+        [
+          [-34, -4],
+          [-26, 2],
+          [28, 2],
+          [30, -3]
+        ],
+        "#ffd23d"
+      );
+      c.save();
+      c.rotate(0.16);
+      const q = ["#ff4f9a", "#23b5d8", "#8a5fd0", "#2fbf71"][i % 4];
+      c.beginPath();
+      c.moveTo(-6, -2);
+      c.quadraticCurveTo(-24, -46, -2, -86);
+      c.quadraticCurveTo(28, -56, 26, -22);
+      c.closePath();
+      c.globalAlpha = 0.9;
+      c.fillStyle = q;
+      c.fill();
+      c.globalAlpha = 1;
+      [
+        [-16, -62, 14, -64],
+        [-18, -44, 22, -46],
+        [-15, -26, 25, -30]
+      ].forEach(([a, b, d, e]) => limb(c, [a, b], [d, e], 1.6, "rgba(255,255,255,.75)"));
+      limb(c, [-6, -2], [-2, -86], 2.4, "#1d2230");
+      limb(c, [-10, -28], [26, -26], 2.6, "#1d2230");
+      c.restore();
+      c.translate(16, -3);
+      rider(c, "#17386b", SKINS[i % 4], 0.42, [-15, -21]);
+      c.restore();
+    },
+    /* a wing foiler: the board flies above the water on a thin leg, and the wing is held in both hands */
+    foil: (c, t, i) => {
+      const y = -15 + Math.sin(t * 5 + i) * 2;
+      wake2(c, -26, -1, t);
+      limb(c, [-2, y], [-4, 4], 3, "#5b6478");
+      limb(c, [-14, 4], [8, 4], 2.6, "#5b6478");
+      c.save();
+      c.translate(0, y);
+      c.beginPath();
+      c.ellipse(0, -1, 25, 4.4, -0.05, 0, TAU);
+      c.fillStyle = "#fff";
+      c.fill();
+      limb(c, [-20, 0], [20, -1], 2, "#ff7a1a");
+      rider(c, "#e2321f", SKINS[(i + 1) % 4], -0.16, [15, -29]);
+      c.beginPath();
+      c.moveTo(-24, -40);
+      c.quadraticCurveTo(12, -76, 44, -32);
+      c.quadraticCurveTo(12, -48, -24, -40);
+      c.fillStyle = "#eaff3d";
+      c.fill();
+      c.lineWidth = 5;
+      c.strokeStyle = "#17386b";
+      c.beginPath();
+      c.moveTo(-24, -40);
+      c.quadraticCurveTo(12, -76, 44, -32);
+      c.stroke();
+      c.restore();
+    },
+    kite: (c, t, i) => {
+      wake2(c, 20, 1, t);
+      const sway = Math.sin(t * 2.4 + i) * 8, kx = -54 + sway, ky = -104 + Math.cos(t * 2 + i) * 4, q = ["#ff7a1a", "#ff4f9a", "#eaff3d"][i % 3];
+      poly(
+        c,
+        [
+          [-24, -5],
+          [-18, 1],
+          [20, 1],
+          [24, -4]
+        ],
+        "#ff4f9a"
+      );
+      c.save();
+      c.translate(4, -3);
+      rider(c, "#2fbf71", SKINS[(i + 2) % 4], 0.4, [-14, -23]);
+      c.restore();
+      const hand = [-1, -30];
+      c.lineCap = "round";
+      [-26, -9, 9, 26].forEach(
+        (k) => limb(c, hand, [kx + k * 0.8, ky + 9 - Math.abs(k) * -0.12], 0.9, "rgba(255,255,255,.85)")
+      );
+      c.save();
+      c.translate(kx, ky);
+      c.rotate(-0.42 + sway * 0.012);
+      c.beginPath();
+      c.moveTo(-34, 14);
+      c.quadraticCurveTo(0, -30, 34, 14);
+      c.quadraticCurveTo(0, -6, -34, 14);
+      c.fillStyle = q;
+      c.fill();
+      c.lineWidth = 3;
+      c.strokeStyle = "#fff";
+      c.stroke();
+      c.restore();
+    },
+    pearl: (c, t, i) => {
+      const y = -7 + Math.sin(t * 4 + i) * 2.4;
+      c.save();
+      c.translate(0, y);
+      const g = c.createRadialGradient(0, -3, 2, 0, -3, 25);
+      g.addColorStop(0, "rgba(255,255,220,.95)");
+      g.addColorStop(1, "rgba(255,255,200,0)");
+      c.fillStyle = g;
+      c.fillRect(-26, -30, 52, 52);
+      drawOyster(c, 0, 0, 1);
+      for (let k = 0; k < 3; k++) {
+        const a = t * 2 + k * TAU / 3;
+        star(c, Math.cos(a) * 18, -4 + Math.sin(a) * 12, 3, "#fff");
+      }
+      c.restore();
+    }
+  };
+  var drawOyster = (c, x, y, s, grey) => {
+    c.save();
+    c.translate(x, y);
+    c.scale(s, s);
+    const shell = (f, d, up) => {
+      c.beginPath();
+      for (let i = 0; i <= 14; i++) {
+        const a = Math.PI * (i / 14), r = 15 + (i % 2 ? 1.8 : 0);
+        c.lineTo(Math.cos(a) * r, up ? -2 - Math.sin(a) * r * 0.95 : 1 + Math.sin(a) * r * 0.55);
+      }
+      c.closePath();
+      c.fillStyle = f;
+      c.fill();
+      for (let i = 2; i < 13; i += 2) {
+        const a = Math.PI * (i / 14);
+        limb(c, [0, up ? -2 : 2], [Math.cos(a) * 13.4, up ? -2 - Math.sin(a) * 12.6 : 1 + Math.sin(a) * 7], 0.9, d);
+      }
+    };
+    shell(grey ? "#c9c2cf" : "#8fd6d2", grey ? "#aaa2b2" : "#5fb0b4", true);
+    disc(c, 0, -4, 11, grey ? "#e4dfe8" : "#ffe6f2", 7);
+    shell(grey ? "#aaa2b2" : "#5b8fa8", grey ? "#8f8799" : "#3d6b86", false);
+    disc(c, 0, -5, 5.6, grey ? "#f2eff4" : "#fffdf4");
+    disc(c, -1.8, -6.8, 1.7, "#fff");
+    if (!grey) disc(c, 1.4, -3.4, 2.4, "rgba(255,170,205,.45)");
+    c.restore();
+  };
+  var swimmer = (c, x, y, s, look2, p, t, under) => {
+    const kick = Math.sin(p * 3) * 0.2, skin = look2.skin || "#e8b48c";
+    const rag = {
+      lean: Math.PI / 2 - 0.1 + Math.sin(p) * 0.03,
+      near: [kick, kick - 0.16],
+      far: [-kick, -kick - 0.16],
+      arm: [-p, -p + Math.PI],
+      elbow: 0.3 + 0.35 * Math.max(0, Math.sin(p))
+    };
+    c.save();
+    if (under) {
+      c.globalAlpha = 0.42;
+      y += 13;
+    }
+    drawRunner(c, x - 20 * s, y - 3 * s, s, 0, {
+      ...look2,
+      tier: 1,
+      shoe: skin,
+      design: null,
+      socks: { c: skin, d: skin, e: skin, style: "plain" },
+      rag
+    });
+    c.restore();
+    if (under) {
+      for (let i = 0; i < 7; i++) {
+        const k = (t * 1.6 + i / 7) % 1;
+        disc(c, x + 34 - rnd(i) * 66, y + 4 - k * 24, 1.6 + rnd(i + 4) * 2.6, `rgba(255,255,255,${0.85 * (1 - k)})`);
+      }
+      c.beginPath();
+      c.ellipse(x + 8, y - 12, 34 + Math.sin(t * 8) * 4, 6, 0, 0, TAU);
+      c.lineWidth = 2;
+      c.strokeStyle = "rgba(255,255,255,.7)";
+      c.stroke();
+      return;
+    }
+    c.beginPath();
+    c.moveTo(x - 66 * s, y + 3);
+    for (let i = 0; i <= 12; i++) c.lineTo(x + (-66 + i * 10.6) * s, y + 3 + Math.sin(t * 7 + i * 1.1) * 1.8);
+    c.quadraticCurveTo(x + 54 * s, y + 26 * s, x, y + 27 * s);
+    c.quadraticCurveTo(x - 60 * s, y + 26 * s, x - 66 * s, y + 3);
+    c.closePath();
+    c.fillStyle = "rgba(38,140,180,.62)";
+    c.fill();
+    for (let i = 0; i < 9; i++) {
+      const k = (t * 2.6 + rnd(i)) % 1;
+      disc(
+        c,
+        x - (62 + rnd(i + 3) * 20 + k * 14) * s,
+        y + 2 - Math.sin(k * Math.PI) * (9 + rnd(i) * 12),
+        3.4 * (1 - k) + 0.8,
+        "#fff"
+      );
+    }
+    const h = Math.max(0, Math.cos(p * 2 - 0.6));
+    if (h > 0.5)
+      for (let i = 0; i < 5; i++) disc(c, x + (52 + i * 4) * s, y - 2 - rnd(i) * 12 * h, 2.2, "rgba(255,255,255,.9)");
+    disc(c, x + 4, y + 5, 52 * s, "rgba(255,255,255,.35)", 3);
+  };
+  var drawCurrent = (c, w, X, e, t) => {
+    const from = Math.floor((e.me.d - X - 40) / SWIM.stretch), to = Math.floor((e.me.d + w - X) / SWIM.stretch);
+    for (let n = Math.max(0, from); n <= to; n++) {
+      const q = e.flows[n];
+      if (!q) continue;
+      q.forEach((k, lane2) => {
+        if (!k) return;
+        const a = X + n * SWIM.stretch - e.me.d + 6, wide = SWIM.stretch - 12, y = ROWS[lane2] + 4, tall = 34 + lane2 * 3;
+        box(c, a, y - tall / 2, wide, tall, k > 0 ? "rgba(170,255,225,.34)" : "rgba(8,36,84,.36)", tall / 2);
+        const move = t * (k > 0 ? 90 : -46) % 52;
+        c.save();
+        c.beginPath();
+        c.rect(a + 8, y - tall, wide - 16, tall * 2);
+        c.clip();
+        c.lineWidth = 4.4;
+        c.strokeStyle = k > 0 ? "rgba(240,255,120,.95)" : "rgba(255,150,130,.85)";
+        c.beginPath();
+        for (let x = a - 52 + move; x < a + wide + 52; x += 52) {
+          if (x < -30 || x > w + 30) continue;
+          c.moveTo(x, y - 8);
+          c.lineTo(x + 9 * k, y);
+          c.lineTo(x, y + 8);
+        }
+        c.stroke();
+        c.restore();
+      });
+    }
+  };
+  var drawWater = (c, w, d, t) => {
+    const g = c.createLinearGradient(0, BASE, 0, 420);
+    g.addColorStop(0, "#7fdcd8");
+    g.addColorStop(0.22, "#37b3cf");
+    g.addColorStop(0.62, "#1b87b8");
+    g.addColorStop(1, "#14639a");
+    c.fillStyle = g;
+    c.fillRect(0, BASE, w, 420 - BASE);
+    c.beginPath();
+    c.moveTo(0, BASE - 6);
+    for (let x = 0; x <= w + 12; x += 12)
+      c.lineTo(x, BASE + 1 + Math.sin((x + d) / 22 + t * 2) * 2.4 + Math.sin(t * 1.6) * 2);
+    for (let x = w + 12; x >= 0; x -= 12) c.lineTo(x, BASE + 9 + Math.sin((x + d) / 26 + t * 1.5) * 2.4);
+    c.closePath();
+    c.fillStyle = "rgba(255,255,255,.85)";
+    c.fill();
+    for (let i = 0; i < 6; i++)
+      along(w, d * (0.86 + i * 0.03) + t * (12 + i * 4), 128 + i * 17, 60, (x, n) => {
+        const y = BASE + 22 + i * 32 + rnd(n + i * 40) * 14, z = 9 + i * 2.4;
+        c.beginPath();
+        c.moveTo(x - z * 2, y);
+        c.quadraticCurveTo(x - z, y - 5 - Math.sin(t * 3 + n) * 2, x, y);
+        c.quadraticCurveTo(x + z, y - 5 + Math.sin(t * 3 + n) * 2, x + z * 2, y);
+        c.lineWidth = 2.4;
+        c.strokeStyle = "rgba(255,255,255,.6)";
+        c.stroke();
+      });
+    along(w, d * 0.94, 38, 10, (x, n) => {
+      const k = Math.sin(t * 5 + n * 2.7);
+      if (k > 0.35) star(c, x, BASE + 14 + rnd(n) * 196, 3.4 * k, "rgba(255,255,235,.9)");
+    });
+  };
+  var drawGust = (c, w, g, t) => {
+    const on = g.t > -0.35;
+    c.lineWidth = 3;
+    c.strokeStyle = `rgba(255,255,255,${on ? 0.8 : 0.35})`;
+    c.beginPath();
+    for (let i = 0; i < 16; i++) {
+      const k = (t * (on ? 1.9 : 0.7) + rnd(i)) % 1, y = g.way > 0 ? BASE - 20 + k * 260 : 440 - k * 260, x = (i + rnd(i + 5)) / 16 * w;
+      c.moveTo(x, y);
+      c.quadraticCurveTo(x + 9, y + g.way * 20, x + 2, y + g.way * 42);
+    }
+    c.stroke();
+  };
+  var drawSign = (c, x, y, words2, f, ink, t) => {
+    c.save();
+    c.translate(x, y);
+    const s = 1 + 0.06 * Math.sin(t * 15);
+    c.scale(s, s);
+    c.font = '800 21px "Barlow Condensed","Arial Narrow",sans-serif';
+    const k = c.measureText(words2).width / 2 + 13;
+    box(c, -k - 2.5, -16.5, k * 2 + 5, 33, "#fff", 12);
+    box(c, -k, -14, k * 2, 28, f, 10);
+    OLY_TEXT(c, words2, 0, 7.4, 21, ink);
+    c.restore();
+  };
+  var drawSwim = (c, w, X, e, q) => {
+    const t = q.tm, d = e.me.d;
+    drawBeachSide(c, w, X, d, t, BASE);
+    drawWater(c, w, d, t);
+    drawCurrent(c, w, X, e, t);
+    const fx = X + swimLong() - d;
+    if (fx < w + 60)
+      for (let i = 0; i < 15; i++) {
+        const y2 = BASE + 6 + i * 14.6;
+        disc(c, fx + Math.sin(t * 3 + i) * 2, y2, 6.4, i % 2 ? "#fff" : "#e2321f", 5.4);
+      }
+    const y = swimRow(e.me.row), s = sizeOf(e.me.row) * 0.82, all = [...e.near].filter((n) => X + n.x + n.len - d > -90 && X + n.x - d < w + 90).sort((a, b) => a.row - b.row);
+    let done = false;
+    const me2 = () => {
+      done = true;
+      const shake = e.stuck > 0 ? Math.sin(t * 34) * 3 : 0;
+      if (e.fast > 0)
+        for (let i = 0; i < 8; i++)
+          star(
+            c,
+            X - 50 - i * 11 + Math.sin(t * 9 + i) * 4,
+            y - 6 + Math.cos(t * 7 + i) * 8,
+            5 - i * 0.45,
+            i % 2 ? "#ffe27a" : "#fff"
+          );
+      swimmer(c, X + shake, y + Math.sin(t * 3.2) * 2, s, q.look, q.legs, t, e.under > 0);
+    };
+    for (const n of all) {
+      if (!done && n.row > e.me.row + 0.02) me2();
+      if (n.kind === "pearl" && n.hit) continue;
+      c.save();
+      c.translate(X + n.x + n.len / 2 - d, swimRow(n.row));
+      const z = sizeOf(n.row);
+      c.scale(z, z);
+      if (n.hit) c.rotate(Math.sin((e.t - n.hit) * 14) * 0.12 * Math.max(0, 1 - (e.t - n.hit)));
+      SEA_ART[n.kind](c, t, n.id, n.len / z);
+      c.restore();
+    }
+    if (!done) me2();
+    if (q.still) return;
+    if (e.gust) {
+      drawGust(c, w, e.gust, t);
+      if (e.gust.t < 0) drawSign(c, X + 14, y - 46, e.gust.way > 0 ? "WIND ▼" : "WIND ▲", "#17386b", "#eaff3d", t);
+    }
+    if (e.foil && !e.foil.hit && e.foil.x < d - 30)
+      drawSign(c, 44, swimRow(e.foil.row) - 14, "BEHIND!", "#d3202f", "#fff", t);
+    for (const n of e.near) {
+      const x = X + n.x - d;
+      if (n.v < 0 && n.kind !== "boat" && x > w - 8 && x < w + 260) {
+        const ry = swimRow(n.lane) - 10;
+        poly(
+          c,
+          [
+            [w - 30, ry],
+            [w - 9, ry - 13],
+            [w - 9, ry + 13]
+          ],
+          Math.sin(t * 15) > 0 ? "#d3202f" : "#fff"
+        );
+      }
+    }
+  };
+  var drawSwimMap = (c, x, y, w, e, t) => {
+    const long = swimLong(), at = (d) => x + 20 + Math.min(d, long) / long * (w - 52);
+    box(c, x, y, w, 40, "#0b2440d8", 14);
+    limb(c, [at(0), y + 23], [at(long), y + 23], 6, "#3fa9c9");
+    limb(c, [at(0), y + 23], [at(e.me.d), y + 23], 6, "#eaff3d");
+    drawNeptune(c, at(long) + 6, y + 33, 0.17, 0, false);
+    const k = at(e.t / SWIM.shut * long);
+    limb(c, [k, y + 13], [k, y + 24], 1.6, "#fff");
+    disc(c, k, y + 11, 6.6, "#fff");
+    limb(c, [k, y + 11], [k, y + 7], 1.4, "#24102f");
+    limb(c, [k, y + 11], [k + 3, y + 11], 1.4, "#24102f");
+    disc(c, at(e.me.d), y + 23, 8 + Math.sin(t * 6), "#24102f");
+    disc(c, at(e.me.d), y + 23, 6.2, "#eaff3d");
+  };
+  var drawSwimMedal = (c, x, y, r, turn, won2) => {
+    c.save();
+    c.translate(x, y);
+    c.scale(turn, 1);
+    disc(c, 0, 0, r, won2 ? "#8f5f00" : "#8f8599");
+    disc(c, 0, 0, r * 0.95, won2 ? "#ffcf4a" : "#cfc6d6");
+    disc(c, 0, 0, r * 0.84, won2 ? "#17618f" : "#aaa0b4");
+    c.save();
+    c.beginPath();
+    c.arc(0, 0, r * 0.84, 0, TAU);
+    c.clip();
+    [0.1, 0.34, 0.58].forEach((k, i) => {
+      c.beginPath();
+      c.moveTo(-r, r);
+      for (let n = 0; n <= 10; n++) c.lineTo(-r + n / 5 * r, r * k + Math.sin(n * 1.7 + i) * r * 0.05);
+      c.lineTo(r, r);
+      c.closePath();
+      c.fillStyle = won2 ? ["#1f86b8", "#23a0cc", "#17386b"][i] : ["#b8afc1", "#c3bbcb", "#8f8599"][i];
+      c.fill();
+    });
+    c.restore();
+    drawOyster(c, 0, r * 0.04, r / 27, !won2);
+    OLY_TEXT(c, "THE NEPTUNE", 0, r * 0.66, r * 0.19, won2 ? "#ffe9a8" : "#f0ecf3", r * 0.92);
+    c.restore();
+  };
+  var swimBadges = {};
+  var swimBadge = (won2) => {
+    won2 = !!won2;
+    if (!swimBadges[won2]) {
+      const v = document.createElement("canvas");
+      v.width = v.height = 240;
+      const c = v.getContext("2d");
+      c.lineCap = c.lineJoin = "round";
+      drawSwimMedal(c, 120, 120, 112, 1, won2);
+      const u = v.toDataURL();
+      if (!document.fonts.check('800 20px "Barlow Condensed"')) return `<img src="${u}" alt="">`;
+      swimBadges[won2] = u;
+    }
+    return `<img src="${swimBadges[won2]}" alt="">`;
+  };
+  var hero = () => ({
+    ...CROSS_LOOKS[2].look,
+    vest: SWIM_PRIZE.vest,
+    shorts: SWIM_PRIZE.kit.short,
+    socks: SWIM_PRIZE.kit.sock,
+    hat: { style: "swim", c: "#ffd23d" },
+    glasses: { style: "swim", c: "#23b5d8" }
+  });
+  var swimArt = "";
+  var swimPic = () => {
+    if (swimArt) return `<img src="${swimArt}" alt="">`;
+    const v = document.createElement("canvas");
+    v.width = 840;
+    v.height = 420;
+    const c = v.getContext("2d");
+    c.lineCap = c.lineJoin = "round";
+    const e = makeSwim(() => 0.5), d = e.me.d = swimLong() - 330;
+    e.me.row = 2;
+    e.flows.forEach((q) => q.fill(0));
+    e.flows[Math.floor(d / SWIM.stretch)][2] = 1;
+    e.near = [
+      { kind: "boat", row: 0, x: d - 150, len: 84, id: 0 },
+      { kind: "kite", row: 1, x: d + 214, len: 30, id: 2 },
+      { kind: "surf", row: 2, x: d + 320, len: 30, id: 0 },
+      { kind: "pearl", row: 2, x: d + 128, len: 0, id: 1 },
+      { kind: "net", row: 3, x: d + 150, len: 96, id: 1 },
+      { kind: "foil", row: 3, x: d - 170, len: 34, id: 3 }
+    ];
+    drawSwim(c, 840, 240, e, { look: hero(), legs: 2.2, tm: 2.2, still: true });
+    const u = v.toDataURL("image/jpeg", 0.86);
+    if (document.fonts.check('800 20px "Barlow Condensed"')) swimArt = u;
+    return `<img src="${u}" alt="">`;
+  };
+  Object.assign(PRIZE_VESTS, {
+    /* stripes all the way round, and buttons, as people wore a hundred years ago */
+    swim: (c, v) => {
+      for (let i = 0; i < 10; i++) box(c, -22, -44 + i * 7, 48, 3.4, i % 2 ? v.e : v.d);
+      limb(c, [5, -38], [7, 2], 2.6, v.c);
+      [-30, -20, -10].forEach((y) => disc(c, 6, y, 1.5, v.e));
+    }
+  });
+  Object.assign(PRIZE_TRIMS, {
+    swim: (c, q, at, w, line) => {
+      [0.12, 0.42, 0.72, 1].forEach(
+        (k, i) => line(
+          [
+            [k, -w],
+            [k, w]
+          ],
+          i % 2 ? q.e : q.d,
+          2.2
+        )
+      );
+    }
+  });
+  Object.assign(PRIZE_HATS, {
+    /* a rubber cap with a stripe, and a flower on the side */
+    swim: (c, dome) => {
+      dome(-19, -2);
+      c.save();
+      c.clip();
+      limb(c, [-15, -10], [13, -13], 4, "#17386b");
+      limb(c, [-15, -6.4], [13, -9.6], 1.4, "#fff");
+      disc(c, -5, -17, 5, "rgba(255,255,255,.4)", 2.4);
+      c.restore();
+      for (let i = 0; i < 5; i++) {
+        const a = i / 5 * TAU;
+        disc(c, -8 + Math.cos(a) * 2.8, -7 + Math.sin(a) * 2.8, 2.2, "#fff");
+      }
+      disc(c, -8, -7, 1.8, "#e2321f");
+    }
+  });
+  Object.assign(PRIZE_GLASSES, {
+    swim: (c) => {
+      limb(c, [-11, -2.4], [4, -1.8], 2, "#17386b");
+      disc(c, 7.4, -0.8, 5, "#17386b", 4.4);
+      disc(c, 7.4, -0.8, 3.7, "#23b5d8", 3.1);
+      limb(c, [5.4, -2], [7.6, -2.8], 1.2, tint("#23b5d8", 1.6));
+    }
+  });
+
   // src/challenges/beach/race.js
   var makeBeach = (tune = {}) => {
     const T = { ...BEACH.body, ...tune }, H = 1 / 120, body = (m, len, x, y) => ({ m, im: 1 / m, ii: 12 / (m * len * len * 1.15), x, y, a: 0, vx: 0, vy: 0, w: 0 });
@@ -17466,7 +18965,7 @@
       elbow: flail ? 0.4 : 1.25
     };
   };
-  var drawGull = (c, x, y, s, t) => {
+  var drawGull2 = (c, x, y, s, t) => {
     const f = Math.sin(t * 6) * 7 * s;
     [-1, 1].forEach((d) => {
       c.beginPath();
@@ -17770,7 +19269,7 @@
       }
     }
     for (let i = 0; i < 3; i++)
-      drawGull(
+      drawGull2(
         c,
         ((rnd(i) * w * 1.3 + t * (16 + i * 7) - off * 0.06) % (w + 80) + w + 80) % (w + 80) - 40,
         84 + i * 26 + Math.sin(t + i * 2) * 8,
@@ -17930,6 +19429,7 @@
     ],
     tube: [() => TUBE, { train: [4.2, 26, 32.6] }],
     steam: [() => STEAM, { home: 64, clock: 5213 }],
+    swim: [() => SWIM, { shut: 66 }],
     oly: [() => OLY, { first: true, rivals: { power: [0.055, 0.12] } }],
     cross: [() => CROSS, { first: true, gain: 0.32, kick: { rivals: [0.105, 0.2] } }],
     beach: [
@@ -18010,6 +19510,7 @@
       horse: () => drawHorseMedal(c, 0, 0, r, 1, won2),
       tube: () => drawTicket(c, 0, 0, r, 1, won2),
       steam: () => drawSteamMedal(c, 0, 0, r, 1, won2),
+      swim: () => drawSwimMedal(c, 0, 0, r, 1, won2),
       oly: () => drawOlyMedal(c, 0, 0, r, 1, won2 ? 1 : 0),
       cross: () => drawOlyMedal(c, 0, 0, r, 1, won2 ? 1 : 0, CROSS_WORDS),
       beach: () => drawShell(c, 0, r * 0.05, r * 0.8, "#ffd75a", "#a8730a", won2)
@@ -18094,6 +19595,10 @@
     steam: () => [
       "The engine is faster, so you have to get home sooner.",
       "You will need smooth landings all the way, and full steam as often as you can."
+    ],
+    swim: () => [
+      "The Neptune shuts a few minutes earlier, so there is no time to lose.",
+      "You will need nearly every pearl, and hardly any bumps."
     ],
     oly: () => ["A medal is not enough this time. You have to win gold.", "The other runners have a stronger finish."]
   });
@@ -18249,7 +19754,7 @@
     card,
     free,
     once = " once, and after that every try is free.",
-    kept = "nothing you win here is kept",
+    kept: kept2 = "nothing you win here is kept",
     start,
     foot = "",
     run,
@@ -18262,7 +19767,7 @@
     $("trShout").textContent = shout;
     $("trPad").hidden = $("trStop").hidden = $("trEnd").hidden = true;
     $("trCard").hidden = false;
-    $("trCard").innerHTML = `${card}<p style="margin-top:12px">${g.practice ? `This is practice. It is free, and ${kept}.` : g.fun ? free() : paid ? "You have already paid, so this try is free." : `It costs ${cost} points${once}`}</p>
+    $("trCard").innerHTML = `${card}<p style="margin-top:12px">${g.practice ? `This is practice. It is free, and ${kept2}.` : g.fun ? free() : paid ? "You have already paid, so this try is free." : `It costs ${cost} points${once}`}</p>
     <div class="row" style="margin-top:16px"><button class="go" id="trGo" style="min-height:54px;font-size:19px">${g.fun || paid ? start[0] : `${start[1]} for ${cost} points`}</button><button id="trBack">${outWords(g)}</button></div>${foot}`;
     $("trBack").onclick = outOf(g);
     $("trGo").onclick = () => run(g);
@@ -20190,6 +21695,516 @@
     });
   };
 
+  // src/challenges/swim/party.js
+  var swimDrink = (look2) => ["child", "teen"].includes(look2.age) ? "ginger" : "ale";
+  var landlord = () => ({
+    ...tuPerson(2),
+    age: "older",
+    g: "m",
+    shape: "round",
+    beard: "long",
+    style: "bald",
+    hair: "#b9b2ac",
+    skin: "#f0c4a4",
+    skinD: "#cf9c7c",
+    vest: { id: "swl", c: "#ffffff", d: "#ffffff", style: "plain", long: true },
+    shorts: { id: "swm", c: "#24304f", d: "#24304f", style: "plain", long: true },
+    hat: null,
+    glasses: null
+  });
+  var drawFarSea = (c, w, y, h, t, cols) => {
+    const g = c.createLinearGradient(0, 0, 0, y);
+    cols.forEach((f, i) => g.addColorStop(i / (cols.length - 1), f));
+    c.fillStyle = g;
+    c.fillRect(0, 0, w, y);
+    for (let i = 0; i < 9; i++) {
+      const x = w * (0.52 + i * 0.055), a = t * 1.6 + i;
+      limb(c, [x, y], [x, y - 26], 1.4, "rgba(255,255,255,.75)");
+      for (let k = 0; k < 3; k++)
+        limb(
+          c,
+          [x, y - 26],
+          [x + Math.cos(a + k * TAU / 3) * 10, y - 26 + Math.sin(a + k * TAU / 3) * 10],
+          1.2,
+          "rgba(255,255,255,.75)"
+        );
+    }
+    [0.08, 0.13, 0.18, 0.24].forEach((k) => {
+      const x = w * k;
+      [-5, 5].forEach((q) => limb(c, [x + q * 0.6, y - 14], [x + q, y], 1.8, "#5a4a5c"));
+      box(c, x - 7, y - 25, 14, 12, "#6b5668", 1);
+    });
+    box(c, 0, y, w, h, "#2b8fb8");
+    for (let i = 0; i < 46; i++) {
+      const k = Math.sin(t * 4 + i * 2);
+      if (k > 0)
+        box(c, rnd(i) * w, y + 4 + rnd(i + 50) * (h - 8), 12 + rnd(i) * 16, 1.6, `rgba(255,255,230,${0.75 * k})`);
+    }
+  };
+  var drawShingle = (c, w, y, h) => {
+    box(c, 0, y, w, h, "#e2c48e");
+    for (let i = 0; i < 260; i++)
+      disc(
+        c,
+        rnd(i) * w,
+        y + 6 + rnd(i + 300) * h,
+        2 + rnd(i + 9) * 3,
+        ["#b98f5c", "#f4e3bf", "#a9835a", "#d3b07a"][i & 3],
+        2
+      );
+  };
+  var drawSwimShut = (c, w, t, look2) => {
+    const y = 186, s = Math.min(1.5, Math.max(1.12, w / 420)), px = Math.min(w * 0.34, 210), bx = Math.min(w - 92, px + 128 * s + 40);
+    drawFarSea(c, w, y, 60, t, ["#4b6fb0", "#f0a877", "#ffdf9a"]);
+    disc(c, w * 0.86, y - 18, 26, "#fff0b0");
+    drawShingle(c, w, y + 44, 200);
+    drawNeptune(c, px, 322, s, t, true);
+    drawBench(c, bx, 384, 1.6);
+    drawDrink(c, bx + 22, 334, 1.3, "water", Math.max(0.2, 1 - t * 0.12));
+    drawRunner(c, bx - 56, 392, 1.02, t * 2.4, { ...look2, mood: "weary" }, "rest");
+    const g = Math.sin(t * 5) * 1.5;
+    disc(c, bx + 46, 326 + g, 9, "#fff", 6);
+    disc(c, bx + 40, 317 + g, 4.6, "#fff");
+    limb(c, [bx + 36, 318 + g], [bx + 30, 320 + g], 2.4, "#ffae1a");
+    limb(c, [bx + 30, 316 + g], [bx + 28, 325 + g], 2.4, "#ffd76a");
+    disc(c, bx + 39, 316 + g, 0.9, "#17131f");
+    [44, 49].forEach((k) => limb(c, [bx + k, 331 + g], [bx + k, 336], 1.4, "#ffae1a"));
+    drawGull(c, w * 0.7 + Math.sin(t) * 30, 70, 0.8, t, 3);
+  };
+  var drawSwimParty = (cv, t, name, look2, beat, won2) => {
+    const q = cv.getBoundingClientRect(), { c, w, h } = fit(cv, 640 * Math.max(1, q.height / Math.max(320, q.width) / 1.25)), foot = cv.nextElementSibling ? cv.nextElementSibling.offsetHeight : 0, fl = h - Math.max(110, (foot + 40) * h / Math.max(1, q.height)) - 78, mid = w / 2, b = t / beat, hop = (z) => Math.abs(Math.sin(z * Math.PI)), big = Math.min(1.3, Math.max(1.05, w / 460)), by = h * 0.1, sea = fl - 190, kind = swimDrink(look2);
+    drawFarSea(c, w, sea, 90, t, ["#3f7fd0", "#f7b27a", "#ffe9b0"]);
+    disc(c, w * 0.84, sea - 30, 38, "rgba(255,244,190,.5)");
+    disc(c, w * 0.84, sea - 30, 27, "#fff4b8");
+    for (let j = 0; j < 4; j++) {
+      const u = t / 2.6 + j * 0.27, n = Math.floor(u), k2 = u % 1;
+      if (k2 > 0.12)
+        burst(
+          c,
+          w * (0.08 + 0.84 * rnd(n * 7 + j)),
+          by + 150 + Math.max(30, sea - by - 230) * rnd(n * 3 + j + 50),
+          (k2 - 0.12) / 0.88,
+          58 + 30 * rnd(n + j),
+          (n + j) % 4,
+          ["#ffd23d", "#ff6a5c", "#7fe0a0", "#ffffff", "#7fd3f5"][(n + j) % 5],
+          "#ffcf4a",
+          22,
+          ""
+        );
+    }
+    drawShingle(c, w, sea + 70, h - sea);
+    const s = Math.min(1.85, w / 262), pubX = w > 620 ? mid - 60 : mid - 14 * s, pubY = fl - 84;
+    drawNeptune(c, pubX, pubY, s, t);
+    {
+      const n = Math.max(1, Math.ceil(w / 420));
+      for (let i = 0; i < n; i++) drawBunting(c, i * w / n, (i + 1) * w / n, by + 128, 26, t, i);
+    }
+    for (let i = 0; i < 3; i++)
+      drawGull(c, (t * 34 + i * 260) % (w + 80) - 40, by + 158 + i * 24 + Math.sin(t * 2 + i) * 8, 0.8, t, i);
+    const wide = Math.min(w * 0.36, 250), dance = (x, y, z, i, lk) => {
+      const part = Math.floor(b / 8) % 3, up = part === 1 ? hop(b) * 8 : hop(b + i % 2 * 0.5) * 12;
+      c.save();
+      c.translate(x, y - up);
+      c.rotate(part === 2 ? Math.sin(b * Math.PI / 2 + i) * 0.13 : 0);
+      drawRunner(c, 0, 0, z, b * Math.PI + i, lk, part === 1 ? "run" : Math.floor(b / 2 + i) % 3 ? "win" : "rest");
+      c.restore();
+    };
+    const swimHat = (f) => ({ style: "swim", c: f });
+    dance(mid - wide * 1.14, fl + 2, big * 0.95, 1, { ...tuPerson(5), hat: swimHat("#ff6fae") });
+    dance(mid + wide * 1.16, fl + 4, big * 0.95, 2, { ...tuPerson(10), hat: swimHat("#7be0c8") });
+    const LX = mid + wide * 0.42, RX = mid - wide * 0.26, k = Math.min(1, t / 1.4), given = t > 2.6, lx = pubX + (LX - pubX) * k;
+    c.save();
+    c.translate(lx, fl + 6);
+    if (k === 1) c.scale(-1, 1);
+    drawRunner(
+      c,
+      0,
+      0,
+      big * 1.1,
+      b * Math.PI,
+      landlord(),
+      given ? b % 4 < 2 ? "win" : "rest" : k < 1 ? "run" : "rest"
+    );
+    {
+      const z = big * 1.1;
+      box(c, -9 * z, -82 * z, 21 * z, 34 * z, "#17386b", 5 * z);
+      box(c, -5 * z, -70 * z, 12 * z, 9 * z, "#24508f", 2 * z);
+    }
+    c.restore();
+    const R = big * 1.24, sip = given && b % 8 < 5;
+    drawRunner(c, RX, fl + 26, R, b * Math.PI, { ...look2, fit: 1 }, given && !sip ? "win" : "rest");
+    const tall = { child: 0.8, teen: 0.93 }[look2.age] || 1, kk = Math.max(0, Math.min(1, (t - 1.5) / 1.1)), from = [lx - 24 * big, fl - 40 * big], to = [RX + 30 * R * tall, fl + 26 - (sip ? 74 : 96) * R * tall];
+    if (t > 1.3) {
+      const x = from[0] + (to[0] - from[0]) * kk, y = from[1] + (to[1] - from[1]) * kk - Math.sin(kk * Math.PI) * 24;
+      drawDrink(c, x, y, big * 1.5, kind);
+      if (kk === 1 && !calm)
+        for (let i = 0; i < 4; i++)
+          star(c, x + Math.cos(t * 2 + i * 1.6) * 28, y - 16 + Math.sin(t * 2 + i * 1.6) * 24, 4, "#ffe27a");
+    }
+    const bw = Math.min(w - 36, 580);
+    box(c, mid - bw / 2 - 4, by - 4, bw + 8, 98, "#ffcf4a", 10);
+    box(c, mid - bw / 2, by, bw, 90, won2 ? "#17618f" : "#5b4a6a", 8);
+    OLY_TEXT(c, won2 ? `${name} made it in time!` : "The New Year’s Swim", mid, by + 60, 50, "#fff", bw - 34, "#0b2440");
+    if (won2) {
+      const fall = Math.max(0, 1 - t / 0.9);
+      drawSwimMedal(
+        c,
+        w > 760 ? mid + bw / 2 + 74 : w - 62,
+        (w > 760 ? by + 44 : by + 158) - fall * fall * h,
+        w > 760 ? 58 : 44,
+        calm ? 1 : Math.cos(t * 1.6),
+        true
+      );
+    }
+    {
+      const top = fl + 48, n = Math.max(5, Math.round(w / 84));
+      box(c, 0, top, w, 9, "#8a5a34");
+      box(c, 0, top + 9, w, 40, "#f4f0e6");
+      box(c, 0, top + 49, w, h, "#2b2036");
+      for (let i = 0; i * 26 < h - top; i++) limb(c, [0, top + 74 + i * 26], [w, top + 74 + i * 26], 1.6, "#3d2f4a");
+      for (let i = 0; i * 44 < w + 30; i++) box(c, i * 44, top + 9, 22, 40, "#2f8dff33");
+      for (let i = 0; i < n; i++) {
+        const x = w * (i + 0.5) / n, y = top + 1 - hop(b + i * 0.25) * 4;
+        if (i % 3 === 0) {
+          disc(c, x, y - 3, 30, "#fff", 6);
+          disc(c, x - 8, y - 10, 17, "#d98f34", 7);
+          for (let j = 0; j < 6; j++)
+            limb(c, [x + 6 + j * 3, y - 6], [x + 4 + j * 4, y - 17 - j % 2 * 4], 3.4, "#ffd76a");
+          disc(c, x + 22, y - 6, 4, "#7ccf5a");
+        } else if (i % 3 === 1) {
+          disc(c, x, y - 3, 28, "#cfe8f2", 6);
+          [-15, 0, 15].forEach((j) => {
+            disc(c, x + j, y - 8, 8, "#8b949e", 5);
+            disc(c, x + j, y - 9, 5.4, "#f2ece6", 3);
+          });
+          poly(
+            c,
+            [
+              [x - 8, y - 13],
+              [x + 8, y - 13],
+              [x, y - 21]
+            ],
+            "#ffd23d"
+          );
+        } else {
+          limb(c, [x - 12, y - 3], [x - 12, y - 28], 6, "#ff5fa2");
+          disc(c, x - 12, y - 29, 3.2, "#fff");
+          poly(
+            c,
+            [
+              [x + 3, y - 18],
+              [x + 17, y - 18],
+              [x + 10, y - 1]
+            ],
+            "#d99a4a"
+          );
+          disc(c, x + 10, y - 22, 8.4, "#fffbe8");
+          limb(c, [x + 12, y - 27], [x + 17, y - 36], 3, "#6b3f22");
+        }
+      }
+    }
+    for (let i = 0; i < 60; i++) {
+      const y = (rnd(i) * h + t * (50 + rnd(i + 3) * 60)) % h;
+      c.save();
+      c.translate(rnd(i + 20) * w + Math.sin(t + i) * 14, y);
+      c.rotate(t * 3 + i);
+      box(c, -4, -2.4, 8, 5, ["#e2321f", "#fff", "#2f8dff", "#ffd23d"][i % 4]);
+      c.restore();
+    }
+  };
+  PARKSONGS.swim = {
+    key: 62,
+    steps: 204,
+    lead: "steel",
+    chordal: "pluck",
+    scale: MAJOR,
+    chords: "11451145",
+    kick: "x...x...x...x...",
+    snare: "....x..x....x.x.",
+    hat: "x.xxx.xxx.xxx.xx",
+    low: "1...5...1...5.6.",
+    comp: "..x...x...x...x.",
+    tune: [
+      "5.345.1.3.123.x.",
+      "5.345.a.7.6.5...",
+      "6.a.6.4.5.a.5.3.",
+      "4.5.4.3.2.3.4.2.",
+      "5.345.1.3.123.5.",
+      "a.b.c.a.5.a.c...",
+      "6.c.b.a.6.a.6.4.",
+      "5.7.b.7.a---...."
+    ]
+  };
+  PARKSONGS.swimparty = {
+    key: 57,
+    steps: 216,
+    lead: "brass",
+    chordal: "pluck",
+    scale: FOLK,
+    chords: "11751157",
+    swing: 0.12,
+    kick: "x...x...x...x...",
+    snare: "....x.......x...",
+    hat: "..x...x...x...x.",
+    low: "1...5...1...5...",
+    comp: "..x...x...x...x.",
+    tune: [
+      "5.5.5.6.5.3.1.3.",
+      "5.5.a.a.b.a.5...",
+      "4.4.4.5.4.2.7.2.",
+      "5.5.6.6.5---....",
+      "a.a.a.b.a.5.3.5.",
+      "c.c.b.a.b---a...",
+      "5.6.5.3.4.3.2.3.",
+      "2.4.3.2.1---...."
+    ]
+  };
+
+  // src/challenges/swim/page.js
+  var dayTime = (n) => {
+    const m = Math.floor(SWIM.start + n / 60 + 1e-6);
+    return `${Math.floor(m / 60) % 12 || 12}:${String(m % 60).padStart(2, "0")}`;
+  };
+  var shutTime = () => dayTime(SWIM.shut * SWIM.clock);
+  var drinkWords = (r) => swimDrink(look(r)) === "ale" ? "a pint of ale" : "a big glass of ginger beer";
+  var swimTime = (r) => r.swimBest ? mmss(r.swimBest) : "";
+  var swimShelf = (r) => {
+    const did = r.train.swim;
+    return shelfOf(r, "swim", {
+      about: `Swim ${SWIM.metres / 1e3} kilometres along the coast, from Seasalter to Whitstable. The Old Neptune is a famous pub right on the beach, and it shuts at ${shutTime()}. It is a lovely sunny day, but the wind is wild.`,
+      place: "coast",
+      pass: [`${TICK} Open to everybody`, "You only need the points to enter"],
+      start: ["Dive in", "Swim it again"],
+      how: "Swim round the oyster nets and the boats, dive under the windsurfers and the kites, find the lanes where the current helps you, and watch out for the wind.",
+      win: did ? `You made it to the Neptune in time!${r.swimBest ? ` Your best time is ${swimTime(r)}` : ""}` : `Get there in time and the landlord brings you ${drinkWords(r)}. You also boost your endurance for good, and win Neptune’s pearl and a stripy seaside outfit`
+    });
+  };
+  var swimBrief = (g, r) => {
+    const k = (f, n) => `<span><canvas width="190" height="190" data-sw="${f}" aria-hidden="true"></canvas><em>${n}</em></span>`;
+    briefPage(g, r, {
+      title: "The New Year’s Swim",
+      practice: "New Year’s Swim practice",
+      sees: "Your runner swimming along a sunny beach with colourful huts, past boats and kite surfers",
+      where: "Seasalter, Kent",
+      shout: "The sun is out, the wind is up, and the Neptune is a long way off.",
+      card: `<h2>Get to the pub before it shuts</h2><p style="margin:6px 0 12px">Swim from Seasalter to the Old Neptune in Whitstable. You start at <b>${dayTime(0)}</b>, and it shuts at <b>${shutTime()}</b>. In time, and the landlord brings you ${drinkWords(r)}. Too late, and all you get is a glass of water on a bench outside. It takes about a minute to play.</p>${chBuilds(r, "swim", g.practice)}
+    <div class="keyTip"><h3>Look ahead and pick your lane</h3><p>There are <b>four lanes</b> of sea, and there is always a way through. Red arrows on the right show that something fast is coming.</p></div>
+    <div class="how"><p><b>1. Swim round nets and boats.</b><span class="byKey"> Keys: <kbd>↑</kbd> and <kbd>↓</kbd>.</span> Press Up to go nearer the beach, and Down to go further out.</p><div class="hoKey swKey">${k("net", "Oyster net: go round")}${k("boat", "Sailing boat: go round")}</div>
+    <p style="margin-top:10px"><b>2. Dive under anything with a sail, a wing or a kite.</b><span class="byKey"> Key: <kbd>→</kbd> or the space bar.</span> You can go round them too. Diving uses up your breath, and it comes back slowly.</p><div class="hoKey swKey">${k("surf", "Windsurfer: dive")}${k("kite", "Kite surfer: changes lane!")}${k("foil", "Wing foiler: comes from behind!")}</div>
+    <p style="margin-top:10px"><b>3. Use the current.</b> In a light lane with yellow arrows it carries you along. In a dark lane with red arrows it holds you back.</p>
+    <p style="margin-top:10px"><b>4. Watch the wind.</b> A WIND sign shows which way it is about to push you. Move first, or dive under it.</p>
+    <p style="margin-top:10px"><b>5. Grab the pearls.</b> Each one gives you a burst of speed and some breath.</p><div class="hoKey swKey">${k("pearl", "Pearl: go faster")}</div></div>
+    <h3 style="margin:16px 0 6px">It is a real place</h3><p>The Old Neptune stands right on the beach at Whitstable, in Kent. The sea has knocked it down before: a great storm wrecked it in 1897, and it was put up again with some of the old wood. The town has been famous for its oysters since Roman times.</p>
+    <p class="small" style="margin:12px 0 0"><b>This swim is only for the game.</b> Never swim in the sea alone, in strong wind, or after drinking alcohol. The landlord, the race and the opening times are made up, and it is not connected with the real pub.</p>
+    `,
+      free: () => `You have already made it to the Neptune, so this is free.${r.swimBest ? ` Your best time is ${swimTime(r)}. Can you beat it?` : ""}`,
+      start: ["Go down to the water", "Enter the swim"],
+      run: runSwim
+    });
+    $("trCard").querySelectorAll("[data-sw]").forEach((v, i) => {
+      const c = v.getContext("2d"), f = v.dataset.sw, z = { net: 1.3, pearl: 2.8 }[f] || 1.5;
+      c.lineCap = c.lineJoin = "round";
+      c.translate(f === "kite" ? 118 : 95, f === "net" || f === "pearl" ? 112 : 165);
+      c.scale(z, z);
+      SEA_ART[f](c, 1.3, i);
+    });
+    const lk = look(r), e = makeSwim();
+    animate((t) => {
+      const { c, w } = fit($("trCv")), d = 900 + t * 130 % (swimLong() - 1e3), n = e.cols.filter((q) => q.x <= d + 150).pop();
+      e.me.d = d;
+      e.me.row += ((n ? n.line : 1) - e.me.row) * 0.05;
+      drawSwim(c, w, swimX(w), e, { look: lk, legs: t * 6, tm: t, still: true });
+    });
+  };
+  var SWIM_WAY = {
+    oysters: "The oyster beds! There are nets everywhere.",
+    huts: "The beach huts! Here come the windsurfers. DIVE!",
+    club: "The sailing club! Go round the boats.",
+    kites: "Kite corner! Watch which lane they swerve into.",
+    town: "Whitstable! You can see the Neptune. SWIM!"
+  };
+  var SWIM_SAYS = {
+    net: "You are tangled in an oyster net!",
+    boat: "Bump! You swam into a boat.",
+    surf: "A windsurfer ran into you! Dive next time.",
+    kite: "The kite surfer got you! Dive next time.",
+    foil: "The wing foiler caught you from behind!"
+  };
+  var runSwim = (g) => {
+    const e = startRace(g, makeSwim, swimEnd);
+    if (!e) return;
+    const r = me(), T = SWIM, song = PARKSONGS.swim, lk = { ...look(r) }, feet = { U: $("swUp"), N: $("swDown"), D: $("swDive") };
+    let state = "set", t = -COUNT_SECS, legs = 0, was = 0, stop = 0, last2 = "", way = 0, told = 0, bell = 0, lead = true, rate = "";
+    $("trWhere").hidden = true;
+    const { say, quiet, count: count2 } = lineUp(g, () => t);
+    g.tap = (foot) => {
+      if (!feet[foot]) return;
+      pressed(feet[foot]);
+      if (state !== "run") return;
+      if (foot === "D") {
+        const k = e.dive();
+        if (k === "dive") beep([520, 360, 240], "sine", 0.06);
+        else if (k === "empty") {
+          beep([200, 170], "sine", 0.08);
+          say("Out of breath! It comes back slowly.", 1.2);
+        }
+      } else if (e.move(foot === "U" ? -1 : 1)) beep([foot === "U" ? 420 : 340], "sine", 0.04);
+    };
+    g.peek = () => ({
+      state,
+      t,
+      d: e.me.d,
+      line: e.line,
+      breath: e.breath,
+      under: e.under,
+      flow: e.flow,
+      end: e.end,
+      way: T.way[swimWay(e.me.d)][1],
+      count: { ...e.count }
+    });
+    animate((tm) => {
+      if (g.over) return false;
+      const dt = Math.min(0.1, tm - was);
+      was = tm;
+      t += dt;
+      count2(tm);
+      if (state === "set" && t >= 0) {
+        state = "run";
+        say("SPLASH! It is freezing! Swim!", 1.8);
+      }
+      if (state === "run") {
+        e.step(dt);
+        const n = swimWay(e.me.d);
+        if (n !== way) {
+          way = n;
+          beep([523, 659], "triangle", 0.09);
+          say(SWIM_WAY[T.way[n][1]], 2);
+        }
+        for (const q of e.news.splice(0)) {
+          if (SWIM_SAYS[q]) {
+            beep([220, 160, 120], "triangle", 0.09);
+            say(SWIM_SAYS[q], 1.3);
+          } else if (q === "pearl") {
+            beep([784, 988, 1319], "sine", 0.05);
+            if (quiet(0.4)) say("A pearl! Go, go, go!", 0.9);
+          } else if (q === "wind") {
+            beep([300, 380, 300], "sine", 0.1);
+            say(`Here comes the wind! It will push you ${e.gust.way > 0 ? "out to sea" : "towards the beach"}.`, 1.4);
+          } else if (q === "blown") say("Whoosh! The wind pushed you over a lane.", 1.1);
+          else if (q === "ducked") say("You dived under the wind. Clever!", 1.1);
+          else if (q === "behind") {
+            beep([880, 880], "square", 0.07);
+            say("A wing foiler is right behind you! Move or dive!", 1.5);
+          } else if (q === "flow") {
+            beep([784, 988, 1175], "sine", 0.05);
+            say(`${e.run} clean in a row! You are gliding along.`, 1.3);
+          }
+        }
+        const front = e.behind() < 0;
+        if (front !== lead) {
+          lead = front;
+          if (t > 8 && quiet()) say(front ? "You are ahead of the clock!" : "You are falling behind the clock!", 1.4);
+        }
+        if (T.shut - e.t < 10 && t > bell) {
+          if (!bell) say("Ding, ding! LAST ORDERS!", 1.6);
+          bell = t + (T.shut - e.t < 5 ? 0.5 : 1.25);
+          beep([1175, 1568], "triangle", 0.09);
+        }
+        if (quiet() && t - told > 5) {
+          told = t;
+          const left = Math.ceil(e.left() / 60);
+          say(
+            e.flow < 0 ? "The current is against you here. Try another lane!" : `${left} ${left === 1 ? "minute" : "minutes"} until the Neptune shuts!`,
+            1.3
+          );
+        }
+        if (e.end) {
+          state = e.end;
+          stop = tm;
+          $("swPad").hidden = $("trStop").hidden = true;
+          if (state === "done") {
+            say(`${r.name} MADE IT, with ${plural(Math.max(1, Math.round(e.left() / 60)), "minute")} to spare!`);
+            beep([523, 659, 784, 1047, 1319], "triangle", 0.13);
+          } else {
+            say("The Neptune has shut. It is water on the bench for you!");
+            beep([392, 330, 262], "triangle", 0.2);
+          }
+        }
+      }
+      const after = stop ? tm - stop : 0, late = state === "shut";
+      if (stop) {
+        hushBand(0.5);
+        if (after > (late ? 5 : 2.4)) {
+          g.over = true;
+          return swimEnd(g), false;
+        }
+      } else if (t >= 0) keepPlaying("song", t, songLen(song), 9e3, 0.5, songBar("swim"));
+      const { c, w } = fit($("trCv"));
+      if (late && after > 0.7) return drawSwimShut(c, w, after, lk);
+      if (state !== "set") legs += dt * (e.stuck > 0 && !stop ? 11 : 6.4 * Math.max(0.7, e.me.v));
+      drawSwim(c, w, swimX(w), e, { look: lk, legs, tm, still: !!stop });
+      drawSwimMap(c, 10, 10, w - 118, e, tm);
+      const hot = T.shut - e.t < 10 && state === "run";
+      box(c, w - 100, 10, 90, 56, hot && tm * 3 % 1 < 0.5 ? "#d3202f" : "#0b2440d8", 12);
+      OLY_TEXT(c, dayTime(e.clock()), w - 55, 42, 34, hot ? "#fff" : "#eaff3d", 80);
+      OLY_TEXT(c, `shuts ${shutTime()}`, w - 55, 59, 16, "#fff", 82);
+      if (tm < COUNT_SECS + 0.9) drawCount(c, w, tm);
+      const on = state === "run", d = e.me.d, sail = on && !e.under && e.near.some(
+        (q) => !q.hit && q.lane === e.line && (q.kind === "foil" ? q.x < d : q.v < 0 && q.kind !== "boat" && q.x > d && q.x - d < 260)
+      ), block = on && e.near.some(
+        (q) => !q.hit && q.lane === e.line && (q.kind === "net" || q.kind === "boat") && q.x > d - 10 && q.x - d < 210
+      );
+      feet.U.disabled = on && e.line === 0;
+      feet.N.disabled = on && e.line === 3;
+      feet.D.classList.toggle("none", e.breath < T.dive.cost);
+      feet.D.classList.toggle("due", sail && e.breath >= T.dive.cost);
+      feet.D.classList.toggle("lit", e.under > 0);
+      const word = !on ? "Get ready" : e.stuck > 0 ? { net: "Tangled up!" }[e.why] || "Ouch!" : e.under > 0 ? "Under water" : sail ? "Dive or move!" : block ? "Go round it!" : e.fast > 0 ? "Pearl power!" : e.flow > 0 ? "The current helps" : e.flow < 0 ? "Against the current" : "Clear water";
+      if (word !== last2) {
+        $("swWord").textContent = last2 = word;
+        $("swWord").classList.toggle("warn", sail || block || e.stuck > 0);
+      }
+      const gap = Math.max(1, Math.round(Math.abs(e.behind()) / 60)), s = !on ? `The Neptune shuts at ${shutTime()}` : `${plural(gap, "minute")} ${e.behind() < 0 ? "ahead of" : "behind"} the clock`;
+      if (s !== rate) $("swRate").textContent = rate = s;
+      $("swBreath").style.width = e.breath * 100 + "%";
+      $("swBreathN").textContent = Math.round(e.breath * 100) + "%";
+      $("swDist").style.width = Math.min(100, d / swimLong() * 100) + "%";
+      $("swDistN").textContent = `${Math.min(T.metres, Math.floor(d / T.metre / 10) * 10)} of ${T.metres} m`;
+    });
+  };
+  var swimParty = () => {
+    const r = me(), has = !!r.train.swim, lk = prizeLook(r, SWIM_PRIZE);
+    startParty({
+      label: "Party at the Old Neptune",
+      words: (has ? `“Happy New Year!” says the landlord, and hands ${r.name} ${drinkWords(r)}. Neptune’s pearl is yours!` : "Preview only. Get to the Neptune before it shuts to win Neptune’s pearl.") + " This is a make-believe party for the game.",
+      leave: "Leave the pub",
+      tune: "swimparty",
+      draw: (t, beat) => drawSwimParty($("finCv"), t, r.name, lk, beat, has)
+    });
+  };
+  var swimEnd = (g, still) => {
+    const r = raceOver(g, still);
+    if (!r) return;
+    const T = SWIM, e = g.e, won2 = still || e.end === "done", time = e.clock(), p = profileOf(r), old = r.swimBest || 0, n = e.count, hits = n.net + n.boat + n.surf + n.kite + n.foil;
+    const won1 = won2 && winPrize(g, r);
+    if (!g.practice && won2) {
+      if (!still) r.swimBest = old ? Math.min(old, time) : time;
+      save(r);
+    }
+    const short = Math.max(10, Math.ceil((swimLong() - e.me.d) / T.metre / 10) * 10), spare2 = Math.max(1, Math.round(e.left() / 60));
+    const tip = n.net + n.boat > 5 ? "you ran into a lot of nets and boats. Look at the right-hand side of the picture, and move as soon as you see one in your lane" : n.surf + n.kite + n.foil > 2 ? "dive when a sail, a wing or a kite is close. Save enough breath for the next one" : n.blown > 3 ? "when the WIND sign shows, dive, or move so that it blows you into clear water" : n.pearl < 9 ? "go for more pearls. Each one gives you a burst of speed" : "you were very close! Stay in the lanes with yellow arrows, where the current carries you along";
+    endPage(g, {
+      won: won2,
+      html: `${won2 ? `<div class="olyMedal">${swimBadge(true)}</div>` : ""}<h2>${won2 ? "You made it to the Neptune!" : short < 200 ? "So close! The Neptune has just shut" : "The Neptune has shut"}</h2>${still ? "" : `<p>${won2 ? `${esc(r.name)} got there in <b>${mmss(time)}</b>, at ${dayTime(time)}, with <b>${plural(spare2, "minute")}</b> to spare.` : `You had <b>${short} metres</b> to go. All you can have is a glass of water on a bench outside.`}</p><table><tr><td>Pearls</td><td class="t">${n.pearl}</td></tr><tr><td>Dives</td><td class="t">${n.dives}</td></tr><tr><td>Times you hit something</td><td class="t">${hits}</td></tr><tr><td>Blown off course</td><td class="t">${n.blown}</td></tr><tr><td>Longest clean swim</td><td class="t">${n.best} in a row</td></tr></table>`}
+    ${g.practice ? `<p><b>That was practice, so nothing has changed.</b>${IS_OPEN.swim ? r.train.swim ? "" : " The real one is in the shop." : ` The real swim opens soon: ${opensWhen(T).toLowerCase()}.`}</p>` : won1 ? `<div class="big pb">You won Neptune’s pearl!</div>${chTable(p, r)}<p>You are ${secsWord(p.T - fitness(r))} faster in every race from now on. You also won the <b>stripy seaside outfit</b>, with a swimming cap and goggles. It is under Prizes in the shop.</p>` : won2 && !still ? `<p>${old && time < old ? `A new best time! It was ${mmss(old)}.` : `Your best time is ${swimTime(r)}.`}</p>` : ""}${won2 ? "" : `<p><b>What to try next time:</b> ${tip}.</p><p>${freeAgain(g)}</p>`}
+    `,
+      shout: won2 ? "Dripping wet, you walk up the beach to the door." : "The lights go out. But the sea will be there tomorrow!",
+      again: won2 ? "Swim again" : "Try again",
+      party: swimParty,
+      toParty: "Go into the Neptune"
+    });
+  };
+
   // src/challenges/mile/page.js
   var mileOpen = (r) => eliteOpen(r.train);
   var mileShelf = (r) => {
@@ -21389,6 +23404,24 @@
           Math.max(1, Math.min(STEAM.clock - 1, e.clock())),
           `The express got home first. You had ${Math.max(0.1, STEAM.miles - e.d / STEAM.mile).toFixed(1)} miles to go. Smooth landings fill the boiler, and full steam wins races`
         ]
+      },
+      swim: {
+        pic: (r) => swimBadge(!r || !!r.train.swim),
+        score: (r) => swimTime(r) || "Finished",
+        rank: (r) => r.swimBest || 1e6,
+        scene: () => swimPic(),
+        shelf: (r) => swimShelf(r),
+        brief: (g, r) => swimBrief(g, r),
+        party: () => swimParty(),
+        cup: (r) => [
+          `Won by swimming from Seasalter to the Old Neptune before it shut.${r.swimBest ? ` Your best time is ${swimTime(r)}` : ""}`,
+          `Get to the Old Neptune in time in the New Year’s Swim to win this and the ${SWIM_PRIZE.outfit} outfit. It is open to everybody in the shop`
+        ],
+        says: (e) => [
+          e.end === "done",
+          e.clock(),
+          "The Neptune has shut. Go round the nets and boats, dive under the sails, and stay where the current helps you"
+        ]
       }
     }).map(([k, does]) => [
       k,
@@ -21868,7 +23901,7 @@
     $("cabinet").innerHTML = AWARDS.map((a, i) => {
       const x = wonBy(r, a);
       return `<div class="cup">${medalSvg(a, x)}<div><b>${a.name}</b><br><small>${x ? `Won with ${mmss(x.t)} on ${day(x.at)}` : `Break ${minutes(a.n)} to win the ${a.medal[0]} medal and ${winsOf(a)}`}</small></div>${x ? `<button data-a="${i}" aria-label="Watch the ${a.name}">Watch</button>` : ""}</div>`;
-    }).join("") + `<div class="cup beachCup"><div><b>Wobbly beach run</b><br><small>${r.beachTop ? `Best run: ${beachM(r.beachTop)}` : "See how far you can get along the beach without falling over. It is open to everybody in the shop"}</small><div class="shells">${beachRow(r)}</div></div></div>` + inOrder("shop").filter((k) => CHALLENGE[k].prize && (IS_OPEN[k] || r.train[k])).map((k) => {
+    }).join("") + `<div class="cup beachCup"><div><b>Wobbly beach run</b><br><small>${r.beachTop ? `Best run: ${beachM(r.beachTop)}` : "See how far you can get along the beach without falling over. It is open to everybody in the shop"}</small><div class="shells">${beachRow2(r)}</div></div></div>` + inOrder("shop").filter((k) => CHALLENGE[k].prize && (IS_OPEN[k] || r.train[k])).map((k) => {
       const has = r.train[k], { prize, watch } = CHALLENGE[k];
       return `<div class="cup">${PLAY[k].pic(r)}<div><b>${prize.name}</b><br><small>${PLAY[k].cup(r)[has ? 0 : 1]}</small></div>${has ? `<button data-a="${k}" aria-label="Watch ${watch}">Watch</button>` : ""}</div>`;
     }).join("") + masterCups(r);
@@ -22775,11 +24808,11 @@
     hushBand();
     const r = S.runners[g.id];
     if (!r) return;
-    const kept = g.times.filter((t, i) => t < groups[i] * 1.015).length, was = profileOf(r).vo2, before = fitness(r);
+    const kept2 = g.times.filter((t, i) => t < groups[i] * 1.015).length, was = profileOf(r).vo2, before = fitness(r);
     const q = calm ? null : g.e.score(), p = calm ? null : g.e.parts(), got = earned(g, r, q);
     const el = $("trEnd"), vo2 = profileOf(r).vo2;
     $("trCard").hidden = $("trPad").hidden = $("trStop").hidden = true;
-    el.innerHTML = `${scoreLine(q)}<h2>${kept === TRACK.reps ? "You stayed with the group on every rep!" : kept ? `You stayed with the group on ${kept} of ${TRACK.reps} reps` : "Session done. All three reps finished!"}</h2>
+    el.innerHTML = `${scoreLine(q)}<h2>${kept2 === TRACK.reps ? "You stayed with the group on every rep!" : kept2 ? `You stayed with the group on ${kept2} of ${TRACK.reps} reps` : "Session done. All three reps finished!"}</h2>
     <table><tr><th>Rep</th><th>Your time</th><th>Group</th><th>Gap</th></tr>${g.times.map((t, i) => {
       const d = Math.round(t) - Math.round(groups[i]);
       return `<tr><td>${i + 1}</td><td class="t">${mmss(Math.round(t))}</td><td class="t">${mmss(Math.round(groups[i]))}</td><td>${d > 0 ? `${secsWord(d)} behind` : d < 0 ? `${secsWord(-d)} ahead` : "Together"}</td></tr>`;
@@ -23526,7 +25559,7 @@
 
   // src/challenges/beach/page.js
   var beachM = (cm) => `${(Math.floor(cm / 10) / 10).toFixed(1)} metres`;
-  var beachRow = (r) => BEACH.shells.map(([m, name], i) => {
+  var beachRow2 = (r) => BEACH.shells.map(([m, name], i) => {
     const on = (r.beachTop || 0) >= m * 100;
     return `<span class="${on ? "on" : ""}">${beachShell(i, on)}<small>${m}m</small></span>`;
   }).join("");
@@ -23552,7 +25585,7 @@
       label: did ? "Run on the beach" : "Try the wobbly beach run",
       how: `Your score is how far you get. Each shell makes you a little fitter. Win one at ${T.shells.map((x) => x[0]).join(", ").replace(/, (\d+)$/, " and $1")} metres.`,
       win: r.beachTop ? `Your best: ${beachM(r.beachTop)}` : "",
-      more: `<span class="shells">${beachRow(r)}</span>`,
+      more: `<span class="shells">${beachRow2(r)}</span>`,
       price: `<small>${did ? "Free" : T.cost + " points once, and then every run is free"}</small>`
     });
   };
@@ -23568,7 +25601,7 @@
       card: `<h2>How far can you get?</h2><p style="margin:6px 0 12px">These legs do nothing by themselves. <b>Hold</b> a button to move part of a leg, and let go to stop. If your body or your head touches the sand, the run is over. It also ends if you stop moving forward for ${T.stall.end} seconds, or go backwards. Your furthest point still counts.</p>${chBuilds(r, "beach", g.practice)}
     <div class="beHow"><div><kbd>Q</kbd><span><b>Right thigh forward</b><small>and the left one back</small></span></div><div><kbd>W</kbd><span><b>Left thigh forward</b><small>and the right one back</small></span></div><div><kbd>O</kbd><span><b>Bend the right knee</b><small>and straighten the left</small></span></div><div><kbd>P</kbd><span><b>Bend the left knee</b><small>and straighten the right</small></span></div></div>
     <div class="how" style="margin-top:14px"><p><b>The secret of running</b></p><ol style="margin:6px 0 0 20px"><li>Hold <b>W and O together</b>.</li><li>When that foot lands, let go, and hold <b>Q and P together</b>.</li><li>Keep swapping, slowly and steadily. Mashing the buttons makes you fall.</li></ol><p style="margin-top:10px">The music helps: there is one drum beat for each swap.<span class="byKey"> On a keyboard, use the real Q, W, O and P keys.</span></p></div>
-    <p style="margin-top:12px"><b>Shells to win:</b> each one gives you a quarter of the boost.</p><div class="shells">${beachRow(r)}</div>`,
+    <p style="margin-top:12px"><b>Shells to win:</b> each one gives you a quarter of the boost.</p><div class="shells">${beachRow2(r)}</div>`,
       free: () => "Every run is free.",
       once: " once, and after that every run is free.",
       kept: "your distance is not saved",
@@ -24282,6 +26315,9 @@
     ["hoUp", "U"],
     ["hoDown", "N"],
     ["hoGo", "D"],
+    ["swUp", "U"],
+    ["swDown", "N"],
+    ["swDive", "D"],
     ["tuL", "L"],
     ["tuR", "R"],
     ["tuShout", "S"],
@@ -24845,8 +26881,8 @@
   var chNeeds = (r, q) => {
     const k = chState(r, q);
     if (k === "done") return "";
-    const row2 = ([what, how, share], i) => `<li class="${share >= 1 ? "ok" : ""}"><i>${share >= 1 ? TICK : i + 1}</i><span><b>${what}</b><small>${how}</small>${share < 1 ? `<span class="meter"><i style="width:${share * 100}%"></i></span>` : ""}</span></li>`;
-    return `<div class="needs"><h3>${k === "locked" ? "What you need to unlock it" : "Unlocked! What you need to start"}</h3><ul>${[...q.goals, [`${q.cost} points to enter${!q.flat && offOf(r, q.id) ? `, ${offOf(r, q.id)}% off${oneDay() ? " today" : ""}` : ""}`, q.paid ? "Already paid" : r.pts >= q.cost ? `You have ${r.pts}` : `You have ${r.pts}. Earn ${q.cost - r.pts} more by answering questions`, q.paid ? 1 : Math.min(1, r.pts / q.cost)]].map(row2).join("")}</ul></div>`;
+    const row3 = ([what, how, share], i) => `<li class="${share >= 1 ? "ok" : ""}"><i>${share >= 1 ? TICK : i + 1}</i><span><b>${what}</b><small>${how}</small>${share < 1 ? `<span class="meter"><i style="width:${share * 100}%"></i></span>` : ""}</span></li>`;
+    return `<div class="needs"><h3>${k === "locked" ? "What you need to unlock it" : "Unlocked! What you need to start"}</h3><ul>${[...q.goals, [`${q.cost} points to enter${!q.flat && offOf(r, q.id) ? `, ${offOf(r, q.id)}% off${oneDay() ? " today" : ""}` : ""}`, q.paid ? "Already paid" : r.pts >= q.cost ? `You have ${r.pts}` : `You have ${r.pts}. Earn ${q.cost - r.pts} more by answering questions`, q.paid ? 1 : Math.min(1, r.pts / q.cost)]].map(row3).join("")}</ul></div>`;
   };
 
   // src/challenges/list.js
@@ -24858,13 +26894,13 @@
     const now = { done: "won", paid: "already paid for" }[s] || `${q.cost} points`;
     return `<small class="mDone">${MASTER_STAR}Master level: ${now}</small>`;
   };
-  var row = (r, k) => {
+  var row2 = (r, k) => {
     const { T, name, wins } = CHALLENGE[k], c = chalOf(k), did = c.did(r), open = c.open(r), free = did || PLAY[k].paid(r), price = free ? did || k === "beach" ? "Free" : "Already paid for" : `${T.cost} points${T.cost < T.full ? ` <s>${T.full}</s>` : ""}`;
     return `<button class="chRow ${open ? "" : "locked"}" data-k="chal" data-id="${k}"><span class="chThumb">${PLAY[k].scene()}${open ? "" : LOCK}${did ? `<span class="chWon">${c.pic(r)}${r.train[k + "2"] ? masterBadge(k, true) : ""}</span>` : ""}</span><span class="chWords"><b>${name}</b><small class="good">${secsWord(chGain(r, k))} faster over 5k</small><small>${wins(r)[0]}</small><span class="chCost"><b>${open ? "" : "Locked. "}${price}</b>${offOf(r, k) ? `<b class="sale">${offOf(r, k)}% off</b>` : ""}</span>${masterLine(r, k)}</span></button>`;
   };
   var chalList = (r, keys) => {
     const one = keys.filter((k) => masterFirst(r, k)).length, two = keys.filter((k) => r.train[k + "2"]).length;
-    return `<div class="shelf"><h2>Choose a challenge</h2><p class="small">Tap one to see all about it. You have won <b>${one} of ${keys.length}</b> first trophies, and <b>${two} of ${keys.length}</b> master trophies.</p><div class="chList">${keys.map((k) => row(r, k)).join("")}</div></div>`;
+    return `<div class="shelf"><h2>Choose a challenge</h2><p class="small">Tap one to see all about it. You have won <b>${one} of ${keys.length}</b> first trophies, and <b>${two} of ${keys.length}</b> master trophies.</p><div class="chList">${keys.map((k) => row2(r, k)).join("")}</div></div>`;
   };
   var back = '<button class="chBack" data-k="chalBack"><span aria-hidden="true">←</span> All challenges</button>';
   var chalDetails = (r, k) => `<div id="ch-${k}" tabindex="-1">${back}${PLAY[k].shelf(r)}${MASTER_CH[k] && !hiddenYet(k) ? masterShelf(r, k) : ""}${back}</div>`;
@@ -26744,12 +28780,12 @@ Come and race: ${LINK}`;
     const found = [...new Set(text.match(/WR1-[\w-]+\.[a-z0-9]+/g) || []), ...savesIn(text)], boards = codesIn(text, "WRBOARD"), said = [];
     if (!found.length && !boards.length) return "No results found. Paste the whole message, right to the end.";
     for (const code of found) {
-      let n = null, kept = null;
+      let n = null, kept2 = null;
       if (code.startsWith("WRSAVE-")) {
         const got = await readSave(code);
         if (got.r) {
           n = { fid: got.r.id, name: got.r.name, races: got.r.races };
-          if (code.length < 6e4) kept = { code, at: got.at };
+          if (code.length < 6e4) kept2 = { code, at: got.at };
         }
       } else n = readCode(code);
       if (!n) {
@@ -26764,7 +28800,7 @@ Come and race: ${LINK}`;
       const old = Object.values(S.friends).find((f2) => f2.fid === n.fid), all = {};
       [...old ? old.races : [], ...n.races].forEach((x) => all[x.id] = x);
       const races = Object.values(all).sort((a, b) => a.at - b.at), more = races.length - (old ? old.races.length : 0);
-      const newer = kept && !(old && old.backup && old.backup.at >= kept.at);
+      const newer = kept2 && !(old && old.backup && old.backup.at >= kept2.at);
       if (old && !more && !newer) {
         said.push(`${n.name} is already up to date.`);
         continue;
@@ -26778,7 +28814,7 @@ Come and race: ${LINK}`;
       };
       f.name = n.name;
       f.races = races;
-      if (newer) f.backup = kept;
+      if (newer) f.backup = kept2;
       S.friends[f.id] = f;
       save(f);
       said.push(
@@ -27286,7 +29322,7 @@ ${tame(p.backup.code)}`;
     if (!crop) return;
     const id = crop.id, all = willShare(id);
     cropDraw();
-    const first = !faceOf(id) && !me().photoPts, kept = setFace(crop.id, $("faceCv").toDataURL("image/jpeg", 0.86));
+    const first = !faceOf(id) && !me().photoPts, kept2 = setFace(crop.id, $("faceCv").toDataURL("image/jpeg", 0.86));
     cropDone();
     if (first) {
       const r = S.runners[id];
@@ -27297,7 +29333,7 @@ ${tame(p.backup.code)}`;
     }
     faceCard();
     $("faceWon").textContent = first ? `You won ${RULES.ask.photoPts} points for adding your photo! You now have ${me().pts} to spend.` : "";
-    $("faceMsg").textContent = kept ? all ? "Looking good! Showing it to everyone…" : "Looking good! Your photo is saved on this device only." : "Your photo is showing, but this browser would not save it, so it will be gone next time.";
+    $("faceMsg").textContent = kept2 ? all ? "Looking good! Showing it to everyone…" : "Looking good! Your photo is saved on this device only." : "Your photo is showing, but this browser would not save it, so it will be gone next time.";
     beep([784, 988]);
     $("faceAdd").focus({ preventScroll: true });
     if (all) setShare(id, true);
@@ -27448,7 +29484,7 @@ ${tame(p.backup.code)}`;
     return a.on && t >= a.from && t < a.to;
   };
   var roundSize = () => abuseOn() ? RULES.abuse.size : ROUND;
-  var sizeOf = (u) => u && u.size || ROUND;
+  var sizeOf2 = (u) => u && u.size || ROUND;
   var twoTries = (u) => !!u.two || abuseOn() && RULES.abuse.two;
   var sized = (text) => text.replace(/\b10\b/, roundSize());
   var abuseWas = "";
@@ -27587,7 +29623,7 @@ ${tame(p.backup.code)}`;
     const r = me(), u = r.cur;
     if (!u) return go("home");
     const q = Q[u.q] || (deal(r), Q[r.cur.q]), opts = [q.a, ...q.wrong];
-    $("qn").textContent = `Question ${u.n + 1} of ${sizeOf(u)}`;
+    $("qn").textContent = `Question ${u.n + 1} of ${sizeOf2(u)}`;
     $("qt").textContent = `${u.recap ? "Recap: " : ""}${TOPIC[q.topic].name}, ${LEVELS[q.lv].name.toLowerCase()} (+${LEVELS[q.lv].pts})`;
     $("qp").textContent = `${u.pts} points`;
     $("ask").innerHTML = rich(q.ask);
@@ -27601,7 +29637,7 @@ ${tame(p.backup.code)}`;
     const m = $("msg");
     m.hidden = !u.tried.length;
     $("next").hidden = !u.done;
-    $("next").textContent = u.n >= sizeOf(u) - 1 ? "Finish the round" : "Next question";
+    $("next").textContent = u.n >= sizeOf2(u) - 1 ? "Finish the round" : "Next question";
     if (u.tried.length) {
       const first = u.tried[0] === 0, right = u.tried.includes(0);
       m.className = first ? "good" : "bad";
@@ -27612,7 +29648,7 @@ ${tame(p.backup.code)}`;
   var lane = (r) => animate((t) => {
     const { c, w } = fit($("laneCv"), 86);
     box(c, 0, 0, w, 86, "#8f2411");
-    const size = sizeOf(r.cur || last);
+    const size = sizeOf2(r.cur || last);
     for (let i = 0; i <= size; i++) {
       const x = 40 + (w - 90) * i / size;
       box(c, x, 0, 3, 86, i < r.cur?.n + (r.cur?.done ? 1 : 0) ? "#eaff3d" : "#ffffff66");
@@ -27668,7 +29704,7 @@ ${tame(p.backup.code)}`;
   $("next").onclick = () => {
     const r = me(), u = r.cur;
     if (!u || !u.done) return;
-    if (u.n < sizeOf(u) - 1) {
+    if (u.n < sizeOf2(u) - 1) {
       u.n++;
       deal(r);
       save(r);
@@ -27677,7 +29713,7 @@ ${tame(p.backup.code)}`;
       playDay();
       if ($("lane").getBoundingClientRect().top < 0) $("lane").scrollIntoView();
     } else {
-      const size = sizeOf(u), all = u.ok === size, full = size >= ROUND, tenOk = all && size >= PERFECT_FROM;
+      const size = sizeOf2(u), all = u.ok === size, full = size >= ROUND, tenOk = all && size >= PERFECT_FROM;
       last = {
         ok: u.ok,
         pts: u.pts,
@@ -29032,12 +31068,12 @@ ${tame(p.backup.code)}`;
   });
   if (!me()) S.active = Object.keys(S.runners)[0] || null;
   {
-    let kept = null;
+    let kept2 = null;
     try {
-      kept = localStorage.getItem(RULES_KEY);
+      kept2 = localStorage.getItem(RULES_KEY);
     } catch {
     }
-    setRules(kept || "null");
+    setRules(kept2 || "null");
     dayTabs.open = RULES.board.open;
   }
   opened();
@@ -29085,6 +31121,7 @@ ${tame(p.backup.code)}`;
     makeSteam,
     openChallenge,
     makeTube,
+    makeSwim,
     makeHorse,
     makeUltra,
     makeBeach,

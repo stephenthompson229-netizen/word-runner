@@ -152,6 +152,22 @@ export const MASTER_CH = {
       ['Brass goggles', 'round', '#ffcf4a'],
     ],
   },
+  swim: {
+    title: 'New Year’s Swim: early closing',
+    gate: 4,
+    goal: 'Get to the Neptune before it shuts early',
+    word: clockWord,
+    trophy: 'Neptune’s trident trophy',
+    out: [
+      'King Neptune',
+      'swim',
+      '#0f6f73',
+      '#ffcf4a',
+      '#7be0c8',
+      ['Neptune’s crown', 'crown', '#ffcf4a'],
+      ['Deep sea goggles', 'swim', '#7be0c8'],
+    ],
+  },
   oly: {
     title: 'Olympic final: gold only',
     gate: 4,

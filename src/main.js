@@ -40,6 +40,7 @@ import { CHALLENGES, PLAY, chalOf } from './challenges/play.js';
 import { dayTabs } from './pages/daily.js';
 import { report } from './pages/progress.js';
 import { makeSteam } from './challenges/steam/race.js';
+import { makeSwim } from './challenges/swim/race.js';
 import { makeTube } from './challenges/tube/race.js';
 import { makeHorse } from './challenges/horse/race.js';
 import { makeUltra } from './challenges/ultra/race.js';
@@ -149,6 +150,7 @@ window.WR = {
   makeSteam,
   openChallenge,
   makeTube,
+  makeSwim,
   makeHorse,
   makeUltra,
   makeBeach,

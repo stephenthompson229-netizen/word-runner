@@ -187,7 +187,7 @@ test('practice is free, and changes nothing', async ({ game }) => {
     if (kinds.at(-1) !== 'beach') await p.waitForSelector('#trEnd:not([hidden])');
     await calm(p);
   }
-  assert.deepEqual(kinds.sort(), [...TEN, 'vo2', 'long', 'lt'].sort(), 'there is a practice button for every session');
+  assert.deepEqual(kinds.sort(), [...ALL, 'vo2', 'long', 'lt'].sort(), 'there is a practice button for every session');
   const now = await mine(p);
   for (const k of Object.keys(now)) if (k !== 'rev') assert.deepEqual(now[k], was[k], `practice changed "${k}"`);
 });
@@ -199,7 +199,7 @@ test('every celebration can be watched first, and watching wins nothing', async 
   await go(p, 'settings');
   const was = await mine(p);
   const buttons = await p.$$eval('#previews button', l => l.map(b => b.dataset.a));
-  for (const k of TEN.filter(k => k !== 'beach')) assert.ok(buttons.includes(k), `there is no preview for ${k}`);
+  for (const k of ALL.filter(k => k !== 'beach')) assert.ok(buttons.includes(k), `there is no preview for ${k}`);
   for (const a of buttons) {
     await p.click(`#previews [data-a="${a}"]`);
     await p.waitForSelector('#finale:not([hidden])');
@@ -335,8 +335,8 @@ test('the page for one parkrun shows everybody’s results, in both orders', asy
   await b.click('#courseBack');
   assert.ok(await b.isVisible('#board'));
 });
-const TEN = ['steam', 'tube', 'horse', 'oly', 'cross', 'two', 'mile', 'ultra', 'camp', 'beach'];
-const NOTHING = Object.fromEntries(TEN.filter(k => k !== 'beach').map(k => [k, 0]));
+const ALL = ['swim', 'steam', 'tube', 'horse', 'oly', 'cross', 'two', 'mile', 'ultra', 'camp', 'beach'];
+const NOTHING = Object.fromEntries(ALL.filter(k => k !== 'beach').map(k => [k, 0]));
 /* somebody who has won everything there is to win */
 const BESTS = {
   campTop: 97,
@@ -352,9 +352,10 @@ const BESTS = {
   horseTop: 1,
   tubeBest: 747,
   steamBest: 5000,
+  swimBest: 3300,
 };
 const MASTERS = Object.fromEntries(
-  TEN.flatMap(k => [
+  ALL.flatMap(k => [
     [k + '2', 1],
     [k + '2s', k === 'beach' ? 7600 : 77],
   ]),
@@ -374,18 +375,20 @@ const WORSE = {
   horseTop: 1,
   tubeBest: 748,
   steamBest: 5001,
+  swimBest: 3301,
 };
-const LOW = ['two', 'horse', 'tube', 'steam', 'oly', 'cross']; /* a smaller number is better at master level */
+const LOW = ['two', 'horse', 'tube', 'steam', 'swim', 'oly', 'cross']; /* a smaller number is better at master level */
 const WORSE_MASTERS = Object.fromEntries(
-  TEN.flatMap(k => [
+  ALL.flatMap(k => [
     [k + '2', 1],
     [k + '2s', MASTERS[k + '2s'] + (LOW.includes(k) ? 1 : -1)],
   ]),
 );
-const WON = [...TEN.filter(k => k !== 'beach'), ...TEN.map(k => k + '2')];
+const WON = [...ALL.filter(k => k !== 'beach'), ...ALL.map(k => k + '2')];
 
 /* how the leaderboards show those, first for the challenge and then for its master level */
 const SCORES = {
+  swim: ['55:00', '0:01:17'],
   steam: ['1:23:20', '0:01:17'],
   tube: ['74.7 seconds', '7.7 seconds'],
   horse: ['2:10:00', '0:01:17'],
@@ -406,7 +409,7 @@ test('the list of challenges in these tests is the same as in the game', async (
     MASTER_CH: Object.keys(WR.MASTER_CH),
     'the leaderboard': [...document.querySelectorAll('#chalPick option')].map(o => o.value),
   }));
-  for (const [name, list] of Object.entries(lists)) assert.deepEqual(list.sort(), [...TEN].sort(), name);
+  for (const [name, list] of Object.entries(lists)) assert.deepEqual(list.sort(), [...ALL].sort(), name);
 });
 
 test('nothing is missing from what the game knows about each challenge', async ({ game }) => {
@@ -460,6 +463,9 @@ test('the right keys work in each challenge, and turning the sound on again play
   const p = await game.open({ live: true, apple: true }); /* an iPhone plays the music of a race as one track */
   await p.runner(24, BESTS);
   const KEYS = [
+    ['swim', 'arrowup', 'U'],
+    ['swim', 's', 'N'],
+    ['swim', ' ', 'D'],
     ['horse', 'arrowup', 'U'],
     ['horse', ' ', 'D'],
     ['oly', 'k', 'D'],
@@ -519,16 +525,16 @@ test('the shop has every challenge, with its master level and its outfits', asyn
     const starts = await challengesWith(p, k => `[data-k=${k}]`);
     assert.deepEqual(
       [...starts].sort(),
-      [...TEN].sort(),
+      [...ALL].sort(),
       'not all of them are under Challenges, with a button to start',
     );
     const list = await p.words('#shelves');
     assert.doesNotMatch(list, /undefined|NaN/);
     if (blocks) {
-      assert.deepEqual((await challengesWith(p, () => '[data-k=master]')).sort(), [...TEN].sort(), 'the master levels');
-      assert.match(list, /10 of 10 first trophies, and 10 of 10 master trophies/);
+      assert.deepEqual((await challengesWith(p, () => '[data-k=master]')).sort(), [...ALL].sort(), 'the master levels');
+      assert.match(list, /11 of 11 first trophies, and 11 of 11 master trophies/);
     }
-    for (const k of TEN) {
+    for (const k of ALL) {
       await p.click(`#shelves [data-k=chal][data-id=${k}]`);
       assert.doesNotMatch(await p.words('#shelves'), /undefined|NaN/, `the page of ${k}`);
       await p.locator('#shelves [data-k=chalBack]').last().click();
@@ -536,11 +542,22 @@ test('the shop has every challenge, with its master level and its outfits', asyn
     await p.page('shop', '#tab-prizes');
     const prizes = (await p.words('#shelves')).toLowerCase();
     const outfits = await p.evaluate(() =>
-      [STEAM_PRIZE, TUBE_PRIZE, HORSE_PRIZE, OLY_PRIZE, CROSS_PRIZE, TWO_PRIZE, MILE_PRIZE, ULTRA_PRIZE, CAMP_PRIZE]
+      [
+        SWIM_PRIZE,
+        STEAM_PRIZE,
+        TUBE_PRIZE,
+        HORSE_PRIZE,
+        OLY_PRIZE,
+        CROSS_PRIZE,
+        TWO_PRIZE,
+        MILE_PRIZE,
+        ULTRA_PRIZE,
+        CAMP_PRIZE,
+      ]
         .map(a => a.outfit)
         .concat(Object.values(WR.MASTER_CH).map(m => m.out[0])),
     );
-    assert.equal(outfits.length, 19);
+    assert.equal(outfits.length, 21);
     for (const o of outfits) assert.ok(prizes.includes(o.toLowerCase()), `the ${o} outfit is not under Prizes`);
     assert.deepEqual(p.errors, []);
     await p.done();
@@ -582,7 +599,7 @@ for (const [name, more] of [
     await q.waitForFunction(() => /loaded/.test(document.getElementById('homeMsg').textContent));
     const now = await mine(q);
     for (const k of WON) assert.equal(now.train[k], 1, `the ${k} trophy is lost`);
-    for (const k of TEN)
+    for (const k of ALL)
       assert.equal(now.train[k + '2s'], MASTERS[k + '2s'], `the best score in ${k} at master level is lost`);
     for (const k of Object.keys(BESTS)) assert.equal(now[k], BESTS[k], `${k} is lost`);
     await p.done();
@@ -616,7 +633,7 @@ for (const here of [true, false]) {
     await q.waitForFunction(() => /loaded/.test(document.getElementById('homeMsg').textContent));
     const now = await mine(q);
     for (const k of Object.keys(BESTS)) assert.equal(now[k], BESTS[k], k);
-    for (const k of TEN) assert.equal(now.train[k + '2s'], MASTERS[k + '2s'], `${k} at master level`);
+    for (const k of ALL) assert.equal(now.train[k + '2s'], MASTERS[k + '2s'], `${k} at master level`);
     await p.done();
     return q;
   });
@@ -630,10 +647,10 @@ test('other players can see every challenge that somebody has finished', async (
   const b = await net.phone();
   await b.runner(0, { races: [], train: NOTHING, beachTop: undefined });
   await go(b, 'board');
-  for (const k of TEN)
+  for (const k of ALL)
     assert.equal(await b.locator(`#chalList [data-h=${k}]`).count(), 1, `${k} is not on the leaderboards`);
   await b.locator('#chalList [data-h=steam]').click();
-  for (const k of TEN) {
+  for (const k of ALL) {
     await b.selectOption('#chalPick', k);
     await b
       .waitForFunction(() => /Finished[\s\S]*Zebedee/.test(document.getElementById('chalAll').innerText), null, {

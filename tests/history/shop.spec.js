@@ -48,13 +48,15 @@ test('new challenges open on time, and nothing breaks just before or after', asy
     ['2026-12-31T11:58:00Z', 'steam horse'],
     ['2026-12-31T12:01:00Z', 'steam horse tube'],
     ['2027-01-01T00:01:00Z', 'steam horse tube'],
-    ['2027-03-28T01:30:00Z', 'steam horse tube'],
+    ['2027-01-01T08:59:00Z', 'steam horse tube'],
+    ['2027-01-01T09:01:00Z', 'steam horse tube swim'],
+    ['2027-03-28T01:30:00Z', 'steam horse tube swim'],
   ]) {
     const p = await game.open({ at });
-    await p.runner(20, { train: { steam: 0, horse: 0, tube: 0 }, horseTop: undefined, streak: null });
+    await p.runner(20, { train: { steam: 0, horse: 0, tube: 0, swim: 0 }, horseTop: undefined, streak: null });
     await tour(p, at);
     const ready = await challengesWith(p, k => `[data-k=${k}]:not([disabled])`);
-    const has = ['steam', 'horse', 'tube'].filter(k => ready.includes(k)).join(' ');
+    const has = ['steam', 'horse', 'tube', 'swim'].filter(k => ready.includes(k)).join(' ');
     assert.equal(has, open, at);
     await p.done();
   }

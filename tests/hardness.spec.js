@@ -8,6 +8,7 @@ const path = require('path');
 const { test } = require('./test.js');
 const WANT = {
   steam: { normal: ['aim', 40, 60], master: ['now', 10, 40] },
+  swim: { normal: ['aim', 40, 60], master: ['now', 5, 30] },
   tube: { normal: ['aim', 40, 60], master: ['now', 5, 30] },
   horse: { normal: ['aim', 40, 60], master: ['now', 5, 30] },
   oly: { normal: ['now', 35, 75], master: ['now', 3, 30] },
@@ -20,6 +21,7 @@ const WANT = {
 };
 const NAMES = {
   steam: 'Beat the Steam Train',
+  swim: 'New Year’s Swim',
   tube: 'Race the Tube',
   horse: 'Man v Horse',
   oly: 'Olympic final',

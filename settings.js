@@ -1615,6 +1615,58 @@ const STEAM_PRIZE = {
     glass: { id: 'gst', name: 'Soot goggles', c: '#c98a2b', style: 'round' },
   },
 };
+/* The New Year’s Swim: along the coast from Seasalter to the Old Neptune, a pub on the beach in Whitstable, before it shuts. It opens at `from`, which is 9am on 1 January 2027 in London, and costs less for the first `intro` hours. Before that, only the practice in Settings shows it. fresh: how many days it has a card of its own on the Run page.
+   How the race works (makeSwim) is in src/challenges/swim/race.js. metres, metre: the length, and drawing units to a metre. speed: a plain swimmer, in units a second. clock: race seconds for each second on the screen. start: the time of day when the swim begins, in minutes after midnight. shut: how many seconds on the screen until the pub shuts, which is one hour of the race.
+   way: the course, as [from metre, kind, name on the screen, units from one row of trouble to the next, how many of the four lanes are shut, what is in the water].
+   stretch: how long each piece of current is. current: how much faster it is with it, and how much slower against it. flow: how much faster each clean row makes the swimmer, and the most it can add up to. move: how fast things go. swerve: how far ahead a kite surfer changes lane. see: how far ahead things are put in the water. body: half the length of a swimmer. swap: seconds to change lanes.
+   dive: the breath that one takes, and how long it lasts. rest: how fast breath comes back. pearl: the extra speed, for how long, and the breath it gives back. gust: seconds until the first, between them, of warning, and how long one blows. foil: the same for a wing foiler, and how far behind it starts. slow, hit: the speed after touching something, and for how many seconds. */
+const SWIM = {
+  cost: 250,
+  from: '2027-01-01T09:00:00Z',
+  intro: { hours: 24, off: 75 },
+  fresh: 3,
+  metres: 3000,
+  metre: 3.7,
+  speed: 150,
+  clock: 3600 / 69,
+  start: 14 * 60,
+  shut: 69,
+  way: [
+    [0, 'marsh', 'Seasalter', 250, 1, ['net']],
+    [420, 'oysters', 'The oyster beds', 235, 2, ['net', 'net', 'net', 'boat']],
+    [1000, 'huts', 'The beach huts', 225, 2, ['surf', 'net', 'surf']],
+    [1550, 'club', 'The sailing club', 220, 2, ['boat', 'boat', 'net', 'surf']],
+    [2100, 'kites', 'Kite corner', 215, 2, ['kite', 'kite', 'surf', 'net']],
+    [2560, 'town', 'Whitstable', 205, 2, ['net', 'boat', 'surf', 'kite']],
+  ],
+  stretch: 520,
+  current: [0.24, 0.24],
+  flow: [0.008, 0.08],
+  move: { boat: 26, surf: 120, kite: 95, foil: 330 },
+  swerve: 330,
+  see: 620,
+  body: 26,
+  swap: 0.26,
+  dive: { cost: 0.36, secs: 0.95 },
+  rest: 0.045,
+  pearl: { plus: 0.42, secs: 1.5, breath: 0.12 },
+  gust: { first: 7, gap: [5, 8], warn: 1.5, secs: 1 },
+  foil: { first: 16, gap: [8, 13], back: 560 },
+  slow: 0.22,
+  hit: { net: 1.15, boat: 1.1, surf: 0.95, kite: 0.95, foil: 0.95 },
+};
+const SWIM_PRIZE = {
+  n: 'swim',
+  name: 'Neptune’s pearl',
+  outfit: 'Seaside swimmer',
+  vest: { id: 'asw', name: 'Stripy bathing costume', c: '#f7f3e8', d: '#c8202f', e: '#17386b', style: 'swim' },
+  kit: {
+    short: { id: 'ksw', name: 'Stripy bathing shorts', c: '#f7f3e8', d: '#c8202f', e: '#17386b', style: 'swim' },
+    sock: { id: 'xsw', name: 'Seaweed socks', c: '#2f8f5b', d: '#17603a', e: '#9ad86a', style: 'swim' },
+    hat: { id: 'hsw', name: 'Swimming cap', c: '#ffd23d', style: 'swim' },
+    glass: { id: 'gsw', name: 'Swimming goggles', c: '#23b5d8', style: 'swim' },
+  },
+};
 /* WHAT EACH CHALLENGE BUILDS. hard: how hard it is, from 1 to 5. The rest is how the gain is shared out between VO2 max, the threshold, and the aerobic base and endurance, and adds up to 1.
    Every step of hard is worth BUILD.step of the runner's fitness, which is about half a percent off their 5k time. So a harder challenge gives more, and the seconds get smaller as the runner gets faster. base: endurance score points for each step that goes to the base.
    The gain comes once, the first time the challenge is finished. The beach run gives a quarter of its gain for each shell. The sums are in src/core/fitness.js (lift). */
@@ -1654,6 +1706,13 @@ const BUILD = {
       lt: 0.3,
       base: 0.3,
       why: 'Fast hills, up and down for 14 miles, build your lungs, your legs and your endurance all at once.',
+    },
+    swim: {
+      hard: 4,
+      vo2: 0.1,
+      lt: 0.2,
+      base: 0.7,
+      why: 'A long swim against the wind builds a huge engine, without a single step on hard ground.',
     },
     oly: { hard: 5, vo2: 0.7, lt: 0.2, base: 0.1, why: 'The toughest race of all sharpens everything, VO2 max most.' },
   },
