@@ -18,7 +18,7 @@ export const otherTab = e => {
     if (!o || o.v !== 1) return;
     for (const id of Object.keys(o.gone || {})) if (!S.gone[id]) merge(id, '{"gone":true}');
     for (const r of [...Object.values(o.runners || {}), ...Object.values(o.friends || {})])
-      merge(r.id, JSON.stringify(r));
+      merge(r.id, JSON.stringify(r), true);
     S.backed = { ...S.backed, ...o.backed };
     S.keys = { ...S.keys, ...o.keys };
     S.vers = { ...S.vers, ...o.vers };

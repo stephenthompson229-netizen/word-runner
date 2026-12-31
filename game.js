@@ -28118,7 +28118,7 @@ See it live: ${LINK}#today`;
       if (!o || o.v !== 1) return;
       for (const id of Object.keys(o.gone || {})) if (!S.gone[id]) merge(id, '{"gone":true}');
       for (const r of [...Object.values(o.runners || {}), ...Object.values(o.friends || {})])
-        merge(r.id, JSON.stringify(r));
+        merge(r.id, JSON.stringify(r), true);
       S.backed = { ...S.backed, ...o.backed };
       S.keys = { ...S.keys, ...o.keys };
       S.vers = { ...S.vers, ...o.vers };
@@ -30236,7 +30236,7 @@ ${tame(p.backup.code)}`;
   var note = () => {
     $("cloud").textContent = $("saveNote").textContent = noSave && !online ? "This browser is not keeping your progress. Send yourself a backup from the Settings page before you close the game." : cloudNote;
   };
-  var merge = (id, json) => {
+  var merge = (id, json, tab = false) => {
     if (REAL.some((p) => p.off && p.id === id || p.was === id)) return;
     let n;
     try {
@@ -30270,8 +30270,9 @@ ${tame(p.backup.code)}`;
     }
     const ids = (q) => q.races.map((x) => x.id).sort().join() + answered(q).length;
     if (n.rev === o.rev && ids(n) === ids(o) && winList(n) === winList(o)) return;
-    const playing = id === S.active && ["quiz", "race", "sum", "track"].includes(view), keep2 = playing || o.rev >= n.rev ? o : n;
+    const playing = id === S.active && ["quiz", "race", "sum", "track"].includes(view), sent = tab || (S.sent || {})[id] === o.rev, keep2 = o.rev >= n.rev || playing && !sent ? o : n;
     const other = keep2 === o ? n : o, r = S.runners[id] = joinSaves(keep2, other, sameLap(o, n) ? answered(other) : []);
+    if (playing && view === "quiz") for (const k of ["cur", "set", "side", "lvl"]) r[k] = o[k];
     if (r.races.length !== n.races.length || answered(r).length > answered(n).length || r.name !== n.name || winList(r) !== winList(n)) {
       r.rev++;
       dirty.add(id);

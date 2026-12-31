@@ -181,7 +181,8 @@ export const note = () => {
       ? 'This browser is not keeping your progress. Send yourself a backup from the Settings page before you close the game.'
       : cloudNote;
 };
-export const merge = (id, json) => {
+/* tab: it comes from the same game open in another tab, which has seen everything that was saved here */
+export const merge = (id, json, tab = false) => {
   if (REAL.some(p => (p.off && p.id === id) || p.was === id)) return; // taken off every board, or an old copy
   let n;
   try {
@@ -219,11 +220,15 @@ export const merge = (id, json) => {
       .sort()
       .join() + answered(q).length;
   if (n.rev === o.rev && ids(n) === ids(o) && winList(n) === winList(o)) return;
+  /* in the middle of something, this device keeps its own copy if that has anything in it that was not sent yet. If it was all sent, the other copy came after it, and has everything in it and more. */
   const playing = id === S.active && ['quiz', 'race', 'sum', 'track'].includes(view),
-    keep = playing || o.rev >= n.rev ? o : n;
+    sent = tab || (S.sent || {})[id] === o.rev,
+    keep = o.rev >= n.rev || (playing && !sent) ? o : n;
   /* questions learnt or missed on either device count on both */
   const other = keep === o ? n : o,
     r = (S.runners[id] = joinSaves(keep, other, sameLap(o, n) ? answered(other) : []));
+  /* the question on the screen stays there */
+  if (playing && view === 'quiz') for (const k of ['cur', 'set', 'side', 'lvl']) r[k] = o[k];
   /* write back only when the online copy is missing something, so two open devices settle down */
   if (
     r.races.length !== n.races.length ||
