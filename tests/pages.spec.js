@@ -673,5 +673,5 @@ test('other players can see every challenge that somebody has finished', async (
   await go(b, 'board');
   await b.locator('#best button', { hasText: 'Zebedee' }).first().click();
   await b.waitForSelector('#personAll:not([hidden])');
-  await b.waitForFunction(() => document.querySelectorAll('#personChal .chalRow:not(.off)').length === 10);
+  await b.waitForFunction(n => document.querySelectorAll('#personChal .chalRow:not(.off)').length === n, ALL.length);
 });

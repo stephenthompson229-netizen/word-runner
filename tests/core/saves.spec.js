@@ -162,7 +162,7 @@ test('two copies keep the better score, whichever is kept', async () => {
 test('two copies keep every trophy, and what was owed for it is gone', async () => {
   assert.deepEqual(Object.keys(MASTER_CH).sort(), Object.keys(CHALLENGE).sort(), 'they all have a master level');
   const T = Object.keys(MASTER_CH).flatMap(k => (CHALLENGE[k].prize ? [k, k + '2'] : [k + '2']));
-  assert.equal(T.length, 19);
+  assert.equal(T.length, 21);
   for (const k of T) {
     const owed = 'owed' + k[0].toUpperCase() + k.slice(1),
       none = { ...FULL, train: { ...FULL.train, [k]: 0 }, owed2: { [k.slice(0, -1)]: 1, other: 1 }, [owed]: 1 },

@@ -262,7 +262,7 @@ const CHALLENGE = {
     how: 'Finish the New Year’s Swim',
     when: 'Get there in time and you get',
     wins: () => ['Neptune’s pearl', 'A stripy seaside outfit', 'A drink from the landlord'],
-    practise: 'The New Year’s Swim',
+    practise: 'the New Year’s Swim',
     preview: 'Party at the Neptune',
     watch: 'the party at the Neptune',
     next: 'Finish the New Year’s Swim',
