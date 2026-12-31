@@ -246,6 +246,7 @@ const start = async ({ safari = false } = {}) => {
       }, save);
     const p = await ctx.newPage();
     p.setDefaultTimeout(9000);
+    p.setDefaultNavigationTimeout(30000); // the first page takes a while when four browsers start at once
     p.errors = [];
     coverage.listen(p);
     /* Safari calls it an error in the page when a request is turned away, or stopped because the page was closed */

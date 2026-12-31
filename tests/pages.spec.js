@@ -445,8 +445,11 @@ test('nothing is missing from what the game knows about each challenge', async (
 test('the right keys work in each challenge, and turning the sound on again plays its own music', async ({ game }) => {
   const p = await game.open({ live: true, apple: true }); /* an iPhone plays the music of a race as one track */
   await p.runner(24, BESTS);
-  /* this is about which music is chosen, one after another with no time between them. Whether it is heard is in sound.spec.js. */
-  await p.evaluate(() => (HTMLMediaElement.prototype.play = () => Promise.resolve()));
+  /* This is about which music is chosen. Whether it is heard is in sound.spec.js. Here it is changed again and again with no time in between, and that can stop Safari's engine for ever on Linux, even on an empty page. So nothing is loaded. */
+  await p.evaluate(() => {
+    HTMLMediaElement.prototype.play = () => Promise.resolve();
+    Object.defineProperty(HTMLMediaElement.prototype, 'src', { set() {} });
+  });
   const KEYS = [
     ['swim', 'arrowup', 'U'],
     ['swim', 's', 'N'],
