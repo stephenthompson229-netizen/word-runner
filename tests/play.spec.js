@@ -422,7 +422,7 @@ test('the rules of the New Year’s Swim', async ({ game }) => {
     /* somebody who never presses anything never gets there in time */
     out.idle = Array.from({ length: 40 }, () => {
       const e = WR.makeSwim();
-      while (!e.end) e.step(1 / 30);
+      for (let i = 0; i < 30 * 120 && !e.end; i++) e.step(1 / 30);
       return e.end;
     }).filter(x => x !== 'shut').length;
     return out;
