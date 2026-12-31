@@ -1,1 +1,4 @@
 node_modules/
+# what the tests write down about the ones that failed
+tests/test-results
+tests/playwright-report

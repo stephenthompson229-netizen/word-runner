@@ -1,6 +1,7 @@
 /* DO THE VOICES AND SONGS ARRIVE? They are fetched after the page has appeared, and kept on the phone. Nothing may wait for them, and nothing may break if they never come.
    iPhones and iPads play sound in their own way: a whole track with the voice already mixed in. So most of these are done on both kinds of phone. */
 const assert = require('assert/strict');
+const { test } = require('./test.js');
 const { fileOf, liveRef } = require('./lib.js');
 
 const PHONES = [
@@ -8,8 +9,7 @@ const PHONES = [
   ['any other phone', false],
 ];
 const VOICES = /^voices\//;
-const both = (name, f) =>
-  Object.fromEntries(PHONES.map(([who, apple]) => [`${name}, on ${who}`, game => f(game, apple)]));
+
 const arrived = p => p.waitForFunction(() => Object.keys(WR.voices).length === 3);
 /* the recordings that the page has started to play, as [samples a second, seconds]. The countdown has 22050 a second, and the other voices 16000. */
 const listen = p =>
@@ -46,65 +46,66 @@ const startSteam = async p => {
   await p.waitForFunction(() => WR.session().peek().t > 0.5, null, { timeout: 15000 });
 };
 
-const checks = {
-  'the page is ready before a voice is asked for': async game => {
-    const site = await game.site({ broken: VOICES });
-    site.silent = true; /* the voices never answer, and the page does not mind */
-    const p = await game.open({ site });
-    await p.runner(18);
-    for (let i = 0; i < 50 && !site.asked.some(f => VOICES.test(f)); i++) await p.waitForTimeout(100);
-    const first = site.asked.findIndex(f => VOICES.test(f));
-    assert.ok(first > site.asked.indexOf('game.js'), 'the voices come last');
-    assert.equal(site.asked.slice(first).filter(f => f.endsWith('.js')).length, 0, 'no script comes after them');
-    return p;
-  },
-  'no voices are fetched while the sound is off, and turning it on fetches them': async game => {
-    const site = await game.site();
-    const first = await game.open({ site });
-    await first.runner(18);
-    await arrived(first);
-    await first.page('settings');
-    await first.locator('label[for=setSound]').click();
-    site.asked = [];
-    await first.reload();
-    await first.waitForTimeout(1500);
-    assert.deepEqual(
-      site.asked.filter(f => VOICES.test(f)),
-      [],
-    );
-    await first.page('settings');
-    await first.locator('label[for=setSound]').click();
-    await arrived(first);
-    return first;
-  },
-  'every voice that the game asks for is in the files': async game => {
-    const p = await game.open();
-    await arrived(p);
-    const have = await p.evaluate(() =>
-      Object.fromEntries(
-        Object.entries(WR.voices).map(([k, v]) => [
-          k,
-          [v.rate, Object.entries(v.clips).map(([c, s]) => [c, atob(s).length / 2 / v.rate])],
-        ]),
-      ),
-    );
-    assert.deepEqual(
-      have.countdown[1].map(x => x[0]),
-      ['0', '1', '2', '3'],
-    );
-    assert.deepEqual(
-      have.jake[1].map(x => x[0]),
-      ['run', 'scran'],
-    );
-    assert.deepEqual(
-      have.tube[1].map(x => x[0]),
-      ['a', 'b', 'c', 'd', 'gap', 'doors'],
-    );
-    for (const [k, [, clips]] of Object.entries(have))
-      for (const [c, secs] of clips) assert.ok(secs > 0.2 && secs < 12, `${k} ${c} lasts ${secs} seconds`);
-    return p;
-  },
-  ...both('the countdown is spoken', async (game, apple) => {
+test('the page is ready before a voice is asked for', async ({ game }) => {
+  const site = await game.site({ broken: VOICES });
+  site.silent = true; /* the voices never answer, and the page does not mind */
+  const p = await game.open({ site });
+  await p.runner(18);
+  for (let i = 0; i < 50 && !site.asked.some(f => VOICES.test(f)); i++) await p.waitForTimeout(100);
+  const first = site.asked.findIndex(f => VOICES.test(f));
+  assert.ok(first > site.asked.indexOf('game.js'), 'the voices come last');
+  assert.equal(site.asked.slice(first).filter(f => f.endsWith('.js')).length, 0, 'no script comes after them');
+});
+
+test('no voices are fetched while the sound is off, and turning it on fetches them', async ({ game }) => {
+  const site = await game.site();
+  const first = await game.open({ site });
+  await first.runner(18);
+  await arrived(first);
+  await first.page('settings');
+  await first.locator('label[for=setSound]').click();
+  site.asked = [];
+  await first.reload();
+  await first.waitForTimeout(1500);
+  assert.deepEqual(
+    site.asked.filter(f => VOICES.test(f)),
+    [],
+  );
+  await first.page('settings');
+  await first.locator('label[for=setSound]').click();
+  await arrived(first);
+  return first;
+});
+
+test('every voice that the game asks for is in the files', async ({ game }) => {
+  const p = await game.open();
+  await arrived(p);
+  const have = await p.evaluate(() =>
+    Object.fromEntries(
+      Object.entries(WR.voices).map(([k, v]) => [
+        k,
+        [v.rate, Object.entries(v.clips).map(([c, s]) => [c, atob(s).length / 2 / v.rate])],
+      ]),
+    ),
+  );
+  assert.deepEqual(
+    have.countdown[1].map(x => x[0]),
+    ['0', '1', '2', '3'],
+  );
+  assert.deepEqual(
+    have.jake[1].map(x => x[0]),
+    ['run', 'scran'],
+  );
+  assert.deepEqual(
+    have.tube[1].map(x => x[0]),
+    ['a', 'b', 'c', 'd', 'gap', 'doors'],
+  );
+  for (const [k, [, clips]] of Object.entries(have))
+    for (const [c, secs] of clips) assert.ok(secs > 0.2 && secs < 12, `${k} ${c} lasts ${secs} seconds`);
+});
+
+for (const [who, apple] of PHONES)
+  test(`the countdown is spoken, on ${who}`, async ({ game }) => {
     const p = await game.open({ apple, live: true });
     await p.runner(18);
     await arrived(p);
@@ -126,9 +127,10 @@ const checks = {
       await startSteam(p);
       assert.equal((await p.evaluate(() => heard)).filter(x => x[0] === 22050).length, 4, 'all four lines');
     }
-    return p;
-  }),
-  ...both('the shouts are heard', async (game, apple) => {
+  });
+
+for (const [who, apple] of PHONES)
+  test(`the shouts are heard, on ${who}`, async ({ game }) => {
     const p = await game.open({ apple, live: true });
     await p.runner(18);
     await arrived(p);
@@ -140,9 +142,10 @@ const checks = {
       if (apple) assert.ok((await loudness(p, what, 0, 0.5)) > 100, k);
       else assert.equal(what, 16000, k);
     }
-    return p;
-  }),
-  ...both('the race goes on without the voices, and they come the next time', async (game, apple) => {
+  });
+
+for (const [who, apple] of PHONES)
+  test(`the race goes on without the voices, and they come the next time, on ${who}`, async ({ game }) => {
     const site = await game.site({ broken: VOICES });
     const p = await game.open({ site, apple, live: true });
     await p.runner(18);
@@ -162,9 +165,10 @@ const checks = {
       const { url, begins } = await p.evaluate(() => WR.tape.made['race-steam']);
       assert.ok((await loudness(p, url, begins, begins + 1)) > 300, 'the tune is made again, with the voice');
     }
-    return p;
-  }),
-  ...both('the race goes on when the voices are very slow', async (game, apple) => {
+  });
+
+for (const [who, apple] of PHONES)
+  test(`the race goes on when the voices are very slow, on ${who}`, async ({ game }) => {
     const site = await game.site({ broken: VOICES });
     site.silent = true;
     const p = await game.open({ site, apple, live: true });
@@ -174,50 +178,45 @@ const checks = {
       await p.waitForFunction(() => WR.tape.made['race-steam'] && WR.tape.kind === 'race-steam', null, {
         timeout: 30000,
       });
-    return p;
-  }),
-  'voices and songs are fetched once, and a new release does not fetch them again': async game => {
-    const site = await game.site({ github: true });
-    const p = await game.open({ site, keeps: true, live: true });
-    const visit = async () => {
-      await p.runner(18);
-      await arrived(p);
-      await p.evaluate(() => WR.openChallenge('horse', false));
-      await p.waitForFunction(() => WR.songs.horse.buf, null, { timeout: 20000 });
-    };
-    await visit();
-    const big = f => VOICES.test(f) || f.endsWith('.mp3');
-    assert.deepEqual(site.asked.filter(big).sort(), [
-      'horse.mp3',
-      'voices/countdown.json',
-      'voices/jake.json',
-      'voices/tube.json',
-    ]);
-    site.asked = [];
-    site.release++;
-    await p.reload();
-    await visit();
-    assert.ok(site.asked.includes('game.js'), 'the scripts were fetched again');
-    assert.deepEqual(site.asked.filter(big), []);
-    return p;
-  },
-  'a voice or a song that has changed has a new number, or phones would keep the old one': async () => {
-    const live = liveRef();
-    const list = ref =>
-      new Map(
-        [...String(fileOf('game.js', ref)).matchAll(/['"]([\w/-]+\.(?:mp3|json))\?v=(\d+)['"]/g)].map(m => [
-          m[1],
-          +m[2],
-        ]),
-      );
-    const now = list();
-    assert.ok(now.size >= 6, 'they all have a number');
-    for (const f of now.keys()) assert.ok(fileOf(f), `${f} is missing`);
-    if (!live) return;
-    assert.ok(list(live).size >= 6, 'the live version has them too');
-    for (const [f, v] of list(live))
-      if (now.has(f) && !fileOf(f).equals(fileOf(f, live)))
-        assert.ok(now.get(f) > v, `${f} changed, so its number has to be more than ${v}`);
-  },
-};
-module.exports = { checks };
+  });
+
+test('voices and songs are fetched once, and a new release does not fetch them again', async ({ game }) => {
+  const site = await game.site({ github: true });
+  const p = await game.open({ site, keeps: true, live: true });
+  const visit = async () => {
+    await p.runner(18);
+    await arrived(p);
+    await p.evaluate(() => WR.openChallenge('horse', false));
+    await p.waitForFunction(() => WR.songs.horse.buf, null, { timeout: 20000 });
+  };
+  await visit();
+  const big = f => VOICES.test(f) || f.endsWith('.mp3');
+  assert.deepEqual(site.asked.filter(big).sort(), [
+    'horse.mp3',
+    'voices/countdown.json',
+    'voices/jake.json',
+    'voices/tube.json',
+  ]);
+  site.asked = [];
+  site.release++;
+  await p.reload();
+  await visit();
+  assert.ok(site.asked.includes('game.js'), 'the scripts were fetched again');
+  assert.deepEqual(site.asked.filter(big), []);
+});
+
+test('a voice or a song that has changed has a new number, or phones would keep the old one', async () => {
+  const live = liveRef();
+  const list = ref =>
+    new Map(
+      [...String(fileOf('game.js', ref)).matchAll(/['"]([\w/-]+\.(?:mp3|json))\?v=(\d+)['"]/g)].map(m => [m[1], +m[2]]),
+    );
+  const now = list();
+  assert.ok(now.size >= 6, 'they all have a number');
+  for (const f of now.keys()) assert.ok(fileOf(f), `${f} is missing`);
+  if (!live) return;
+  assert.ok(list(live).size >= 6, 'the live version has them too');
+  for (const [f, v] of list(live))
+    if (now.has(f) && !fileOf(f).equals(fileOf(f, live)))
+      assert.ok(now.get(f) > v, `${f} changed, so its number has to be more than ${v}`);
+});

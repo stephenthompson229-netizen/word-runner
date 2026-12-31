@@ -22,12 +22,13 @@ A running game: answer ten questions, train your runner, then race a 5k against 
 - `.github/workflows/keep-awake.yml` stops the free database going to sleep.
 - `admin.html` is the owner's control room, for discounts, reminders and leaderboards. It is locked with a password that is checked in the database. `supabase/12_admin.sql` says how to make a new set-up link.
 - `tests` checks the game. GitHub runs all of it each time anything is pushed (`.github/workflows/tests.yml`). To make a release, push to a branch, wait for "All tests passed", and then move the same commit to `main`. To run it on your own computer: `npm install` and `npx playwright install chromium` inside `tests`, once, and then `node tests/run.js` for the quick ones, or `node tests/run.js all` for everything. It cannot reach the real leaderboard.
-  - `history.js` makes sure that every player is safe. It opens saves made by playing 18 old versions of the game, moves players between phones through a copy of the online save, and goes from the live version to the new one.
-  - `save.js` tests the rules for a save by themselves, in a second or two.
-  - `play.js` uses the game in a browser. `pages.js` does everything there is to do on the quieter pages, and checks that every challenge is in each place that has a list of them.
-  - `sound.js` checks that the voices and songs arrive, and that the game goes on without them.
-  - `sessions.js` plays the race, the training and every challenge from start to finish: winning, losing and stopping. The players are in `players.js`.
-  - `hardness.js` says how hard each challenge should be.
+  - Playwright runs them, and each file that ends in `.spec.js` has some. `test.js` is what they all start with, and `playwright.config.js` has the kinds. When one fails, it leaves a picture of the page. On GitHub there is also a recording of every step, to download from the page of the run.
+  - `history` makes sure that every player is safe. It opens saves made by playing 18 old versions of the game, moves players between phones through a copy of the online save, and goes from the live version to the new one.
+  - `core` tests the sums and the rules for a save by themselves, in a few seconds and without a browser. Most mistakes in `src/core` show up there first.
+  - `play.spec.js` uses the game in a browser. `pages.spec.js` does everything there is to do on the quieter pages, and checks that every challenge is in each place that has a list of them.
+  - `sound.spec.js` checks that the voices and songs arrive, and that the game goes on without them.
+  - `sessions` plays the race, the training and every challenge from start to finish: winning, losing and stopping. The players are in `players.js`.
+  - `hardness.spec.js` says how hard each challenge should be.
   - `coverage.js` counts how many of the game's functions the tests use. GitHub shows it on each push, with a list of the biggest ones that nothing uses, and it is not allowed to fall under the number at the top of the file.
   - After a release that changes what is saved, run `node tests/make-saves.js`, so that players from that version are looked after too. Never make the old saves again.
   - The first lines of `run.js` list the other ways to run it.

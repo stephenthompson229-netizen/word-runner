@@ -5,7 +5,7 @@ const http = require('http'),
   fs = require('fs'),
   path = require('path'),
   { execFileSync } = require('child_process'),
-  { chromium } = require('playwright');
+  { chromium } = require('@playwright/test');
 const ROOT = path.join(__dirname, '..'),
   KINDS = {
     '.html': 'text/html',
@@ -266,7 +266,8 @@ const start = async () => {
     p.page = (v, tab) => p.evaluate(v => WR.go(v), v).then(() => tab && p.click(tab));
     p.words = s => p.innerText(s).then(t => t.replace(/\s+/g, ' ').trim());
     p.wide = () => p.evaluate(() => document.documentElement.scrollWidth > innerWidth);
-    p.done = () => ctx.close();
+    let closed = null;
+    p.done = () => (closed ||= ctx.close());
     /* waits until everything on this phone is saved online */
     p.synced = () =>
       p.waitForFunction(() => {
@@ -292,18 +293,4 @@ const start = async () => {
   };
 };
 
-/* runs the jobs a few at a time */
-const pool = async (jobs, n) => {
-  const out = [];
-  let at = 0;
-  await Promise.all(
-    Array.from({ length: n }, async () => {
-      while (at < jobs.length) {
-        const i = at++;
-        out[i] = await jobs[i]();
-      }
-    }),
-  );
-  return out;
-};
-module.exports = { start, pool, fileOf, liveRef, git, ROOT, AHEAD };
+module.exports = { start, fileOf, liveRef, git, ROOT, AHEAD };

@@ -85,7 +85,7 @@ const takenSomewhere = {
 };
 
 module.exports = [
-  { ignores: ['**/node_modules/**', 'game.js'] },
+  { ignores: ['**/node_modules/**', 'tests/test-results', 'tests/playwright-report', 'game.js'] },
   js.configs.recommended,
   {
     linterOptions: { reportUnusedDisableDirectives: true },
@@ -131,7 +131,7 @@ module.exports = [
   },
   /* the tests run in Node, and also send functions into the page. The names after `shared` are made by the tests themselves. */
   {
-    files: ['tests/*.js'],
+    files: ['tests/**/*.js'],
     languageOptions: {
       sourceType: 'commonjs',
       globals: {

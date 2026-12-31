@@ -191,7 +191,15 @@ The plan was:
 
 Keep the change files as history, and add one file with the current version of each function. A test checks that the two agree. Later, let `wr_card` and `wr_challenges` read a list of challenges, so that a new one needs one line.
 
-### Step 9. Tidy the tests (medium, alongside the steps above)
+### Step 9. Tidy the tests (medium): done
+
+- Playwright runs every test. A failure leaves a picture of the page, and on GitHub a recording of every step too.
+- `history.js` is now a folder: saves, release, joining, online, shop, questions and admin. The sessions are a folder as well.
+- `tests/core` tests the sums and rules without a browser, in about three seconds: fitness, awards, streaks, outfits, saves and the small tools.
+- Every test from before is still there under the same name, and does the same things. They were moved by a program, and then the game was broken on purpose in six ways to see that they notice. One of those was only noticed by a slow test, so a quick one checks it now too.
+- A test also fails now if any page that it opened had an error, or if the online save refused something. Before, some only looked at the last page.
+
+The plan was:
 
 - Move to Playwright's own test runner, which gives a picture and recording of each failure and can run one test easily.
 - Split `history.js` into saves, joining, online, shop, questions and admin.

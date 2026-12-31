@@ -2,8 +2,8 @@
    Each one sees what a person sees, a little late, and presses the same buttons. They are a guide and not a real person: check them against real players, and make them better when they are wrong.
 
    They are used in two ways, and think in the same way in both:
-     many()  plays the race engine alone, without drawing it. It is quick, so it can have hundreds of goes. See hardness.js.
-     sit()   plays the whole game as it is on the screen, by pressing the real buttons. See sessions.js.
+     many()  plays the race engine alone, without drawing it. It is quick, so it can have hundreds of goes. See hardness.spec.js.
+     sit()   plays the whole game as it is on the screen, by pressing the real buttons. See the sessions folder.
 
    lag: seconds to react. jit: how uneven the hands are, in seconds. lapse: the chance of missing something. taps: taps a minute.
    ahead, surge: Man v Horse, seconds they read ahead, and how well they time a surge.

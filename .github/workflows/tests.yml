@@ -20,7 +20,7 @@ jobs:
         part:
           [
             style,
-            save,
+            core,
             history,
             play,
             pages,
@@ -46,14 +46,21 @@ jobs:
         working-directory: tests
       - run: node tests/run.js ${{ matrix.part }}
         env:
-          # which functions are used is counted here, but not for the layout, for saves by themselves, or in the two that need the game at its full speed
-          COVER: ${{ !contains(fromJSON('["style", "save", "hardness", "real"]'), matrix.part) && 'cover' || '' }}
+          # which functions are used is counted here, but not for the layout, for the tests without a browser, or in the two that need the game at its full speed
+          COVER: ${{ !contains(fromJSON('["style", "core", "hardness", "real"]'), matrix.part) && 'cover' || '' }}
       - uses: actions/upload-artifact@v7
-        if: ${{ !contains(fromJSON('["style", "save", "hardness", "real"]'), matrix.part) }}
+        if: ${{ !contains(fromJSON('["style", "core", "hardness", "real"]'), matrix.part) }}
         with:
           name: cover-${{ matrix.part }}
           path: cover
           retention-days: 3
+      # a picture and every step of each test that failed. Download it from the page of the run, and open index.html.
+      - uses: actions/upload-artifact@v7
+        if: ${{ failure() && matrix.part != 'style' }}
+        with:
+          name: failed-${{ matrix.part }}
+          path: tests/playwright-report
+          retention-days: 7
   coverage:
     name: how much is tested
     needs: test

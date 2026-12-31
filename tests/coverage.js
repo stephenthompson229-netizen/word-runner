@@ -78,10 +78,7 @@ const listen = page => {
 if (FOLDER)
   process.on('exit', () => {
     fs.mkdirSync(FOLDER, { recursive: true });
-    fs.writeFileSync(
-      path.join(FOLDER, `used-${process.argv.slice(2).join('-') || 'quick'}-${process.pid}.json`),
-      JSON.stringify([...used]),
-    );
+    fs.writeFileSync(path.join(FOLDER, `used-${process.pid}.json`), JSON.stringify([...used]));
   });
 
 const report = folder => {

@@ -4,9 +4,23 @@
      node tests/make-saves.js 7f48ec3 a6d61f8    adds these */
 const fs = require('fs'),
   path = require('path'),
-  { start, pool, fileOf, liveRef, git } = require('./lib.js'),
+  { start, fileOf, liveRef, git } = require('./lib.js'),
   FILE = path.join(__dirname, 'saves.json');
 const versionOf = ref => +((String(fileOf('index.html', ref)).match(/game\.js\?v=(\d+)/) || [])[1] || 1);
+/* runs the jobs a few at a time */
+const pool = async (jobs, n) => {
+  const out = [];
+  let at = 0;
+  await Promise.all(
+    Array.from({ length: n }, async () => {
+      while (at < jobs.length) {
+        const i = at++;
+        out[i] = await jobs[i]();
+      }
+    }),
+  );
+  return out;
+};
 /* plays one version: a new player, or an old hand who has done nearly everything there was to do */
 const play = async (game, ref, hand) => {
   const site = await game.site({ ref }),
