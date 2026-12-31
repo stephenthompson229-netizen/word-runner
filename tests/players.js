@@ -504,7 +504,10 @@ window.PLAYERS = (() => {
     },
     horse: { move: pushOrEase('hoDown', 'hoUp'), go: () => click('hoGo') },
     tube: {
-      tap: () => click((thumb = !thumb) ? 'tuL' : 'tuR'),
+      tap: () => {
+        thumb = !thumb;
+        click(thumb ? 'tuL' : 'tuR');
+      },
       act: w => click(w === 'dodge' ? 'tuDodge' : 'tuShout'),
     },
     steam: { hold: on => button('stHold', on ? 'pointerdown' : 'pointerup') },

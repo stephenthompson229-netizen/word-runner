@@ -520,12 +520,14 @@ const files = {
   },
   'the version numbers make phones fetch what has changed': async () => {
     const read = (f, ref) =>
-      [...String(fileOf(f, ref)).matchAll(/<script src="([^"?]+)\?v=(\d+)"/g)].map(m => [m[1], +m[2]]);
+      [...String(fileOf(f, ref)).matchAll(/<(?:script src|link rel="stylesheet" href)="([^":?]+)\?v=(\d+)"/g)].map(
+        m => [m[1], +m[2]],
+      );
     let list = [];
     for (const f of ['index.html', 'admin.html']) {
       const l = read(f),
-        tags = String(fileOf(f)).match(/<script src=/g).length;
-      assert.equal(l.length, tags, `${f}: a script has no version number`);
+        tags = String(fileOf(f)).match(/<(script src|link rel="stylesheet" href)="[^":]+"/g).length;
+      assert.equal(l.length, tags, `${f}: a script or a file of styles has no version number`);
       list.push(...l);
     }
     const vs = [...new Set(list.map(x => x[1]))];
@@ -533,7 +535,7 @@ const files = {
     for (const [f] of list) {
       const code = fileOf(f);
       assert.ok(code, `${f} is missing`);
-      new vm.Script(String(code), { filename: f });
+      if (f.endsWith('.js')) new vm.Script(String(code), { filename: f });
     }
     if (!live) return;
     const [[, was]] = read('index.html', live),

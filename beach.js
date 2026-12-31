@@ -52,13 +52,7 @@ const makeBeach = (tune = {}) => {
     mark: 0,
     since: 0,
   };
-  /* start leaning into the first step */ const pose = (th, k, s) => {
-    const hx = 0,
-      hy = hipY;
-    th.a = s;
-    th.x = hx + Math.sin(s) * 0.225;
-    th.y = hy - Math.cos(s) * 0.225;
-  };
+  /* start leaning into the first step */
   torso.a = -T.lean;
   {
     const set = (th, sh, s, k) => {

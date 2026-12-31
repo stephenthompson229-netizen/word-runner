@@ -19,7 +19,7 @@ const makeDb = async () => {
     try {
       await pg.exec(fs.readFileSync(path.join(DIR, f), 'utf8'));
     } catch (e) {
-      throw new Error(`supabase/${f}: ${e.message}`);
+      throw new Error(`supabase/${f}: ${e.message}`, { cause: e });
     }
   const types = {},
     list = await pg.query(

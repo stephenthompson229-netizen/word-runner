@@ -1,6 +1,5 @@
 /* DOES IT PLAY? Each check opens the game in a browser and uses it as a player would. A check fails by throwing. */
 const assert = require('assert/strict'),
-  KIT = ['vest', 'short', 'sock', 'hat', 'glass'],
   ALL = ['camp', 'two', 'ultra', 'horse', 'tube', 'steam', 'mile', 'oly', 'cross'];
 const kit = p => p.me(r => [r.vest, r.short, r.sock, r.hat, r.glass].map(x => x || '').join());
 /* closes award shows, and gives what each one said */

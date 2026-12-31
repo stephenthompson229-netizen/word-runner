@@ -17,7 +17,19 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [history, play, pages, hardness, sessions-first, sessions-lost, sessions-master, sessions-training, real]
+        part:
+          [
+            style,
+            history,
+            play,
+            pages,
+            hardness,
+            sessions-first,
+            sessions-lost,
+            sessions-master,
+            sessions-training,
+            real,
+          ]
     steps:
       - uses: actions/checkout@v7
         with:
@@ -32,10 +44,10 @@ jobs:
         working-directory: tests
       - run: node tests/run.js ${{ matrix.part }}
         env:
-          # which functions are used is counted here, but not in the two that need the game at its full speed
-          COVER: ${{ matrix.part != 'hardness' && matrix.part != 'real' && 'cover' || '' }}
+          # which functions are used is counted here, but not for the layout, or in the two that need the game at its full speed
+          COVER: ${{ !contains(fromJSON('["style", "hardness", "real"]'), matrix.part) && 'cover' || '' }}
       - uses: actions/upload-artifact@v7
-        if: matrix.part != 'hardness' && matrix.part != 'real'
+        if: ${{ !contains(fromJSON('["style", "hardness", "real"]'), matrix.part) }}
         with:
           name: cover-${{ matrix.part }}
           path: cover

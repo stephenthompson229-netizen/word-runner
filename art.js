@@ -1311,8 +1311,7 @@ const drawRunner = (c, x, ground, s, ph, look, pose = 'run') => {
       q.addColorStop(1, tint(sc, 0.62));
       limb(c, a, b, wide, q);
     }
-    if (back && hip) {
-    } else if (back) {
+    if (back && !hip) {
       c.globalAlpha *= 0.3;
       flesh(
         c,

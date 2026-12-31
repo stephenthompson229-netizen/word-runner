@@ -1,8 +1,9 @@
 /* The tests for the game. GitHub runs them on every push: see .github/workflows/tests.yml.
      cd tests && npm install           once, to fetch what the tests use
-     node tests/run.js                 the quick ones: history, hardness, play and pages
+     node tests/run.js                 the quick ones: style, history, hardness, play and pages
      node tests/run.js all             everything
    Or one kind at a time, and part of a name to pick some of them:
+     node tests/run.js style           is the code laid out in the usual way, with no mistakes or unused names?
      node tests/run.js history         is every player safe?           history "two phones"
      node tests/run.js hardness        how hard is it?                 hardness steam,tube
      node tests/run.js play            does it play?
@@ -10,6 +11,8 @@
      node tests/run.js sessions        can every session be won, lost and stopped? About four minutes.
      node tests/run.js sessions-lost   a quarter of those: first, lost, master or training
      node tests/run.js real            three races at their real speed. About two minutes.
+   To lay out the code again after changing it:
+     node tests/run.js tidy
    And after a change on purpose to an id, an order or a clock:
      node tests/run.js freeze          writes tests/frozen.json again. See tests/frozen.js
    It ends with an error if anything is wrong. */
@@ -20,20 +23,22 @@ const pages = require('./pages.js');
 const sessions = require('./sessions.js');
 const safe = require('./history.js');
 const frozen = require('./frozen.js');
+const style = require('./style.js');
 
 const PARTS = Object.fromEntries(Object.entries(sessions.parts).map(([k, list]) => [`sessions-${k}`, list]));
 const CHECKS = { history: safe.checks, play: play.checks, pages: pages.checks, ...PARTS, real: play.real };
 const GROUPS = {
-  quick: ['history', 'hardness', 'play', 'pages'],
+  quick: ['style', 'history', 'hardness', 'play', 'pages'],
   sessions: Object.keys(PARTS),
-  all: ['history', 'hardness', 'play', 'pages', ...Object.keys(PARTS), 'real'],
+  all: ['style', 'history', 'hardness', 'play', 'pages', ...Object.keys(PARTS), 'real'],
 };
 
 const [what = 'quick', part = ''] = process.argv.slice(2);
 const kinds = GROUPS[what] || [what];
-if (what !== 'freeze' && !kinds.every(k => k in CHECKS || k === 'hardness')) {
+const OTHERS = ['style', 'hardness'];
+if (!['freeze', 'tidy'].includes(what) && !kinds.every(k => k in CHECKS || OTHERS.includes(k))) {
   console.log(
-    `Use: node tests/run.js [${[...Object.keys(GROUPS), 'hardness', ...Object.keys(CHECKS), 'freeze'].join(' | ')}] [part of a name]`,
+    `Use: node tests/run.js [${[...Object.keys(GROUPS), ...OTHERS, ...Object.keys(CHECKS), 'tidy', 'freeze'].join(' | ')}] [part of a name]`,
   );
   process.exit(2);
 }
@@ -57,14 +62,19 @@ const checks = async (game, kind, many) => {
 (async () => {
   const began = Date.now();
   const bad = [];
+  if (what === 'tidy') return style.tidy();
   const game = await start();
   const many = Math.max(1, Math.min(4, require('os').cpus().length));
   try {
     if (what === 'freeze') return await frozen.freeze(game);
-    if (part && !kinds.some(k => k === 'hardness' || Object.keys(CHECKS[k]).some(name => name.includes(part))))
+    if (part && !kinds.some(k => OTHERS.includes(k) || Object.keys(CHECKS[k]).some(name => name.includes(part))))
       bad.push(`no check has "${part}" in its name`);
     for (const kind of kinds) {
       console.log(`\n${kind}`);
+      if (kind === 'style') {
+        bad.push(...style.check());
+        continue;
+      }
       /* the real races are timed, so they need some room */
       bad.push(
         ...(kind === 'hardness' ? await hardness(game, many) : await checks(game, kind, kind === 'real' ? 3 : many)),

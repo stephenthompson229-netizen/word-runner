@@ -76,6 +76,23 @@ const online = async game => {
 };
 
 const pages = {
+  'every page has one main heading, for people who listen to it': async game => {
+    const p = await game.open();
+    const headings = () =>
+      p.evaluate(() =>
+        [...document.querySelectorAll('main h1')].filter(h => h.checkVisibility()).map(h => h.textContent.trim()),
+      );
+    assert.equal((await headings()).length, 1, 'the welcome page');
+    await p.runner(20, { ready: true });
+    for (const view of ['home', 'bank', 'plan', 'shop', 'design', 'report', 'profile', 'settings', 'board']) {
+      await go(p, view);
+      const found = await headings();
+      assert.ok(found.length === 1 && found[0], `the ${view} page has ${found.length}: ${found}`);
+    }
+    await p.evaluate(() => WR.openSteam(false));
+    assert.equal((await headings()).length, 1, 'a challenge');
+    return p;
+  },
   'the runner profile shows the runner, and leads to the other pages': async game => {
     const p = await game.open();
     await p.runner([18, 17, 16]);
@@ -395,7 +412,7 @@ const everywhere = {
     const options = await p.$$eval('#chalPick option', l => l.map(o => o.value));
     assert.deepEqual(options.sort(), [...TEN].sort());
     /* the owner's page */
-    const list = String(fileOf('admin.js')).match(/const CH = \[([\s\S]*?)\n  \];/)[1];
+    const list = String(fileOf('admin.js')).match(/const CH = \[([\s\S]*?)\n {2}\];/)[1];
     for (const k of TEN) assert.ok(list.includes(`['${k}', `), `${k} is not on the owner's page`);
     return p;
   },

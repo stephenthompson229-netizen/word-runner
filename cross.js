@@ -42,7 +42,6 @@ const makeCross = (n = CROSS_FIELD.length, dice = Math.random) => {
       air: -9,
     },
     taps = [];
-  let foe = 0;
   e.jumps = [];
   for (let l = 0; l < T.laps; l++)
     e.jumps.push({ d: l * T.lap + T.bales, kind: 'bales' }, { d: l * T.lap + T.barrier, kind: 'barrier' });
@@ -473,8 +472,7 @@ const drawPark = (c, w, d, t, X, flags = true) => {
       f(x0, x1);
     };
   for (let l = Math.max(0, Math.floor((d - 45) / T.lap)); l < T.laps && l <= Math.floor((d + 70) / T.lap); l++) {
-    const o = l * T.lap,
-      q = l * 0.05;
+    const o = l * T.lap;
     strip(o + T.mud[0], o + T.mud[1], ['#6b4a2c', '#644427', '#5c3e22', '#54371d', '#4b3018'][l], (x0, x1) => {
       for (let i = 0; i < 40 + l * 8; i++) {
         const x = at(o + T.mud[0] + rnd(i) * 40),

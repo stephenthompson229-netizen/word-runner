@@ -84,7 +84,7 @@ Each step is its own release. The rules for all of them:
 - A step either moves code or changes what it does, never both.
 - Every test passes before a release, and the owner says yes to each one.
 
-### Step 1. Finish the safety net (medium): done, waiting to be released
+### Step 1. Finish the safety net (medium): done
 
 The tests now reach 86% of the functions, up from 69%. The beach run is guarded with one very steady simulated player, because the others fall over far sooner than real people do. The admin page (57%) and the recorded sounds are still the least tested parts.
 
@@ -96,7 +96,9 @@ The tests now reach 86% of the functions, up from 69%. The beach run is guarded 
 
 *Why first: every later step depends on it.*
 
-### Step 2. Make it readable (small)
+### Step 2. Make it readable (small): done, waiting to be released
+
+Every script is the same program as before, and every style rule means the same. The layout makes the download about 2% bigger, which step 3 more than wins back, and step 6 removes.
 
 - Lay out all the code with a standard tool, Prettier. This was tried on `game.js`: the program is identical before and after.
 - Check for mistakes and unused names on every push, with ESLint. Remove the 27 unused names.

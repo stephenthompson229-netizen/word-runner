@@ -6,7 +6,9 @@ A running game: answer ten questions, train your runner, then race a 5k against 
 - Progress saves by itself to Supabase. Nobody needs an account: each runner has a personal link.
 - `config.js` says which Supabase project to use. Its key is the public one.
 - The files in `supabase` create the database. Run them in order, once, in a new project: `setup.sql`, then `02_runner_page.sql`, `03_parkruns_and_questions.sql`, `04_photos.sql`, `05_topics.sql`, `06_challenges.sql`, `07_topic_scores.sql`, `08_copies.sql`, `09_spare_codes.sql`, `10_ultra.sql`, `11_daily.sql`, then `12_admin.sql`.
-- When a script changes, raise the `?v=` number on every script line in `index.html`, so phones fetch the new version.
+- `style.css` is how the game looks, and `admin.css` is how the owner's page looks.
+- When a script or a style file changes, raise the `?v=` number on every script and style line in `index.html` and `admin.html`, so phones fetch the new version.
+- `node tests/run.js tidy` lays out the code in the usual way (Prettier) and lists mistakes and unused names (ESLint).
 - `.github/workflows/keep-awake.yml` stops the free database going to sleep.
 - `admin.html` is the owner's control room, for discounts, reminders and leaderboards. It is locked with a password that is checked in the database. `supabase/12_admin.sql` says how to make a new set-up link.
 - `tests` checks the game. GitHub runs all of it each time anything is pushed (`.github/workflows/tests.yml`). To make a release, push to a branch, wait for "All tests passed", and then move the same commit to `main`. To run it on your own computer: `npm install` and `npx playwright install chromium` inside `tests`, once, and then `node tests/run.js` for the quick ones, or `node tests/run.js all` for everything. It cannot reach the real leaderboard.

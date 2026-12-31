@@ -124,6 +124,7 @@
     esc(s)
       .replace(/_{4}/g, '\u0001')
       .replace(/_([^_]+)_/g, '<u>$1</u>')
+      // eslint-disable-next-line no-control-regex -- it stands for a gap, just above
       .replace(/\u0001/g, '<span aria-label="gap">______</span>')
       .replace(
         /[\u2070\u00b9\u00b2\u00b3\u2074-\u2079\u207b\u02e3]+/g,
@@ -167,7 +168,6 @@
   const me = () => S.runners[S.active];
   /* friends are results pasted in from codes. They are saved beside the runners but cannot be played.
    One marked real holds somebody's true parkrun results: only its Remove button clears it, not a reset. */
-  const rec = id => S.runners[id] || S.friends[id];
   let noSave = false,
     online = false,
     settled = false; // noSave: this browser refused to keep the save. settled: it is known whether online saving is there.
@@ -4381,7 +4381,6 @@
   let cupNo = 0;
   const cupArt = (id, i, n, on) => {
     const [, l, d] = CUP_METAL[i],
-      f = on ? l : 'none',
       e = on ? d : '#c9a98a',
       dash = on ? '' : 'stroke-dasharray="3 3"',
       g = `cg${++cupNo}`;
@@ -6113,14 +6112,6 @@
       : [];
   /* the runner's own VO2 max pace, the same one the shop and profile show, in seconds for one rep */
   const repTime = r => (TRACK.metres / (profileOf(r).lt * 1.09)) * 60;
-  const EFFORTS = [
-      [0, 'Easy'],
-      [0.3, 'Steady'],
-      [0.5, 'Hard'],
-      [0.8, 'Very hard'],
-      [0.985, 'Maximum effort'],
-    ],
-    effortName = e => EFFORTS.filter(x => x[0] <= e).pop()[1];
   const CREW = [
     [176, 347, 'm', 'short', '#1d1614', 3],
     [128, 381, 'f', 'pony', '#94592b', 0],
@@ -8173,8 +8164,7 @@
       r.campTop = Math.max(r.campTop || 0, Math.round(e.score() * 100));
       save(r);
     }
-    const now = profileOf(r),
-      km = (Math.min(1, e.at / CAMP.secs) * CAMP.km).toFixed(1);
+    const km = (Math.min(1, e.at / CAMP.secs) * CAMP.km).toFixed(1);
     $('trCard').hidden = $('ltPad').hidden = $('trStop').hidden = true;
     el.innerHTML = ok
       ? `${still ? '' : scoreLine(e.score())}<h2>${still ? 'Altitude camp done!' : 'You stayed with the marathon stars!'}</h2><p>${CAMP.km} km at ${KENYA.name}, 2,400 metres above sea level.${still ? '' : ` Your score is how much of the run you spent in the green zone. You took all ${e.offered} drinks.`}</p>${won1 ? `<div class="big pb">Conditioning boosted!</div>${chTable(p, r)}<p>You are ${secsWord(before - fitness(r))} faster in every race from now on.</p><p><b>You also won the ${CAMP_PRIZE.name} and the ${CAMP_PRIZE.outfit} outfit.</b> The badge is in your awards on the Progress page, and the outfit is under Prizes in the shop.</p>` : `<p><b>${g.practice ? 'That was practice, so nothing has changed.' : 'That one was for fun, so your fitness stays the same.'}</b>${g.practice && !r.train.camp ? ` To get the fitness boost, finish the camp from the shop${campOpen(r) ? '' : `. It unlocks when you break ${GOAL / 60} minutes at a parkrun`}.` : ''}</p>`}`
@@ -8457,7 +8447,6 @@
       stop = 0,
       warned = '',
       last = '',
-      v = 0,
       move = 1,
       rest = 0,
       signed = false,
@@ -8524,9 +8513,7 @@
       let sign = null;
       move += dt * 1.7;
       gone += dt;
-      v = 1;
       if (state === 'set') {
-        v = 0;
         if (t >= 0) {
           state = 'run';
           say('And they are off! Push up to your green spot.', 2.4);
@@ -8746,7 +8733,6 @@
       save(r);
     }
     g.time = time;
-    const now = profileOf(r);
     $('trCard').hidden = $('ltPad').hidden = $('trStop').hidden = true;
     $('ltPad').classList.remove('wait');
     const how = still
@@ -8954,11 +8940,9 @@
     }
     jakeReady();
     tapeStart('race-ultra');
-    const song = PARKSONGS.ultra,
-      lk = { ...look(r), track: {} },
+    const lk = { ...look(r), track: {} },
       feet = { L: $('ulEase'), R: $('ulPush'), W: $('ulWater'), E: $('ulFood'), S: $('ulSalt'), T: $('ulLoo') },
-      CARE = { W: 'water', E: 'food', S: 'salt', T: 'loo' },
-      HIT = { W: 'water', E: 'food', S: 'salt', T: 'loo' };
+      CARE = { W: 'water', E: 'food', S: 'salt', T: 'loo' };
     let state = 'set',
       t = -COUNT_SECS,
       off = 0,
@@ -11234,7 +11218,6 @@
       }
       save(r);
     }
-    const now = profileOf(r);
     $('trCard').hidden = $('ltPad').hidden = $('trStop').hidden = true;
     const news = g.practice
       ? `<p>In the shop, that score would be worth <b>${pts} points</b>.</p><p><b>That was practice, so nothing has changed.</b>${r.train.mile ? '' : mileOpen(r) ? ' To win the points and the prizes, run it from the shop.' : ` The real one in the shop unlocks when you finish all ${TRAIN_MAX} blocks of each kind of training.`}</p>`
@@ -11685,8 +11668,7 @@
       }
       save(r);
     }
-    const now = profileOf(r),
-      m = OLY_MEDALS[place];
+    const m = OLY_MEDALS[place];
     $('trCard').hidden = $('olPad').hidden = $('trStop').hidden = true;
     const why = still
       ? ''
@@ -13049,29 +13031,6 @@
   };
   /* One message to share with friends. It says how the runner is doing and shows the leaderboard, so it can be enjoyed without the game.
    Messages from the old version also carried two codes: a runner's whole progress, and everybody's results. addCodes still reads those. */
-  const everyone = () =>
-    boardAll()
-      .filter(r => !r.real && r.races.length)
-      .map(r => {
-        const pick = new Map();
-        r.races.forEach(x => {
-          const b = pick.get(x.c);
-          if (!b || x.t < b.t) pick.set(x.c, x);
-        });
-        const keep = new Map([...pick.values(), ...r.races.slice(-5)].map(x => [x.id, x]));
-        return [r.fid || r.id, r.name, [...keep.values()].sort((a, b) => a.at - b.at).map(x => [x.id, x.c, x.t, x.at])];
-      })
-      .filter(p => FID.test(p[0]));
-  const packBoard = async () => {
-    const plain = new TextEncoder().encode(JSON.stringify([1, everyone()]));
-    let b;
-    try {
-      b = 'z' + to64(await squash(plain, CompressionStream));
-    } catch {
-      b = 'p' + to64(plain);
-    }
-    return tame(`WRBOARD-${b}.${hash(b)}`);
-  };
   const readBoard = async code => {
     try {
       const b = wild(code).slice(8).split('.')[0];
@@ -13110,8 +13069,7 @@
   };
   /* the field is only seen when the message has to be copied by hand */
   const copyCode = async out => {
-    const r = me(),
-      f = $('codeOut');
+    const f = $('codeOut');
     f.value = shareReady || (await shareText());
     f.hidden = true;
     if (
@@ -14875,8 +14833,7 @@
   };
   /* how training has changed the runner, for the progress page */
   const trainingTab = r => {
-    const p = profileOf(r),
-      n = sessions(r),
+    const n = sessions(r),
       t = r.train;
     const top = TRAINING.filter(x => t[x.id] < topOf(t)).sort((a, c) => nextSaves(r, c.id) - nextSaves(r, a.id))[0],
       thin = ['lt', 'vo2'].filter(k => spare(t, k) > 0);

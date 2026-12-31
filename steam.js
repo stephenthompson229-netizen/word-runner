@@ -13,8 +13,7 @@ const stHills = dice => {
       [260, 0],
     ];
   let d = 260,
-    up = true,
-    n = 0;
+    up = true;
   const turn = T.turn * T.mile;
   while (d < L - 420) {
     const m = d / T.mile,
@@ -31,7 +30,6 @@ const stHills = dice => {
     d += up ? wide * 0.95 : wide * 1.05;
     list.push([d, up ? tall : -8 + dice() * 16]);
     up = !up;
-    n++;
   }
   if (!up) {
     d += 200;
@@ -316,11 +314,7 @@ const stTrain = t => {
 /* ---------- the drawing ---------- */
 const ST_FONT = '"Barlow Condensed","Arial Narrow",sans-serif',
   ST_TRACK = 134,
-  stX = w => Math.min(w * 0.25, 300),
-  stSmooth = k => {
-    k = Math.max(0, Math.min(1, k));
-    return k * k * (3 - 2 * k);
-  };
+  stX = w => Math.min(w * 0.25, 300);
 /* words inside the picture stay the right way round when everything else is mirrored for the run home */
 const stText = (c, s, x, y, z, f, max, side, edge) => {
   c.save();

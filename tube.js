@@ -209,8 +209,7 @@ const TU_FONT = '"Barlow Condensed","Arial Narrow",sans-serif',
   tuX = w => Math.min(w * 0.25, 300),
   TU_STREET = 330;
 /* the picture follows the runner up and down. On the street the ground is higher on the screen, so that the tunnel shows underneath. */
-const tuFloor = z => 356 - 92 * Math.min(1, z / TU_STREET),
-  tuRnd = (i, k) => rnd(i * 3.7 + k * 11.3);
+const tuFloor = z => 356 - 92 * Math.min(1, z / TU_STREET);
 /* people: every look is made from the number i */
 const tuFolk = [];
 const tuPerson = i => {
@@ -804,7 +803,6 @@ const drawEscalator = (c, x0, y0, x1, y1, t, way) => {
       x = x0 + k * sx,
       y = y0 + k * sy;
     if (x > x1 + 10 || x < x0 - 40) continue;
-    const top = Math.min(y, y + sy) + (sy < 0 ? 0 : 0);
     poly(
       c,
       [
@@ -837,10 +835,7 @@ const drawRail = (c, x0, y0, x1, y1, front) => {
   limb(c, [x0 - 14, y0 - h - 2], [x1 + 14, y1 - h - 2], 2, '#6b6470');
 };
 const drawTuGate = (c, x, y, open, t) => {
-  for (const [k, front] of [
-    [-24, 0],
-    [22, 1],
-  ]) {
+  for (const front of [0, 1]) {
     const Y = y + (front ? 24 : -14);
     box(c, x - 34, Y - 62, 68, 62, front ? '#c9ced6' : '#aab1bd', 7);
     box(c, x - 34, Y - 62, 68, 9, '#6b7280', 5);
@@ -981,8 +976,6 @@ const drawTubeWorld = (c, w, X, e, tm, q) => {
     at = x => X + (x - e.d),
     Y = z => ym + zm - z,
     y = x => Y(tuHigh(x)),
-    lo = e.d - X - 120,
-    hi = e.d + w - X + 120,
     t = e.t,
     tx = tuTrain(t),
     going = t > T.train[0] && t < T.train[1];

@@ -10,6 +10,7 @@ const ROOT = path.join(__dirname, '..'),
   KINDS = {
     '.html': 'text/html',
     '.js': 'text/javascript',
+    '.css': 'text/css',
     '.json': 'application/json',
     '.png': 'image/png',
     '.mp3': 'audio/mpeg',
