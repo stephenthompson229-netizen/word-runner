@@ -452,7 +452,9 @@ test('the landlord brings ale to a grown-up, and ginger beer to a child or a tee
   ]) {
     await p.evaluate(age => {
       const r = WR.S().runners[WR.S().active];
-      if (age) r.body = { ...Object.fromEntries(LOOKS.map(l => [l.id, l.of[0][0]])), age };
+      /* somebody who started before runners had a body, and never chose one */
+      if (!age) delete r.body;
+      else r.body = { ...Object.fromEntries(LOOKS.map(l => [l.id, l.of[0][0]])), age };
       WR.PLAY.swim.party();
     }, age);
     const said = await p.innerText('#finT');
