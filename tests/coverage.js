@@ -6,7 +6,7 @@
 const fs = require('fs');
 const path = require('path');
 /* the share of functions that the tests have to reach, out of 100. Raise it when it goes up, and do not lower it to make a check pass. */
-const LEAST = 89;
+const LEAST = 90;
 const FOLDER = process.env.COVER;
 /* files that hold only questions */
 const DATA = [
