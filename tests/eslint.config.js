@@ -43,6 +43,21 @@ const usedSomewhere = {
   }),
 };
 
+/* the game itself is one big block. A name made there hides the same name from another script, and everything in the block that wanted the other one breaks. */
+const pages = ['index.html', 'admin.html'].map(h => fs.readFileSync(path.join(ROOT, h), 'utf8'));
+const samePage = (...files) => pages.some(h => files.every(f => h.includes(`src="${f}?`)));
+const hidesAnother = {
+  create: context => ({
+    'Program > BlockStatement': node => {
+      const file = path.basename(context.filename);
+      for (const v of context.sourceCode.getScope(node).variables)
+        for (const f of scripts)
+          if (f !== file && samePage(f, file) && made[f].includes(v.name))
+            context.report({ node: v.defs[0].name, message: `'${v.name}' hides the one that is made in ${f}.` });
+    },
+  }),
+};
+
 module.exports = [
   { ignores: ['**/node_modules/**'] },
   js.configs.recommended,
@@ -57,7 +72,7 @@ module.exports = [
   },
   {
     files: ['*.js'],
-    plugins: { game: { rules: { 'used-somewhere': usedSomewhere } } },
+    plugins: { game: { rules: { 'used-somewhere': usedSomewhere, 'hides-another': hidesAnother } } },
     languageOptions: {
       sourceType: 'script',
       globals: { ...globals.browser, webkitAudioContext: 'readonly', webkitOfflineAudioContext: 'readonly', ...shared },
@@ -66,6 +81,7 @@ module.exports = [
       'no-unused-vars': ['error', { vars: 'local', args: 'none', caughtErrors: 'none', ignoreRestSiblings: true }],
       'no-redeclare': ['error', { builtinGlobals: false }],
       'game/used-somewhere': 'error',
+      'game/hides-another': 'error',
     },
   },
   /* the tests run in Node, and also send functions into the page. The names after `shared` are made by the tests themselves. */

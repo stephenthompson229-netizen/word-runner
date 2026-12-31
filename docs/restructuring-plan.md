@@ -106,7 +106,7 @@ Every script is the same program as before, and every style rule means the same.
 
 *Risk: very low.*
 
-### Step 3. Make it quicker to open (small): done, waiting to be released
+### Step 3. Make it quicker to open (small): done
 
 On slow 4G and a middling phone, the game is ready in 4.2 seconds the first time, and it was 6.4. It waits for 705 KB, and it was 1,132 KB.
 
@@ -118,7 +118,12 @@ The second line below was a mistake in the plan. GitHub Pages marks every file a
 
 *The first download drops by about 40%. The question sets wait until step 6, because saves and progress look up questions from every set.*
 
-### Step 4. Describe each challenge once (medium)
+### Step 4. Describe each challenge once (medium): done, waiting to be released
+
+`challenges.js` has one entry for each challenge, with its facts, and `PLAY` in `game.js` has one with what it does. `master.js` has the harder level. The shop, the medals, the prizes, the leaderboards, the owner's page, the practice buttons, the coach's advice, the keys and the lists that join two saves all come from these. A test says what is missing from an entry that is not finished.
+
+It was compared with the live version on 38 players and dates, and every page said exactly the same. The panels in the shop and the pages before and after each challenge are still written out one by one. Step 7 is about those.
+
 
 One entry for each challenge holds its name, price, unlock rule, prize, outfit, saved fields, master level, pictures and how to open it. The 30 hand-kept lines read from it, and are replaced a few at a time.
 

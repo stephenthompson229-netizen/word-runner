@@ -3,18 +3,7 @@
 {
   const $ = id => document.getElementById(id),
     KEEP = 'word-runner-owner';
-  const CH = [
-    ['steam', 'Beat the Steam Train', STEAM],
-    ['tube', 'Race the Tube', TUBE],
-    ['horse', 'Man v Horse', HORSE],
-    ['ultra', 'Ultra marathon with Ran to Japan', ULTRA],
-    ['cross', 'European Cross Country Championships', CROSS],
-    ['beach', 'Wobbly beach run', BEACH],
-    ['camp', 'Altitude camp in Kenya', CAMP],
-    ['two', 'Two-hour marathon at Monza', TWO],
-    ['mile', 'World-class 1500m in Oregon', MILE],
-    ['oly', 'Olympic 1500m final', OLY],
-  ];
+  const CH = inOrder('shop').map(k => [k, CHALLENGE[k].name, CHALLENGE[k].T]);
   const PARTS = [
     ['fast', 'Fastest runners'],
     ['latest', 'Latest results'],

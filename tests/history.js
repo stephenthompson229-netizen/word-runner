@@ -434,6 +434,12 @@ const phones = {
     await a.fill('#again', 'three quiet words');
     await a.click('#doorGo');
     await a.waitForSelector('#room:not([hidden])');
+    await a.locator('#days [data-k=every]').evaluate(b => b.click());
+    assert.deepEqual(
+      (await a.$$eval('#chs select', l => l.map(e => e.id))).sort(),
+      (await a.evaluate(() => Object.keys(CHALLENGE).map(k => 'off-' + k))).sort(),
+      'every challenge can have a price of its own',
+    );
     for (const t of await a.locator('#room [role=tab]').all()) {
       await t.click();
       if (await a.isVisible('#noteHead')) break;

@@ -3,7 +3,6 @@
    The second part goes through every challenge, and checks that it is in each place that has a list of them. Adding a challenge means adding it in many places, and forgetting one has broken the game before. */
 const assert = require('assert/strict');
 const { makeDb } = require('./db.js');
-const { fileOf } = require('./lib.js');
 const { shows } = require('./play.js');
 
 const mine = p => p.me(r => JSON.parse(JSON.stringify(r)));
@@ -200,11 +199,12 @@ const pages = {
     const kinds = [];
     await p.evaluate(() => (WR.S().show = { practice: true }));
     await go(p, 'settings');
-    const buttons = await p.$$eval('#setPracBox button', l => l.map(b => b.id));
-    for (const id of buttons) {
+    const buttons = await p.$$eval('#setPracBox button', l => l.map(b => b.dataset.k));
+    for (const k of buttons) {
       await go(p, 'settings');
-      await p.click('#' + id);
+      await p.click(`#proAll [data-k=${k}]`);
       kinds.push(await p.evaluate(() => WR.session().kind));
+      assert.equal(kinds.at(-1), k);
       await p.click('#trGo');
       /* the beach run never ends at once, so it is stopped by its page being left */
       if (kinds.at(-1) !== 'beach') await p.waitForSelector('#trEnd:not([hidden])');
@@ -389,6 +389,29 @@ const MASTERS = Object.fromEntries(
     [k + '2s', k === 'beach' ? 7600 : 77],
   ]),
 );
+/* somebody who has won everything too, but not as well. A horse race can only be won by coming first. */
+const WORSE = {
+  campTop: 96,
+  twoTop: 7191,
+  mileTop: 239,
+  olyTop: 2,
+  olyBest: 20951,
+  crossTop: 2,
+  crossBest: 1361,
+  beachTop: 9999,
+  ultraBest: 34001,
+  horseBest: 7801,
+  horseTop: 1,
+  tubeBest: 748,
+  steamBest: 5001,
+};
+const LOW = ['two', 'horse', 'tube', 'steam', 'oly', 'cross']; /* a smaller number is better at master level */
+const WORSE_MASTERS = Object.fromEntries(
+  TEN.flatMap(k => [
+    [k + '2', 1],
+    [k + '2s', MASTERS[k + '2s'] + (LOW.includes(k) ? 1 : -1)],
+  ]),
+);
 const WON = [...TEN.filter(k => k !== 'beach'), ...TEN.map(k => k + '2')];
 
 /* how the leaderboards show those, first for the challenge and then for its master level */
@@ -408,12 +431,100 @@ const SCORES = {
 const everywhere = {
   'the list of challenges in these tests is the same as in the game': async game => {
     const p = await game.open();
-    assert.deepEqual(await p.evaluate(() => Object.keys(MASTER_CH).sort()), [...TEN].sort());
-    const options = await p.$$eval('#chalPick option', l => l.map(o => o.value));
-    assert.deepEqual(options.sort(), [...TEN].sort());
-    /* the owner's page */
-    const list = String(fileOf('admin.js')).match(/const CH = \[([\s\S]*?)\n {2}\];/)[1];
-    for (const k of TEN) assert.ok(list.includes(`['${k}', `), `${k} is not on the owner's page`);
+    const lists = await p.evaluate(() => ({
+      CHALLENGE: Object.keys(CHALLENGE),
+      PLAY: Object.keys(WR.PLAY),
+      MASTER_CH: Object.keys(MASTER_CH),
+      'the leaderboard': [...document.querySelectorAll('#chalPick option')].map(o => o.value),
+    }));
+    for (const [name, list] of Object.entries(lists)) assert.deepEqual(list.sort(), [...TEN].sort(), name);
+    return p;
+  },
+  'nothing is missing from what the game knows about each challenge': async game => {
+    const p = await game.open();
+    await p.runner(24, BESTS);
+    const bad = await p.evaluate(() => {
+      const bad = [],
+        r = WR.S().runners[WR.S().active],
+        need = (k, what, ok) => ok || bad.push(`${k} has no ${what}`),
+        text = x => typeof x === 'string' && x.length > 1 && !/undefined|NaN/.test(x.replace(/data:[^"]*/g, ''));
+      for (const [k, C] of Object.entries(CHALLENGE)) {
+        const does = WR.PLAY[k];
+        for (const x of ['name', 'short', 'about', 'invite', 'practise']) need(k, x, text(C[x]));
+        if (C.prize) for (const x of ['how', 'preview', 'watch', 'next']) need(k, x, text(C[x]));
+        need(k, 'price', C.T.cost > 0);
+        need(k, 'wins', C.wins(r).length > 1 && C.wins(r).every(text));
+        need(k, 'scores', Object.keys(C.scores).length);
+        for (const h of Object.values({ ...C.scores, ...C.counts }))
+          need(k, 'low or high', ['low', 'high'].includes(h));
+        need(k, 'music', PARKSONGS[C.tune]);
+        need(k, 'looks', Array.isArray(C.looks));
+        need(k, 'buttons', document.getElementById(C.pad));
+        need(k, 'fitness to win', BUILD.of[k]);
+        need(k, 'master rules', MASTER_RULES[k] && MASTER_RULES[k][0]() === C.T);
+        need(k, 'master notes', MASTER_NOTES[k] && MASTER_NOTES[k]().every(text));
+        if (C.launch) for (const x of ['soon', 'outfit']) need(k, 'launch ' + x, text(C.launch[x]));
+        for (const x of ['pic', 'scene', 'medal', 'score', 'shelf']) need(k, x, text(does[x](r)));
+        for (const x of ['start', 'brief', 'says']) need(k, x, typeof does[x] === 'function');
+        if (C.prize) need(k, 'cup', does.cup(r).length === 2 && does.cup(r).every(text));
+        if (C.prize) need(k, 'party', typeof does.party === 'function');
+        need(k, 'finish', does.did(r) === true);
+      }
+      /* the lists in ORDER only have challenges in them, once each */
+      for (const [name, list] of Object.entries(ORDER)) {
+        for (const k of list)
+          if (!CHALLENGE[k] && !(name === 'practice' && ['vo2', 'long', 'lt'].includes(k))) bad.push(`${k} in ${name}`);
+        if (new Set(list).size !== list.length) bad.push(`twice in ${name}`);
+        CHALLENGE.brandNew = {};
+        if (inOrder(name)[0] !== 'brandNew') bad.push(`a new one is not at the top of ${name}`);
+        delete CHALLENGE.brandNew;
+      }
+      return bad;
+    });
+    assert.deepEqual(bad, []);
+    /* every score that is kept is in BESTS above, so the tests below find out if it is lost or not shared */
+    const scores = await p.evaluate(() => Object.values(CHALLENGE).flatMap(C => Object.keys(C.scores)));
+    assert.deepEqual(scores.sort(), Object.keys(BESTS).sort());
+    return p;
+  },
+  'the right keys work in each challenge, and turning the sound on again plays its own music': async game => {
+    const p = await game.open({ live: true, apple: true }); /* an iPhone plays the music of a race as one track */
+    await p.runner(24, BESTS);
+    const KEYS = [
+      ['horse', 'arrowup', 'U'],
+      ['horse', ' ', 'D'],
+      ['oly', 'k', 'D'],
+      ['oly', 'arrowup', 'I'],
+      ['cross', ' ', 'D'],
+      ['tube', 's', 'S'],
+      ['tube', 'arrowdown', 'D'],
+      ['ultra', 'w', 'W'],
+      ['camp', 'arrowup', 'D'],
+      ['two', 'd', 'D'],
+      ['mile', 'f', 'L'],
+      ['mile', 'arrowright', 'R'],
+    ];
+    for (const [k, key, want] of KEYS) {
+      const [foot, kind, tune] = await p.evaluate(
+        ([k, key]) => {
+          const tune = 'race-' + CHALLENGE[k].tune;
+          let foot = '';
+          WR.PLAY[k].start(true);
+          WR.session().tap = x => (foot = x); /* as if the race had begun */
+          document.body.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+          WR.tape.made[tune] = { url: WR.countClip(), begins: 0 }; /* any sound will do */
+          WR.tape.kind = '';
+          for (let i = 0; i < 2; i++) document.getElementById('setSound').click();
+          const kind = WR.tape.kind;
+          delete WR.tape.made[tune];
+          WR.go('shop');
+          return [foot, kind, tune];
+        },
+        [k, key],
+      );
+      assert.equal(foot, want, `the ${key} key in ${k}`);
+      assert.equal(kind, tune, `the music in ${k}`);
+    }
     return p;
   },
   'the shop has every challenge, with its master level and its outfits': async game => {
@@ -501,6 +612,38 @@ const everywhere = {
         for (const k of TEN)
           assert.equal(now.train[k + '2s'], MASTERS[k + '2s'], `the best score in ${k} at master level is lost`);
         for (const k of Object.keys(BESTS)) assert.equal(now[k], BESTS[k], `${k} is lost`);
+        await p.done();
+        return q;
+      },
+    ]),
+  ),
+  /* the same, when both have won everything but one has better scores */
+  ...Object.fromEntries(
+    [true, false].map(here => [
+      `joining two copies keeps the better of the two scores, when it is on ${here ? 'this phone' : 'the other one'}`,
+      async game => {
+        const better = { ...BESTS, train: MASTERS },
+          worse = { ...WORSE, train: WORSE_MASTERS };
+        const p = await game.open();
+        await p.runner(24, { ...(here ? better : worse), rounds: 10, rev: 10 });
+        const code = await p.evaluate(
+          other => {
+            const r = JSON.parse(JSON.stringify(WR.S().runners[WR.S().active]));
+            const { train, ...rest } = other;
+            Object.assign(r, rest);
+            Object.assign(r.train, train);
+            r.rounds += 5;
+            r.rev += 5;
+            return WR.packSave(r);
+          },
+          here ? worse : better,
+        );
+        const save = await p.evaluate(() => JSON.stringify(WR.S()));
+        const q = await game.open({ save, hash: '#save=' + encodeURIComponent(code) });
+        await q.waitForFunction(() => /loaded/.test(document.getElementById('homeMsg').textContent));
+        const now = await mine(q);
+        for (const k of Object.keys(BESTS)) assert.equal(now[k], BESTS[k], k);
+        for (const k of TEN) assert.equal(now.train[k + '2s'], MASTERS[k + '2s'], `${k} at master level`);
         await p.done();
         return q;
       },

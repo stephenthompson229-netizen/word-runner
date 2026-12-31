@@ -8,6 +8,7 @@ Real players have weeks of progress in this game. Anything pushed to `main` goes
 - When a voice or a song changes, raise its own `?v=` number in `game.js`. Phones keep the old one for ever otherwise.
 - Run `node tests/run.js tidy` before each commit. It lays out the code, and lists mistakes and names that nothing uses.
 - New things that are saved, won or bought need a test in `tests/history.js`.
+- A new challenge has an entry in `CHALLENGE` in `challenges.js`, one in `PLAY` in `game.js`, and its harder level in `master.js`. The lists in the game are made from those, so do not write out a list of challenges anywhere else.
 - A new challenge goes in the lists in `tests/pages.js`, `tests/sessions.js` and `tests/hardness.js`. The first one then finds every place in the game that it is missing from.
 - The tests must reach the share of functions in `tests/coverage.js`. Raise that number when it goes up. Do not lower it.
 - The repository is public: no personal details in code, tests or commit messages.

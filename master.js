@@ -119,7 +119,7 @@ const MASTER_NOTES = {
     'There are more hills, and they come one after another.',
   ],
 };
-/* the master level of each challenge. title: its name. goal: what to do to win it. gate: how many blocks of each kind of master training it needs, on top of all the elite ones. low: the lowest score is the best. word: the score in words.
+/* the master level of each challenge. title: its name. short: under its medal, if that is not the same as for the challenge. goal: what to do to win it. gate: how many blocks of each kind of master training it needs, on top of all the elite ones. low: the lowest score is the best. word: the score in words.
    out: the outfit, as [name, style, three colours, hat [name, style, colour], glasses [name, style, colour]]. */
 const clockWord = s => {
     s = Math.round(s);
@@ -194,6 +194,7 @@ const MASTER_CH = {
   },
   two: {
     title: 'Marathon in 1:59:40',
+    short: '1:59:40',
     gate: 2,
     goal: 'Help Eliud Kipchoge finish in under 1:59:40',
     low: true,

@@ -361,19 +361,14 @@
     return { name: x.name, ...(x.named ? { named: x.named } : {}) };
   };
   /* What has been won stays won. Wherever two copies of a runner meet, the trophies and the best scores of both are kept, and everything else comes from the one that is kept. LESS: a smaller number is better. MORE: a bigger one is. */
-  const LESS = [
-      'olyTop',
-      'crossTop',
-      'horseTop',
-      'twoTop',
-      'olyBest',
-      'crossBest',
-      'ultraBest',
-      'horseBest',
-      'tubeBest',
-      'steamBest',
-    ],
-    MORE = ['tens', 'nines', 'beach', 'beachTop', 'beachRuns', 'campTop', 'mileTop', 'horseTries'];
+  const keptBy = how =>
+      Object.values(CHALLENGE).flatMap(C =>
+        Object.entries({ ...C.scores, ...C.counts }).flatMap(([k, h]) => (h === how ? [k] : [])),
+      ),
+    LESS = keptBy('low'),
+    MORE = ['tens', 'nines', ...keptBy('high')];
+  /* what the save calls a challenge that is paid for, but not won yet */
+  const owedOf = k => 'owed' + k[0].toUpperCase() + k.slice(1);
   const joinWins = (keep, other) => {
     const r = { ...keep, train: { ...keep.train } },
       a = r.train,
@@ -386,7 +381,7 @@
     for (const [k, M] of Object.entries(MASTER_CH)) {
       if (b[k] && !a[k]) {
         a[k] = 1;
-        delete r['owed' + k[0].toUpperCase() + k.slice(1)];
+        delete r[owedOf(k)];
       }
       if (b[k + '2'] && !a[k + '2']) {
         a[k + '2'] = 1;
@@ -1128,70 +1123,30 @@
     save(r);
     return { n, gift, points, back: n === 1 && was > 0 };
   };
-  const HORSE_ON =
-    new Date(Math.round(Date.UTC(new Date().getFullYear(), new Date().getMonth(), new Date().getDate())))
-      .toISOString()
-      .slice(0, 10) >= HORSE.from;
-  const TUBE_ON = Date.now() >= Date.parse(TUBE.from),
-    STEAM_ON = Date.now() >= Date.parse(STEAM.from),
-    hiddenYet = k => (k === 'horse' && !HORSE_ON) || (k === 'tube' && !TUBE_ON) || (k === 'steam' && !STEAM_ON);
+  /* when a challenge opens: a date alone means midnight on this phone */
+  const opensAt = T =>
+    T.from.length > 10
+      ? Date.parse(T.from)
+      : new Date(...T.from.split('-').map((x, i) => (i === 1 ? x - 1 : +x))).getTime();
+  const isDue = T => Date.now() >= opensAt(T);
+  /* the challenges that had opened when the page did, and nothing changes until it is opened again */
+  const IS_OPEN = Object.fromEntries(Object.entries(CHALLENGE).map(([k, C]) => [k, !C.launch || isDue(C.T)])),
+    hiddenYet = k => IS_OPEN[k] === false;
+  /* the challenges with a trophy of their own, which is kept with the training. The beach run has shells instead. */
+  const TROPHIES = Object.keys(CHALLENGE).filter(k => CHALLENGE[k].prize),
+    trophyOf = a => TROPHIES.find(k => CHALLENGE[k].prize === a);
   const PRIZES = [
-      STEAM_PRIZE,
-      TUBE_PRIZE,
-      HORSE_PRIZE,
-      ULTRA_PRIZE,
-      CROSS_PRIZE,
-      CAMP_PRIZE,
-      TWO_PRIZE,
-      MILE_PRIZE,
-      OLY_PRIZE,
+      ...inOrder('shop').flatMap(k => CHALLENGE[k].prize || []),
       ...AWARDS.filter(a => a.kit),
       ...MASTER_PRIZES,
     ],
-    hasPrize = (r, a) =>
-      a.master
-        ? !!r.train[a.master + '2']
-        : a === STEAM_PRIZE
-          ? !!r.train.steam
-          : a === TUBE_PRIZE
-            ? !!r.train.tube
-            : a === HORSE_PRIZE
-              ? !!r.train.horse
-              : a === ULTRA_PRIZE
-                ? !!r.train.ultra
-                : a === CAMP_PRIZE
-                  ? !!r.train.camp
-                  : a === MILE_PRIZE
-                    ? !!r.train.mile
-                    : a === TWO_PRIZE
-                      ? !!r.train.two
-                      : a === OLY_PRIZE
-                        ? !!r.train.oly
-                        : a === CROSS_PRIZE
-                          ? !!r.train.cross
-                          : !!wonBy(r, a),
+    hasPrize = (r, a) => (a.master ? !!r.train[a.master + '2'] : trophyOf(a) ? !!r.train[trophyOf(a)] : !!wonBy(r, a)),
     howTo = a =>
       a.master
-        ? `Win the master level of ${chalOf(a.master).name}`
-        : a === STEAM_PRIZE
-          ? 'Beat the steam train'
-          : a === TUBE_PRIZE
-            ? 'Catch the train in Race the Tube'
-            : a === HORSE_PRIZE
-              ? 'Beat all three horses in Man v Horse'
-              : a === ULTRA_PRIZE
-                ? 'Finish the ultra marathon'
-                : a === CAMP_PRIZE
-                  ? 'Finish the Kenya camp'
-                  : a === MILE_PRIZE
-                    ? 'Finish the Oregon 1500m'
-                    : a === TWO_PRIZE
-                      ? 'Break two hours at Monza'
-                      : a === OLY_PRIZE
-                        ? 'Win an Olympic medal'
-                        : a === CROSS_PRIZE
-                          ? 'Win a European cross country medal'
-                          : `Break ${minutes(a.n)}`;
+        ? `Win the master level of ${CHALLENGE[a.master].name}`
+        : trophyOf(a)
+          ? CHALLENGE[trophyOf(a)].how
+          : `Break ${minutes(a.n)}`;
   const PARTS = [
     ['vest', 'Vest'],
     ['short', 'Shorts'],
@@ -2570,28 +2525,7 @@
       fetchVoices();
       beep([784]);
       if (session && session.tap && !session.over)
-        tapeStart(
-          session.kind === 'camp'
-            ? 'race-kenya'
-            : session.kind === 'mile'
-              ? 'race-mile'
-              : session.kind === 'two'
-                ? 'race-two'
-                : session.kind === 'oly'
-                  ? 'race-oly'
-                  : session.kind === 'cross'
-                    ? 'race-cross'
-                    : session.kind === 'ultra'
-                      ? 'race-ultra'
-                      : session.kind === 'horse'
-                        ? 'race-horse'
-                        : session.kind === 'tube'
-                          ? 'race-tube'
-                          : session.kind === 'steam'
-                            ? 'race-steam'
-                            : session.kind,
-          true,
-        );
+        tapeStart(CHALLENGE[session.kind] ? 'race-' + CHALLENGE[session.kind].tune : session.kind, true);
       else if (view === 'race' && running && !running.over && !calm) tapeStart('race-' + running.c.id, true);
     }
     local();
@@ -2881,19 +2815,18 @@
     $('proName').focus({ preventScroll: true });
   };
   $('proLook').onclick = () => editLook('profile');
-  $('proTrack').onclick = () => openTrack(true);
-  $('proLong').onclick = () => openTrack(true, 'long');
-  $('proThresh').onclick = () => openTrack(true, 'lt');
-  $('proCamp').onclick = () => openCamp(true);
-  $('proMile').onclick = () => openMile(true);
-  $('proOly').onclick = () => openOly(true);
-  $('proCross').onclick = () => openCross(true);
-  $('proBeach').onclick = () => openBeach(true);
-  $('proTwo').onclick = () => openTwo(true);
-  $('proSteam').onclick = () => openSteam(true);
-  $('proTube').onclick = () => openTube(true);
-  $('proHorse').onclick = () => openHorse(true);
-  $('proUltra').onclick = () => openUltra(true);
+  const SESSIONS = {
+    vo2: ['the VO2 max session', () => openTrack(true)],
+    long: ['the long run', () => openTrack(true, 'long')],
+    lt: ['the threshold run', () => openTrack(true, 'lt')],
+  };
+  $('proAll').innerHTML = inOrder('practice')
+    .map(k => `<button class="go" data-k="${k}">Practise ${(CHALLENGE[k] || {}).practise || SESSIONS[k][0]}</button>`)
+    .join('');
+  $('proAll').onclick = e => {
+    const { k } = (e.target.closest('button') || { dataset: {} }).dataset;
+    if (k) CHALLENGE[k] ? PLAY[k].start(true) : SESSIONS[k][1]();
+  };
 
   /* ---------- the runner's photo ----------
    A small round photo, kept in this browser. It has its own place in storage, outside S, so it is never part of a save code or a results code.
@@ -3080,9 +3013,9 @@
     BOARD_PARTS = ['fast', 'latest', 'chal', 'quiz', 'recs'];
   const tidyPlan = d => {
     const off = {};
-    for (const k of Object.keys(PROMO))
+    for (const k of Object.keys(CHALLENGE))
       if (isObj(d.off) && Number.isFinite(d.off[k])) off[k] = whole(d.off[k], 0, 90, 0);
-    return { name: words(d.name, 40), all: whole(d.all, 0, 90, 0), off, star: PROMO[d.star] ? d.star : '' };
+    return { name: words(d.name, 40), all: whole(d.all, 0, 90, 0), off, star: CHALLENGE[d.star] ? d.star : '' };
   };
   const tidyRules = x => {
     const a = isObj(x) ? x : {},
@@ -3498,38 +3431,6 @@
 
   /* ---------- the challenge of the day ----------
    One challenge is suggested on the Run page, and again after the daily streak. If the runner can start three or more now, it is one of those, a different one each day. With one or two, every other day is one they are close to. When everything is done, it is their own records to beat. */
-  const PROMO = {
-    steam: [
-      STEAM,
-      q => openSteam(q),
-      () => steamPic(),
-      'Dive down the hills, fly off the tops, and get home before the train!',
-    ],
-    tube: [
-      TUBE,
-      q => openTube(q),
-      () => tubePic(),
-      'Eighty seconds, one train, and a street full of tourists. Can you catch it?',
-    ],
-    horse: [HORSE, q => openHorse(q), () => horsePic(), 'Three horses are coming after you. Can you get home first?'],
-    beach: [BEACH, q => openBeach(q), () => beachPic(), 'How far can you run on wobbly legs without falling over?'],
-    ultra: [
-      ULTRA,
-      q => openUltra(q),
-      () => ultraPic(),
-      'Run 100 km from Tokyo to Mount Fuji with Jake. Run harder, not smarter!',
-    ],
-    cross: [
-      CROSS,
-      q => openCross(q),
-      () => crossPic(),
-      'Mud, hay bales and a sprint finish. Can you win a European medal?',
-    ],
-    camp: [CAMP, q => openCamp(q), () => campPic(), 'Run with the marathon stars, high in the mountains of Kenya.'],
-    two: [TWO, q => openTwo(q), () => twoPic(), 'Join the pacers and help Eliud Kipchoge break two hours.'],
-    mile: [MILE, q => openMile(q), () => milePic(), 'Race the fastest 1500m runners in the world under the lights.'],
-    oly: [OLY, q => openOly(q), () => olyPic(), 'Eighty thousand people are waiting. Can you win Olympic gold?'],
-  };
   /* sale days (SALES in settings.js). Every price in the game reads T.cost, so the discount is taken off here once. A price that is on the screen before the start stays the same past midnight. */
   const saleDay = () => {
       if (RULES.days) return RULES.days[dateNow()] || RULES.every;
@@ -3538,10 +3439,10 @@
     },
     oneDay = () => !RULES.days || !!RULES.days[dateNow()];
   /* the challenges that players can see today */
-  const promoKeys = () => Object.keys(PROMO).filter(k => !hiddenYet(k));
+  const promoKeys = () => inOrder('shop').filter(k => !hiddenYet(k));
   /* some challenges cost less for their first hours, unless the owner has set a price for the day */
   const introOff = k => {
-    const T = PROMO[k][0],
+    const T = CHALLENGE[k].T,
       q = T.intro ? Date.now() - Date.parse(T.from) : -1;
     return q >= 0 && q < T.intro.hours * 36e5 ? T.intro.off : null;
   };
@@ -3556,7 +3457,7 @@
       ''
     );
   };
-  for (const [k, [T]] of Object.entries(PROMO)) {
+  for (const [k, { T }] of Object.entries(CHALLENGE)) {
     const full = T.cost,
       now = () => Math.ceil((full * (100 - offNow(k))) / 100);
     T.full = full;
@@ -3564,14 +3465,14 @@
       get: () => (view === 'track' && session && session.kind === k ? (session.price ??= now()) : now()),
     });
   }
-  const paidFor = (r, k) => (k === 'beach' ? !!r.beach : !!(r.train[k] || r['owed' + k[0].toUpperCase() + k.slice(1)])),
+  const paidFor = (r, k) => (k === 'beach' ? !!r.beach : !!(r.train[k] || r[owedOf(k)])),
     offOf = (r, k) => {
-      const T = PROMO[k][0];
+      const T = CHALLENGE[k].T;
       return paidFor(r, k) ? 0 : Math.round((1 - T.cost / T.full) * 100);
     },
     saleTag = (r, k) => (offOf(r, k) ? `<b class="sale">${offOf(r, k)}% off${oneDay() ? ' today' : ''}</b>` : '');
   const saleBar = (r, k) => {
-    const T = PROMO[k][0],
+    const T = CHALLENGE[k].T,
       tag = saleTag(r, k);
     return tag && `<p class="saleBar">${tag}<span>Only <b>${T.cost} points</b> instead of <s>${T.full}</s></span></p>`;
   };
@@ -3580,7 +3481,7 @@
     const d = saleDay(),
       by = {};
     if (!d.name) return '';
-    for (const k of promoKeys()) if (offNow(k) !== d.all && offNow(k)) (by[offNow(k)] ||= []).push(chalOf(k).name);
+    for (const k of promoKeys()) if (offNow(k) !== d.all && offNow(k)) (by[offNow(k)] ||= []).push(k);
     const some = Object.keys(d.off)
         .filter(k => promoKeys().includes(k))
         .some(k => offNow(k) < d.all),
@@ -3590,7 +3491,7 @@
           .sort((a, b) => b[0] - a[0])
           .map(
             ([n, l]) =>
-              `${n}% off ${['Man v Horse', 'Race the Tube', 'Beat the Steam Train'].includes(l[0]) ? '' : 'the '}${listed(l)}`,
+              `${n}% off ${CHALLENGE[l[0]].the === false ? '' : 'the '}${listed(l.map(k => CHALLENGE[k].name))}`,
           ),
       ];
     return parts.length
@@ -3598,46 +3499,16 @@
       : '';
   };
   /* how near a locked challenge is, from 0 to 1 */
-  const chNear = (r, k) => {
-    const b = best(r.races),
-      fast = b ? Math.min(0.99, GOAL / b.t) ** 3 : 0;
-    return k === 'ultra'
-      ? r.train.long / ULTRA.blocks
-      : k === 'cross'
-        ? blocksDone(r, CROSS.blocks) / (3 * CROSS.blocks)
-        : k === 'camp' || k === 'two'
-          ? fast
-          : k === 'horse' || k === 'tube'
-            ? 1
-            : k === 'steam'
-              ? 0.97
-              : k === 'mile'
-                ? (blocksDone(r, TRAIN_MAX) / (3 * TRAIN_MAX)) * 0.98
-                : r.train.mile
-                  ? 1
-                  : 0;
+  const fastNear = r => {
+    const b = best(r.races);
+    return b ? Math.min(0.99, GOAL / b.t) ** 3 : 0;
   };
   const promoAll = r =>
     CHALLENGES.map(c => {
       const k = c.id,
-        T = PROMO[k][0],
+        T = CHALLENGE[k].T,
         open = c.open(r),
-        paid =
-          k === 'beach'
-            ? !!r.beach
-            : !!r[
-                {
-                  camp: 'owedCamp',
-                  two: 'owedTwo',
-                  mile: 'owedMile',
-                  oly: 'owedOly',
-                  cross: 'owedCross',
-                  ultra: 'owedUltra',
-                  horse: 'owedHorse',
-                  tube: 'owedTube',
-                  steam: 'owedSteam',
-                }[k]
-              ],
+        paid = !!(k === 'beach' ? r.beach : r[owedOf(k)]),
         did = c.did(r);
       return { c, k, T, state: did ? 'done' : !open ? 'locked' : paid ? 'paid' : r.pts >= T.cost ? 'ready' : 'short' };
     });
@@ -3652,7 +3523,7 @@
       soon = [
         ...pick(['short']),
         ...pick(['locked'])
-          .sort((a, b) => (b.near ?? chNear(r, b.k)) - (a.near ?? chNear(r, a.k)))
+          .sort((a, b) => (b.near ?? PLAY[b.k].near(r)) - (a.near ?? PLAY[a.k].near(r)))
           .slice(0, 2),
       ];
     if (now.length > 2) return turn(now);
@@ -3699,19 +3570,17 @@
   const promoGo = x => {
     if (promoWords(me(), x)[2]) goQuiz();
     else if (x.master) openMaster(x.k);
-    else PROMO[x.k][1](false);
+    else PLAY[x.k].start(false);
     scrollTo(0, 0);
   };
   /* a challenge that has just opened has its own card above the challenge of the day, for its first few days and until it is won */
   const newOff = {},
-    FRESH = [
-      ['steam', STEAM, 'newSteam'],
-      ['tube', TUBE, 'newTube'],
-      ['horse', HORSE, 'newChal'],
-    ];
+    LAUNCHES = inOrder('shop').filter(k => CHALLENGE[k].launch);
+  $('newCards').innerHTML = LAUNCHES.map(k => `<div class="card promo" id="new-${k}" hidden></div>`).join('');
   const newCard = r => {
-    for (const [k, T, id] of FRESH) {
-      const el = $(id),
+    for (const k of LAUNCHES) {
+      const { T, invite } = CHALLENGE[k],
+        el = $('new-' + k),
         days = (Date.parse(dateNow()) - Date.parse(T.from.slice(0, 10))) / 864e5;
       if (hiddenYet(k) || newOff[k] || days >= T.fresh || r.train[k]) {
         el.hidden = true;
@@ -3720,7 +3589,7 @@
       const x = promoAll(r).find(q => q.k === k),
         [words, label] = promoWords(r, x);
       el.hidden = false;
-      el.innerHTML = `<div class="promoPic">${PROMO[k][2]()}<span>${days ? 'New' : 'New today'}</span>${saleTag(r, k)}</div><div class="promoIn"><h2>${x.c.name}</h2><p><b>${PROMO[k][3]}</b></p>${chChips(r, k)}<p>${words}</p><div class="row"><button class="go">${label}</button><button>Not now</button></div></div>`;
+      el.innerHTML = `<div class="promoPic">${PLAY[k].scene()}<span>${days ? 'New' : 'New today'}</span>${saleTag(r, k)}</div><div class="promoIn"><h2>${x.c.name}</h2><p><b>${invite}</b></p>${chChips(r, k)}<p>${words}</p><div class="row"><button class="go">${label}</button><button>Not now</button></div></div>`;
       const [a, b] = el.querySelectorAll('button');
       a.onclick = () => promoGo(x);
       b.onclick = () => {
@@ -3732,33 +3601,7 @@
   };
   /* ---------- coming soon ----------
    Challenges that have not opened yet, with a clock counting down to each one. The card goes by itself when the last one has opened. */
-  const SOON = [
-    [
-      'steam',
-      'Beat the Steam Train',
-      STEAM,
-      'Fourteen miles of giant hills, one button, and one very fast little engine. Dive, fly, and get home first. It is hard!',
-      () => steamPic(),
-    ],
-    [
-      'horse',
-      'Man v Horse',
-      HORSE,
-      'Three horses. Twenty-two miles of Welsh hills. You get a 15 minute start, and then they come after you!',
-      () => horsePic(),
-    ],
-    [
-      'tube',
-      'Race the Tube',
-      TUBE,
-      'Jump off a train, sprint through the streets of London, and catch the same train at the next station. You have 80 seconds!',
-      () => tubePic(),
-    ],
-  ];
-  const opensAt = T =>
-    T.from.length > 10
-      ? Date.parse(T.from)
-      : new Date(...T.from.split('-').map((x, i) => (i === 1 ? x - 1 : +x))).getTime();
+  const SOON = [...LAUNCHES].sort((a, b) => opensAt(CHALLENGE[a].T) - opensAt(CHALLENGE[b].T));
   const opensWhen = T => {
     const d = new Date(opensAt(T)),
       n = Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5 - today()),
@@ -3777,7 +3620,7 @@
       p = RULES.days && RULES.days[day];
     return p && p.off[k] !== undefined ? p.off[k] : T.intro ? T.intro.off : p ? p.all : 0;
   };
-  const soonList = () => SOON.filter(([, , T]) => opensAt(T) > Date.now()),
+  const soonList = () => SOON.filter(k => !isDue(CHALLENGE[k].T)),
     soonLeft = T => {
       const s = Math.max(0, Math.ceil((opensAt(T) - Date.now()) / 1000));
       return [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60];
@@ -3787,13 +3630,14 @@
       list = soonList();
     el.hidden = !list.length;
     if (!list.length) return (el.innerHTML = '');
-    const key = list.map(x => x[0]).join() + today() + list.map(([k, , T]) => opensOff(k, T)).join();
+    const key = list.join() + today() + list.map(k => opensOff(k, CHALLENGE[k].T)).join();
     if (el.dataset.key !== key || !el.innerHTML) {
       el.dataset.key = key;
       el.innerHTML = `<h2>Coming soon!</h2><p>${list.length > 1 ? `${list.length > 2 ? 'Three' : 'Two'} brand new challenges are nearly here.` : 'A brand new challenge is nearly here.'} Earn your points now, and be ready at the start line.</p>${list
-        .map(([k, name, T, say, pic]) => {
-          const off = opensOff(k, T);
-          return `<div class="soonOne"><div class="promoPic">${pic()}<span>${opensWhen(T)}</span>${off ? `<b class="sale">${off}% off at launch</b>` : ''}</div><div class="soonIn"><h3>${name}</h3><p>${say}</p><div class="soonClock" role="timer" aria-live="off" data-soon="${k}">${['hours', 'mins', 'secs'].map(u => `<span><b>00</b>${u}</span>`).join('')}</div></div></div>`;
+        .map(k => {
+          const { T, name, launch } = CHALLENGE[k],
+            off = opensOff(k, T);
+          return `<div class="soonOne"><div class="promoPic">${PLAY[k].scene()}<span>${opensWhen(T)}</span>${off ? `<b class="sale">${off}% off at launch</b>` : ''}</div><div class="soonIn"><h3>${name}</h3><p>${launch.soon}</p><div class="soonClock" role="timer" aria-live="off" data-soon="${k}">${['hours', 'mins', 'secs'].map(u => `<span><b>00</b>${u}</span>`).join('')}</div></div></div>`;
         })
         .join('')}`;
     }
@@ -3801,7 +3645,7 @@
   };
   const soonTick = () => {
     for (const q of $('soon').querySelectorAll('[data-soon]')) {
-      const t = soonLeft(SOON.find(x => x[0] === q.dataset.soon)[2]);
+      const t = soonLeft(CHALLENGE[q.dataset.soon].T);
       q.querySelectorAll('b').forEach((b, i) => {
         const s = String(t[i]).padStart(2, '0');
         if (b.textContent !== s) b.textContent = s;
@@ -3818,9 +3662,7 @@
   /* the page is opened again when the day comes, if somebody has left it open */
   const newDay = () => {
     if (
-      ((!HORSE_ON && dateNow() >= HORSE.from) ||
-        (!TUBE_ON && Date.now() >= Date.parse(TUBE.from)) ||
-        (!STEAM_ON && Date.now() >= Date.parse(STEAM.from))) &&
+      LAUNCHES.some(k => hiddenYet(k) && isDue(CHALLENGE[k].T)) &&
       view === 'home' &&
       $('finale').hidden &&
       !document.hidden &&
@@ -3836,11 +3678,9 @@
     if (promoOff === today() || !RULES.ask.promo) return (el.hidden = true);
     const x = promoOf(r),
       [words, label] = promoWords(r, x);
-    FRESH.forEach(([k, , id]) => {
-      if (x.k === k) $(id).hidden = true;
-    });
+    if (LAUNCHES.includes(x.k)) $('new-' + x.k).hidden = true;
     el.hidden = false;
-    el.innerHTML = `<div class="promoPic">${PROMO[x.k][2]()}<span>Challenge of the day</span>${x.master ? '' : saleTag(r, x.k)}</div>${saleNews()}<div class="promoIn"><h2>${x.c.name}</h2><p><b>${x.master ? `${MASTER_CH[x.k].goal}.` : PROMO[x.k][3]}</b></p>${x.state === 'done' ? '' : chChips(r, x.master ? x.k + '2' : x.k)}<p>${words}</p><div class="row"><button class="go" id="promoGo">${label}</button><button id="promoAll">See all challenges</button><button id="promoNo">Not today</button></div></div>`;
+    el.innerHTML = `<div class="promoPic">${PLAY[x.k].scene()}<span>Challenge of the day</span>${x.master ? '' : saleTag(r, x.k)}</div>${saleNews()}<div class="promoIn"><h2>${x.c.name}</h2><p><b>${x.master ? `${MASTER_CH[x.k].goal}.` : CHALLENGE[x.k].invite}</b></p>${x.state === 'done' ? '' : chChips(r, x.master ? x.k + '2' : x.k)}<p>${words}</p><div class="row"><button class="go" id="promoGo">${label}</button><button id="promoAll">See all challenges</button><button id="promoNo">Not today</button></div></div>`;
     $('promoGo').onclick = () => promoGo(x);
     $('promoAll').onclick = () => {
       shopTabs.open = 'goals';
@@ -3856,13 +3696,13 @@
   /* ---------- home ---------- */
   /* a place for the master trophy of each challenge, in the same order as the first badges. It is always there, so everybody can see what comes next. Your own ones say Locked until the master level opens. */
   const masterMedals = (r, none) => {
-    const all = Object.keys(MASTER_SHORT).filter(k => r.train[k + '2'] || !hiddenYet(k)),
+    const all = inOrder('medals').filter(k => r.train[k + '2'] || !hiddenYet(k)),
       n = all.filter(k => r.train[k + '2']).length,
       mine = none === 'To win';
     return `<h3 class="mHead">${MASTER_STAR}Master level</h3><p class="small" style="margin:0">${n} of ${all.length} won. These are for the harder version of each challenge.</p><div class="medals">${all
       .map(k => {
         const has = r.train[k + '2'];
-        return `<div>${masterBadge(k, has)}<b>${MASTER_SHORT[k]}</b><small>${has ? 'Won' : mine && chState(r, masterQ(r, k)) === 'locked' ? 'Locked' : none}</small></div>`;
+        return `<div>${masterBadge(k, has)}<b>${MASTER_CH[k].short || CHALLENGE[k].short}</b><small>${has ? 'Won' : mine && chState(r, masterQ(r, k)) === 'locked' ? 'Locked' : none}</small></div>`;
       })
       .join('')}</div>`;
   };
@@ -3871,9 +3711,10 @@
     `<div class="medals">${AWARDS.map(a => {
       const on = wonBy(r, a);
       return `<div>${medalSvg(a, on)}<b>${a.n % 1 ? '' : 'Sub '}${shortTime(a.n)}</b><small>${on ? 'Won' : none}</small></div>`;
-    }).join(
-      '',
-    )}<div>${ultraBadge(!!r.train.ultra)}<b>Ultra</b><small>${r.train.ultra ? 'Won' : none}</small></div>${STEAM_ON || r.train.steam ? `<div>${steamBadge(r.train.steam)}<b>Steam</b><small>${r.train.steam ? 'Beaten' : none}</small></div>` : ''}${TUBE_ON || r.train.tube ? `<div>${tubeBadge(r.train.tube)}<b>Tube</b><small>${r.train.tube ? 'Beaten' : none}</small></div>` : ''}${HORSE_ON || r.train.horse ? `<div>${horseBadge(r.train.horse)}<b>Horses</b><small>${r.train.horse ? 'Beaten' : none}</small></div>` : ''}<div>${crossBadge(crossPlace(r))}<b>Cross</b><small>${crossPlace(r) ? OLY_MEDALS[crossPlace(r)].name : none}</small></div><div>${badgePic(!!r.train.camp)}<b>Kenya</b><small>${r.train.camp ? 'Won' : none}</small></div><div>${twoBadge(!!r.train.two)}<b>1:59</b><small>${r.train.two ? 'Won' : none}</small></div><div>${mileBadge(!!r.train.mile)}<b>1500m</b><small>${r.train.mile ? 'Won' : none}</small></div><div>${olyBadge(olyPlace(r))}<b>Olympic</b><small>${olyPlace(r) ? OLY_MEDALS[olyPlace(r)].name : none}</small></div><div>${beachShell(BEACH.shells.length - 1, shellsOf(r) === BEACH.shells.length)}<b>Beach</b><small>${shellsOf(r) === BEACH.shells.length ? 'Won' : shellsOf(r) ? `${shellsOf(r)} of ${BEACH.shells.length}` : none}</small></div></div>${masterMedals(r, none)}`;
+    }).join('')}${inOrder('medals')
+      .filter(k => IS_OPEN[k] || r.train[k])
+      .map(k => `<div>${PLAY[k].pic(r)}<b>${CHALLENGE[k].short}</b><small>${PLAY[k].medal(r) || none}</small></div>`)
+      .join('')}</div>${masterMedals(r, none)}`;
   const home = () => {
     $('keepMsg').textContent = '';
     keep();
@@ -4701,25 +4542,14 @@
           },
         ).join('')}</div></div>`,
       goals: () => {
-        const all = {
-            ...(STEAM_ON ? { steam: steamShelf } : {}),
-            ...(TUBE_ON ? { tube: tubeShelf } : {}),
-            ...(HORSE_ON ? { horse: horseShelf } : {}),
-            beach: beachShelf,
-            ultra: ultraShelf,
-            cross: crossShelf,
-            camp: campShelf,
-            two: twoShelf,
-            mile: mileShelf,
-            oly: olyShelf,
-          },
+        const all = promoKeys(),
           k = saleNow(),
           top = k && (offOf(r, k) || saleDay().star === k) ? k : '';
         return (
-          trophyMap(r, Object.keys(all)) +
+          trophyMap(r, all) +
           saleNews() +
-          [...(top ? [top] : []), ...Object.keys(all).filter(x => x !== top)]
-            .map(x => `<div id="ch-${x}">${all[x](r)}${masterShelf(r, x)}</div>`)
+          [...(top ? [top] : []), ...all.filter(x => x !== top)]
+            .map(x => `<div id="ch-${x}">${PLAY[x].shelf(r)}${masterShelf(r, x)}</div>`)
             .join('')
         );
       },
@@ -4800,8 +4630,15 @@
       return `<button data-k="vest" data-id="${v.id}" aria-pressed="${on}" ${has ? '' : 'disabled'}>${vestSvg(v)}${v.name}<small>${on ? 'Wearing' : has ? 'Wear this' : `Break ${minutes(a.n)} to win`}</small></button>`;
     })
     .join('')}</div></div>
-  <div class="shelf"><h2>Champion outfits</h2><p class="small">Finishing the ultra marathon, the Kenya camp, the two-hour marathon or the Oregon 1500m wins a whole outfit.${HORSE_ON ? ' So does beating the horses in Man v Horse.' : ''}${TUBE_ON ? ' So does catching the train in Race the Tube.' : ''}${STEAM_ON ? ' So does beating the steam train.' : ''} So does an Olympic or a European cross country medal, and so does every award from 17 minutes down. Wear it all, or mix and match the pieces.</p>${PRIZES.filter(
-    a => !hiddenYet(a.n) && !a.master,
+  <div class="shelf"><h2>Champion outfits</h2><p class="small">Finishing the ultra marathon, the Kenya camp, the two-hour marathon or the Oregon 1500m wins a whole outfit.${[
+    ...LAUNCHES,
+  ]
+    .reverse()
+    .map(k => (IS_OPEN[k] ? ` So does ${CHALLENGE[k].launch.outfit}.` : ''))
+    .join(
+      '',
+    )} So does an Olympic or a European cross country medal, and so does every award from 17 minutes down. Wear it all, or mix and match the pieces.</p>${PRIZES.filter(
+    a => !a.master && !hiddenYet(trophyOf(a)),
   )
     .map(prizeRow)
     .join('')}</div>
@@ -4835,16 +4672,7 @@
       return el.focus({ preventScroll: true });
     }
     if (k === 'master') return openMaster(id);
-    if (k === 'camp') return openCamp(false);
-    if (k === 'mile') return openMile(false);
-    if (k === 'oly') return openOly(false);
-    if (k === 'cross') return openCross(false);
-    if (k === 'ultra') return openUltra(false);
-    if (k === 'horse') return openHorse(false);
-    if (k === 'tube') return openTube(false);
-    if (k === 'steam') return openSteam(false);
-    if (k === 'beach') return openBeach();
-    if (k === 'two') return openTwo(false);
+    if (CHALLENGE[k]) return PLAY[k].start(false);
     if (k === 'train' && OWED[id]) return openTrack(false, id);
     let ok = true,
       buy = true;
@@ -5573,19 +5401,7 @@
     };
     $(id).oncontextmenu = e => e.preventDefault();
   }
-  const FEET = { arrowleft: 'L', f: 'L', arrowright: 'R', j: 'R' },
-    footOf = e => {
-      const k = e.key.toLowerCase();
-      if (tapping().kind === 'cross' && k === ' ') return 'D';
-      if (tapping().kind === 'tube') return { arrowup: 'S', s: 'S', ' ': 'S', arrowdown: 'D', d: 'D' }[k] || FEET[k];
-      if (tapping().kind === 'horse')
-        return { arrowup: 'U', w: 'U', arrowdown: 'N', s: 'N', arrowright: 'D', ' ': 'D', d: 'D' }[k];
-      if (tapping().kind === 'ultra') return { w: 'W', e: 'E', s: 'S', t: 'T' }[k] || FEET[k];
-      if (tapping().kind === 'oly') return { arrowup: 'I', arrowdown: 'O', ' ': 'D', k: 'D' }[k] || FEET[k];
-      return (
-        FEET[k] || ((k === 'arrowup' || k === 'd') && ['camp', 'mile', 'two', 'cross'].includes(tapping().kind) && 'D')
-      );
-    };
+  const footOf = e => ((CHALLENGE[tapping().kind] || {}).keys || FEET)[e.key.toLowerCase()];
   const tapKey = e =>
     tapping() &&
     !e.ctrlKey &&
@@ -5879,18 +5695,6 @@
   };
   /* ---------- the master level of the challenges ----------
    A runner's master trophies are kept with their training: train.camp2 is 1 when it is won, and train.camp2s is the best score. owed2 holds the ones that are paid for. */
-  const MASTER_SHORT = {
-    ultra: 'Ultra',
-    steam: 'Steam',
-    tube: 'Tube',
-    horse: 'Horses',
-    cross: 'Cross',
-    camp: 'Kenya',
-    two: '1:59:40',
-    mile: '1500m',
-    oly: 'Olympic',
-    beach: 'Beach',
-  };
   const masterWord = (r, k) => (r.train[k + '2s'] ? MASTER_CH[k].word(r.train[k + '2s']) : '');
   const masterFirst = (r, k) => chalOf(k).did(r),
     masterBlocks = k => ELITE.max + MASTER_CH[k].gate,
@@ -5955,7 +5759,7 @@
           q = masterQ(r, k),
           s = chState(r, q),
           did = masterFirst(r, k);
-        return `<button data-k="jump" data-id="${k}"><span class="tTwo">${k === 'beach' ? beachShell(BEACH.shells.length - 1, did) : c.pic(r)}${masterBadge(k, q.did)}</span><b>${c.name}</b><small class="${s === 'done' ? '' : did && s !== 'locked' ? 'good' : ''}">${!did ? (c.open(r) ? 'Ready for the first trophy' : 'Locked') : s === 'done' ? 'Both trophies won!' : s === 'locked' ? `Master level: needs ${masterBlocks(k)} blocks of each` : 'Master level is open!'}</small></button>`;
+        return `<button data-k="jump" data-id="${k}"><span class="tTwo">${c.pic(r)}${masterBadge(k, q.did)}</span><b>${c.name}</b><small class="${s === 'done' ? '' : did && s !== 'locked' ? 'good' : ''}">${!did ? (c.open(r) ? 'Ready for the first trophy' : 'Locked') : s === 'done' ? 'Both trophies won!' : s === 'locked' ? `Master level: needs ${masterBlocks(k)} blocks of each` : 'Master level is open!'}</small></button>`;
       })
       .join('')}</div></div>`;
   };
@@ -5964,7 +5768,7 @@
     const r = me();
     if (!r || hiddenYet(k) || !['ready', 'paid', 'done'].includes(chState(r, masterQ(r, k)))) return;
     asMaster = true;
-    PROMO[k][1](false);
+    PLAY[k].start(false);
     asMaster = false;
   };
   /* the points are taken once, and then every try is free */
@@ -5993,73 +5797,9 @@
     $('trBack').onclick = () => go('shop');
     $('trGo').onclick = () => (payMaster(r, k) ? start() : go('shop'));
   };
-  /* how it went, for each challenge: [won, the score to keep, what to say after losing] */
-  const MASTER_SAYS = {
-    camp: e => [
-      e.end === 'done' && e.score() >= CAMP.pass,
-      Math.round(e.score() * 100),
-      e.end === 'ill'
-        ? 'You went too fast in the thin air. Ease off as soon as you see a climb coming'
-        : e.end === 'dry'
-          ? 'You missed a drink. Press Drink the moment the sign appears'
-          : e.end === 'dropped'
-            ? 'You dropped too far behind. When the stars surge, push straight away'
-            : `You finished, with ${pct(e.score())} in the green. You need ${pct(CAMP.pass)}`,
-    ],
-    mile: e => [
-      e.end === 'done' && e.score() >= MILE.pass,
-      Math.round(e.score() * MILE.points),
-      e.end === 'tied'
-        ? 'You went too fast and your legs tied up. Ease off early when you run into the wind'
-        : e.end === 'dropped'
-          ? 'You dropped too far behind. Answer every kick, and push in the surges'
-          : `You finished with ${Math.round(e.score() * MILE.points)} points. You need ${Math.round(MILE.pass * MILE.points)}`,
-    ],
-    two: e => [
-      e.end === 'done',
-      Math.ceil(e.team),
-      e.end === 'lost'
-        ? 'You drifted out of the triangle. Small, quick presses keep you in your place'
-        : `The team finished in ${hms(Math.ceil(e.team))}. Stay in the green for longer, and make every swap`,
-    ],
-    ultra: e => [
-      e.end === 'done' && e.score() >= ULTRA.pass,
-      Math.round(e.score() * 100),
-      e.end === 'flat'
-        ? 'You flat-lined. Fill each meter before it flashes, because they empty faster in the heat'
-        : `You got to Mount Fuji, with ${pct(e.score())} at a steady pace. You need ${pct(ULTRA.pass)}`,
-    ],
-    horse: e => [
-      e.place() === 1,
-      e.clock(),
-      `You finished ${olyNth(e.place())}. Change lines early, pick up the black buckets, and never let your legs stay full for long`,
-    ],
-    tube: e => [
-      e.end === 'done',
-      Math.max(1, Math.round(((e.leap || 0) / TUBE.train[2]) * TUBE.clock * 10)),
-      'The train has gone. Get past everybody cleanly, because each clean pass makes you faster, and keep both thumbs tapping',
-    ],
-    steam: e => [
-      e.end === 'done',
-      Math.max(1, Math.min(STEAM.clock - 1, e.clock())),
-      `The express got home first. You had ${Math.max(0.1, STEAM.miles - e.d / STEAM.mile).toFixed(1)} miles to go. Smooth landings fill the boiler, and full steam wins races`,
-    ],
-    oly: e => [
-      e.place() === 1,
-      Math.max(1, Math.round((e.me.done || 0) * OLY.clock * 100)),
-      `You finished ${olyNth(e.place())}. Save your energy behind somebody, get out wide with clear track before the last bend, and then sprint`,
-    ],
-    cross: e => [
-      e.place() === 1,
-      Math.max(1, Math.round((e.me.done || 0) * CROSS.clock)),
-      `You finished ${olyNth(e.place())}. Clear every jump, stay in the green to reach the hill near the front, and then tap as fast as you can`,
-    ],
-    beach: (e, cm) => [
-      cm >= BEACH.need * 100,
-      cm,
-      `You ran ${beachM(cm)}. You need ${BEACH.need} metres. Keep every swap slow and even`,
-    ],
-  };
+  /* the buttons of every session that does not use the first ones, trPad */
+  const PADS = [...new Set(['lrPad', 'ltPad', ...Object.values(CHALLENGE).map(C => C.pad)])],
+    PAGE_LOOKS = [...new Set(Object.values(CHALLENGE).flatMap(C => C.looks))];
   const masterEnd = (g, still, cm) => {
     hushBand();
     g.live = false;
@@ -6069,7 +5809,7 @@
     if (!r) return;
     const M = MASTER_CH[k],
       a = masterPrize(k),
-      [ok, n, why] = still ? [true, 0, ''] : MASTER_SAYS[k](g.e, cm),
+      [ok, n, why] = still ? [true, 0, ''] : PLAY[k].says(g.e, cm),
       key = k + '2',
       old = r.train[key + 's'] || 0,
       won1 = ok && !r.train[key],
@@ -6085,9 +5825,7 @@
       }
       save(r);
     }
-    ['trCard', 'trStop', 'trPad', 'lrPad', 'ltPad', 'olPad', 'bePad', 'ulPad', 'hoPad', 'tuPad', 'stPad'].forEach(
-      id => ($(id).hidden = true),
-    );
+    ['trCard', 'trStop', 'trPad', ...PADS].forEach(id => ($(id).hidden = true));
     $('ltPad').classList.remove('wait', 'sprint');
     const left = MASTER_PRIZES.filter(q => !hiddenYet(q.master) && !r.train[q.master + '2']).length;
     el.innerHTML = `<div class="olyMedal">${masterBadge(k, ok)}</div><h2>${ok ? (won1 ? 'You won the master level!' : 'You did it again!') : 'Not this time'}</h2>${ok && n ? `<div class="big time">${M.word(n)}</div>` : ''}${won1 ? `<div class="big pb">${a.name}</div>${chTable(p, r)}<p>You are ${secsWord(p.T - fitness(r))} faster in every race from now on. You also won the <b>${a.outfit} outfit</b>. It is under Prizes in the shop.</p><p>${left ? `${plural(left, 'more master trophy').replace('trophys', 'trophies')} to win.` : '<b>You have won every master trophy in the game!</b>'}</p>` : ok ? `<p>${best && old ? `A new best! It was ${M.word(old)}.` : masterWord(r, k) ? `Your best is ${masterWord(r, k)}.` : ''}</p>` : `<p>${why}.</p><p>${r.train[key] ? 'You can play again for free.' : 'You have already paid, so you can try again for free. This one is meant to be hard, and every try teaches you something.'}</p>`}
@@ -6252,53 +5990,18 @@
       session = null;
       return go('shop');
     }
-    $('lrPad').hidden =
-      $('ltPad').hidden =
-      $('olPad').hidden =
-      $('bePad').hidden =
-      $('ulPad').hidden =
-      $('hoPad').hidden =
-      $('tuPad').hidden =
-      $('stPad').hidden =
-        true;
-    $('track').classList.toggle('steam', g.kind === 'steam');
-    $('track').classList.toggle('horse', g.kind === 'horse');
-    $('track').classList.toggle('tube', g.kind === 'tube');
-    $('track').classList.toggle('ultra', g.kind === 'ultra');
-    $('track').classList.toggle('cross', g.kind === 'cross');
+    const C = CHALLENGE[g.kind];
+    for (const id of PADS) $(id).hidden = true;
+    for (const x of PAGE_LOOKS) $('track').classList.toggle(x, !!C && C.looks.includes(x));
     $('trWhere').hidden = false;
     $('trStop').textContent = 'Stop the session';
-    if (g.kind === 'beach') return beachBrief(g, r);
     if (g.kind === 'long') return longBrief(g, r);
-    if (g.kind === 'steam') {
-      $('track').classList.remove('camp', 'mile');
-      return steamBrief(g, r);
-    }
-    if (g.kind === 'tube') {
-      $('track').classList.remove('camp', 'mile');
-      return tubeBrief(g, r);
-    }
-    if (g.kind === 'horse') {
-      $('track').classList.remove('camp', 'mile');
-      return horseBrief(g, r);
-    }
-    if (g.kind === 'ultra') {
-      $('track').classList.remove('camp', 'mile');
-      return ultraBrief(g, r);
-    }
-    $('track').classList.toggle('camp', ['camp', 'mile', 'two', 'cross'].includes(g.kind));
-    $('track').classList.toggle('mile', ['mile', 'two', 'cross'].includes(g.kind));
     $('ltPad').classList.remove('sprint');
     $('ltEase').querySelector('b').textContent = 'Ease off';
     $('ltPush').querySelector('b').textContent = 'Push';
     $('ltPad').classList.remove('wait');
-    $('ltDrink').querySelector('b').textContent =
-      g.kind === 'mile' ? 'Kick' : g.kind === 'two' ? 'Swap' : g.kind === 'cross' ? 'Jump' : 'Drink';
-    if (g.kind === 'camp') return campBrief(g, r);
-    if (g.kind === 'mile') return mileBrief(g, r);
-    if (g.kind === 'two') return twoBrief(g, r);
-    if (g.kind === 'oly') return olyBrief(g, r);
-    if (g.kind === 'cross') return crossBrief(g, r);
+    $('ltDrink').querySelector('b').textContent = (C && C.press) || 'Drink';
+    if (C) return PLAY[g.kind].brief(g, r);
     ltWords(['Too easy', 'Threshold', 'Too hard', 'Lactate']);
     if (g.kind === 'lt') return threshBrief(g, r);
     $('trCv').setAttribute('aria-label', 'Your runner on a 400m track with a training group in light blue vests');
@@ -7655,32 +7358,6 @@
     };
   const pips = (n, of) =>
     `<span class="dots" aria-hidden="true">${Array.from({ length: of }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>`;
-  /* what else there is to win, the most exciting first */
-  const chPrizes = {
-    steam: () => ['The brass engine whistle', 'An engine driver’s outfit', 'A party at the station'],
-    tube: () => ['The golden train ticket', 'A rush hour outfit with a head camera', 'A party on the train'],
-    horse: () => [
-      me() && !me().train.horse ? `A jackpot of ${horsePot(me())} points` : 'A points jackpot',
-      'The golden horseshoe',
-      'A racing outfit with horse ears and a mane',
-      'A “Feed the Beasts” feast',
-    ],
-    beach: () => ['Four seashells to collect', 'Free runs for ever, to beat your best'],
-    ultra: () => [
-      'The Ran to Japan 100 km medal',
-      'A samurai outfit with two swords',
-      'A “Scran to Japan” feast with Jake',
-    ],
-    cross: () => ['A European medal', 'The champion’s tracksuit', 'A medal ceremony with the national anthem'],
-    camp: () => ['An outfit in the colours of Kenya', 'An altitude camp badge', 'A party with the marathon stars'],
-    two: () => ['A trophy badge', 'A pacemaker’s outfit', 'An award ceremony and a party'],
-    mile: () => [`Up to ${MILE.points} points`, 'An outfit and a badge', 'A party at the track'],
-    oly: () => [
-      `${OLY.medals[2]} points for gold, ${OLY.medals[1]} for silver or ${OLY.medals[0]} for bronze`,
-      'An Olympic medal and outfit',
-      'A medal ceremony with the national anthem',
-    ],
-  };
   /* the runner's fitness without this challenge and with it. Once some beach shells are won, it is from now to all four. */
   /* every finish time that goes with a saving is worked out here, so that they always agree: a flat course in good weather, wearing the runner's own shoes and kit, like the 5k in the race estimates.
    gain: the seconds saved. done: whether the runner already has them. Gives [seconds in words, time before, time after]. */
@@ -7699,15 +7376,6 @@
       part = k === 'beach' && n && n < BEACH.shells.length;
     return [part ? profileOf(r) : as(0), as(1)];
   };
-  const chWhen = {
-    steam: 'Beat the train and you get',
-    tube: 'Catch the train and you get',
-    horse: 'Beat all three horses and you get',
-    cross: 'Finish in the top three and you get',
-    oly: 'Win any medal and you get',
-    two: 'Break two hours and you get',
-    beach: 'Collect all four shells and you get',
-  };
   /* the panel that sells a challenge: in the shop, and at the top of the page before the start */
   const chBuilds = (r, k, practice) => {
     const q = BUILD.of[k],
@@ -7720,8 +7388,9 @@
       ['Threshold pace per km', perKm(a.lt), perKm(b.lt), 'Hold a fast pace for longer'],
       ['Endurance score', a.endurance, b.endurance, 'Stay strong to the finish'],
     ].filter(x => x[1] !== x[2]);
-    return `${saleBar(r, k)}<div class="builds"><h3>${did ? 'What this challenge is worth to you' : practice ? 'What you can win in the real challenge' : chWhen[k] || 'Finish it and you get'}</h3><p class="bigWin"><b>${secs} faster</b><span>over 5k, for good: ${t1} <i aria-hidden="true">→</i><span class="sr">to</span> <b>${t2}</b></span></p><p class="small" style="margin:4px 0 10px">${FLAT}</p><ul class="ups">${rows.map(([name, x, y, why]) => `<li><span><b>${name}</b><small>${why}</small></span><span class="up">${x} <i aria-hidden="true">→</i><span class="sr">to</span> <b>${y}</b></span></li>`).join('')}</ul>
-  <ul class="wins">${chPrizes[k]()
+    return `${saleBar(r, k)}<div class="builds"><h3>${did ? 'What this challenge is worth to you' : practice ? 'What you can win in the real challenge' : CHALLENGE[k].when || 'Finish it and you get'}</h3><p class="bigWin"><b>${secs} faster</b><span>over 5k, for good: ${t1} <i aria-hidden="true">→</i><span class="sr">to</span> <b>${t2}</b></span></p><p class="small" style="margin:4px 0 10px">${FLAT}</p><ul class="ups">${rows.map(([name, x, y, why]) => `<li><span><b>${name}</b><small>${why}</small></span><span class="up">${x} <i aria-hidden="true">→</i><span class="sr">to</span> <b>${y}</b></span></li>`).join('')}</ul>
+  <ul class="wins">${CHALLENGE[k]
+    .wins(me())
     .map(x => `<li>${TICK}<span>${x}</span></li>`)
     .join(
       '',
@@ -7731,7 +7400,7 @@
   const chChips = (r, k) => {
     const [a, b] = chPair(r, k),
       big = k.endsWith('2') && MASTER_CH[k.slice(0, -1)];
-    return `<ul class="chips" aria-label="What you can win"><li>${secsWord(a.T - b.T)} faster over 5k</li>${b.vo2 - a.vo2 >= 0.1 ? `<li>VO2 max +${(b.vo2 - a.vo2).toFixed(1)}</li>` : ''}${b.endurance > a.endurance ? `<li>Endurance +${b.endurance - a.endurance}</li>` : ''}<li>${big ? big.trophy : chPrizes[k]()[0]}</li></ul>`;
+    return `<ul class="chips" aria-label="What you can win"><li>${secsWord(a.T - b.T)} faster over 5k</li>${b.vo2 - a.vo2 >= 0.1 ? `<li>VO2 max +${(b.vo2 - a.vo2).toFixed(1)}</li>` : ''}${b.endurance > a.endurance ? `<li>Endurance +${b.endurance - a.endurance}</li>` : ''}<li>${big ? big.trophy : CHALLENGE[k].wins(me())[0]}</li></ul>`;
   };
   /* before and after, for the page at the end of a challenge. p is the profile from before it */
   const chTable = (p, r) => {
@@ -9343,8 +9012,7 @@
   };
   /* ---------- Man v Horse ----------
    22 miles over the Welsh hills against three horses. Pick the clear line, get out of the way of the horses, and choose when to surge. The race is worked out by makeHorse in horse.js. Anybody can enter. Until HORSE.from it is only in the practice list on the settings page. */
-  const horseTime = r => (r.horseBest ? hms(r.horseBest) : ''),
-    horsePot = r => Math.min(HORSE.pot[2], HORSE.pot[0] + HORSE.pot[1] * (r.horseTries || 0));
+  const horseTime = r => (r.horseBest ? hms(r.horseBest) : '');
   const horseShelf = r => {
     const T = HORSE,
       did = r.train.horse,
@@ -9365,7 +9033,7 @@
     r.horseTop === 4 ? 'Best so far: all three horses got away' : `Best so far: beat ${4 - r.horseTop} of the 3 horses`;
   const openHorse = practice => {
     const r = me();
-    if (!r || (!practice && (!HORSE_ON || (!r.train.horse && !r.owedHorse && r.pts < HORSE.cost)))) return;
+    if (!r || (!practice && (!IS_OPEN.horse || (!r.train.horse && !r.owedHorse && r.pts < HORSE.cost)))) return;
     const g = { practice, kind: 'horse', id: r.id, fun: practice || !!r.train.horse };
     go('home');
     session = g;
@@ -9443,7 +9111,7 @@
   const runHorse = g => {
     const r = me(),
       T = HORSE;
-    if (g !== session || g.over || g.tap || (!g.practice && !HORSE_ON)) return;
+    if (g !== session || g.over || g.tap || (!g.practice && !IS_OPEN.horse)) return;
     if (!g.fun && !r.owedHorse) {
       if (r.pts < T.cost) return go('shop');
       keepOld(r);
@@ -9808,7 +9476,7 @@
               ? `you only used ${plural(n.surges, 'surge')}. Your legs come back slowly all the time, so do not save them for too long`
               : 'you were very close! Surge on the rocky descent and in the home fields, and pick up more black buckets';
     el.innerHTML = `${won ? `<div class="olyMedal">${horseBadge(true)}</div>` : ''}<h2>${won ? 'You beat the horses!' : place === 4 ? 'The horses won this time' : `You beat ${place === 2 ? 'two horses' : 'one horse'}!`}</h2>${still ? '' : `<p>${won ? `${esc(r.name)} got home <b>${mmss(gapS)}</b> before ${HO_LOOKS[first.who].name}, in <b>${hms(time)}</b>.` : `${HO_LOOKS[first.who].name} got home <b>${mmss(gapS)}</b> before you. You need to beat all three to win.`}</p><table class="olyTable"><tr><th>Place</th><th></th><th>Time</th></tr>${table.map((q, i) => `<tr${q.me ? ' class="mine"' : ''}><td>${i + 1}</td><td>${q.me ? esc(r.name) : HO_LOOKS[q.who].name}<br><small>${q.me ? 'Runner' : 'Horse and rider'}</small></td><td class="t">${hms(Math.round(q.t))}</td></tr>`).join('')}</table><table><tr><td>Clean running</td><td class="t">${pct(e.clean())}</td></tr><tr><td>Best clean run</td><td class="t">${e.best} in a row</td></tr><tr><td>Trips and bumps</td><td class="t">${n.trips + n.bumps}</td></tr><tr><td>Surges</td><td class="t">${n.surges}</td></tr><tr><td>Black buckets</td><td class="t">${n.black}</td></tr></table>`}
-    ${g.practice ? `<p><b>That was practice, so nothing has changed.</b>${HORSE_ON ? (r.train.horse ? '' : ' The real one is in the shop.') : ` The real race opens on ${new Date(T.from + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}.`}</p>` : won1 ? `<div class="big pb">You won the ${pot} point jackpot!</div>${chTable(p, r)}<p>You are ${secsWord(p.T - fitness(r))} faster in every race from now on. You also won the <b>golden horseshoe</b> and a <b>racing outfit with horse ears</b>. It is under Prizes in the shop.</p>` : won ? `<p>${old && time < old ? `A new best time! It was ${hms(old)}.` : `Your best time is ${horseTime(r)}.`}</p>` : r.train.horse ? '' : `<p><b>The jackpot has grown to ${horsePot(r)} points.</b></p>`}${won || still ? '' : `<p><b>What to try next time:</b> ${tip}.</p><p>${g.practice || g.fun ? 'You can try again for free.' : 'You have already paid, so you can try again for free.'}</p>`}
+    ${g.practice ? `<p><b>That was practice, so nothing has changed.</b>${IS_OPEN.horse ? (r.train.horse ? '' : ' The real one is in the shop.') : ` The real race opens on ${new Date(T.from + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}.`}</p>` : won1 ? `<div class="big pb">You won the ${pot} point jackpot!</div>${chTable(p, r)}<p>You are ${secsWord(p.T - fitness(r))} faster in every race from now on. You also won the <b>golden horseshoe</b> and a <b>racing outfit with horse ears</b>. It is under Prizes in the shop.</p>` : won ? `<p>${old && time < old ? `A new best time! It was ${hms(old)}.` : `Your best time is ${horseTime(r)}.`}</p>` : r.train.horse ? '' : `<p><b>The jackpot has grown to ${horsePot(r)} points.</b></p>`}${won || still ? '' : `<p><b>What to try next time:</b> ${tip}.</p><p>${g.practice || g.fun ? 'You can try again for free.' : 'You have already paid, so you can try again for free.'}</p>`}
     <div class="row" style="justify-content:center">${won ? '<button class="go" id="trParty">Go to the feast</button>' : ''}<button ${won ? '' : 'class="go" '}id="trAgain">${won ? 'Race again' : 'Try again'}</button><button id="trOut">${g.practice ? 'Back to settings' : 'Back to the shop'}</button></div>`;
     el.style.pointerEvents = 'none';
     setTimeout(() => (el.style.pointerEvents = ''), 1000);
@@ -9851,7 +9519,7 @@
   };
   const openTube = practice => {
     const r = me();
-    if (!r || (!practice && (!TUBE_ON || (!r.train.tube && !r.owedTube && r.pts < TUBE.cost)))) return;
+    if (!r || (!practice && (!IS_OPEN.tube || (!r.train.tube && !r.owedTube && r.pts < TUBE.cost)))) return;
     const g = { practice, kind: 'tube', id: r.id, fun: practice || !!r.train.tube };
     go('home');
     session = g;
@@ -9935,7 +9603,7 @@
   const runTube = g => {
     const r = me(),
       T = TUBE;
-    if (g !== session || g.over || g.tap || (!g.practice && !TUBE_ON)) return;
+    if (g !== session || g.over || g.tap || (!g.practice && !IS_OPEN.tube)) return;
     if (!g.fun && !r.owedTube) {
       if (r.pts < T.cost) return go('shop');
       keepOld(r);
@@ -10256,7 +9924,7 @@
             ? 'your running was clean, so now tap faster. Use both thumbs, one on each Run button, and keep going while you shout'
             : 'you were so close! Shout as soon as the sign shows, so that your thumbs are straight back on the Run buttons';
     el.innerHTML = `${won ? `<div class="olyMedal">${tubeBadge(true)}</div>` : ''}<h2>${won ? 'You beat the tube!' : e.d > 8940 ? 'So close! The doors shut in your face' : 'The train left without you'}</h2>${still ? '' : `<p>${won ? `Back on the same train in <b>${tubeSecs(time)}</b>, with <b>${((T.clock * 10 - time) / 10).toFixed(1)} seconds</b> to spare.` : `You were <b>${short} ${short === 1 ? 'metre' : 'metres'}</b> from the doors.`}</p><table><tr><td>Tapping speed</td><td class="t">${beat} a minute</td></tr><tr><td>Tourists who jumped</td><td class="t">${n.shout}</td></tr><tr><td>Dodges</td><td class="t">${n.dodge}</td></tr><tr><td>Crashes</td><td class="t">${n.bumps}</td></tr><tr><td>Best clean run</td><td class="t">${e.best} in a row</td></tr></table>`}
-    ${g.practice ? `<p><b>That was practice, so nothing has changed.</b>${TUBE_ON ? (r.train.tube ? '' : ' The real one is in the shop.') : ` The real race opens at ${tubeOpens()}.`}</p>` : won1 ? `<div class="big pb">You won the golden train ticket!</div>${chTable(p, r)}<p>You are ${secsWord(p.T - fitness(r))} faster in every race from now on. You also won the <b>rush hour outfit</b>, with a head camera. It is under Prizes in the shop.</p>` : won && !still ? `<p>${old && time < old ? `A new best time! It was ${tubeSecs(old)}.` : `Your best time is ${tubeSecs(r.tubeBest)}.`}</p>` : ''}${won ? '' : `<p><b>What to try next time:</b> ${tip}.</p><p>${g.practice || g.fun ? 'You can try again for free.' : 'You have already paid, so you can try again for free.'}</p>`}
+    ${g.practice ? `<p><b>That was practice, so nothing has changed.</b>${IS_OPEN.tube ? (r.train.tube ? '' : ' The real one is in the shop.') : ` The real race opens at ${tubeOpens()}.`}</p>` : won1 ? `<div class="big pb">You won the golden train ticket!</div>${chTable(p, r)}<p>You are ${secsWord(p.T - fitness(r))} faster in every race from now on. You also won the <b>rush hour outfit</b>, with a head camera. It is under Prizes in the shop.</p>` : won && !still ? `<p>${old && time < old ? `A new best time! It was ${tubeSecs(old)}.` : `Your best time is ${tubeSecs(r.tubeBest)}.`}</p>` : ''}${won ? '' : `<p><b>What to try next time:</b> ${tip}.</p><p>${g.practice || g.fun ? 'You can try again for free.' : 'You have already paid, so you can try again for free.'}</p>`}
     <div class="row" style="justify-content:center">${won ? '<button class="go" id="trParty">Join the party on the train</button>' : ''}<button ${won ? '' : 'class="go" '}id="trAgain">${won ? 'Race again' : 'Try again'}</button><button id="trOut">${g.practice ? 'Back to settings' : 'Back to the shop'}</button></div>`;
     el.style.pointerEvents = 'none';
     setTimeout(() => (el.style.pointerEvents = ''), 1000);
@@ -10304,7 +9972,10 @@
   };
   const openSteam = practice => {
     const r = me();
-    if (!r || (!practice && (!STEAM_ON || !steamOpen(r) || (!r.train.steam && !r.owedSteam && r.pts < STEAM.cost))))
+    if (
+      !r ||
+      (!practice && (!IS_OPEN.steam || !steamOpen(r) || (!r.train.steam && !r.owedSteam && r.pts < STEAM.cost)))
+    )
       return;
     const g = { practice, kind: 'steam', id: r.id, fun: practice || !!r.train.steam };
     go('home');
@@ -10406,7 +10077,7 @@
   const runSteam = g => {
     const r = me(),
       T = STEAM;
-    if (g !== session || g.over || g.tap || (!g.practice && (!STEAM_ON || !steamOpen(r)))) return;
+    if (g !== session || g.over || g.tap || (!g.practice && (!IS_OPEN.steam || !steamOpen(r)))) return;
     if (!g.fun && !r.owedSteam) {
       if (r.pts < T.cost) return go('shop');
       keepOld(r);
@@ -10782,7 +10453,7 @@
               ? 'you are flying well. Now work on your landings. The closer you come down to the angle of the slope, the smoother it is'
               : 'you were very close! Fill the boiler with smooth landings and whistles, because every burst of full steam gains you a lot of ground';
     el.innerHTML = `${won ? `<div class="olyMedal">${steamBadge(true)}</div>` : ''}<h2>${won ? 'You beat the steam train!' : left < 1 ? 'So close! The train got home first' : 'The train got home first'}</h2>${still ? '' : `<p>${won ? `Home in <b>${hms(time)}</b>, and the train was <b>${mmss(T.clock - time)}</b> behind you.` : `The train was home in <b>${hms(T.clock)}</b>. You had <b>${left.toFixed(1)} ${left.toFixed(1) === '1.0' ? 'mile' : 'miles'}</b> to go.`}</p><table><tr><td>Smooth landings</td><td class="t">${n.smooth} of ${n.land}</td></tr><tr><td>Best run of smooth landings</td><td class="t">${e.best}</td></tr><tr><td>Thuds</td><td class="t">${n.thud}</td></tr><tr><td>Walls climbed</td><td class="t">${n.walls}</td></tr><tr><td>Brass whistles</td><td class="t">${n.whistle}</td></tr><tr><td>Bursts of full steam</td><td class="t">${n.full}</td></tr></table>`}
-    ${g.practice ? `<p><b>That was practice, so nothing has changed.</b>${STEAM_ON ? (r.train.steam ? '' : ' The real one is in the shop.') : ` The real race opens ${opensWhen(T).replace(/^./, x => x.toLowerCase())}.`}</p>` : won1 ? `<div class="big pb">You won the brass engine whistle!</div>${chTable(p, r)}<p>You are ${secsWord(p.T - fitness(r))} faster in every race from now on. You also won the <b>engine driver’s outfit</b>. It is under Prizes in the shop.</p>` : won && !still ? `<p>${old && time < old ? `A new best time! It was ${hms(old)}.` : `Your best time is ${steamTime(r)}.`}</p>` : ''}${won ? '' : `<p><b>What to try next time:</b> ${tip}.</p><p>${g.practice || g.fun ? 'You can try again for free.' : 'You have already paid, so you can try again for free.'}</p>`}
+    ${g.practice ? `<p><b>That was practice, so nothing has changed.</b>${IS_OPEN.steam ? (r.train.steam ? '' : ' The real one is in the shop.') : ` The real race opens ${opensWhen(T).replace(/^./, x => x.toLowerCase())}.`}</p>` : won1 ? `<div class="big pb">You won the brass engine whistle!</div>${chTable(p, r)}<p>You are ${secsWord(p.T - fitness(r))} faster in every race from now on. You also won the <b>engine driver’s outfit</b>. It is under Prizes in the shop.</p>` : won && !still ? `<p>${old && time < old ? `A new best time! It was ${hms(old)}.` : `Your best time is ${steamTime(r)}.`}</p>` : ''}${won ? '' : `<p><b>What to try next time:</b> ${tip}.</p><p>${g.practice || g.fun ? 'You can try again for free.' : 'You have already paid, so you can try again for free.'}</p>`}
     <div class="row" style="justify-content:center">${won ? '<button class="go" id="trParty">Go to the station party</button>' : ''}<button ${won ? '' : 'class="go" '}id="trAgain">${won ? 'Race again' : 'Try again'}</button><button id="trOut">${g.practice ? 'Back to settings' : 'Back to the shop'}</button></div>`;
     el.style.pointerEvents = 'none';
     setTimeout(() => (el.style.pointerEvents = ''), 1000);
@@ -11331,7 +11002,6 @@
       'aria-label',
       'Your runner in the Olympic 1500m final, in a packed stadium in London, with nine of the world’s best 1500m runners',
     );
-    $('track').classList.add('mile');
     $('trH').textContent = g.practice ? 'Olympic 1500m final practice' : 'The Olympic 1500m final';
     $('trWhere').textContent = 'London';
     $('trShout').textContent = 'The stadium is full, and the crowd is roaring for the final!';
@@ -12244,7 +11914,6 @@
   const BEACH_KEYS = { Q: 'beQ', W: 'beW', O: 'beO', P: 'beP' };
   const beachBrief = (g, r) => {
     const T = BEACH;
-    $('track').classList.remove('camp', 'mile');
     $('trCv').setAttribute('aria-label', 'Your runner wobbling along a sunny beach');
     $('trH').textContent = g.practice ? 'Wobbly beach run practice' : 'Wobbly beach run';
     $('trWhere').textContent = r.beachTop ? `Best: ${beachM(r.beachTop)}` : 'The seaside';
@@ -13361,17 +13030,9 @@
       !whole(r.rounds, 1e6) ||
       !SHOES[r.tier] ||
       !['vo2', 'lt', 'long'].every(k => r.train[k] >= 0 && r.train[k] <= MASTER.max) ||
-      ![undefined, 0, 1].includes(r.train.camp) ||
-      ![undefined, 0, 1].includes(r.train.mile) ||
-      ![undefined, 0, 1].includes(r.train.two) ||
-      ![undefined, 0, 1].includes(r.train.oly) ||
+      !TROPHIES.every(k => [undefined, 0, 1].includes(r.train[k])) ||
       (r.olyTop !== undefined && !(whole(r.olyTop, 10) && r.olyTop)) ||
       !!r.train.oly !== r.olyTop < 4 ||
-      ![undefined, 0, 1].includes(r.train.cross) ||
-      ![undefined, 0, 1].includes(r.train.ultra) ||
-      ![undefined, 0, 1].includes(r.train.horse) ||
-      ![undefined, 0, 1].includes(r.train.tube) ||
-      ![undefined, 0, 1].includes(r.train.steam) ||
       (r.horseTop !== undefined && !(whole(r.horseTop, 4) && r.horseTop)) ||
       !!r.train.horse !== (r.horseTop === 1) ||
       (r.crossTop !== undefined && !(whole(r.crossTop, 14) && r.crossTop)) ||
@@ -13844,159 +13505,271 @@
     };
   $('personBack').onclick = $('courseBack').onclick = $('chalBack').onclick = goBack;
   /* ---------- the big challenges ----------
-   did: finished it. score: what to show. rank: lower is better. part: a try that did not finish it. open: may start it now. need: what is still to do. */
+   */
   const blocksDone = (r, top) => TRAINING.reduce((a, t) => a + Math.min(top, r.train[t.id] || 0), 0),
     medalWord = p => (OLY_MEDALS[p] ? OLY_MEDALS[p].name : olyNth(p));
   const fastNeed = r => {
     const b = best(r.races);
     return `Needs a 5k under ${minutes(GOAL / 60)}${b ? `. Best so far ${mmss(b.t)}` : ''}`;
   };
-  const CHALLENGES = [
-    ...(STEAM_ON
-      ? [
-          {
-            id: 'steam',
-            name: 'Beat the Steam Train',
-            about: `Race a steam train ${STEAM.miles} miles up a Welsh valley and back, and get home first. The score is the best time.`,
-            pic: r => steamBadge(!r || !!r.train.steam),
-            did: r => !!r.train.steam,
-            score: r => (r.steamBest ? hms(r.steamBest) : 'Finished'),
-            extra: () => '',
-            rank: r => r.steamBest || 1e6,
-            part: () => '',
-            open: r => steamOpen(r),
-            need: r => steamNeed(r),
-          },
-        ]
-      : []),
-    ...(TUBE_ON
-      ? [
-          {
-            id: 'tube',
-            name: 'Race the Tube',
-            about: `Get off a train, sprint to the next station, and catch the same train in ${TUBE.clock} seconds. The score is the best time.`,
-            pic: r => tubeBadge(!r || !!r.train.tube),
-            did: r => !!r.train.tube,
-            score: r => (r.tubeBest ? tubeSecs(r.tubeBest) : 'Finished'),
-            extra: () => '',
-            rank: r => r.tubeBest || 1e6,
-            part: () => '',
-            open: () => true,
-            need: () => '',
-          },
-        ]
-      : []),
-    ...(HORSE_ON
-      ? [
-          {
-            id: 'horse',
-            name: 'Man v Horse',
-            about: `Get home before all three horses over ${HORSE.miles} miles of Welsh hills. The score is the best winning time.`,
-            pic: r => horseBadge(!r || !!r.train.horse),
-            did: r => !!r.train.horse,
-            score: r => (r.horseBest ? hms(r.horseBest) : 'Finished'),
-            extra: () => '',
-            rank: r => r.horseBest || 1e6,
-            part: r => (r.horseTop ? horseSoFar(r) : ''),
-            open: () => true,
-            need: () => '',
-          },
-        ]
-      : []),
-    {
-      id: 'oly',
-      name: 'Olympic 1500m final',
-      about:
-        'Finish in the top three in London to win a medal. The score is the best place, with the best time if it was recorded.',
-      pic: r => olyBadge(r ? olyPlace(r) : 1),
-      did: r => !!r.train.oly,
-      score: r => medalWord(r.olyTop) + (r.train.oly ? ' medal' : ''),
-      extra: r => (r.olyBest ? olyTime(r.olyBest / 100) : ''),
-      rank: r => r.olyTop * 1e6 + (r.olyBest || 999999),
-      part: r => (r.olyTop > 3 ? `Best so far: ${olyNth(r.olyTop)}` : ''),
-      open: r => olyOpen(r),
-      need: () => 'Finish the World-class 1500m in Oregon first',
-    },
-    {
-      id: 'cross',
-      name: 'European Cross Country Championships',
-      about:
-        'Finish in the top three in Belgrade to win a medal. The score is the best place, with the best time if it was recorded.',
-      pic: r => crossBadge(r ? crossPlace(r) : 1),
-      did: r => !!r.train.cross,
-      score: r => medalWord(r.crossTop) + (r.train.cross ? ' medal' : ''),
-      extra: r => (r.crossBest ? mmss(r.crossBest) : ''),
-      rank: r => r.crossTop * 1e6 + (r.crossBest || 999999),
-      part: r => (r.crossTop > 3 ? `Best so far: ${olyNth(r.crossTop)}` : ''),
-      open: r => crossOpen(r),
-      need: r => `${Math.floor(blocksDone(r, CROSS.blocks) + 1e-6)} of ${CROSS.blocks * 3} training blocks done`,
-    },
-    {
-      id: 'two',
-      name: 'Two-hour marathon at Monza',
-      about: 'Pace Eliud Kipchoge under two hours. The score is the best team time.',
-      pic: r => twoBadge(!r || !!r.train.two),
-      did: r => !!r.train.two,
-      score: r => (r.twoTop ? hms(r.twoTop) : 'Finished'),
-      extra: () => '',
-      rank: r => r.twoTop || 1e6,
-      part: () => '',
-      open: r => campOpen(r),
-      need: fastNeed,
-    },
-    {
-      id: 'mile',
-      name: 'World-class 1500m in Oregon',
-      about: `Race the stars in Eugene. The score is out of ${MILE.points} points.`,
-      pic: r => mileBadge(!r || !!r.train.mile),
-      did: r => !!r.train.mile,
-      score: r => `${r.mileTop || 0} points`,
-      extra: () => '',
-      rank: r => -(r.mileTop || 0),
-      part: () => '',
-      open: r => mileOpen(r),
-      need: r => `${Math.floor(blocksDone(r, TRAIN_MAX) + 1e-6)} of ${TRAIN_MAX * 3} training blocks done`,
-    },
-    {
-      id: 'ultra',
-      name: 'Ultra marathon with Ran to Japan',
-      about: `Run ${ULTRA.km} km from Tokyo to Mount Fuji without flat-lining. The score is the best time.`,
-      pic: r => ultraBadge(!r || !!r.train.ultra),
-      did: r => !!r.train.ultra,
-      score: r => (r.ultraBest ? hms(r.ultraBest) : 'Finished'),
-      extra: () => '',
-      rank: r => r.ultraBest || 1e6,
-      part: () => '',
-      open: r => ultraOpen(r),
-      need: r => `${ultraNeed(r).replace('blocks', 'long run blocks')}`,
-    },
-    {
-      id: 'camp',
-      name: 'Altitude camp in Kenya',
-      about: 'Stay with the marathon stars at 2,400 metres. The score is how much of the run was in the green zone.',
-      pic: r => badgePic(!r || !!r.train.camp),
-      did: r => !!r.train.camp,
-      score: r => (r.campTop ? `${r.campTop}%` : 'Finished'),
-      extra: () => '',
-      rank: r => -(r.campTop || 0),
-      part: () => '',
-      open: r => campOpen(r),
-      need: fastNeed,
-    },
-    {
-      id: 'beach',
-      name: 'Wobbly beach run',
-      about: `Run as far as you can without falling over. Reach ${BEACH.shells[BEACH.shells.length - 1][0]} metres to finish it.`,
-      pic: () => beachShell(BEACH.shells.length - 1, true),
-      did: r => (r.beachTop || 0) >= BEACH.shells[BEACH.shells.length - 1][0] * 100,
-      score: r => beachM(r.beachTop || 0),
-      extra: () => '',
-      rank: r => -(r.beachTop || 0),
-      part: r => (r.beachTop ? beachM(r.beachTop) : ''),
-      open: () => true,
-      need: () => '',
-    },
-  ];
+  /* what each challenge does. The facts about it are in challenges.js.
+     pic: its medal, won if there is no runner. scene: its picture. medal: the word under its medal when it is won. did: finished it. score: what to show. extra: what to show next to that. rank: lower is better. part: a try that did not finish it.
+     open: may start it now. need: what is still to do before that. near: how close that is, from 0 to 1.
+     shelf: its part of the shop. start: goes to the page before the start, and true is for practice. brief: draws that page. party: the celebration. cup: under its trophy on the Progress page, [when it is won, how to win it].
+     says: how the master level went, as [won, the score to keep, what to say after losing]. */
+  const PLAY = Object.fromEntries(
+    Object.entries({
+      camp: {
+        pic: r => badgePic(!r || !!r.train.camp),
+        score: r => (r.campTop ? `${r.campTop}%` : 'Finished'),
+        rank: r => -(r.campTop || 0),
+        open: r => campOpen(r),
+        need: r => fastNeed(r),
+        near: fastNear,
+        scene: () => campPic(),
+        shelf: r => campShelf(r),
+        start: q => openCamp(q),
+        brief: (g, r) => campBrief(g, r),
+        party: () => party(),
+        cup: () => [
+          'Won by finishing the altitude camp in Kenya with the marathon stars',
+          `Finish the altitude camp in Kenya to win this badge and the ${CAMP_PRIZE.outfit} outfit. The camp unlocks when you break ${GOAL / 60} minutes`,
+        ],
+        says: e => [
+          e.end === 'done' && e.score() >= CAMP.pass,
+          Math.round(e.score() * 100),
+          e.end === 'ill'
+            ? 'You went too fast in the thin air. Ease off as soon as you see a climb coming'
+            : e.end === 'dry'
+              ? 'You missed a drink. Press Drink the moment the sign appears'
+              : e.end === 'dropped'
+                ? 'You dropped too far behind. When the stars surge, push straight away'
+                : `You finished, with ${pct(e.score())} in the green. You need ${pct(CAMP.pass)}`,
+        ],
+      },
+      two: {
+        pic: r => twoBadge(!r || !!r.train.two),
+        score: r => (r.twoTop ? hms(r.twoTop) : 'Finished'),
+        rank: r => r.twoTop || 1e6,
+        open: r => campOpen(r),
+        need: r => fastNeed(r),
+        near: fastNear,
+        scene: () => twoPic(),
+        shelf: r => twoShelf(r),
+        start: q => openTwo(q),
+        brief: (g, r) => twoBrief(g, r),
+        party: () => twoParty(),
+        cup: r => [
+          `Won by pacing Eliud Kipchoge under two hours at Monza. Your best team time is ${twoTime(r)}`,
+          `Break two hours as a pacer at Monza to win this trophy and the ${TWO_PRIZE.outfit} outfit. It unlocks when you break ${GOAL / 60} minutes`,
+        ],
+        says: e => [
+          e.end === 'done',
+          Math.ceil(e.team),
+          e.end === 'lost'
+            ? 'You drifted out of the triangle. Small, quick presses keep you in your place'
+            : `The team finished in ${hms(Math.ceil(e.team))}. Stay in the green for longer, and make every swap`,
+        ],
+      },
+      mile: {
+        pic: r => mileBadge(!r || !!r.train.mile),
+        score: r => `${r.mileTop || 0} points`,
+        rank: r => -(r.mileTop || 0),
+        open: r => mileOpen(r),
+        need: r => `${Math.floor(blocksDone(r, TRAIN_MAX) + 1e-6)} of ${TRAIN_MAX * 3} training blocks done`,
+        near: r => (blocksDone(r, TRAIN_MAX) / (3 * TRAIN_MAX)) * 0.98,
+        scene: () => milePic(),
+        shelf: r => mileShelf(r),
+        start: q => openMile(q),
+        brief: (g, r) => mileBrief(g, r),
+        party: () => mileParty(),
+        cup: r => [
+          `Won by racing the 1500m stars in Oregon. Your best is ${r.mileTop || 0} of ${MILE.points} points`,
+          `Finish the world-class 1500m in Oregon to win this badge and the ${MILE_PRIZE.outfit} outfit. It is for elite runners, who have finished all ${TRAIN_MAX} blocks of each kind of training`,
+        ],
+        says: e => [
+          e.end === 'done' && e.score() >= MILE.pass,
+          Math.round(e.score() * MILE.points),
+          e.end === 'tied'
+            ? 'You went too fast and your legs tied up. Ease off early when you run into the wind'
+            : e.end === 'dropped'
+              ? 'You dropped too far behind. Answer every kick, and push in the surges'
+              : `You finished with ${Math.round(e.score() * MILE.points)} points. You need ${Math.round(MILE.pass * MILE.points)}`,
+        ],
+      },
+      oly: {
+        pic: r => olyBadge(r ? olyPlace(r) : 1),
+        medal: r => (olyPlace(r) ? OLY_MEDALS[olyPlace(r)].name : ''),
+        score: r => medalWord(r.olyTop) + (r.train.oly ? ' medal' : ''),
+        extra: r => (r.olyBest ? olyTime(r.olyBest / 100) : ''),
+        rank: r => r.olyTop * 1e6 + (r.olyBest || 999999),
+        part: r => (r.olyTop > 3 ? `Best so far: ${olyNth(r.olyTop)}` : ''),
+        open: r => olyOpen(r),
+        need: () => 'Finish the World-class 1500m in Oregon first',
+        near: r => (r.train.mile ? 1 : 0),
+        scene: () => olyPic(),
+        shelf: r => olyShelf(r),
+        start: q => openOly(q),
+        brief: (g, r) => olyBrief(g, r),
+        party: () => olyParty(),
+        cup: r => [
+          `${medalWord(r.olyTop)}, won in the Olympic 1500m final in London`,
+          `Finish in the top three of the Olympic 1500m final to win a medal and the ${OLY_PRIZE.outfit} outfit. It unlocks when you finish the world-class 1500m in Oregon${r.olyTop ? `. Your best so far is ${olyNth(r.olyTop)}` : ''}`,
+        ],
+        says: e => [
+          e.place() === 1,
+          Math.max(1, Math.round((e.me.done || 0) * OLY.clock * 100)),
+          `You finished ${olyNth(e.place())}. Save your energy behind somebody, get out wide with clear track before the last bend, and then sprint`,
+        ],
+      },
+      cross: {
+        pic: r => crossBadge(r ? crossPlace(r) : 1),
+        medal: r => (crossPlace(r) ? OLY_MEDALS[crossPlace(r)].name : ''),
+        score: r => medalWord(r.crossTop) + (r.train.cross ? ' medal' : ''),
+        extra: r => (r.crossBest ? mmss(r.crossBest) : ''),
+        rank: r => r.crossTop * 1e6 + (r.crossBest || 999999),
+        part: r => (r.crossTop > 3 ? `Best so far: ${olyNth(r.crossTop)}` : ''),
+        open: r => crossOpen(r),
+        need: r => `${Math.floor(blocksDone(r, CROSS.blocks) + 1e-6)} of ${CROSS.blocks * 3} training blocks done`,
+        near: r => blocksDone(r, CROSS.blocks) / (3 * CROSS.blocks),
+        scene: () => crossPic(),
+        shelf: r => crossShelf(r),
+        start: q => openCross(q),
+        brief: (g, r) => crossBrief(g, r),
+        party: () => crossParty(),
+        cup: r => [
+          `${medalWord(r.crossTop)}, won at the European Cross Country Championships in Belgrade`,
+          `Finish in the top three at the European Cross Country Championships to win a medal and the ${CROSS_PRIZE.outfit.toLowerCase()}. It unlocks after ${CROSS.blocks} blocks of each kind of training${r.crossTop ? `. Your best so far is ${olyNth(r.crossTop)}` : ''}`,
+        ],
+        says: e => [
+          e.place() === 1,
+          Math.max(1, Math.round((e.me.done || 0) * CROSS.clock)),
+          `You finished ${olyNth(e.place())}. Clear every jump, stay in the green to reach the hill near the front, and then tap as fast as you can`,
+        ],
+      },
+      beach: {
+        pic: r => beachShell(BEACH.shells.length - 1, !r || shellsOf(r) === BEACH.shells.length),
+        medal: r => {
+          const n = shellsOf(r);
+          return n === BEACH.shells.length ? 'Won' : n ? `${n} of ${BEACH.shells.length}` : '';
+        },
+        did: r => shellsOf(r) === BEACH.shells.length,
+        score: r => beachM(r.beachTop || 0),
+        rank: r => -(r.beachTop || 0),
+        part: r => (r.beachTop ? beachM(r.beachTop) : ''),
+        scene: () => beachPic(),
+        shelf: r => beachShelf(r),
+        start: q => openBeach(q),
+        brief: (g, r) => beachBrief(g, r),
+        says: (e, cm) => [
+          cm >= BEACH.need * 100,
+          cm,
+          `You ran ${beachM(cm)}. You need ${BEACH.need} metres. Keep every swap slow and even`,
+        ],
+      },
+      ultra: {
+        pic: r => ultraBadge(!r || !!r.train.ultra),
+        score: r => (r.ultraBest ? hms(r.ultraBest) : 'Finished'),
+        rank: r => r.ultraBest || 1e6,
+        open: r => ultraOpen(r),
+        need: r => ultraNeed(r).replace('blocks', 'long run blocks'),
+        near: r => r.train.long / ULTRA.blocks,
+        scene: () => ultraPic(),
+        shelf: r => ultraShelf(r),
+        start: q => openUltra(q),
+        brief: (g, r) => ultraBrief(g, r),
+        party: () => ultraParty(),
+        cup: r => [
+          `Won by running ${ULTRA.km} km from Tokyo to Mount Fuji with Jake Barraclough.${r.ultraBest ? ` Your best time is ${ultraTime(r)}` : ''}`,
+          `Finish the ultra marathon to win this medal and the ${ULTRA_PRIZE.outfit} outfit. It unlocks after ${ULTRA.blocks} long run blocks`,
+        ],
+        says: e => [
+          e.end === 'done' && e.score() >= ULTRA.pass,
+          Math.round(e.score() * 100),
+          e.end === 'flat'
+            ? 'You flat-lined. Fill each meter before it flashes, because they empty faster in the heat'
+            : `You got to Mount Fuji, with ${pct(e.score())} at a steady pace. You need ${pct(ULTRA.pass)}`,
+        ],
+      },
+      horse: {
+        pic: r => horseBadge(!r || !!r.train.horse),
+        medal: r => (r.train.horse ? 'Beaten' : ''),
+        score: r => (r.horseBest ? hms(r.horseBest) : 'Finished'),
+        rank: r => r.horseBest || 1e6,
+        part: r => (r.horseTop ? horseSoFar(r) : ''),
+        scene: () => horsePic(),
+        shelf: r => horseShelf(r),
+        start: q => openHorse(q),
+        brief: (g, r) => horseBrief(g, r),
+        party: () => horseParty(),
+        cup: r => [
+          `Won by beating three horses over ${HORSE.miles} miles in Wales.${r.horseBest ? ` Your best time is ${horseTime(r)}` : ''}`,
+          `Beat all three horses in Man v Horse to win this and the ${HORSE_PRIZE.outfit} outfit. It is open to everybody in the shop${r.horseTop ? `. ${horseSoFar(r)}` : ''}`,
+        ],
+        says: e => [
+          e.place() === 1,
+          e.clock(),
+          `You finished ${olyNth(e.place())}. Change lines early, pick up the black buckets, and never let your legs stay full for long`,
+        ],
+      },
+      tube: {
+        pic: r => tubeBadge(!r || !!r.train.tube),
+        medal: r => (r.train.tube ? 'Beaten' : ''),
+        score: r => (r.tubeBest ? tubeSecs(r.tubeBest) : 'Finished'),
+        rank: r => r.tubeBest || 1e6,
+        scene: () => tubePic(),
+        shelf: r => tubeShelf(r),
+        start: q => openTube(q),
+        brief: (g, r) => tubeBrief(g, r),
+        party: () => tubeParty(),
+        cup: r => [
+          `Won by racing a train from Mansion House to Cannon Street.${r.tubeBest ? ` Your best time is ${tubeSecs(r.tubeBest)}` : ''}`,
+          `Catch the train in Race the Tube to win this and the ${TUBE_PRIZE.outfit} outfit. It is open to everybody in the shop`,
+        ],
+        says: e => [
+          e.end === 'done',
+          Math.max(1, Math.round(((e.leap || 0) / TUBE.train[2]) * TUBE.clock * 10)),
+          'The train has gone. Get past everybody cleanly, because each clean pass makes you faster, and keep both thumbs tapping',
+        ],
+      },
+      steam: {
+        pic: r => steamBadge(!r || !!r.train.steam),
+        medal: r => (r.train.steam ? 'Beaten' : ''),
+        score: r => (r.steamBest ? hms(r.steamBest) : 'Finished'),
+        rank: r => r.steamBest || 1e6,
+        open: r => steamOpen(r),
+        need: r => steamNeed(r),
+        near: () => 0.97,
+        scene: () => steamPic(),
+        shelf: r => steamShelf(r),
+        start: q => openSteam(q),
+        brief: (g, r) => steamBrief(g, r),
+        party: () => steamParty(),
+        cup: r => [
+          `Won by racing a steam train ${STEAM.miles} miles through the Welsh hills.${r.steamBest ? ` Your best time is ${steamTime(r)}` : ''}`,
+          `Get home first in Beat the Steam Train to win this and the ${STEAM_PRIZE.outfit} outfit. It unlocks when you have finished any other challenge`,
+        ],
+        says: e => [
+          e.end === 'done',
+          Math.max(1, Math.min(STEAM.clock - 1, e.clock())),
+          `The express got home first. You had ${Math.max(0.1, STEAM.miles - e.d / STEAM.mile).toFixed(1)} miles to go. Smooth landings fill the boiler, and full steam wins races`,
+        ],
+      },
+    }).map(([k, does]) => [
+      k,
+      {
+        medal: r => (r.train[k] ? 'Won' : ''),
+        did: r => !!r.train[k],
+        extra: () => '',
+        part: () => '',
+        open: () => true,
+        need: () => '',
+        near: () => 1,
+        ...does,
+      },
+    ]),
+  );
+  const CHALLENGES = inOrder('board').flatMap(k => (IS_OPEN[k] ? { id: k, ...CHALLENGE[k], ...PLAY[k] } : []));
   const chalOf = id => CHALLENGES.find(c => c.id === id);
   let chalGot = [],
     chalAt = 0;
@@ -14015,28 +13788,13 @@
       t = d.train && typeof d.train === 'object' ? d.train : {},
       r = { id: x[0], fid: x[0], name: x[1].trim().slice(0, 16), train: {}, races: [] };
     for (const k of ['vo2', 'lt', 'long']) r.train[k] = Number.isFinite(t[k]) ? Math.max(0, Math.min(99, t[k])) : 0;
-    for (const k of ['camp', 'two', 'mile', 'oly', 'cross', 'ultra', 'horse', 'tube', 'steam'])
-      if (t[k] === 1) r.train[k] = 1;
+    for (const k of TROPHIES) if (t[k] === 1) r.train[k] = 1;
     for (const k of Object.keys(MASTER_CH))
       if (t[k + '2'] === 1) {
         r.train[k + '2'] = 1;
         if (Number.isInteger(t[k + '2s']) && t[k + '2s'] > 0 && t[k + '2s'] <= 1e6) r.train[k + '2s'] = t[k + '2s'];
       }
-    for (const k of [
-      'campTop',
-      'twoTop',
-      'mileTop',
-      'olyTop',
-      'olyBest',
-      'crossTop',
-      'crossBest',
-      'beachTop',
-      'ultraBest',
-      'horseBest',
-      'horseTop',
-      'tubeBest',
-      'steamBest',
-    ])
+    for (const k of Object.values(CHALLENGE).flatMap(C => Object.keys(C.scores)))
       if (Number.isInteger(d[k]) && d[k] > 0 && d[k] <= 1e6) r[k] = d[k];
     if (r.train.oly && !(r.olyTop < 4)) delete r.train.oly;
     if (r.train.cross && !(r.crossTop < 4)) delete r.train.cross;
@@ -14130,7 +13888,7 @@
   const chalMine = r =>
     CHALLENGES.map(c => {
       const s = chalState(c, r);
-      return `<button class="chalRow${s ? ' off' : ''}" data-h="${c.id}">${c.id === 'beach' ? beachShell(BEACH.shells.length - 1, !s) : c.pic(r)}<span><b>${c.name}</b><small>${s === 0 ? `Finished${c.score(r) === 'Finished' ? '' : `: ${c.score(r)}`}${c.extra(r) ? `, ${c.extra(r)}` : ''}` : s === 1 ? (c.id === 'beach' ? `Best so far: ${c.part(r)}` : c.part(r)) : s === 2 ? (c.id === 'beach' ? 'Not tried yet' : 'Unlocked and ready to try') : c.need(r)}</small>${r.train[c.id + '2'] ? `<small class="mDone">${MASTER_STAR}Master level won${masterWord(r, c.id) ? `: ${masterWord(r, c.id)}` : ''}</small>` : ''}</span>${CHEV}</button>`;
+      return `<button class="chalRow${s ? ' off' : ''}" data-h="${c.id}">${c.pic(r)}<span><b>${c.name}</b><small>${s === 0 ? `Finished${c.score(r) === 'Finished' ? '' : `: ${c.score(r)}`}${c.extra(r) ? `, ${c.extra(r)}` : ''}` : s === 1 ? (c.id === 'beach' ? `Best so far: ${c.part(r)}` : c.part(r)) : s === 2 ? (c.id === 'beach' ? 'Not tried yet' : 'Unlocked and ready to try') : c.need(r)}</small>${r.train[c.id + '2'] ? `<small class="mDone">${MASTER_STAR}Master level won${masterWord(r, c.id) ? `: ${masterWord(r, c.id)}` : ''}</small>` : ''}</span>${CHEV}</button>`;
     }).join('');
   /* ---------- one parkrun ---------- every result there, from everybody. What this device knows is shown at once, then the online results are added. */
   let courseBy = 'fast',
@@ -14536,18 +14294,7 @@
       cups = cupsWon(r).length,
       medals =
         won(r).length +
-        [
-          'camp',
-          'two',
-          'mile',
-          'oly',
-          'cross',
-          'ultra',
-          'horse',
-          'tube',
-          'steam',
-          ...Object.keys(MASTER_CH).map(k => k + '2'),
-        ].filter(k => r.train[k]).length +
+        [...TROPHIES, ...Object.keys(MASTER_CH).map(k => k + '2')].filter(k => r.train[k]).length +
         (shellsOf(r) === BEACH.shells.length ? 1 : 0);
     $('personFace').innerHTML = faceBit(r).replace('tiny', 'mid1');
     $('personH').textContent = r.name;
@@ -14744,21 +14491,14 @@
         return `<div class="cup">${medalSvg(a, x)}<div><b>${a.name}</b><br><small>${x ? `Won with ${mmss(x.t)} on ${day(x.at)}` : `Break ${minutes(a.n)} to win the ${a.medal[0]} medal and ${winsOf(a)}`}</small></div>${x ? `<button data-a="${i}" aria-label="Watch the ${a.name}">Watch</button>` : ''}</div>`;
       }).join('') +
       `<div class="cup beachCup"><div><b>Wobbly beach run</b><br><small>${r.beachTop ? `Best run: ${beachM(r.beachTop)}` : 'See how far you can get along the beach without falling over. It is open to everybody in the shop'}</small><div class="shells">${beachRow(r)}</div></div></div>` +
-      (STEAM_ON || r.train.steam
-        ? `<div class="cup">${steamBadge(r.train.steam)}<div><b>${STEAM_PRIZE.name}</b><br><small>${r.train.steam ? `Won by racing a steam train ${STEAM.miles} miles through the Welsh hills.${r.steamBest ? ` Your best time is ${steamTime(r)}` : ''}` : `Get home first in Beat the Steam Train to win this and the ${STEAM_PRIZE.outfit} outfit. It unlocks when you have finished any other challenge`}</small></div>${r.train.steam ? '<button data-a="steam" aria-label="Watch the party at the station">Watch</button>' : ''}</div>`
-        : '') +
-      (TUBE_ON || r.train.tube
-        ? `<div class="cup">${tubeBadge(r.train.tube)}<div><b>${TUBE_PRIZE.name}</b><br><small>${r.train.tube ? `Won by racing a train from Mansion House to Cannon Street.${r.tubeBest ? ` Your best time is ${tubeSecs(r.tubeBest)}` : ''}` : `Catch the train in Race the Tube to win this and the ${TUBE_PRIZE.outfit} outfit. It is open to everybody in the shop`}</small></div>${r.train.tube ? '<button data-a="tube" aria-label="Watch the party on the train">Watch</button>' : ''}</div>`
-        : '') +
-      (HORSE_ON || r.train.horse
-        ? `<div class="cup">${horseBadge(r.train.horse)}<div><b>${HORSE_PRIZE.name}</b><br><small>${r.train.horse ? `Won by beating three horses over ${HORSE.miles} miles in Wales.${r.horseBest ? ` Your best time is ${horseTime(r)}` : ''}` : `Beat all three horses in Man v Horse to win this and the ${HORSE_PRIZE.outfit} outfit. It is open to everybody in the shop${r.horseTop ? `. ${horseSoFar(r)}` : ''}`}</small></div>${r.train.horse ? '<button data-a="horse" aria-label="Watch the Man v Horse feast">Watch</button>' : ''}</div>`
-        : '') +
-      `<div class="cup">${ultraBadge(!!r.train.ultra)}<div><b>${ULTRA_PRIZE.name}</b><br><small>${r.train.ultra ? `Won by running ${ULTRA.km} km from Tokyo to Mount Fuji with Jake Barraclough.${r.ultraBest ? ` Your best time is ${ultraTime(r)}` : ''}` : `Finish the ultra marathon to win this medal and the ${ULTRA_PRIZE.outfit} outfit. It unlocks after ${ULTRA.blocks} long run blocks`}</small></div>${r.train.ultra ? '<button data-a="ultra" aria-label="Watch the ultra marathon party">Watch</button>' : ''}</div>` +
-      `<div class="cup">${crossBadge(crossPlace(r))}<div><b>${CROSS_PRIZE.name}</b><br><small>${r.train.cross ? `${OLY_MEDALS[r.crossTop].name}, won at the European Cross Country Championships in Belgrade` : `Finish in the top three at the European Cross Country Championships to win a medal and the ${CROSS_PRIZE.outfit.toLowerCase()}. It unlocks after ${CROSS.blocks} blocks of each kind of training${r.crossTop ? `. Your best so far is ${olyNth(r.crossTop)}` : ''}`}</small></div>${r.train.cross ? '<button data-a="cross" aria-label="Watch the cross country medal ceremony">Watch</button>' : ''}</div>` +
-      `<div class="cup">${badgePic(!!r.train.camp)}<div><b>${CAMP_PRIZE.name}</b><br><small>${r.train.camp ? 'Won by finishing the altitude camp in Kenya with the marathon stars' : `Finish the altitude camp in Kenya to win this badge and the ${CAMP_PRIZE.outfit} outfit. The camp unlocks when you break ${GOAL / 60} minutes`}</small></div>${r.train.camp ? '<button data-a="camp" aria-label="Watch the altitude camp party">Watch</button>' : ''}</div>` +
-      `<div class="cup">${twoBadge(!!r.train.two)}<div><b>${TWO_PRIZE.name}</b><br><small>${r.train.two ? `Won by pacing Eliud Kipchoge under two hours at Monza. Your best team time is ${twoTime(r)}` : `Break two hours as a pacer at Monza to win this trophy and the ${TWO_PRIZE.outfit} outfit. It unlocks when you break ${GOAL / 60} minutes`}</small></div>${r.train.two ? '<button data-a="two" aria-label="Watch the two-hour marathon ceremony">Watch</button>' : ''}</div>` +
-      `<div class="cup">${mileBadge(!!r.train.mile)}<div><b>${MILE_PRIZE.name}</b><br><small>${r.train.mile ? `Won by racing the 1500m stars in Oregon. Your best is ${r.mileTop || 0} of ${MILE.points} points` : `Finish the world-class 1500m in Oregon to win this badge and the ${MILE_PRIZE.outfit} outfit. It is for elite runners, who have finished all ${TRAIN_MAX} blocks of each kind of training`}</small></div>${r.train.mile ? '<button data-a="mile" aria-label="Watch the 1500m party">Watch</button>' : ''}</div>` +
-      `<div class="cup">${olyBadge(olyPlace(r))}<div><b>${OLY_PRIZE.name}</b><br><small>${r.train.oly ? `${OLY_MEDALS[r.olyTop].name}, won in the Olympic 1500m final in London` : `Finish in the top three of the Olympic 1500m final to win a medal and the ${OLY_PRIZE.outfit} outfit. It unlocks when you finish the world-class 1500m in Oregon${r.olyTop ? `. Your best so far is ${olyNth(r.olyTop)}` : ''}`}</small></div>${r.train.oly ? '<button data-a="oly" aria-label="Watch the Olympic medal ceremony">Watch</button>' : ''}</div>` +
+      inOrder('shop')
+        .filter(k => CHALLENGE[k].prize && (IS_OPEN[k] || r.train[k]))
+        .map(k => {
+          const has = r.train[k],
+            { prize, watch } = CHALLENGE[k];
+          return `<div class="cup">${PLAY[k].pic(r)}<div><b>${prize.name}</b><br><small>${PLAY[k].cup(r)[has ? 0 : 1]}</small></div>${has ? `<button data-a="${k}" aria-label="Watch ${watch}">Watch</button>` : ''}</div>`;
+        })
+        .join('') +
       masterCups(r);
     repTabs.draw();
     ['learn', 'races', 'fitness', 'training', 'awards'].forEach(k => {
@@ -14820,27 +14560,11 @@
     if (b)
       (b.dataset.a || '').startsWith('m:')
         ? finale(masterPrize(b.dataset.a.slice(2)))
-        : b.dataset.a === 'camp'
-          ? party()
-          : b.dataset.a === 'mile'
-            ? mileParty()
-            : b.dataset.a === 'oly'
-              ? olyParty()
-              : b.dataset.a === 'cross'
-                ? crossParty()
-                : b.dataset.a === 'ultra'
-                  ? ultraParty()
-                  : b.dataset.a === 'horse'
-                    ? horseParty()
-                    : b.dataset.a === 'tube'
-                      ? tubeParty()
-                      : b.dataset.a === 'steam'
-                        ? steamParty()
-                        : b.dataset.a === 'two'
-                          ? twoParty()
-                          : b.dataset.a === 'ten'
-                            ? perfectTen(true)
-                            : finale(AWARDS[b.dataset.a]);
+        : CHALLENGE[b.dataset.a]
+          ? PLAY[b.dataset.a].party()
+          : b.dataset.a === 'ten'
+            ? perfectTen(true)
+            : finale(AWARDS[b.dataset.a]);
   };
 
   /* ---------- runner profile ---------- */
@@ -14870,7 +14594,8 @@
     const n = sessions(r),
       t = r.train;
     const top = TRAINING.filter(x => t[x.id] < topOf(t)).sort((a, c) => nextSaves(r, c.id) - nextSaves(r, a.id))[0],
-      thin = ['lt', 'vo2'].filter(k => spare(t, k) > 0);
+      thin = ['lt', 'vo2'].filter(k => spare(t, k) > 0),
+      next = inOrder('coach').find(k => CHALLENGE[k].next && !hiddenYet(k) && !t[k] && PLAY[k].open(r));
     $('proSys').innerHTML =
       stageLine(r) +
       TRAINING.map(x => {
@@ -14887,7 +14612,7 @@
             })
             .join('')}</table>`
         : '') +
-      `<p style="margin-top:14px"><b>Coach’s advice:</b> ${!top ? (!t.camp && campOpen(r) ? 'Every system is fully trained. Your next step is the altitude camp in Kenya!' : !t.two && campOpen(r) ? 'Every system is fully trained. Your next step is the two-hour marathon at Monza!' : !t.cross ? 'Every system is fully trained. Your next step is the European cross country!' : !t.ultra ? 'Every system is fully trained. Your next step is the ultra marathon!' : !t.steam && STEAM_ON ? 'Every system is fully trained. Your next step is Beat the Steam Train!' : !t.tube && TUBE_ON ? 'Every system is fully trained. Your next step is Race the Tube!' : !t.horse && HORSE_ON ? 'Every system is fully trained. Your next step is Man v Horse!' : !t.mile ? 'Every system is fully trained. Your next step is the world-class 1500m in Oregon!' : !t.oly ? 'Every system is fully trained. Your next step is the Olympic 1500m final in London!' : (x => (x ? `Every system is fully trained. Your next step is the master level: ${x.c.name}!` : 'You have mastered everything in the game. Now go and race!'))(promoMaster(r).find(x => ['paid', 'ready', 'short'].includes(x.state)))) : `${thin.length ? 'Some hard training is held back because the base underneath is too small. ' : ''}${(n => (n >= 1 ? `${top.name} would help most next, saving about ${secsWord(n)}.` : `${top.name} are nearly finished. You only need ${blk(topOf(t) - t[top.id])} of a block to reach ${topOf(t)}.`))(Math.round(nextSaves(r, top.id)))}`}</p>`;
+      `<p style="margin-top:14px"><b>Coach’s advice:</b> ${!top ? (next ? `Every system is fully trained. Your next step is ${CHALLENGE[next].next}!` : (x => (x ? `Every system is fully trained. Your next step is the master level: ${x.c.name}!` : 'You have mastered everything in the game. Now go and race!'))(promoMaster(r).find(x => ['paid', 'ready', 'short'].includes(x.state)))) : `${thin.length ? 'Some hard training is held back because the base underneath is too small. ' : ''}${(n => (n >= 1 ? `${top.name} would help most next, saving about ${secsWord(n)}.` : `${top.name} are nearly finished. You only need ${blk(topOf(t) - t[top.id])} of a block to reach ${topOf(t)}.`))(Math.round(nextSaves(r, top.id)))}`}</p>`;
     const steps = [
         ['Build the base', 'Long and easy runs come first', t.long >= 4],
         ['Raise the threshold', 'Hold a faster pace for longer', t.long >= 4 && t.lt >= 4],
@@ -15028,15 +14753,7 @@
     $('previews').innerHTML = [
       ['ten', 'Perfect round'],
       ...AWARDS.map((a, i) => [i, `Sub ${shortTime(a.n)} award`]),
-      ['camp', 'Kenya party'],
-      ['two', 'Two-hour marathon ceremony'],
-      ['mile', '1500m party'],
-      ['oly', 'Olympic medal ceremony'],
-      ['cross', 'Cross country medal ceremony'],
-      ['ultra', 'Ultra marathon party'],
-      ['horse', 'Man v Horse feast'],
-      ['tube', 'Party on the train'],
-      ['steam', 'Party at the station'],
+      ...TROPHIES.map(k => [k, CHALLENGE[k].preview]),
     ]
       .map(([k, n]) => `<button data-a="${k}">${n}</button>`)
       .join('');
@@ -15168,6 +14885,7 @@
     return { len, rate, data: (await job).getChannelData(0) };
   };
   window.WR = {
+    PLAY,
     trackPlan,
     openMaster,
     masterEnd,

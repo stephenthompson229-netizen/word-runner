@@ -1867,3 +1867,5 @@ PARKSONGS.horseparty = {
   lead: 'accordion',
   chordal: 'pluck',
 };
+/* the jackpot goes up each time the horses win */
+const horsePot = r => Math.min(HORSE.pot[2], HORSE.pot[0] + HORSE.pot[1] * (r.horseTries || 0));
