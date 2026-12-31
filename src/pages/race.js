@@ -1,7 +1,7 @@
 /* THE RACE */
 import { $, mmss } from '../core/tools.js';
 import { S, me, save } from '../core/save.js';
-import { best, course, pacerOf, predict, profileOf, sky, strat, weatherCost } from '../core/fitness.js';
+import { best, course, pacerOf, predict, profileOf, raceTune, sky, strat, weatherCost } from '../core/fitness.js';
 import { shownTo, won } from '../core/awards.js';
 import { look } from '../core/looks.js';
 import {
@@ -19,10 +19,10 @@ import {
   rnd,
 } from '../drawing/art.js';
 import { ac, beep, noise, tone } from '../sound/sound.js';
-import { hushBand, keepPlaying, songBar, songLen } from '../sound/bands.js';
+import { hushBand } from '../sound/bands.js';
+import { playSong } from '../sound/songs.js';
 import { tapeStart } from '../sound/voices.js';
 import { COUNT_SECS, countIn, drawCount, hushCount } from '../sound/countdown.js';
-import { PARKSONGS } from '../sound/tunes.js';
 import { animate, go, running, session, setRunning, view } from './moving.js';
 import { showResult } from '../challenges/beach/page.js';
 
@@ -181,6 +181,7 @@ export const runRace = () => {
   const r = me();
   if (!r.ready) return go('home');
   const c = course(r),
+    tune = raceTune(r),
     before = best(r.races),
     there = best(r.races, c.id),
     w = sky(r),
@@ -211,7 +212,7 @@ export const runRace = () => {
     effort = makeEffort(r.train.lt, raceEnergy(fuel));
   save(r);
   go('race');
-  const race = setRunning({ r, c, t, before, there, award: [], fuel, w, s, swing, spared, effort });
+  const race = setRunning({ r, c, tune, t, before, there, award: [], fuel, w, s, swing, spared, effort });
   /* fix the final time once. The runner is looked up again, because another device may have refreshed the record during the race. New kit is offered after the award show, in askWear. */
   race.settle = () => {
     race.settle = () => {};
@@ -418,12 +419,10 @@ export const runRace = () => {
     });
     return;
   }
-  tapeStart('race-' + c.id);
+  tapeStart('race-' + tune);
   const count = countIn(words => {
-      $('shout').textContent = words;
-    }),
-    song = PARKSONGS[c.id],
-    bar4 = songLen(song);
+    $('shout').textContent = words;
+  });
   const READY = COUNT_SECS,
     say = (words, secs) => {
       $('shout').textContent = words;
@@ -466,7 +465,7 @@ export const runRace = () => {
     }
     if (!skipAt) {
       count(tm);
-      if (p < 1) keepPlaying('song', tm - READY, bar4, 9000, 0.5, songBar(c.id));
+      if (p < 1) playSong(tune, tm - READY);
     }
     if (skipAt) p = 1;
     else if (p < 1) {

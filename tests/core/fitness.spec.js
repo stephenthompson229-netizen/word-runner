@@ -2,7 +2,7 @@
 const assert = require('assert/strict');
 const { test } = require('@playwright/test');
 const { CORE, CHALLENGE, SETTINGS } = require('./kit.js');
-const { newRunner, fitness, grownTo, topOf, profileOf, course, sky, best, predict, MASTER_CH } = CORE;
+const { newRunner, fitness, grownTo, topOf, profileOf, course, sky, best, predict, raceTune, MASTER_CH } = CORE;
 const { START_TIME, TRAIN_MAX, ELITE, MASTER, COURSES, FUEL } = SETTINGS;
 const KINDS = ['long', 'lt', 'vo2'];
 
@@ -75,6 +75,15 @@ test('the next race is at the parkrun that has been run least, in the order of t
   for (const c of [...COURSES, ...COURSES]) {
     assert.equal(course(r).id, c.id);
     r.races.push({ id: 'race' + r.races.length, c: c.id, t: 1000, at: 1 });
+  }
+});
+
+test('every other parkrun has the song from Man v Horse, and the rest have their own tune', () => {
+  const r = runner();
+  for (let i = 0; i < 40; i++) {
+    const { id } = course(r);
+    assert.equal(raceTune(r), i % 2 ? 'horse' : id, `race ${i + 1}`);
+    r.races.push({ id: 'race' + i, c: id, t: 1000, at: 1 });
   }
 });
 

@@ -536,6 +536,7 @@
     const n = COURSES.map((c) => r.races.filter((x) => x.c === c.id).length);
     return COURSES[n.indexOf(Math.min(...n))];
   };
+  var raceTune = (r) => r.races.length % 2 ? CHALLENGE.horse.tune : course(r).id;
   var predict = (r, c) => fitness(r) - kitSaves(r) - FUEL.reduce((s, f) => s + (r.fuel[f.id] ? f.saves : 0), 0) + c.hill;
   var sky = (r) => {
     let n = parseInt(hash(r.id + " weather " + r.races.length), 36) % 100;
@@ -6859,7 +6860,7 @@
       beep([784]);
       if (session && session.tap && !session.over)
         tapeStart(CHALLENGE[session.kind] ? "race-" + CHALLENGE[session.kind].tune : session.kind, true);
-      else if (view === "race" && running && !running.over && !calm) tapeStart("race-" + running.c.id, true);
+      else if (view === "race" && running && !running.over && !calm) tapeStart("race-" + running.tune, true);
     }
     local();
     muteLabel();
@@ -8991,7 +8992,7 @@
         [95.1, "Having all the fun!"]
       ]
     },
-    /* “Feed the Beasts” by Hakim Mendjeli, made with Suno for Man v Horse, at 96.9 beats a minute with one line of words to a bar. The race plays it from the start, and the feast goes on from the third verse. */
+    /* “Feed the Beasts” by Hakim Mendjeli, made with Suno for Man v Horse, at 96.9 beats a minute with one line of words to a bar. The race plays it from the start, and the feast goes on from the third verse. Every other parkrun has it too: see raceTune in src/core/fitness.js. */
     horse: {
       file: "horse.mp3?v=1",
       len: 183.4,
@@ -23951,7 +23952,7 @@
   var runRace = () => {
     const r = me();
     if (!r.ready) return go("home");
-    const c = course(r), before = best(r.races), there = best(r.races, c.id), w = sky(r), s = strat(r.plan), pacer = pacerOf(r.fuel), paced = !!pacer, planCost = s.cost(r.train, c, w.id), spared = paced && planCost > 0 ? planCost * (1 - pacer.helps) : 0, swing = Math.round(planCost - spared + (Math.random() * 2 - 1) * s.luck * (paced ? pacer.helps : 1)), base = Math.round(predict(r, c) + weatherCost(w, c) + swing + (Math.random() * 2 - 1) * LUCK), fuel = { ...r.fuel };
+    const c = course(r), tune = raceTune(r), before = best(r.races), there = best(r.races, c.id), w = sky(r), s = strat(r.plan), pacer = pacerOf(r.fuel), paced = !!pacer, planCost = s.cost(r.train, c, w.id), spared = paced && planCost > 0 ? planCost * (1 - pacer.helps) : 0, swing = Math.round(planCost - spared + (Math.random() * 2 - 1) * s.luck * (paced ? pacer.helps : 1)), base = Math.round(predict(r, c) + weatherCost(w, c) + swing + (Math.random() * 2 - 1) * LUCK), fuel = { ...r.fuel };
     let t = base;
     const mark2 = Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
     r.races.push({
@@ -23969,7 +23970,7 @@
     const lk = look(r), effort = makeEffort(r.train.lt, raceEnergy(fuel));
     save(r);
     go("race");
-    const race = setRunning({ r, c, t, before, there, award: [], fuel, w, s, swing, spared, effort });
+    const race = setRunning({ r, c, tune, t, before, there, award: [], fuel, w, s, swing, spared, effort });
     race.settle = () => {
       race.settle = () => {
       };
@@ -24137,10 +24138,10 @@
       });
       return;
     }
-    tapeStart("race-" + c.id);
+    tapeStart("race-" + tune);
     const count2 = countIn((words2) => {
       $("shout").textContent = words2;
-    }), song = PARKSONGS[c.id], bar4 = songLen(song);
+    });
     const READY = COUNT_SECS, say = (words2, secs2) => {
       $("shout").textContent = words2;
       hush = was + secs2;
@@ -24180,7 +24181,7 @@
       }
       if (!skipAt) {
         count2(tm);
-        if (p < 1) keepPlaying("song", tm - READY, bar4, 9e3, 0.5, songBar(c.id));
+        if (p < 1) playSong(tune, tm - READY);
       }
       if (skipAt) p = 1;
       else if (p < 1) {
@@ -27852,14 +27853,15 @@ ${tame(p.backup.code)}`;
   var plan = () => {
     const r = me();
     if (!r.ready) return go("home");
-    const c = course(r), w = sky(r);
+    const c = course(r), w = sky(r), tune = raceTune(r);
     $("planH").textContent = `Plan your race at ${c.name}`;
-    $("sky").innerHTML = `<h2>Today: ${w.name.toLowerCase()}</h2><p>${w.note}</p><p class="small" style="margin-top:8px">${c.note} Predicted time: about ${mmss(predict(r, c) + weatherCost(w, c))}.${pacerOf(r.fuel) ? ` ${pacerOf(r.fuel).name} is ready to pace you.` : ""}</p>`;
+    $("sky").innerHTML = `<h2>Today: ${w.name.toLowerCase()}</h2><p>${w.note}</p><p class="small" style="margin-top:8px">${c.note} Predicted time: about ${mmss(predict(r, c) + weatherCost(w, c))}.${pacerOf(r.fuel) ? ` ${pacerOf(r.fuel).name} is ready to pace you.` : ""}</p>${tune === c.id ? "" : '<p class="small" style="margin-top:8px"><b>Race song:</b> “Feed the Beasts” by Hakim Mendjeli.</p>'}`;
     $("tapGain").textContent = RHYTHM.gain;
     $("tapFull").textContent = `You will start with ${raceEnergy(r.fuel)}% energy.${raceEnergy(r.fuel) < 170 ? " Energy gels, pasta and porridge from the shop give you more." : " That is a full tank!"}`;
     plans();
     jog($("planCv"), r, c.id);
-    warmUp("race-" + c.id);
+    songReady(tune);
+    warmUp("race-" + tune);
   };
   var plans = () => {
     const on = strat(me().plan).id;

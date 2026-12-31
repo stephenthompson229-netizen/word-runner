@@ -134,6 +134,8 @@ export const course = r => {
   const n = COURSES.map(c => r.races.filter(x => x.c === c.id).length);
   return COURSES[n.indexOf(Math.min(...n))];
 };
+/* the song for the next race. Every other one has the song from Man v Horse, and the rest have the parkrun's own tune. */
+export const raceTune = r => (r.races.length % 2 ? CHALLENGE.horse.tune : course(r).id);
 export const predict = (r, c) =>
   fitness(r) - kitSaves(r) - FUEL.reduce((s, f) => s + (r.fuel[f.id] ? f.saves : 0), 0) + c.hill;
 /* the weather for a runner's next race is fixed by their id and race count, so reloading the page cannot change it */

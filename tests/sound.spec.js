@@ -9,6 +9,7 @@ const PHONES = [
   ['any other phone', false],
 ];
 const VOICES = /^voices\//;
+const COUNTDOWN = 6000; /* a little longer than it lasts */
 
 const arrived = p => p.waitForFunction(() => Object.keys(WR.voices).length === 3);
 /* the recordings that the page has started to play, as [samples a second, seconds]. The countdown has 22050 a second, and the other voices 16000. */
@@ -179,6 +180,60 @@ for (const [who, apple] of PHONES)
         timeout: 30000,
       });
   });
+
+for (const [who, apple] of PHONES)
+  test(`every other parkrun has the song from Man v Horse, on ${who}`, async ({ game }) => {
+    const site = await game.site();
+    const p = await game.open({ site, apple, live: true });
+    await p.runner(18, { races: [] });
+    await arrived(p);
+    await p.click('header b');
+    await listen(p);
+    for (const song of [false, true, false]) {
+      await p.evaluate(() => {
+        heard.length = 0;
+        WR.S().runners[WR.S().active].ready = true;
+        WR.go('plan');
+      });
+      assert.equal(/Feed the Beasts/.test(await p.words('#sky')), song, 'the plan says which song it is');
+      /* the player reads the page for a while, and the song is got ready */
+      if (song && !apple) await p.waitForFunction(() => WR.songs.horse.buf, null, { timeout: 20000 });
+      if (apple)
+        await p.waitForFunction(k => Object.keys(WR.tape.made).some(x => (x === 'race-horse') === k), song, {
+          timeout: 30000,
+        });
+      await p.click('#toLine');
+      if (apple) {
+        await p.waitForFunction(() => WR.tape.kind && !WR.tape.el.paused, null, { timeout: 15000 });
+        assert.equal(await p.evaluate(() => WR.tape.kind === 'race-horse'), song);
+      } else {
+        await p.waitForTimeout(COUNTDOWN);
+        assert.equal((await p.evaluate(() => heard)).filter(x => x[1] > 60).length, song ? 1 : 0, 'the recording');
+      }
+      await p.click('#skip');
+      await p.waitForSelector('#result:not([hidden])');
+    }
+    assert.equal(site.asked.filter(f => f === 'horse.mp3').length, 1, 'the song is fetched once');
+  });
+
+test('a parkrun goes on without the song if it cannot be fetched', async ({ game }) => {
+  const site = await game.site({ broken: /\.mp3$/ });
+  const p = await game.open({ site, live: true });
+  await p.runner(18);
+  await p.click('header b');
+  await p.evaluate(() => {
+    const r = WR.S().runners[WR.S().active];
+    r.races = r.races.slice(0, 1);
+    r.ready = true;
+    WR.go('plan');
+  });
+  await p.click('#toLine');
+  await p.waitForTimeout(COUNTDOWN);
+  assert.ok(!(await p.evaluate(() => WR.songs.horse.buf)), 'the song never came');
+  assert.equal(await p.evaluate(() => WR.jam().part), 'song', 'the game plays the tune itself');
+  await p.click('#skip');
+  await p.waitForSelector('#result:not([hidden])');
+});
 
 test('voices and songs are fetched once, and a new release does not fetch them again', async ({ game }) => {
   const site = await game.site({ github: true });

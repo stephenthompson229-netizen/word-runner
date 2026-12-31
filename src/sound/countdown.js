@@ -92,7 +92,7 @@ $('setSound').onchange = () => {
     beep([784]);
     if (session && session.tap && !session.over)
       tapeStart(CHALLENGE[session.kind] ? 'race-' + CHALLENGE[session.kind].tune : session.kind, true);
-    else if (view === 'race' && running && !running.over && !calm) tapeStart('race-' + running.c.id, true);
+    else if (view === 'race' && running && !running.over && !calm) tapeStart('race-' + running.tune, true);
   }
   local();
   muteLabel();
