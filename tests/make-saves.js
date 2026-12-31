@@ -78,7 +78,13 @@ const play = async (game, ref, hand) => {
         if (await tab.isVisible()) await tab.click();
       }
     }
-    for (const k of ['camp', 'two', 'ultra', 'horse', 'tube', 'steam', 'mile', 'oly', 'cross']) {
+    /* every challenge there was. Versions before 56 had no list of them, so theirs is written out here. */
+    const all = await p.evaluate(() =>
+      typeof CHALLENGE === 'undefined'
+        ? ['camp', 'two', 'ultra', 'horse', 'tube', 'steam', 'mile', 'oly', 'cross']
+        : Object.keys(CHALLENGE).filter(k => CHALLENGE[k].prize),
+    );
+    for (const k of all) {
       if (
         !(await p.evaluate(k => {
           const r = WR.S().runners[WR.S().active];
@@ -99,7 +105,10 @@ const play = async (game, ref, hand) => {
     }
     if (await p.evaluate(() => !!WR.openMaster)) {
       await p.evaluate(() => Object.assign(WR.S().runners[WR.S().active].train, { long: 20.4, lt: 20, vo2: 20 }));
-      for (const k of ['camp', 'cross']) {
+      for (const k of ['camp', 'cross', ...(all.includes('swim') ? ['swim'] : [])]) {
+        /* the swim at master level opens later than the other two */
+        if (k === 'swim')
+          await p.evaluate(() => Object.assign(WR.S().runners[WR.S().active].train, { long: 24, lt: 24, vo2: 24 }));
         await p.evaluate(k => WR.openMaster(k), k);
         if (!(await p.isVisible('#trGo'))) continue;
         await p.click('#trGo');
@@ -111,8 +120,14 @@ const play = async (game, ref, hand) => {
   }
   if (hand)
     await p.evaluate(() => {
-      WR.S().runners[WR.S().active].train.lt -= 0.35;
-    }); /* part of a block, as after a session that was not perfect */
+      const r = WR.S().runners[WR.S().active];
+      r.train.lt -= 0.35; // part of a block, as after a session that was not perfect
+      /* a challenge that is won at once, as here, has no time or score. A real player has one for each. */
+      if (typeof CHALLENGE !== 'undefined')
+        for (const C of Object.values(CHALLENGE))
+          for (const [k, [, lo, hi]] of Object.entries(C.scores || {}))
+            if (r[k] === undefined) r[k] = Math.min(hi, lo + 3300);
+    });
   await p.evaluate(() => {
     const r = WR.S().runners[WR.S().active];
     r.ready = true;

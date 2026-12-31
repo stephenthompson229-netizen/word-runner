@@ -88,7 +88,25 @@ const challengesWith = async (p, button) => {
   }
   return have;
 };
+/* a photo, made in the page and chosen as a file from the phone */
+const choosePhoto = async (p, colour) => {
+  const url = await p.evaluate(c => {
+    const v = document.createElement('canvas');
+    v.width = 300;
+    v.height = 500;
+    const x = v.getContext('2d');
+    x.fillStyle = c;
+    x.fillRect(0, 0, 300, 500);
+    return v.toDataURL('image/png');
+  }, colour);
+  await p.setInputFiles('#faceFile', {
+    name: 'me.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(url.split(',')[1], 'base64'),
+  });
+};
 module.exports = {
+  choosePhoto,
   challengesWith,
   mine,
   shows,

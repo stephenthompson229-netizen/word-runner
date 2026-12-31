@@ -3,7 +3,7 @@
    The second part goes through every challenge, and checks that it is in each place that has a list of them. Adding a challenge means adding it in many places, and forgetting one has broken the game before. */
 const assert = require('assert/strict');
 const { test } = require('./test.js');
-const { challengesWith, mine, calm } = require('./moves.js');
+const { challengesWith, choosePhoto, mine, calm } = require('./moves.js');
 
 const go = (p, view) => p.evaluate(v => WR.go(v), view);
 /* what the page copies, kept where a test can read it */
@@ -14,23 +14,6 @@ const catchCopies = p =>
       value: { writeText: async t => void (window.copied = t), readText: async () => window.copied },
     });
   });
-/* a photo, made in the page and chosen as a file from the phone */
-const choosePhoto = async (p, colour) => {
-  const url = await p.evaluate(c => {
-    const v = document.createElement('canvas');
-    v.width = 300;
-    v.height = 500;
-    const x = v.getContext('2d');
-    x.fillStyle = c;
-    x.fillRect(0, 0, 300, 500);
-    return v.toDataURL('image/png');
-  }, colour);
-  await p.setInputFiles('#faceFile', {
-    name: 'me.png',
-    mimeType: 'image/png',
-    buffer: Buffer.from(url.split(',')[1], 'base64'),
-  });
-};
 /* gives the runner a name, which also saves them online */
 const saveAs = async (p, name) => {
   await go(p, 'profile');

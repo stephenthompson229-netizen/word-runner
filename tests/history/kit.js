@@ -19,7 +19,7 @@ const keyIn = p => p.evaluate(() => WR.S().keys[WR.S().active]);
 const midway = () => {
   const x = hand(),
     r = runnerIn(x.save);
-  for (const k of ['steam', 'horse', 'cross2', 'cross2s', 'tube', 'swim']) delete r.train[k];
+  for (const k of ['steam', 'horse', 'cross2', 'cross2s', 'tube', 'swim', 'swim2', 'swim2s']) delete r.train[k];
   for (const k of ['steamBest', 'horseBest', 'horseTop', 'horseTries', 'tubeBest', 'swimBest']) delete r[k];
   r.pts = 5000;
   return x;
