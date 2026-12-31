@@ -205,12 +205,16 @@ const checks = {
     const live = liveRef();
     const list = ref =>
       new Map(
-        [...String(fileOf('game.js', ref)).matchAll(/'([\w/-]+\.(?:mp3|json))\?v=(\d+)'/g)].map(m => [m[1], +m[2]]),
+        [...String(fileOf('game.js', ref)).matchAll(/['"]([\w/-]+\.(?:mp3|json))\?v=(\d+)['"]/g)].map(m => [
+          m[1],
+          +m[2],
+        ]),
       );
     const now = list();
     assert.ok(now.size >= 6, 'they all have a number');
     for (const f of now.keys()) assert.ok(fileOf(f), `${f} is missing`);
     if (!live) return;
+    assert.ok(list(live).size >= 6, 'the live version has them too');
     for (const [f, v] of list(live))
       if (now.has(f) && !fileOf(f).equals(fileOf(f, live)))
         assert.ok(now.get(f) > v, `${f} changed, so its number has to be more than ${v}`);

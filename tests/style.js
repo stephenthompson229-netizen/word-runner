@@ -14,8 +14,11 @@ const prettier = how => run('prettier/bin/prettier.cjs', how, '--log-level', 'wa
 const eslint = (...more) =>
   run('eslint/bin/eslint.js', '-c', 'tests/eslint.config.js', '--max-warnings', '0', ...more, '.');
 
-const check = () => {
+/* fresh: game.js was what src/ makes, before the tests began */
+const check = fresh => {
   const bad = [];
+  console.log(fresh ? 'ok   game.js is made from src' : 'FAIL game.js is made from src');
+  if (!fresh) bad.push('game.js is not what the files in src make. `node tests/run.js build` makes it again');
   for (const [name, { ok, text }] of [
     ['the layout', prettier('--check')],
     ['mistakes and unused names', eslint()],

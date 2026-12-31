@@ -2,6 +2,8 @@
 tests/saves.json
 tests/frozen.json
 tests/package-lock.json
+# made from src/ by `node tests/run.js build`
+/game.js
 # recordings
 voices
 # the page itself: its layout is part of how it looks, so it is changed by hand

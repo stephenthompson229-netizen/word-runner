@@ -129,7 +129,7 @@ One entry for each challenge holds its name, price, unlock rule, prize, outfit, 
 
 *This is the most valuable step. Afterwards a new challenge is one entry and its own files.*
 
-### Step 5. Describe a save once (medium): done, waiting to be released
+### Step 5. Describe a save once (medium): done
 
 `SAVE` in `saves.js` has every field, and the three ways that two copies can meet use the same joining. The old and new versions gave the same answer 617,000 times, on every old save in the tests and on pairs of changed copies of them. `tests/save.js` tests the rules without a browser.
 
@@ -138,7 +138,15 @@ One table lists every saved field: what is allowed, and how two copies join (kee
 
 *Risk: the highest here, because it touches players' progress. That is why it is alone and compared.*
 
-### Step 6. Split up `game.js` (large, in many small releases)
+### Step 6. Split up `game.js` (large): the split is done, waiting to be released
+
+`game.js` is now made from 65 files in `src`, joined up by esbuild. The split was done by a program and checked by another: every one of the 823 things made in the old file is in the new one, word for word, except for the listeners, which now have names and are started in one place in `src/main.js`. Because that could be proved, it was one release and not many.
+
+- `game.js` is kept in the repository, and a test checks that it is what `src` makes. It still has its `?v=` number, so phones that are open notice a new version as before, and no old files have to be kept.
+- The tests workflow can publish the site after the tests pass. It starts doing so when the owner changes Settings, Pages, Source from "Deploy from a branch" to "GitHub Actions". Until then the site is published from `main` as before.
+- Still to do: the drawings and rules of each challenge, which are in scripts of their own next to `game.js`, and one file for each set of questions, fetched when wanted.
+
+The plan was:
 
 Move to standard JavaScript modules in folders:
 

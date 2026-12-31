@@ -85,3 +85,36 @@ jobs:
         run: |
           echo "The tests: $TESTS. How much is tested: $COVERAGE"
           test "$TESTS" = success && test "$COVERAGE" = success
+  # The site, once everything above has passed. It does nothing until Settings, Pages, Source is "GitHub Actions": before that, GitHub publishes from main by itself.
+  publish:
+    name: publish the site
+    needs: passed
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+    concurrency:
+      group: publish
+    steps:
+      - id: how
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          how=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type || echo unknown)
+          echo "How the site is published: $how"
+          echo "type=$how" >> "$GITHUB_OUTPUT"
+      - if: steps.how.outputs.type == 'workflow'
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - if: steps.how.outputs.type == 'workflow'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: .
+      - if: steps.how.outputs.type == 'workflow'
+        uses: actions/deploy-pages@v5

@@ -92,6 +92,18 @@ const pages = {
     assert.equal((await headings()).length, 1, 'a challenge');
     return p;
   },
+  /* a browser is stricter with files that it joins up itself. It stops at the first name that is used before its file has run, and the joined-up game would only find nothing there. */
+  'the game opens from the files in src, with nothing used before it is made': async game => {
+    const site = await game.site({ pieces: true });
+    const p = await game.open({ site });
+    await p.waitForFunction(() => window.WR, null, { timeout: 5000 }).catch(() => {});
+    assert.deepEqual(p.errors, []);
+    assert.ok(site.asked.includes('src/main.js') && !site.asked.includes('game.js'));
+    await p.runner(30);
+    for (const v of ['home', 'shop', 'report', 'board', 'bank', 'plan', 'settings', 'profile']) await go(p, v);
+    assert.deepEqual(p.errors, []);
+    await p.done();
+  },
   'the runner profile shows the runner, and leads to the other pages': async game => {
     const p = await game.open();
     await p.runner([18, 17, 16]);

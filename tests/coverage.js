@@ -6,7 +6,7 @@
 const fs = require('fs');
 const path = require('path');
 /* the share of functions that the tests have to reach, out of 100. Raise it when it goes up, and do not lower it to make a check pass. */
-const LEAST = 87;
+const LEAST = 88;
 const FOLDER = process.env.COVER;
 /* files that hold only questions */
 const DATA = [
@@ -48,7 +48,7 @@ const ready = new Map();
 const used = new Set();
 /* the same script, with the counters in it */
 const count = (file, body) => {
-  if (!FOLDER || !file.endsWith('.js') || DATA.includes(file)) return body;
+  if (!FOLDER || !file.endsWith('.js') || DATA.includes(file) || file.startsWith('src/')) return body; // src is counted in game.js
   if (ready.has(file)) return ready.get(file);
   const source = String(body);
   const adds = functionsIn(source).flatMap(([, , start, end, block], i) => {
@@ -99,21 +99,31 @@ const report = folder => {
       ),
     ),
   ].filter(f => !DATA.includes(f));
+  /* game.js is made from the files in src, and says where each one starts */
+  const pieceAt = (file, source) => {
+    const starts = [...source.matchAll(/^ *\/\/ (src\/[\w/-]+\.js)$/gm)];
+    return at => starts.findLast(m => m.index <= at)?.[1] || file;
+  };
   const rows = {};
   const missed = [];
   let [reached, total] = [0, 0];
   for (const f of files) {
-    const list = functionsIn(fs.readFileSync(path.join(root, f), 'utf8'));
-    const hit = list.filter((_, i) => all.has(`${f}#${i}`)).length;
-    list.forEach(
-      ([name, line, start, end], i) =>
-        all.has(`${f}#${i}`) || missed.push({ size: end - start, where: `${f}:${line}`, name }),
-    );
-    reached += hit;
-    total += list.length;
-    if (list.length)
-      rows[f] = { functions: list.length, reached: hit, share: `${Math.round((hit / list.length) * 100)}%` };
+    const source = fs.readFileSync(path.join(root, f), 'utf8');
+    const list = functionsIn(source);
+    const piece = pieceAt(f, source);
+    list.forEach(([name, line, start, end], i) => {
+      const from = piece(start);
+      const hit = all.has(`${f}#${i}`);
+      const row = (rows[from] ||= { functions: 0, reached: 0 });
+      row.functions++;
+      total++;
+      if (hit) {
+        row.reached++;
+        reached++;
+      } else missed.push({ size: end - start, where: from === f ? `${f}:${line}` : from, name });
+    });
   }
+  for (const r of Object.values(rows)) r.share = `${Math.round((r.reached / r.functions) * 100)}%`;
   console.table(rows);
   console.log('The biggest functions that no test has used:');
   for (const m of missed.sort((a, b) => b.size - a.size).slice(0, 25)) console.log(`  ${m.where} ${m.name}`);

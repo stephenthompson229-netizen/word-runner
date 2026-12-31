@@ -47,9 +47,10 @@ const kept = new Map(),
 
 /* a web site with the game on it. ref: an old version to show, which can be changed while it is open, like a new release. db: an online save from db.js. down: the online save cannot be reached.
    github: how long a phone may keep a file, as on GitHub. broken: files that cannot be fetched, and with silent they never answer. asked: every file that was asked for.
+   pieces: the page uses the files in src/ as they are, and not game.js, which is made from them.
    config.js is always replaced, so the address of the real online save is not even in the page. */
-const makeSite = async ({ ref = null, db = null, github = false, broken = null } = {}) => {
-  const site = { ref, db, down: false, calls: [], github, release: 1, broken, silent: false, asked: [] };
+const makeSite = async ({ ref = null, db = null, github = false, broken = null, pieces = false } = {}) => {
+  const site = { ref, db, down: false, calls: [], github, release: 1, broken, silent: false, asked: [], pieces };
   const web = http.createServer((q, a) => {
     const f = decodeURIComponent(q.url.split('?')[0]).slice(1) || 'index.html',
       send = (code, kind, body) => {
@@ -82,6 +83,8 @@ const makeSite = async ({ ref = null, db = null, github = false, broken = null }
     let body = fileOf(f, site.ref);
     if (body && !site.ref) body = coverage.count(f, body);
     if (body && f.endsWith('.html')) body = String(body).replace(/https:\/\/\w+\.supabase\.co/g, site.url.slice(0, -1));
+    if (body && f === 'index.html' && site.pieces)
+      body = body.replace(/<script src="game\.js[^>]*>/, '<script type="module" src="src/main.js">');
     /* admin.html says which online save it may talk to */ body
       ? send(200, KINDS[path.extname(f)] || 'application/octet-stream', body)
       : send(404, 'text/plain', '');

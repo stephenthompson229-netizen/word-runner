@@ -417,9 +417,11 @@ const phones = {
   },
   'every online call that the game makes is in the database files': async () => {
     const db = await makeDb();
-    for (const f of ['game.js', 'admin.js'])
-      for (const [, n] of String(fileOf(f)).matchAll(/'(wr_[a-z_]+)'/g))
-        assert.ok(db.types[n], `${f} calls ${n}, and no file in supabase makes it`);
+    for (const f of ['game.js', 'admin.js']) {
+      const calls = [...String(fileOf(f)).matchAll(/['"](wr_[a-z_]+)['"]/g)].map(m => m[1]);
+      assert.ok(calls.length > 3, `${f} calls the online save`);
+      for (const n of calls) assert.ok(db.types[n], `${f} calls ${n}, and no file in supabase makes it`);
+    }
     await db.close();
   },
   'the owner can sign in, change the message, and players see it': async game => {
