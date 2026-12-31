@@ -518,6 +518,31 @@ export const drawSwim = (c, w, X, e, q) => {
   }
 };
 /* the way along the coast, with the swimmer on it and a clock that gets to the pub just as it shuts */
+/* the words of the song, in a yellow strip. y is the top of it. */
+export const drawSung = (c, w, y, words, size) => {
+  if (!words) return;
+  c.font = `800 ${size}px "Barlow Condensed","Arial Narrow",sans-serif`;
+  const wide = Math.min(w - 20, c.measureText(words).width + size * 1.4),
+    tall = size * 1.36;
+  box(c, (w - wide) / 2, y, wide, tall, '#eaff3d', tall / 2);
+  OLY_TEXT(c, words, w / 2, y + size, size, '#0b2440', wide - size * 0.8);
+};
+/* a musical note that floats up from a swimmer who moves in time with the song. k: 0 when it starts, and 1 when it is gone. */
+export const drawNote = (c, w, e, k) => {
+  const x = swimX(w) + 6 + k * 16,
+    y = swimRow(e.me.row) - 40 - k * 34;
+  c.save();
+  c.globalAlpha = Math.min(1, (1 - k) * 2);
+  for (const [fat, q] of [
+    [5, '#24102f'],
+    [0, '#eaff3d'],
+  ]) {
+    disc(c, x, y, 5.5 + fat / 2, q, 4.4 + fat / 2);
+    limb(c, [x + 4.6, y], [x + 4.6, y - 19], 2.6 + fat, q);
+    limb(c, [x + 4.6, y - 19], [x + 13, y - 13], 4 + fat, q);
+  }
+  c.restore();
+};
 export const drawSwimMap = (c, x, y, w, e, t) => {
   const long = swimLong(),
     at = d => x + 20 + (Math.min(d, long) / long) * (w - 52);

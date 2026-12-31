@@ -1,15 +1,15 @@
 /* THE NEW YEAR'S SWIM
    From Seasalter to the Old Neptune, a pub on the beach in Whitstable, before it shuts. Change lanes to get round the nets and the boats, dive under the sails, and use the current. The race is worked out by makeSwim in race.js. Anybody can enter. Until SWIM.from it is only in the practice list on the settings page. */
 import { $, esc, mmss, plural, secsWord } from '../../core/tools.js';
-import { me, save } from '../../core/save.js';
+import { S, me, save } from '../../core/save.js';
 import { fitness, profileOf } from '../../core/fitness.js';
 import { IS_OPEN } from '../../core/opening.js';
 import { look } from '../../core/looks.js';
 import { box, fit } from '../../drawing/art.js';
 import { beep } from '../../sound/sound.js';
-import { hushBand, keepPlaying, songBar, songLen } from '../../sound/bands.js';
+import { hushBand } from '../../sound/bands.js';
 import { COUNT_SECS, drawCount } from '../../sound/countdown.js';
-import { PARKSONGS } from '../../sound/tunes.js';
+import { partySong, playSong, songReady, songWords } from '../../sound/songs.js';
 import { animate } from '../../pages/moving.js';
 import { opensWhen } from '../../pages/soon.js';
 import { prizeLook, startParty } from '../../pages/stage.js';
@@ -18,7 +18,7 @@ import { OLY_TEXT } from '../olympic/race.js';
 import { briefPage, endPage, freeAgain, lineUp, pressed, raceOver, shelfOf, startRace, winPrize } from '../steps.js';
 import { drawSwimParty, drawSwimShut, swimDrink } from './party.js';
 import { makeSwim, swimLong, swimWay } from './race.js';
-import { SEA_ART, drawSwim, drawSwimMap, swimBadge, swimX } from './sea.js';
+import { SEA_ART, drawNote, drawSung, drawSwim, drawSwimMap, swimBadge, swimX } from './sea.js';
 
 /* the time of day, so many race seconds after the start: 2:41 */
 const dayTime = n => {
@@ -59,7 +59,7 @@ export const swimBrief = (g, r) => {
     <p style="margin-top:10px"><b>4. Watch the wind.</b> A WIND sign shows which way it is about to push you. Move first, or dive under it.</p>
     <p style="margin-top:10px"><b>5. Grab the pearls.</b> Each one gives you a burst of speed and some breath.</p><div class="hoKey swKey">${k('pearl', 'Pearl: go faster')}</div></div>
     <h3 style="margin:16px 0 6px">It is a real place</h3><p>The Old Neptune stands right on the beach at Whitstable, in Kent. The sea has knocked it down before: a great storm wrecked it in 1897, and it was put up again with some of the old wood. The town has been famous for its oysters since Roman times.</p>
-    <p class="small" style="margin:12px 0 0"><b>This swim is only for the game.</b> Never swim in the sea alone, in strong wind, or after drinking alcohol. The landlord, the race and the opening times are made up, and it is not connected with the real pub.</p>
+    <p class="small" style="margin:12px 0 0"><b>This swim is only for the game.</b> Never swim in the sea alone, in strong wind, or after drinking alcohol. The landlord, the race and the opening times are made up, and it is not connected with the real pub. Song: “iPad Eyes” by Hakim Mendjeli.</p>
     `,
     free: () =>
       `You have already made it to the Neptune, so this is free.${r.swimBest ? ` Your best time is ${swimTime(r)}. Can you beat it?` : ''}`,
@@ -77,6 +77,7 @@ export const swimBrief = (g, r) => {
       c.scale(z, z);
       SEA_ART[f](c, 1.3, i);
     });
+  songReady('swim');
   const lk = look(r),
     e = makeSwim();
   animate(t => {
@@ -107,7 +108,7 @@ const runSwim = g => {
   if (!e) return;
   const r = me(),
     T = SWIM,
-    song = PARKSONGS.swim,
+    BEAT = T.bar / 4,
     lk = { ...look(r) },
     feet = { U: $('swUp'), N: $('swDown'), D: $('swDive') };
   let state = 'set',
@@ -118,23 +119,41 @@ const runSwim = g => {
     last = '',
     way = 0,
     told = 0,
-    bell = 0,
+    bell = false,
     lead = true,
-    rate = '';
+    rate = '',
+    inTime = 0, // moves in time with the song, one after another
+    note = -9;
   $('trWhere').hidden = true;
   const { say, quiet, count } = lineUp(g, () => t);
+  /* A move on the beat gets a musical note. It is only for fun, and nobody swims faster for it. A finger is usually a little late, and never very early. */
+  const moved = () => {
+    if (S.mute) return;
+    const off = t - Math.round((t - 0.03) / BEAT) * BEAT;
+    g.moves++;
+    if (Math.abs(off - 0.03) > 0.1) return (inTime = 0);
+    g.notes++;
+    note = t;
+    if (++inTime % 4 === 0 && quiet()) say(`${inTime} moves in time with the music!`, 1.1);
+  };
+  g.moves = g.notes = 0;
   g.tap = foot => {
     if (!feet[foot]) return;
     pressed(feet[foot]);
     if (state !== 'run') return;
     if (foot === 'D') {
       const k = e.dive();
-      if (k === 'dive') beep([520, 360, 240], 'sine', 0.06);
-      else if (k === 'empty') {
+      if (k === 'dive') {
+        moved();
+        beep([520, 360, 240], 'sine', 0.06);
+      } else if (k === 'empty') {
         beep([200, 170], 'sine', 0.08);
         say('Out of breath! It comes back slowly.', 1.2);
       }
-    } else if (e.move(foot === 'U' ? -1 : 1)) beep([foot === 'U' ? 420 : 340], 'sine', 0.04);
+    } else if (e.move(foot === 'U' ? -1 : 1)) {
+      moved();
+      beep([foot === 'U' ? 420 : 340], 'sine', 0.04);
+    }
   };
   g.peek = () => ({
     state,
@@ -191,10 +210,11 @@ const runSwim = g => {
         lead = front;
         if (t > 8 && quiet()) say(front ? 'You are ahead of the clock!' : 'You are falling behind the clock!', 1.4);
       }
-      /* the bell for last orders */
-      if (T.shut - e.t < 10 && t > bell) {
+      /* the bell for last orders, in time with the song */
+      const ring = BEAT * (T.shut - e.t < 5 ? 1 : 2);
+      if (T.shut - e.t < 10 && Math.floor(t / ring) > Math.floor((t - dt) / ring)) {
         if (!bell) say('Ding, ding! LAST ORDERS!', 1.6);
-        bell = t + (T.shut - e.t < 5 ? 0.5 : 1.25);
+        bell = true;
         beep([1175, 1568], 'triangle', 0.09);
       }
       if (quiet() && t - told > 5) {
@@ -228,14 +248,23 @@ const runSwim = g => {
         g.over = true;
         return (swimEnd(g), false);
       }
-    } else if (t >= 0) keepPlaying('song', t, songLen(song), 9000, 0.5, songBar('swim'));
+    } else if (t >= 0) playSong('swim', t);
     const { c, w } = fit($('trCv'));
     if (late && after > 0.7) return drawSwimShut(c, w, after, lk);
-    if (state !== 'set') legs += dt * (e.stuck > 0 && !stop ? 11 : 6.4 * Math.max(0.7, e.me.v));
+    /* one arm goes in on each beat, and twice as often with the power of a pearl */
+    if (state !== 'set') {
+      const pace = (Math.PI / BEAT) * (e.fast > 0 ? 2 : 1),
+        turn = Math.PI,
+        off = pace * t - legs;
+      if (e.stuck > 0 && !stop) legs += dt * 11;
+      else legs += dt * pace + (off - Math.round(off / turn) * turn) * Math.min(1, dt * 5);
+    }
     drawSwim(c, w, swimX(w), e, { look: lk, legs, tm, still: !!stop });
     drawSwimMap(c, 10, 10, w - 118, e, tm);
+    if (t - note < 0.7) drawNote(c, w, e, (t - note) / 0.7);
+    if (!stop) drawSung(c, w, 74, songWords('swim', t), 22);
     const hot = T.shut - e.t < 10 && state === 'run';
-    box(c, w - 100, 10, 90, 56, hot && (tm * 3) % 1 < 0.5 ? '#d3202f' : '#0b2440d8', 12);
+    box(c, w - 100, 10, 90, 56, hot && (t / BEAT) % 1 < 0.5 ? '#d3202f' : '#0b2440d8', 12);
     OLY_TEXT(c, dayTime(e.clock()), w - 55, 42, 34, hot ? '#fff' : '#eaff3d', 80);
     OLY_TEXT(c, `shuts ${shutTime()}`, w - 55, 59, 16, '#fff', 82);
     if (tm < COUNT_SECS + 0.9) drawCount(c, w, tm);
@@ -296,17 +325,20 @@ const runSwim = g => {
 export const swimParty = () => {
   const r = me(),
     has = !!r.train.swim,
-    lk = prizeLook(r, SWIM_PRIZE);
+    lk = prizeLook(r, SWIM_PRIZE),
+    song = partySong('swimparty');
   startParty({
     label: 'Party at the Old Neptune',
     words:
       (has
         ? `“Happy New Year!” says the landlord, and hands ${r.name} ${drinkWords(r)}. Neptune’s pearl is yours!`
         : 'Preview only. Get to the Neptune before it shuts to win Neptune’s pearl.') +
-      ' This is a make-believe party for the game.',
+      ' This is a make-believe party for the game. Song: “iPad Eyes” by Hakim Mendjeli.',
     leave: 'Leave the pub',
     tune: 'swimparty',
-    draw: (t, beat) => drawSwimParty($('finCv'), t, r.name, lk, beat, has),
+    ready: song.ready,
+    music: song.music,
+    draw: t => drawSwimParty($('finCv'), t, r.name, lk, (song.time() * 4) / SWIM.bar, has, song.words()),
   });
 };
 const swimEnd = (g, still) => {
@@ -339,7 +371,7 @@ const swimEnd = (g, still) => {
             : 'you were very close! Stay in the lanes with yellow arrows, where the current carries you along';
   endPage(g, {
     won,
-    html: `${won ? `<div class="olyMedal">${swimBadge(true)}</div>` : ''}<h2>${won ? 'You made it to the Neptune!' : short < 200 ? 'So close! The Neptune has just shut' : 'The Neptune has shut'}</h2>${still ? '' : `<p>${won ? `${esc(r.name)} got there in <b>${mmss(time)}</b>, at ${dayTime(time)}, with <b>${plural(spare, 'minute')}</b> to spare.` : `You had <b>${short} metres</b> to go. All you can have is a glass of water on a bench outside.`}</p><table><tr><td>Pearls</td><td class="t">${n.pearl}</td></tr><tr><td>Dives</td><td class="t">${n.dives}</td></tr><tr><td>Times you hit something</td><td class="t">${hits}</td></tr><tr><td>Blown off course</td><td class="t">${n.blown}</td></tr><tr><td>Longest clean swim</td><td class="t">${n.best} in a row</td></tr></table>`}
+    html: `${won ? `<div class="olyMedal">${swimBadge(true)}</div>` : ''}<h2>${won ? 'You made it to the Neptune!' : short < 200 ? 'So close! The Neptune has just shut' : 'The Neptune has shut'}</h2>${still ? '' : `<p>${won ? `${esc(r.name)} got there in <b>${mmss(time)}</b>, at ${dayTime(time)}, with <b>${plural(spare, 'minute')}</b> to spare.` : `You had <b>${short} metres</b> to go. All you can have is a glass of water on a bench outside.`}</p><table><tr><td>Pearls</td><td class="t">${n.pearl}</td></tr><tr><td>Dives</td><td class="t">${n.dives}</td></tr><tr><td>Times you hit something</td><td class="t">${hits}</td></tr><tr><td>Blown off course</td><td class="t">${n.blown}</td></tr><tr><td>Longest clean swim</td><td class="t">${n.best} in a row</td></tr>${g.moves ? `<tr><td>Moves in time with the music</td><td class="t">${g.notes} of ${g.moves}</td></tr>` : ''}</table>`}
     ${g.practice ? `<p><b>That was practice, so nothing has changed.</b>${IS_OPEN.swim ? (r.train.swim ? '' : ' The real one is in the shop.') : ` The real swim opens soon: ${opensWhen(T).toLowerCase()}.`}</p>` : won1 ? `<div class="big pb">You won Neptune’s pearl!</div>${chTable(p, r)}<p>You are ${secsWord(p.T - fitness(r))} faster in every race from now on. You also won the <b>stripy seaside outfit</b>, with a swimming cap and goggles. It is under Prizes in the shop.</p>` : won && !still ? `<p>${old && time < old ? `A new best time! It was ${mmss(old)}.` : `Your best time is ${swimTime(r)}.`}</p>` : ''}${won ? '' : `<p><b>What to try next time:</b> ${tip}.</p><p>${freeAgain(g)}</p>`}
     `,
     shout: won

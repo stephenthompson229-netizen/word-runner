@@ -8,7 +8,7 @@ import { look } from '../../core/looks.js';
 import { box, calm, drawSweat, fit } from '../../drawing/art.js';
 import { beep } from '../../sound/sound.js';
 import { hushBand } from '../../sound/bands.js';
-import { SONG_FILES, makeTape, playSong, songReady, songWords } from '../../sound/songs.js';
+import { makeTape, partySong, playSong, songReady, songWords } from '../../sound/songs.js';
 import { viaTape } from '../../sound/voices.js';
 import { COUNT_SECS, drawCount } from '../../sound/countdown.js';
 import { animate, pct } from '../../pages/moving.js';
@@ -367,9 +367,7 @@ export const horseParty = () => {
     a = HORSE_PRIZE,
     has = !!r.train.horse;
   const lk = { ...prizeLook(r, a), glasses: null };
-  /* the feast waits a moment for the song. from: when the song began. */
-  let from = null,
-    sung = 0;
+  const song = partySong('horseparty');
   startParty({
     label: 'Man v Horse feast in the square',
     words:
@@ -379,17 +377,9 @@ export const horseParty = () => {
       ' This is a make-believe feast for the game. Song: “Feed the Beasts” by Hakim Mendjeli.',
     leave: 'Leave the feast',
     tune: 'horseparty',
-    ready: () => songReady('horseparty'),
-    music: t => {
-      const f = SONG_FILES.horseparty;
-      if (from === null && (S.mute || f.buf || viaTape() || t > 3.5)) from = t;
-      if (from === null) return;
-      sung = t - from;
-      if (sung < f.len + 60) playSong('horseparty', sung);
-      else hushBand(0.6);
-    },
-    draw: t =>
-      drawHorseParty($('finCv'), t, r.name, lk, 60 / 96.9, has, calm ? '' : songWords('horseparty', sung), calm),
+    ready: song.ready,
+    music: song.music,
+    draw: t => drawHorseParty($('finCv'), t, r.name, lk, 60 / 96.9, has, calm ? '' : song.words(), calm),
   });
 };
 const horseEnd = (g, still) => {

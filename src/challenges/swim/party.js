@@ -5,7 +5,7 @@ import { drawBunting } from '../horse/race.js';
 import { OLY_TEXT } from '../olympic/race.js';
 import { tuPerson } from '../tube/race.js';
 import { drawBench, drawDrink, drawGull, drawNeptune } from './beach.js';
-import { drawSwimMedal } from './sea.js';
+import { drawSung, drawSwimMedal } from './sea.js';
 
 /* a pint of ale is for grown-ups. Runners who are children or teenagers get ginger beer. */
 export const swimDrink = look => (['child', 'teen'].includes(look.age) ? 'ginger' : 'ale');
@@ -92,13 +92,13 @@ export const drawSwimShut = (c, w, t, look) => {
   drawGull(c, w * 0.7 + Math.sin(t) * 30, 70, 0.8, t, 3);
 };
 
-export const drawSwimParty = (cv, t, name, look, beat, won) => {
+/* b: how many beats of the music there have been. words: the ones being sung. */
+export const drawSwimParty = (cv, t, name, look, b, won, words) => {
   const q = cv.getBoundingClientRect(),
     { c, w, h } = fit(cv, 640 * Math.max(1, q.height / Math.max(320, q.width) / 1.25)),
     foot = cv.nextElementSibling ? cv.nextElementSibling.offsetHeight : 0,
     fl = h - Math.max(110, ((foot + 40) * h) / Math.max(1, q.height)) - 78,
     mid = w / 2,
-    b = t / beat,
     hop = z => Math.abs(Math.sin(z * Math.PI)),
     big = Math.min(1.3, Math.max(1.05, w / 460)),
     by = h * 0.1,
@@ -200,7 +200,7 @@ export const drawSwimParty = (cv, t, name, look, beat, won) => {
     drawSwimMedal(
       c,
       w > 760 ? mid + bw / 2 + 74 : w - 62,
-      (w > 760 ? by + 44 : by + 158) - fall * fall * h,
+      (w > 760 ? by + 44 : by + 180) - fall * fall * h,
       w > 760 ? 58 : 44,
       calm ? 1 : Math.cos(t * 1.6),
       true,
@@ -268,11 +268,12 @@ export const drawSwimParty = (cv, t, name, look, beat, won) => {
     box(c, -4, -2.4, 8, 5, ['#e2321f', '#fff', '#2f8dff', '#ffd23d'][i % 4]);
     c.restore();
   }
+  drawSung(c, w, by + 100, words, 25);
 };
 /* a hornpipe for the race, and a sea shanty for the party */
 PARKSONGS.swim = {
   key: 62,
-  steps: 204,
+  steps: 202, // as fast as the recorded song, which it stands in for
   lead: 'steel',
   chordal: 'pluck',
   scale: MAJOR,
@@ -295,7 +296,7 @@ PARKSONGS.swim = {
 };
 PARKSONGS.swimparty = {
   key: 57,
-  steps: 216,
+  steps: 202,
   lead: 'brass',
   chordal: 'pluck',
   scale: FOLK,

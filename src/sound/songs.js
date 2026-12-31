@@ -154,6 +154,91 @@ export const SONG_FILES = {
       [68.4, 'Dinner’s ready, boys!'],
     ],
   },
+  /* “iPad Eyes” by Hakim Mendjeli, made with Suno for the New Year's Swim, at 101 beats a minute. The race has the middle of it, from “New year, same boys” to the end of the second chorus. That is 29 bars (SWIM.bar in settings.js), which is just as long as it takes the pub to shut. The party has the beginning and the end. Lines with somebody's name in them are sung, but not written here. */
+  swim: {
+    file: 'swim.mp3?v=1',
+    len: 71.2,
+    again: 71.2,
+    words: [
+      [0, '“iPad Eyes” by Hakim Mendjeli'],
+      [2.1, 'New year, same boys'],
+      [4.2, 'Same old digital toys'],
+      [6.6, 'You can take them anywhere'],
+      [8.9, 'They won’t even know they’re there'],
+      [13.8, 'Living life the way they choose'],
+      [16.0, 'Summer sun and summer skies'],
+      [18.3, 'Reflected in their iPad eyes'],
+      [20.8, 'Take them to Paris, Tokyo or Rome'],
+      [23.0, 'With a phone in their hand, anywhere feels like home'],
+      [25.5, 'Across the mountains, across the sea'],
+      [27.7, 'But what’s the password for the Wi-Fi, please?'],
+      [32.7, 'Getting even faster, summer after summer'],
+      [35.2, 'Nobody knows how fast he goes'],
+      [37.2, 'But nothing runs faster than his runny nose'],
+      [39.8, 'A sporting legend, a gaming pro'],
+      [42.2, 'The youngest hero of the show'],
+      [44.6, 'He’s got the speed, he’s got the flair'],
+      [47.1, 'Has anybody got a tissue to spare?'],
+      [51.8, 'Living life the way they choose'],
+      [54.0, 'Summer sun and summer skies'],
+      [56.3, 'Reflected in their iPad eyes'],
+      [58.8, 'Take them to Paris, Tokyo or Rome'],
+      [61.0, 'With a phone in their hand, anywhere feels like home'],
+      [63.5, 'Across the mountains, across the sea'],
+      [65.7, 'But what’s the password for the Wi-Fi, please?'],
+    ],
+  },
+  swimparty: {
+    file: 'swim-party.mp3?v=1',
+    len: 122.6,
+    again: 122.6,
+    words: [
+      [1.0, '2027!'],
+      [3.3, 'New year, new ambitions?'],
+      [7.3, 'Guys? Can you put your phones down?'],
+      [10.4, '“iPad Eyes” by Hakim Mendjeli'],
+      [20.8, 'Give him a controller, he needs nothing'],
+      [23.2, 'He can pick his nose and eat the last fries'],
+      [25.4, 'An expert in multitasking, what a surprise!'],
+      [28.3, 'Any resolutions for 2027?'],
+      [30.7, 'Gaming all day is his idea of heaven'],
+      [33.1, 'A little bit of hockey, a whole lot of sagging'],
+      [35.4, 'His trousers are losing the battle with gravity'],
+      [39.9, 'Making moves nobody saw before'],
+      [42.4, 'Trading stocks, watching them rise'],
+      [44.6, 'A teenage mogul with financial eyes'],
+      [46.9, 'Checkmate here, a profit there'],
+      [49.3, 'Checking the markets, fixing his hair'],
+      [51.7, 'He’s got the looks, he’s got the swag'],
+      [54.1, 'Almost as much style as his dad'],
+      [56.4, 'Almost.'],
+      [58.2, 'Let’s not get carried away.'],
+      [59.7, 'What are we doing in 2027?'],
+      [61.7, 'Gaming!'],
+      [62.5, 'What are we doing on our summer vacation?'],
+      [64.7, 'Gaming!'],
+      [65.7, 'What about the local culture?'],
+      [67.4, 'Is there Wi-Fi?'],
+      [68.5, 'What about the beautiful scenery?'],
+      [70.2, 'Wait, I’m charging my iPad.'],
+      [75.6, 'Living life the way they choose'],
+      [77.8, 'Summer sun and summer skies'],
+      [80.1, 'Reflected in their iPad eyes'],
+      [82.6, 'Take them to Paris, Tokyo or Rome'],
+      [84.8, 'With a phone in their hand, anywhere feels like home'],
+      [87.3, 'Across the mountains, across the sea'],
+      [89.5, 'But what’s the password for the Wi-Fi, please?'],
+      [92.7, '2027!'],
+      [94.3, 'Three boys in digital heaven'],
+      [96.7, 'A whole wide world for them to roam'],
+      [99.1, 'As long as they’ve got their chargers from home'],
+      [102.3, 'Happy New Year, boys!'],
+      [104.9, 'Pull your trousers up.'],
+      [108.0, 'Blow your nose.'],
+      [110.0, 'Stop checking the markets.'],
+      [112.9, 'And who ate the last fries?'],
+    ],
+  },
 };
 /* A big file that hardly ever changes, such as a song. GitHub marks every file as new at each release, so a phone would fetch them all again. This uses the phone's own copy, however old it is, if there is one.
    So when one of these files changes, the number after ?v= has to change too. If the copy is no good, a new one is fetched. */
@@ -195,6 +280,25 @@ export const songWords = (id, pos) => {
   const at = pos < f.len ? pos : f.len - f.again + ((pos - f.len) % f.again),
     w = f.words.filter(x => x[0] - 0.1 <= at).pop();
   return w && at < w[0] + 3.1 ? w[1] : '';
+};
+/* the music of a party with a recording. The party waits a moment for it.
+   ready and music go to startParty. words: the ones being sung now. time: seconds since the song began. */
+export const partySong = id => {
+  const f = SONG_FILES[id];
+  let from = null,
+    now = 0;
+  return {
+    ready: () => songReady(id),
+    music: t => {
+      if (from === null && (S.mute || f.buf || viaTape() || t > 3.5)) from = t;
+      now = t - (from || 0);
+      if (from === null) return;
+      if (now < f.len + 60) playSong(id, now);
+      else hushBand(0.6);
+    },
+    words: () => songWords(id, from === null ? -1 : now),
+    time: () => now,
+  };
 };
 /* call this on every frame, like keepPlaying */
 export const playSong = (id, pos) => {

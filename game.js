@@ -9116,6 +9116,91 @@
         [65.9, "Isaac is the chef"],
         [68.4, "Dinner’s ready, boys!"]
       ]
+    },
+    /* “iPad Eyes” by Hakim Mendjeli, made with Suno for the New Year's Swim, at 101 beats a minute. The race has the middle of it, from “New year, same boys” to the end of the second chorus. That is 29 bars (SWIM.bar in settings.js), which is just as long as it takes the pub to shut. The party has the beginning and the end. Lines with somebody's name in them are sung, but not written here. */
+    swim: {
+      file: "swim.mp3?v=1",
+      len: 71.2,
+      again: 71.2,
+      words: [
+        [0, "“iPad Eyes” by Hakim Mendjeli"],
+        [2.1, "New year, same boys"],
+        [4.2, "Same old digital toys"],
+        [6.6, "You can take them anywhere"],
+        [8.9, "They won’t even know they’re there"],
+        [13.8, "Living life the way they choose"],
+        [16, "Summer sun and summer skies"],
+        [18.3, "Reflected in their iPad eyes"],
+        [20.8, "Take them to Paris, Tokyo or Rome"],
+        [23, "With a phone in their hand, anywhere feels like home"],
+        [25.5, "Across the mountains, across the sea"],
+        [27.7, "But what’s the password for the Wi-Fi, please?"],
+        [32.7, "Getting even faster, summer after summer"],
+        [35.2, "Nobody knows how fast he goes"],
+        [37.2, "But nothing runs faster than his runny nose"],
+        [39.8, "A sporting legend, a gaming pro"],
+        [42.2, "The youngest hero of the show"],
+        [44.6, "He’s got the speed, he’s got the flair"],
+        [47.1, "Has anybody got a tissue to spare?"],
+        [51.8, "Living life the way they choose"],
+        [54, "Summer sun and summer skies"],
+        [56.3, "Reflected in their iPad eyes"],
+        [58.8, "Take them to Paris, Tokyo or Rome"],
+        [61, "With a phone in their hand, anywhere feels like home"],
+        [63.5, "Across the mountains, across the sea"],
+        [65.7, "But what’s the password for the Wi-Fi, please?"]
+      ]
+    },
+    swimparty: {
+      file: "swim-party.mp3?v=1",
+      len: 122.6,
+      again: 122.6,
+      words: [
+        [1, "2027!"],
+        [3.3, "New year, new ambitions?"],
+        [7.3, "Guys? Can you put your phones down?"],
+        [10.4, "“iPad Eyes” by Hakim Mendjeli"],
+        [20.8, "Give him a controller, he needs nothing"],
+        [23.2, "He can pick his nose and eat the last fries"],
+        [25.4, "An expert in multitasking, what a surprise!"],
+        [28.3, "Any resolutions for 2027?"],
+        [30.7, "Gaming all day is his idea of heaven"],
+        [33.1, "A little bit of hockey, a whole lot of sagging"],
+        [35.4, "His trousers are losing the battle with gravity"],
+        [39.9, "Making moves nobody saw before"],
+        [42.4, "Trading stocks, watching them rise"],
+        [44.6, "A teenage mogul with financial eyes"],
+        [46.9, "Checkmate here, a profit there"],
+        [49.3, "Checking the markets, fixing his hair"],
+        [51.7, "He’s got the looks, he’s got the swag"],
+        [54.1, "Almost as much style as his dad"],
+        [56.4, "Almost."],
+        [58.2, "Let’s not get carried away."],
+        [59.7, "What are we doing in 2027?"],
+        [61.7, "Gaming!"],
+        [62.5, "What are we doing on our summer vacation?"],
+        [64.7, "Gaming!"],
+        [65.7, "What about the local culture?"],
+        [67.4, "Is there Wi-Fi?"],
+        [68.5, "What about the beautiful scenery?"],
+        [70.2, "Wait, I’m charging my iPad."],
+        [75.6, "Living life the way they choose"],
+        [77.8, "Summer sun and summer skies"],
+        [80.1, "Reflected in their iPad eyes"],
+        [82.6, "Take them to Paris, Tokyo or Rome"],
+        [84.8, "With a phone in their hand, anywhere feels like home"],
+        [87.3, "Across the mountains, across the sea"],
+        [89.5, "But what’s the password for the Wi-Fi, please?"],
+        [92.7, "2027!"],
+        [94.3, "Three boys in digital heaven"],
+        [96.7, "A whole wide world for them to roam"],
+        [99.1, "As long as they’ve got their chargers from home"],
+        [102.3, "Happy New Year, boys!"],
+        [104.9, "Pull your trousers up."],
+        [108, "Blow your nose."],
+        [110, "Stop checking the markets."],
+        [112.9, "And who ate the last fries?"]
+      ]
     }
   };
   var keptFile = async (url) => {
@@ -9148,6 +9233,22 @@
       return "";
     const at = pos < f.len ? pos : f.len - f.again + (pos - f.len) % f.again, w = f.words.filter((x) => x[0] - 0.1 <= at).pop();
     return w && at < w[0] + 3.1 ? w[1] : "";
+  };
+  var partySong = (id) => {
+    const f = SONG_FILES[id];
+    let from = null, now = 0;
+    return {
+      ready: () => songReady(id),
+      music: (t) => {
+        if (from === null && (S.mute || f.buf || viaTape() || t > 3.5)) from = t;
+        now = t - (from || 0);
+        if (from === null) return;
+        if (now < f.len + 60) playSong(id, now);
+        else hushBand(0.6);
+      },
+      words: () => songWords(id, from === null ? -1 : now),
+      time: () => now
+    };
   };
   var playSong = (id, pos) => {
     const f = SONG_FILES[id], q = PARKSONGS[id];
@@ -17352,7 +17453,8 @@
       cols: sea.cols,
       flows: sea.flows
     };
-    let next = 0, col = 0, safe = 0, windy = T.gust.first, wing = T.foil.first, ids = sea.things.length;
+    const onBeat = (secs2, beat, lead = 0) => Math.round((e.t + secs2 + lead) / beat) * beat - lead - e.t;
+    let next = 0, col = 0, safe = 0, windy = onBeat(T.gust.first, T.bar, T.gust.warn), wing = onBeat(T.foil.first, T.bar / 4), ids = sea.things.length;
     e.flowAt = (d, lane2) => (e.flows[Math.floor(d / T.stretch)] || [])[lane2] || 0;
     e.move = (way) => {
       if (e.end || e.stuck > 0) return false;
@@ -17401,13 +17503,13 @@
       }
       if (g.t > T.gust.secs) {
         e.gust = null;
-        windy = T.gust.gap[0] + dice() * (T.gust.gap[1] - T.gust.gap[0]);
+        windy = onBeat(T.gust.gap[0] + dice() * (T.gust.gap[1] - T.gust.gap[0]), T.bar, T.gust.warn);
       }
     };
     const wings = (dt) => {
       wing -= dt;
       if (wing > 0 || me2.d > long - 800) return;
-      wing = T.foil.gap[0] + dice() * (T.foil.gap[1] - T.foil.gap[0]);
+      wing = onBeat(T.foil.gap[0] + dice() * (T.foil.gap[1] - T.foil.gap[0]), T.bar / 4);
       const q = { kind: "foil", id: ids++, lane: e.line, row: e.line, x: me2.d - T.foil.back, len: 34, v: T.move.foil };
       e.near.push(q);
       e.foil = q;
@@ -18620,6 +18722,27 @@
         );
       }
     }
+  };
+  var drawSung = (c, w, y, words2, size) => {
+    if (!words2) return;
+    c.font = `800 ${size}px "Barlow Condensed","Arial Narrow",sans-serif`;
+    const wide = Math.min(w - 20, c.measureText(words2).width + size * 1.4), tall = size * 1.36;
+    box(c, (w - wide) / 2, y, wide, tall, "#eaff3d", tall / 2);
+    OLY_TEXT(c, words2, w / 2, y + size, size, "#0b2440", wide - size * 0.8);
+  };
+  var drawNote = (c, w, e, k) => {
+    const x = swimX(w) + 6 + k * 16, y = swimRow(e.me.row) - 40 - k * 34;
+    c.save();
+    c.globalAlpha = Math.min(1, (1 - k) * 2);
+    for (const [fat, q] of [
+      [5, "#24102f"],
+      [0, "#eaff3d"]
+    ]) {
+      disc(c, x, y, 5.5 + fat / 2, q, 4.4 + fat / 2);
+      limb(c, [x + 4.6, y], [x + 4.6, y - 19], 2.6 + fat, q);
+      limb(c, [x + 4.6, y - 19], [x + 13, y - 13], 4 + fat, q);
+    }
+    c.restore();
   };
   var drawSwimMap = (c, x, y, w, e, t) => {
     const long = swimLong(), at = (d) => x + 20 + Math.min(d, long) / long * (w - 52);
@@ -21001,22 +21124,15 @@
   var horseParty = () => {
     const r = me(), a = HORSE_PRIZE, has = !!r.train.horse;
     const lk = { ...prizeLook(r, a), glasses: null };
-    let from = null, sung = 0;
+    const song = partySong("horseparty");
     startParty({
       label: "Man v Horse feast in the square",
       words: (has ? `${r.name} beat three horses over ${HORSE.miles} miles, and won the golden horseshoe. Now it is time to feed the beasts!` : "Preview only. Beat all three horses in Man v Horse to win the golden horseshoe.") + " This is a make-believe feast for the game. Song: “Feed the Beasts” by Hakim Mendjeli.",
       leave: "Leave the feast",
       tune: "horseparty",
-      ready: () => songReady("horseparty"),
-      music: (t) => {
-        const f = SONG_FILES.horseparty;
-        if (from === null && (S.mute || f.buf || viaTape() || t > 3.5)) from = t;
-        if (from === null) return;
-        sung = t - from;
-        if (sung < f.len + 60) playSong("horseparty", sung);
-        else hushBand(0.6);
-      },
-      draw: (t) => drawHorseParty($("finCv"), t, r.name, lk, 60 / 96.9, has, calm ? "" : songWords("horseparty", sung), calm)
+      ready: song.ready,
+      music: song.music,
+      draw: (t) => drawHorseParty($("finCv"), t, r.name, lk, 60 / 96.9, has, calm ? "" : song.words(), calm)
     });
   };
   var horseEnd = (g, still) => {
@@ -21771,8 +21887,8 @@
     [44, 49].forEach((k) => limb(c, [bx + k, 331 + g], [bx + k, 336], 1.4, "#ffae1a"));
     drawGull(c, w * 0.7 + Math.sin(t) * 30, 70, 0.8, t, 3);
   };
-  var drawSwimParty = (cv, t, name, look2, beat, won2) => {
-    const q = cv.getBoundingClientRect(), { c, w, h } = fit(cv, 640 * Math.max(1, q.height / Math.max(320, q.width) / 1.25)), foot = cv.nextElementSibling ? cv.nextElementSibling.offsetHeight : 0, fl = h - Math.max(110, (foot + 40) * h / Math.max(1, q.height)) - 78, mid = w / 2, b = t / beat, hop = (z) => Math.abs(Math.sin(z * Math.PI)), big = Math.min(1.3, Math.max(1.05, w / 460)), by = h * 0.1, sea = fl - 190, kind = swimDrink(look2);
+  var drawSwimParty = (cv, t, name, look2, b, won2, words2) => {
+    const q = cv.getBoundingClientRect(), { c, w, h } = fit(cv, 640 * Math.max(1, q.height / Math.max(320, q.width) / 1.25)), foot = cv.nextElementSibling ? cv.nextElementSibling.offsetHeight : 0, fl = h - Math.max(110, (foot + 40) * h / Math.max(1, q.height)) - 78, mid = w / 2, hop = (z) => Math.abs(Math.sin(z * Math.PI)), big = Math.min(1.3, Math.max(1.05, w / 460)), by = h * 0.1, sea = fl - 190, kind = swimDrink(look2);
     drawFarSea(c, w, sea, 90, t, ["#3f7fd0", "#f7b27a", "#ffe9b0"]);
     disc(c, w * 0.84, sea - 30, 38, "rgba(255,244,190,.5)");
     disc(c, w * 0.84, sea - 30, 27, "#fff4b8");
@@ -21850,7 +21966,7 @@
       drawSwimMedal(
         c,
         w > 760 ? mid + bw / 2 + 74 : w - 62,
-        (w > 760 ? by + 44 : by + 158) - fall * fall * h,
+        (w > 760 ? by + 44 : by + 180) - fall * fall * h,
         w > 760 ? 58 : 44,
         calm ? 1 : Math.cos(t * 1.6),
         true
@@ -21911,10 +22027,12 @@
       box(c, -4, -2.4, 8, 5, ["#e2321f", "#fff", "#2f8dff", "#ffd23d"][i % 4]);
       c.restore();
     }
+    drawSung(c, w, by + 100, words2, 25);
   };
   PARKSONGS.swim = {
     key: 62,
-    steps: 204,
+    steps: 202,
+    // as fast as the recorded song, which it stands in for
     lead: "steel",
     chordal: "pluck",
     scale: MAJOR,
@@ -21937,7 +22055,7 @@
   };
   PARKSONGS.swimparty = {
     key: 57,
-    steps: 216,
+    steps: 202,
     lead: "brass",
     chordal: "pluck",
     scale: FOLK,
@@ -21995,7 +22113,7 @@
     <p style="margin-top:10px"><b>4. Watch the wind.</b> A WIND sign shows which way it is about to push you. Move first, or dive under it.</p>
     <p style="margin-top:10px"><b>5. Grab the pearls.</b> Each one gives you a burst of speed and some breath.</p><div class="hoKey swKey">${k("pearl", "Pearl: go faster")}</div></div>
     <h3 style="margin:16px 0 6px">It is a real place</h3><p>The Old Neptune stands right on the beach at Whitstable, in Kent. The sea has knocked it down before: a great storm wrecked it in 1897, and it was put up again with some of the old wood. The town has been famous for its oysters since Roman times.</p>
-    <p class="small" style="margin:12px 0 0"><b>This swim is only for the game.</b> Never swim in the sea alone, in strong wind, or after drinking alcohol. The landlord, the race and the opening times are made up, and it is not connected with the real pub.</p>
+    <p class="small" style="margin:12px 0 0"><b>This swim is only for the game.</b> Never swim in the sea alone, in strong wind, or after drinking alcohol. The landlord, the race and the opening times are made up, and it is not connected with the real pub. Song: “iPad Eyes” by Hakim Mendjeli.</p>
     `,
       free: () => `You have already made it to the Neptune, so this is free.${r.swimBest ? ` Your best time is ${swimTime(r)}. Can you beat it?` : ""}`,
       start: ["Go down to the water", "Enter the swim"],
@@ -22008,6 +22126,7 @@
       c.scale(z, z);
       SEA_ART[f](c, 1.3, i);
     });
+    songReady("swim");
     const lk = look(r), e = makeSwim();
     animate((t) => {
       const { c, w } = fit($("trCv")), d = 900 + t * 130 % (swimLong() - 1e3), n = e.cols.filter((q) => q.x <= d + 150).pop();
@@ -22033,22 +22152,37 @@
   var runSwim = (g) => {
     const e = startRace(g, makeSwim, swimEnd);
     if (!e) return;
-    const r = me(), T = SWIM, song = PARKSONGS.swim, lk = { ...look(r) }, feet = { U: $("swUp"), N: $("swDown"), D: $("swDive") };
-    let state = "set", t = -COUNT_SECS, legs = 0, was = 0, stop = 0, last2 = "", way = 0, told = 0, bell = 0, lead = true, rate = "";
+    const r = me(), T = SWIM, BEAT = T.bar / 4, lk = { ...look(r) }, feet = { U: $("swUp"), N: $("swDown"), D: $("swDive") };
+    let state = "set", t = -COUNT_SECS, legs = 0, was = 0, stop = 0, last2 = "", way = 0, told = 0, bell = false, lead = true, rate = "", inTime = 0, note2 = -9;
     $("trWhere").hidden = true;
     const { say, quiet, count: count2 } = lineUp(g, () => t);
+    const moved = () => {
+      if (S.mute) return;
+      const off = t - Math.round((t - 0.03) / BEAT) * BEAT;
+      g.moves++;
+      if (Math.abs(off - 0.03) > 0.1) return inTime = 0;
+      g.notes++;
+      note2 = t;
+      if (++inTime % 4 === 0 && quiet()) say(`${inTime} moves in time with the music!`, 1.1);
+    };
+    g.moves = g.notes = 0;
     g.tap = (foot) => {
       if (!feet[foot]) return;
       pressed(feet[foot]);
       if (state !== "run") return;
       if (foot === "D") {
         const k = e.dive();
-        if (k === "dive") beep([520, 360, 240], "sine", 0.06);
-        else if (k === "empty") {
+        if (k === "dive") {
+          moved();
+          beep([520, 360, 240], "sine", 0.06);
+        } else if (k === "empty") {
           beep([200, 170], "sine", 0.08);
           say("Out of breath! It comes back slowly.", 1.2);
         }
-      } else if (e.move(foot === "U" ? -1 : 1)) beep([foot === "U" ? 420 : 340], "sine", 0.04);
+      } else if (e.move(foot === "U" ? -1 : 1)) {
+        moved();
+        beep([foot === "U" ? 420 : 340], "sine", 0.04);
+      }
     };
     g.peek = () => ({
       state,
@@ -22105,9 +22239,10 @@
           lead = front;
           if (t > 8 && quiet()) say(front ? "You are ahead of the clock!" : "You are falling behind the clock!", 1.4);
         }
-        if (T.shut - e.t < 10 && t > bell) {
+        const ring = BEAT * (T.shut - e.t < 5 ? 1 : 2);
+        if (T.shut - e.t < 10 && Math.floor(t / ring) > Math.floor((t - dt) / ring)) {
           if (!bell) say("Ding, ding! LAST ORDERS!", 1.6);
-          bell = t + (T.shut - e.t < 5 ? 0.5 : 1.25);
+          bell = true;
           beep([1175, 1568], "triangle", 0.09);
         }
         if (quiet() && t - told > 5) {
@@ -22138,14 +22273,20 @@
           g.over = true;
           return swimEnd(g), false;
         }
-      } else if (t >= 0) keepPlaying("song", t, songLen(song), 9e3, 0.5, songBar("swim"));
+      } else if (t >= 0) playSong("swim", t);
       const { c, w } = fit($("trCv"));
       if (late && after > 0.7) return drawSwimShut(c, w, after, lk);
-      if (state !== "set") legs += dt * (e.stuck > 0 && !stop ? 11 : 6.4 * Math.max(0.7, e.me.v));
+      if (state !== "set") {
+        const pace2 = Math.PI / BEAT * (e.fast > 0 ? 2 : 1), turn = Math.PI, off = pace2 * t - legs;
+        if (e.stuck > 0 && !stop) legs += dt * 11;
+        else legs += dt * pace2 + (off - Math.round(off / turn) * turn) * Math.min(1, dt * 5);
+      }
       drawSwim(c, w, swimX(w), e, { look: lk, legs, tm, still: !!stop });
       drawSwimMap(c, 10, 10, w - 118, e, tm);
+      if (t - note2 < 0.7) drawNote(c, w, e, (t - note2) / 0.7);
+      if (!stop) drawSung(c, w, 74, songWords("swim", t), 22);
       const hot = T.shut - e.t < 10 && state === "run";
-      box(c, w - 100, 10, 90, 56, hot && tm * 3 % 1 < 0.5 ? "#d3202f" : "#0b2440d8", 12);
+      box(c, w - 100, 10, 90, 56, hot && t / BEAT % 1 < 0.5 ? "#d3202f" : "#0b2440d8", 12);
       OLY_TEXT(c, dayTime(e.clock()), w - 55, 42, 34, hot ? "#fff" : "#eaff3d", 80);
       OLY_TEXT(c, `shuts ${shutTime()}`, w - 55, 59, 16, "#fff", 82);
       if (tm < COUNT_SECS + 0.9) drawCount(c, w, tm);
@@ -22173,13 +22314,15 @@
     });
   };
   var swimParty = () => {
-    const r = me(), has = !!r.train.swim, lk = prizeLook(r, SWIM_PRIZE);
+    const r = me(), has = !!r.train.swim, lk = prizeLook(r, SWIM_PRIZE), song = partySong("swimparty");
     startParty({
       label: "Party at the Old Neptune",
-      words: (has ? `“Happy New Year!” says the landlord, and hands ${r.name} ${drinkWords(r)}. Neptune’s pearl is yours!` : "Preview only. Get to the Neptune before it shuts to win Neptune’s pearl.") + " This is a make-believe party for the game.",
+      words: (has ? `“Happy New Year!” says the landlord, and hands ${r.name} ${drinkWords(r)}. Neptune’s pearl is yours!` : "Preview only. Get to the Neptune before it shuts to win Neptune’s pearl.") + " This is a make-believe party for the game. Song: “iPad Eyes” by Hakim Mendjeli.",
       leave: "Leave the pub",
       tune: "swimparty",
-      draw: (t, beat) => drawSwimParty($("finCv"), t, r.name, lk, beat, has)
+      ready: song.ready,
+      music: song.music,
+      draw: (t) => drawSwimParty($("finCv"), t, r.name, lk, song.time() * 4 / SWIM.bar, has, song.words())
     });
   };
   var swimEnd = (g, still) => {
@@ -22195,7 +22338,7 @@
     const tip = n.net + n.boat > 5 ? "you ran into a lot of nets and boats. Look at the right-hand side of the picture, and move as soon as you see one in your lane" : n.surf + n.kite + n.foil > 2 ? "dive when a sail, a wing or a kite is close. Save enough breath for the next one" : n.blown > 3 ? "when the WIND sign shows, dive, or move so that it blows you into clear water" : n.pearl < 9 ? "go for more pearls. Each one gives you a burst of speed" : "you were very close! Stay in the lanes with yellow arrows, where the current carries you along";
     endPage(g, {
       won: won2,
-      html: `${won2 ? `<div class="olyMedal">${swimBadge(true)}</div>` : ""}<h2>${won2 ? "You made it to the Neptune!" : short < 200 ? "So close! The Neptune has just shut" : "The Neptune has shut"}</h2>${still ? "" : `<p>${won2 ? `${esc(r.name)} got there in <b>${mmss(time)}</b>, at ${dayTime(time)}, with <b>${plural(spare2, "minute")}</b> to spare.` : `You had <b>${short} metres</b> to go. All you can have is a glass of water on a bench outside.`}</p><table><tr><td>Pearls</td><td class="t">${n.pearl}</td></tr><tr><td>Dives</td><td class="t">${n.dives}</td></tr><tr><td>Times you hit something</td><td class="t">${hits}</td></tr><tr><td>Blown off course</td><td class="t">${n.blown}</td></tr><tr><td>Longest clean swim</td><td class="t">${n.best} in a row</td></tr></table>`}
+      html: `${won2 ? `<div class="olyMedal">${swimBadge(true)}</div>` : ""}<h2>${won2 ? "You made it to the Neptune!" : short < 200 ? "So close! The Neptune has just shut" : "The Neptune has shut"}</h2>${still ? "" : `<p>${won2 ? `${esc(r.name)} got there in <b>${mmss(time)}</b>, at ${dayTime(time)}, with <b>${plural(spare2, "minute")}</b> to spare.` : `You had <b>${short} metres</b> to go. All you can have is a glass of water on a bench outside.`}</p><table><tr><td>Pearls</td><td class="t">${n.pearl}</td></tr><tr><td>Dives</td><td class="t">${n.dives}</td></tr><tr><td>Times you hit something</td><td class="t">${hits}</td></tr><tr><td>Blown off course</td><td class="t">${n.blown}</td></tr><tr><td>Longest clean swim</td><td class="t">${n.best} in a row</td></tr>${g.moves ? `<tr><td>Moves in time with the music</td><td class="t">${g.notes} of ${g.moves}</td></tr>` : ""}</table>`}
     ${g.practice ? `<p><b>That was practice, so nothing has changed.</b>${IS_OPEN.swim ? r.train.swim ? "" : " The real one is in the shop." : ` The real swim opens soon: ${opensWhen(T).toLowerCase()}.`}</p>` : won1 ? `<div class="big pb">You won Neptune’s pearl!</div>${chTable(p, r)}<p>You are ${secsWord(p.T - fitness(r))} faster in every race from now on. You also won the <b>stripy seaside outfit</b>, with a swimming cap and goggles. It is under Prizes in the shop.</p>` : won2 && !still ? `<p>${old && time < old ? `A new best time! It was ${mmss(old)}.` : `Your best time is ${swimTime(r)}.`}</p>` : ""}${won2 ? "" : `<p><b>What to try next time:</b> ${tip}.</p><p>${freeAgain(g)}</p>`}
     `,
       shout: won2 ? "Dripping wet, you walk up the beach to the door." : "The lights go out. But the sea will be there tomorrow!",

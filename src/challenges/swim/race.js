@@ -95,11 +95,13 @@ export const makeSwim = (dice = Math.random) => {
       cols: sea.cols,
       flows: sea.flows,
     };
+  /* so many seconds from now, moved to the nearest beat of the song. beat: seconds between the beats to choose from. lead: what happens on the beat comes this long after. */
+  const onBeat = (secs, beat, lead = 0) => Math.round((e.t + secs + lead) / beat) * beat - lead - e.t;
   let next = 0,
     col = 0,
     safe = 0,
-    windy = T.gust.first,
-    wing = T.foil.first,
+    windy = onBeat(T.gust.first, T.bar, T.gust.warn),
+    wing = onBeat(T.foil.first, T.bar / 4),
     ids = sea.things.length;
   /* how the current runs in one lane at one place: 1 helps, -1 holds the swimmer back, and 0 is still water */
   e.flowAt = (d, lane) => (e.flows[Math.floor(d / T.stretch)] || [])[lane] || 0;
@@ -151,14 +153,14 @@ export const makeSwim = (dice = Math.random) => {
     }
     if (g.t > T.gust.secs) {
       e.gust = null;
-      windy = T.gust.gap[0] + dice() * (T.gust.gap[1] - T.gust.gap[0]);
+      windy = onBeat(T.gust.gap[0] + dice() * (T.gust.gap[1] - T.gust.gap[0]), T.bar, T.gust.warn);
     }
   };
   /* a wing foiler comes up from behind, in the swimmer's lane */
   const wings = dt => {
     wing -= dt;
     if (wing > 0 || me.d > long - 800) return;
-    wing = T.foil.gap[0] + dice() * (T.foil.gap[1] - T.foil.gap[0]);
+    wing = onBeat(T.foil.gap[0] + dice() * (T.foil.gap[1] - T.foil.gap[0]), T.bar / 4);
     const q = { kind: 'foil', id: ids++, lane: e.line, row: e.line, x: me.d - T.foil.back, len: 34, v: T.move.foil };
     e.near.push(q);
     e.foil = q;

@@ -442,6 +442,33 @@ test('the rules of the New Year’s Swim', async ({ game }) => {
   assert.equal(got.idle, 0);
 });
 
+test('the New Year’s Swim is in time with its song', async ({ game }) => {
+  const p = await game.open();
+  const got = await p.evaluate(() => {
+    const out = { winds: [], wings: [], bar: SWIM.bar, shut: SWIM.shut, songs: WR.songs };
+    for (let n = 0; n < 12; n++) {
+      const e = WR.makeSwim();
+      for (let was = 1; !e.end;) {
+        e.step(1 / 60);
+        const now = e.gust ? e.gust.t : -1;
+        if (was < 0 && now >= 0) out.winds.push(e.t);
+        was = e.gust ? now : 1;
+        if (e.news.splice(0).includes('behind')) out.wings.push(e.t);
+      }
+    }
+    return out;
+  });
+  /* how long after the last beat, or before the next one */
+  const off = (t, beat) => Math.abs(t - Math.round(t / beat) * beat);
+  assert.ok(got.winds.length > 40 && got.wings.length > 20, 'there is wind, and there are wing foilers');
+  for (const t of got.winds) assert.ok(off(t, got.bar) < 0.035, `the wind blew ${t} seconds after the start`);
+  for (const t of got.wings) assert.ok(off(t, got.bar / 4) < 0.035, `a wing foiler came ${t} seconds after the start`);
+  assert.ok(Math.abs(got.bar * 29 - got.shut) < 0.2, 'the song ends as the pub shuts');
+  assert.ok(got.songs.swim.len > got.shut, 'and it does not start again before that');
+  for (const [k, f] of Object.entries(got.songs))
+    f.words.forEach(([t], i) => assert.ok(t >= (i ? f.words[i - 1][0] : 0) && t < f.len, `${k}: the words at ${t}`));
+});
+
 test('the landlord brings ale to a grown-up, and ginger beer to a child or a teenager', async ({ game }) => {
   const p = await game.open();
   await p.runner(18);

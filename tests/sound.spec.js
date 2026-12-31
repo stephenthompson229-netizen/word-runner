@@ -230,6 +230,57 @@ for (const [who, apple] of PHONES)
     assert.equal(site.asked.filter(f => f === 'horse.mp3').length, 1, 'the song is fetched once');
   });
 
+for (const [who, apple] of PHONES)
+  test(`the New Year’s Swim and its party have a song of their own, on ${who}`, async ({ game }, info) => {
+    test.skip(apple && info.project.name.startsWith('safari'), 'the same as in the test above');
+    const site = await game.site();
+    const p = await game.open({ site, apple, live: true, at: '2027-01-01T12:00:00Z' });
+    await p.runner(18);
+    await arrived(p);
+    const sung = id =>
+      apple
+        ? p.waitForFunction(
+            k => WR.tape.kind === 'race-' + k && WR.tape.made['race-' + k].file && !WR.tape.el.paused,
+            id,
+          )
+        : p.waitForFunction(k => WR.jam()?.part === 'file' && WR.jam().src.buffer === WR.songs[k].buf, id);
+    await p.evaluate(() => WR.openChallenge('swim', false));
+    /* the player reads the page for a while */
+    await p.waitForFunction(k => (k ? WR.tape.made['race-swim'] : WR.songs.swim.buf), apple, { timeout: 30000 });
+    await p.click('#trGo');
+    await p.waitForFunction(() => WR.session().peek().t > 0.2, null, { timeout: 15000 });
+    await sung('swim');
+    /* moves on the beat get a note, and moves between two beats do not */
+    const move = late =>
+      p.evaluate(
+        late =>
+          new Promise(done => {
+            const g = WR.session(),
+              beat = SWIM.bar / 4,
+              [notes, moves] = [g.notes, g.moves];
+            let last = -1;
+            const look = () => {
+              const { t, line } = g.peek(),
+                n = Math.floor(t / beat - late);
+              if (n > last && t / beat - late - n < 0.1 && last !== -1) g.tap(line > 1 ? 'U' : 'N');
+              if (n > last) last = n;
+              if (g.moves - moves < 4) return requestAnimationFrame(look);
+              done(g.notes - notes);
+            };
+            look();
+          }),
+        late,
+      );
+    assert.ok((await move(0)) >= 3, 'moves on the beat');
+    assert.equal(await move(0.5), 0, 'moves between two beats');
+    await p.click('#trStop');
+    await p.evaluate(() => WR.PLAY.swim.party());
+    if (apple) await p.waitForFunction(() => WR.tape.made['race-swimparty'], null, { timeout: 30000 });
+    await sung('swimparty');
+    assert.match(await p.innerText('#finT'), /iPad Eyes/);
+    assert.deepEqual(site.asked.filter(f => f.endsWith('.mp3')).sort(), ['swim-party.mp3', 'swim.mp3']);
+  });
+
 test('a parkrun goes on without the song if it cannot be fetched', async ({ game }) => {
   const site = await game.site({ broken: /\.mp3$/ });
   const p = await game.open({ site, apple: false, live: true });
