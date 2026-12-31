@@ -168,7 +168,8 @@ for (const [button, words] of [
     const x = midway(),
       r = runnerIn(x.save),
       old = hand();
-    /* this phone has been used since, and has a race and trophies that the backup does not */
+    /* the backup has a race that this phone does not. This phone has been used since, and has a race and a trophy that the backup does not. */
+    r.races.shift();
     r.races.push({ id: 'racelater', c: r.races[0].c, t: 640, at: Date.now() });
     r.train.beach2 = 1;
     const p = await game.open({ save: JSON.stringify(x.save) });
