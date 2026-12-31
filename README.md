@@ -7,6 +7,7 @@ A running game: answer ten questions, train your runner, then race a 5k against 
 - `config.js` says which Supabase project to use. Its key is the public one.
 - The files in `supabase` create the database. Run them in order, once, in a new project: `setup.sql`, then `02_runner_page.sql`, `03_parkruns_and_questions.sql`, `04_photos.sql`, `05_topics.sql`, `06_challenges.sql`, `07_topic_scores.sql`, `08_copies.sql`, `09_spare_codes.sql`, `10_ultra.sql`, `11_daily.sql`, then `12_admin.sql`.
 - `style.css` is how the game looks, and `admin.css` is how the owner's page looks.
+- `voices` holds the recorded voices. They are fetched after the page has appeared, and phones keep them, and the songs, for good. So when one of them changes, raise its own `?v=` number in `game.js`.
 - When a script or a style file changes, raise the `?v=` number on every script and style line in `index.html` and `admin.html`, so phones fetch the new version.
 - `node tests/run.js tidy` lays out the code in the usual way (Prettier) and lists mistakes and unused names (ESLint).
 - `.github/workflows/keep-awake.yml` stops the free database going to sleep.
@@ -14,6 +15,7 @@ A running game: answer ten questions, train your runner, then race a 5k against 
 - `tests` checks the game. GitHub runs all of it each time anything is pushed (`.github/workflows/tests.yml`). To make a release, push to a branch, wait for "All tests passed", and then move the same commit to `main`. To run it on your own computer: `npm install` and `npx playwright install chromium` inside `tests`, once, and then `node tests/run.js` for the quick ones, or `node tests/run.js all` for everything. It cannot reach the real leaderboard.
   - `history.js` makes sure that every player is safe. It opens saves made by playing 18 old versions of the game, moves players between phones through a copy of the online save, and goes from the live version to the new one.
   - `play.js` uses the game in a browser. `pages.js` does everything there is to do on the quieter pages, and checks that every challenge is in each place that has a list of them.
+  - `sound.js` checks that the voices and songs arrive, and that the game goes on without them.
   - `sessions.js` plays the race, the training and every challenge from start to finish: winning, losing and stopping. The players are in `players.js`.
   - `hardness.js` says how hard each challenge should be.
   - `coverage.js` counts how many of the game's functions the tests use. GitHub shows it on each push, with a list of the biggest ones that nothing uses, and it is not allowed to fall under the number at the top of the file.

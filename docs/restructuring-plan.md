@@ -96,7 +96,7 @@ The tests now reach 86% of the functions, up from 69%. The beach run is guarded 
 
 *Why first: every later step depends on it.*
 
-### Step 2. Make it readable (small): done, waiting to be released
+### Step 2. Make it readable (small): done
 
 Every script is the same program as before, and every style rule means the same. The layout makes the download about 2% bigger, which step 3 more than wins back, and step 6 removes.
 
@@ -106,7 +106,12 @@ Every script is the same program as before, and every style rule means the same.
 
 *Risk: very low.*
 
-### Step 3. Make it quicker to open (small)
+### Step 3. Make it quicker to open (small): done, waiting to be released
+
+On slow 4G and a middling phone, the game is ready in 4.2 seconds the first time, and it was 6.4. It waits for 705 KB, and it was 1,132 KB.
+
+The second line below was a mistake in the plan. GitHub Pages marks every file as new at each release, whether it changed or not, so a version for each file would save nothing. Instead, the voices and songs are fetched in a way that uses the phone's own copy however old it is. That is 5 MB that a release no longer sends again. The scripts could be kept in the same way with a small helper called a service worker, but a mistake in one of those can leave a phone stuck on an old version. It is better to look at that with step 6, when the game is built and published by itself.
+
 
 - Fetch the voices after the Run page has appeared, not before. If one has not arrived, the session goes on without it.
 - Give each file its own version, so that a release sends only what changed.

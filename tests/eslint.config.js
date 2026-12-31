@@ -44,7 +44,7 @@ const usedSomewhere = {
 };
 
 module.exports = [
-  { ignores: ['**/node_modules/**', 'voice.js', 'jake.js', 'tubevoice.js'] },
+  { ignores: ['**/node_modules/**'] },
   js.configs.recommended,
   {
     linterOptions: { reportUnusedDisableDirectives: true },

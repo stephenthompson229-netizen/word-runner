@@ -23,6 +23,7 @@ jobs:
             history,
             play,
             pages,
+            sound,
             hardness,
             sessions-first,
             sessions-lost,

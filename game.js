@@ -2150,14 +2150,20 @@
       ],
     },
   };
+  /* A big file that hardly ever changes, such as a song. GitHub marks every file as new at each release, so a phone would fetch them all again. This uses the phone's own copy, however old it is, if there is one.
+   So when one of these files changes, the number after ?v= has to change too. If the copy is no good, a new one is fetched. */
+  const keptFile = async url => {
+    for (const cache of ['force-cache', 'reload']) {
+      const a = await fetch(url, { cache });
+      if (a.ok) return a;
+    }
+    throw new Error(`no ${url}`);
+  };
   const songBytes = f =>
     (f.bytes =
       f.bytes ||
-      fetch(f.file)
-        .then(a => {
-          if (!a.ok) throw 0;
-          return a.arrayBuffer();
-        })
+      keptFile(f.file)
+        .then(a => a.arrayBuffer())
         .catch(() => {
           f.bytes = null;
           return null;
@@ -2225,6 +2231,7 @@
               for (let i = 0; i < x.length; i++) all[at + i] += x[i] / n;
             }
             const begins = 4.5 - COUNT_SECS;
+            await voicesSoon();
             return (tape.made[kind] = {
               file: true,
               at: { song: { t: 4.5, len: f.len, again: f.again } },
@@ -2307,24 +2314,52 @@
         }
         /* begins: where the countdown starts in the track. The threshold and VO2 max tunes begin underneath it. */
         const begins = 4.5 - (kind === 'vo2' ? 0 : kind === 'lt' ? COUNT_SECS - THRESH.set : COUNT_SECS);
+        await voicesSoon();
         return (tape.made[kind] = { at, begins, url: wavOf(addVoice(all, rate, begins), rate) });
-      })().catch(() => {
-        delete tape.jobs[kind];
+      })()
+        .then(() => {
+          if (!voices.countdown) delete tape.jobs[kind]; /* made without the voice, so it is made again next time */
+        })
+        .catch(() => {
+          delete tape.jobs[kind];
+        }));
+  /* ---------- the recorded voices ----------
+   They are a big download that nothing needs until a session starts, so they are fetched after the page has appeared. Until one has arrived, or if it never does, everything goes on without it. */
+  const VOICE_FILES = {
+    countdown: 'voices/countdown.json?v=1',
+    jake: 'voices/jake.json?v=1',
+    tube: 'voices/tube.json?v=1',
+  };
+  const voices = {}; /* the ones that have arrived: { rate, clips } */
+  let voiceJob = null;
+  const fetchVoices = () =>
+    (voiceJob =
+      voiceJob ||
+      Promise.all(
+        Object.entries(VOICE_FILES).map(async ([k, url]) => {
+          voices[k] = voices[k] || (await (await keptFile(url)).json());
+        }),
+      ).catch(() => {
+        voiceJob = null; /* so that the next session tries again */
       }));
-  /* the countdown lines as sound samples */
-  const voiceClips = () =>
-    (tape.words =
-      tape.words ||
-      VOICE_CLIPS.map(q => {
-        const b = atob(q),
-          n = b.length >> 1,
-          x = new Float32Array(n);
-        for (let i = 0; i < n; i++) {
-          const v = b.charCodeAt(i * 2) | (b.charCodeAt(i * 2 + 1) << 8);
-          x[i] = (v > 32767 ? v - 65536 : v) / 32768;
-        }
-        return x;
-      }));
+  /* a tune waits a moment for the countdown that goes on top of it, but not for long */
+  const voicesSoon = () => Promise.race([fetchVoices(), new Promise(ok => setTimeout(ok, 3000))]);
+  /* one clip as sound samples */
+  const voiceSound = ({ clips }, k) => {
+    const b = atob(clips[k]),
+      n = b.length >> 1,
+      x = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+      const v = b.charCodeAt(i * 2) | (b.charCodeAt(i * 2 + 1) << 8);
+      x[i] = (v > 32767 ? v - 65536 : v) / 32768;
+    }
+    return x;
+  };
+  /* the countdown lines, or none if they are not here yet */
+  const voiceClips = () => {
+    const v = voices.countdown;
+    return v ? (tape.words = tape.words || COUNT.map((_, k) => voiceSound(v, k))) : [];
+  };
   /* mixes the voice into a track, with the countdown starting at "from" seconds. The music dips while somebody is speaking. */
   const addVoice = (all, rate, from) => {
     let top = 0;
@@ -2332,7 +2367,7 @@
     top = top || 0.5;
     const fade = Math.round(rate * 0.15);
     voiceClips().forEach((y, k) => {
-      const by = VOICE_RATE / rate,
+      const by = voices.countdown.rate / rate,
         x =
           by === 1
             ? y
@@ -2351,7 +2386,11 @@
     return all;
   };
   /* only the countdown, for when a tune is not ready in time */
-  const countClip = () => (tape.count = tape.count || wavOf(addVoice(new Float32Array(22050 * 6), 22050, 0), 22050));
+  const countClip = () => {
+    const url = tape.count || wavOf(addVoice(new Float32Array(22050 * 6), 22050, 0), 22050);
+    if (voices.countdown) tape.count = url;
+    return url;
+  };
   const quietClip = () => (tape.quiet = tape.quiet || wavOf(new Float32Array(22050), 22050));
   /* bad: this device cannot play the tracks, so the tunes are played live instead, as on a computer */
   const viaTape = () => APPLE && !tape.bad;
@@ -2444,10 +2483,11 @@
   });
   /* gets a tune ready while the player is reading, so that it starts on time */
   const warmUp = kind => {
+    if (!S.mute) fetchVoices();
     if (viaTape() && !S.mute) setTimeout(() => makeTape(kind), 250);
   };
   /* ---------- the countdown before every session and race ----------
-   The words are recorded in voice.js, and shown in large letters. */
+   The words are recorded in voices/countdown.json, and shown in large letters. */
   const COUNT = [
       [0, 'Runners, get ready!'],
       [1.7, 'On your marks!'],
@@ -2461,8 +2501,9 @@
     if (S.mute || viaTape()) return;
     try {
       wake();
-      const x = voiceClips()[k],
-        b = ac.createBuffer(1, x.length, VOICE_RATE),
+      const x = voiceClips()[k];
+      if (!x) return;
+      const b = ac.createBuffer(1, x.length, voices.countdown.rate),
         n = ac.createBufferSource(),
         g = ac.createGain();
       b.getChannelData(0).set(x);
@@ -2526,6 +2567,7 @@
       hushCount();
       if (tape.hold) tape.hold.pause();
     } else {
+      fetchVoices();
       beep([784]);
       if (session && session.tap && !session.over)
         tapeStart(
@@ -8850,18 +8892,8 @@
       ultraPack(c, w, lk, { legs: t * 7.6, jake: t * 7.8 + 1.4 });
     });
   };
-  /* the catchphrases, from jake.js. On iPhones and iPads they play like a song, on their own player, because silent mode cuts off everything else. That player has to be started by a tap first: jakeReady does that. */
+  /* the catchphrases, from voices/jake.json, and what is said on the tube. On iPhones and iPads they play like a song, on their own player, because silent mode cuts off everything else. That player has to be started by a tap first: jakeReady does that. */
   const cry = { el: null, urls: {}, bufs: {} };
-  const jakeSound = k => {
-    const b = atob(JAKE_CLIPS[k] || TUBE_CLIPS[k]),
-      n = b.length >> 1,
-      x = new Float32Array(n);
-    for (let i = 0; i < n; i++) {
-      const v = b.charCodeAt(i * 2) | (b.charCodeAt(i * 2 + 1) << 8);
-      x[i] = (v > 32767 ? v - 65536 : v) / 32768;
-    }
-    return x;
-  };
   const cryPlay = url => {
     cry.el.src = url;
     const q = cry.el.play();
@@ -8880,15 +8912,17 @@
   };
   const jakeCalls = (k = 'run') => {
     if (S.mute || calm) return;
+    const v = [voices.jake, voices.tube].find(v => v && v.clips[k]);
+    if (!v) return;
     try {
       if (viaTape()) {
         if (!cry.el) jakeReady();
-        return cryPlay((cry.urls[k] = cry.urls[k] || wavOf(jakeSound(k), JAKE_RATE)));
+        return cryPlay((cry.urls[k] = cry.urls[k] || wavOf(voiceSound(v, k), v.rate)));
       }
       wake();
       if (!cry.bufs[k]) {
-        const x = jakeSound(k);
-        cry.bufs[k] = ac.createBuffer(1, x.length, JAKE_RATE);
+        const x = voiceSound(v, k);
+        cry.bufs[k] = ac.createBuffer(1, x.length, v.rate);
         cry.bufs[k].getChannelData(0).set(x);
       }
       const n = ac.createBufferSource(),
@@ -15100,6 +15134,10 @@
   opened();
   muteLabel();
   go('home');
+  /* the voices come last, when the page is up and the phone has caught its breath */
+  const voicesLater = () => setTimeout(() => S.mute || fetchVoices(), 1000);
+  if (document.readyState === 'complete') voicesLater();
+  else addEventListener('load', voicesLater, { once: true });
   readRules();
   if (cloudOn) {
     setTimeout(settle, 10000);
@@ -15176,6 +15214,10 @@
     tape,
     makeTape,
     countClip,
+    voices,
+    songs: SONG_FILES,
+    fetchVoices,
+    jakeCalls,
     boostFor,
     makeLong,
     longKm,

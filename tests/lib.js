@@ -46,13 +46,18 @@ const kept = new Map(),
   };
 
 /* a web site with the game on it. ref: an old version to show, which can be changed while it is open, like a new release. db: an online save from db.js. down: the online save cannot be reached.
+   github: how long a phone may keep a file, as on GitHub. broken: files that cannot be fetched, and with silent they never answer. asked: every file that was asked for.
    config.js is always replaced, so the address of the real online save is not even in the page. */
-const makeSite = async ({ ref = null, db = null } = {}) => {
-  const site = { ref, db, down: false, calls: [] };
+const makeSite = async ({ ref = null, db = null, github = false, broken = null } = {}) => {
+  const site = { ref, db, down: false, calls: [], github, release: 1, broken, silent: false, asked: [] };
   const web = http.createServer((q, a) => {
     const f = decodeURIComponent(q.url.split('?')[0]).slice(1) || 'index.html',
       send = (code, kind, body) => {
-        a.writeHead(code, { 'content-type': kind, 'cache-control': 'no-store' });
+        /* GitHub lets a phone keep a file for a few minutes. After that the phone asks again, and each release makes every file look new. */
+        const keep = site.github
+          ? { 'cache-control': 'max-age=0', etag: `"${site.release}"` }
+          : { 'cache-control': 'no-store' };
+        a.writeHead(code, { 'content-type': kind, ...keep });
         a.end(body);
       };
     if (f.startsWith('rest/v1/rpc/')) {
@@ -66,6 +71,8 @@ const makeSite = async ({ ref = null, db = null } = {}) => {
       });
       return;
     }
+    site.asked.push(f);
+    if (site.broken && site.broken.test(f)) return site.silent ? undefined : send(404, 'text/plain', '');
     if (f === 'config.js')
       return send(
         200,
@@ -164,13 +171,19 @@ const start = async () => {
     page = '',
     at = '',
     fast = false,
+    apple = false,
+    keeps = false,
   } = {}) => {
     const ctx = await browser.newContext({
       viewport: { width: w, height: h },
       reducedMotion: live || fast ? 'no-preference' : 'reduce',
       timezoneId: 'Europe/London',
+      ...(apple
+        ? { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148' }
+        : {}),
     });
-    await ctx.route('**/*', r => (r.request().url().startsWith(site.url) ? r.continue() : r.abort()));
+    /* keeps: the phone keeps the files that it has fetched. The browser cannot do that while requests are being looked at, so this leaves it to the closed door to turn the others away. */
+    if (!keeps) await ctx.route('**/*', r => (r.request().url().startsWith(site.url) ? r.continue() : r.abort()));
     await ctx.addInitScript(
       off => {
         const D = Date;

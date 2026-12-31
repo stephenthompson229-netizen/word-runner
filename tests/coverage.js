@@ -8,7 +8,7 @@ const path = require('path');
 /* the share of functions that the tests have to reach, out of 100. Raise it when it goes up, and do not lower it to make a check pass. */
 const LEAST = 85;
 const FOLDER = process.env.COVER;
-/* files that hold only questions or recordings */
+/* files that hold only questions */
 const DATA = [
   'config.js',
   'questions.js',
@@ -20,9 +20,6 @@ const DATA = [
   'spanish.js',
   'geology.js',
   'french.js',
-  'voice.js',
-  'jake.js',
-  'tubevoice.js',
 ];
 
 /* every function in a file, in order: [its name, its line, where the counter goes, where its body ends, whether the body is in curly brackets] */

@@ -1,6 +1,6 @@
 /* The tests for the game. GitHub runs them on every push: see .github/workflows/tests.yml.
      cd tests && npm install           once, to fetch what the tests use
-     node tests/run.js                 the quick ones: style, history, hardness, play and pages
+     node tests/run.js                 the quick ones: style, history, hardness, play, pages and sound
      node tests/run.js all             everything
    Or one kind at a time, and part of a name to pick some of them:
      node tests/run.js style           is the code laid out in the usual way, with no mistakes or unused names?
@@ -8,6 +8,7 @@
      node tests/run.js hardness        how hard is it?                 hardness steam,tube
      node tests/run.js play            does it play?
      node tests/run.js pages           does every page work, and is every challenge on it?
+     node tests/run.js sound           do the voices and songs arrive, and does the game go on without them?
      node tests/run.js sessions        can every session be won, lost and stopped? About four minutes.
      node tests/run.js sessions-lost   a quarter of those: first, lost, master or training
      node tests/run.js real            three races at their real speed. About two minutes.
@@ -21,16 +22,24 @@ const hard = require('./hardness.js');
 const play = require('./play.js');
 const pages = require('./pages.js');
 const sessions = require('./sessions.js');
+const sound = require('./sound.js');
 const safe = require('./history.js');
 const frozen = require('./frozen.js');
 const style = require('./style.js');
 
 const PARTS = Object.fromEntries(Object.entries(sessions.parts).map(([k, list]) => [`sessions-${k}`, list]));
-const CHECKS = { history: safe.checks, play: play.checks, pages: pages.checks, ...PARTS, real: play.real };
+const CHECKS = {
+  history: safe.checks,
+  play: play.checks,
+  pages: pages.checks,
+  sound: sound.checks,
+  ...PARTS,
+  real: play.real,
+};
 const GROUPS = {
-  quick: ['style', 'history', 'hardness', 'play', 'pages'],
+  quick: ['style', 'history', 'hardness', 'play', 'pages', 'sound'],
   sessions: Object.keys(PARTS),
-  all: ['style', 'history', 'hardness', 'play', 'pages', ...Object.keys(PARTS), 'real'],
+  all: ['style', 'history', 'hardness', 'play', 'pages', 'sound', ...Object.keys(PARTS), 'real'],
 };
 
 const [what = 'quick', part = ''] = process.argv.slice(2);
