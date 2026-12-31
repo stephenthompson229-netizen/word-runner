@@ -7,6 +7,7 @@ const path = require('path');
 const { shows } = require('./play.js');
 const PLAYERS = fs.readFileSync(path.join(__dirname, 'players.js'), 'utf8');
 const LONGEST = 60000; /* a session takes from 5 to 30 seconds here */
+const GOES = 12; /* the expert wins only about half of the Olympic finals, so with six goes the test failed by bad luck once in 140 times */
 
 /* how to open each challenge, what is saved for somebody who has not finished it, and the flag for one that is paid for */
 const CHALLENGES = {
@@ -83,7 +84,7 @@ const winning = k => async game => {
       assert.equal(after.points, atStart, 'losing costs nothing');
       await p.click('#trAgain');
     }
-  } while (!after.won && tries < 6);
+  } while (!after.won && tries < GOES);
   assert.ok(after.won, `an expert did not win in ${tries} goes`);
   assert.equal(after.paid, false, 'the next go is not marked as paid for');
   assert.ok((await shows(p)).length, 'there is a party');
@@ -199,7 +200,7 @@ const beachRun = async game => {
     now = await read();
     assert.equal(now[0], paid, 'it is only paid for once');
     assert.equal(now[2], 1 + tries, 'every run is counted');
-  } while (now[1] < 2000 && tries < 6);
+  } while (now[1] < 2000 && tries < GOES);
   assert.ok(now[1] >= 2000, `steady steps went ${now[1] / 100} metres at best, in ${tries} goes`);
   assert.match(await p.words('#trEnd'), /New shells?!|A new shell!/);
   return p;
