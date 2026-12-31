@@ -3,9 +3,10 @@
 const coverage = require('./coverage.js');
 const http = require('http'),
   fs = require('fs'),
+  os = require('os'),
   path = require('path'),
   { execFileSync } = require('child_process'),
-  { chromium } = require('@playwright/test');
+  { chromium, webkit, devices } = require('@playwright/test');
 const ROOT = path.join(__dirname, '..'),
   KINDS = {
     '.html': 'text/html',
@@ -144,7 +145,7 @@ const quickClock = () => {
    live: animate as in a real game. Without it the page asks for reduced motion, and every challenge finishes at once as a win.
    fast: the same as live, but time goes by as fast as this computer can draw it.
    at: the date and time it is on that phone, if it matters. save: what is already saved on the phone. hash: the end of the address, such as a personal link. */
-const start = async () => {
+const start = async ({ safari = false } = {}) => {
   const main = await makeSite(),
     sites = [main];
   let shut = 0;
@@ -160,10 +161,11 @@ const start = async () => {
       s.end('HTTP/1.1 403 Forbidden\r\n\r\n');
     });
   await new Promise(ok => door.listen(0, '127.0.0.1', ok));
-  const browser = await chromium.launch({
+  const how = {
     proxy: { server: `http://127.0.0.1:${door.address().port}`, bypass: '127.0.0.1' },
-    ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}),
-  });
+    ...(process.env.CHROMIUM && !safari ? { executablePath: process.env.CHROMIUM } : {}),
+  };
+  const browser = await (safari ? webkit : chromium).launch(how);
   const open = async ({
     w = 390,
     h = 800,
@@ -174,19 +176,33 @@ const start = async () => {
     page = '',
     at = '',
     fast = false,
-    apple = false,
+    apple = safari,
     keeps = false,
   } = {}) => {
-    const ctx = await browser.newContext({
+    const phone = {
       viewport: { width: w, height: h },
       reducedMotion: live || fast ? 'no-preference' : 'reduce',
       timezoneId: 'Europe/London',
+      ...(safari ? (apple ? { hasTouch: true } : { userAgent: devices['Desktop Safari'].userAgent }) : {}),
       ...(apple
         ? { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148' }
         : {}),
-    });
+    };
+    /* Safari only keeps files for later when it has a folder for them */
+    const folder = safari && keeps ? fs.mkdtempSync(path.join(os.tmpdir(), 'phone-')) : '';
+    const ctx = await (folder
+      ? webkit.launchPersistentContext(folder, { ...how, ...phone })
+      : browser.newContext(phone));
     /* keeps: the phone keeps the files that it has fetched. The browser cannot do that while requests are being looked at, so this leaves it to the closed door to turn the others away. */
-    if (!keeps) await ctx.route('**/*', r => (r.request().url().startsWith(site.url) ? r.continue() : r.abort()));
+    if (!keeps)
+      await ctx.route('**/*', r => {
+        /* a photo from this phone has an address that starts with blob: in Safari, and never leaves the page */
+        const url = r
+          .request()
+          .url()
+          .replace(/^blob:/, '');
+        return url.startsWith(site.url) ? r.continue() : r.abort();
+      });
     await ctx.addInitScript(
       off => {
         const D = Date;
@@ -202,6 +218,22 @@ const start = async () => {
       },
       at ? Date.parse(at) - Date.now() : AHEAD,
     );
+    /* the sounds that the page makes, by their address, so that a test can look at them */
+    await ctx.addInitScript(() => {
+      const address = URL.createObjectURL;
+      window.tracks = {};
+      window.Blob = class extends Blob {
+        constructor(parts, ...a) {
+          super(parts, ...a);
+          this.parts = parts;
+        }
+      };
+      URL.createObjectURL = b => {
+        const url = address.call(URL, b);
+        window.tracks[url] = b.parts;
+        return url;
+      };
+    });
     if (fast) await ctx.addInitScript(quickClock);
     if (save)
       await ctx.addInitScript(s => {
@@ -216,7 +248,10 @@ const start = async () => {
     p.setDefaultTimeout(9000);
     p.errors = [];
     coverage.listen(p);
-    p.on('pageerror', e => p.errors.push(e.message));
+    /* Safari calls it an error in the page when a request is turned away, or stopped because the page was closed */
+    p.on('pageerror', e => {
+      if (!safari || !/due to access control checks\.$/.test(e.message)) p.errors.push(e.message);
+    });
     await p.goto(site.url + page + hash);
     /* a runner with this many blocks of each kind of training ([long, threshold, VO2 max], or one number), who has finished every challenge unless `more` says otherwise */
     p.runner = (blocks, more = {}) =>
@@ -268,7 +303,7 @@ const start = async () => {
     p.words = s => p.innerText(s).then(t => t.replace(/\s+/g, ' ').trim());
     p.wide = () => p.evaluate(() => document.documentElement.scrollWidth > innerWidth);
     let closed = null;
-    p.done = () => (closed ||= ctx.close());
+    p.done = () => (closed ||= ctx.close().then(() => folder && fs.rmSync(folder, { recursive: true, force: true })));
     /* waits until everything on this phone is saved online */
     p.synced = () =>
       p.waitForFunction(() => {

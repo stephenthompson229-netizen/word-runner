@@ -18,20 +18,22 @@ const listen = p =>
     window.heard = [];
     const start = AudioBufferSourceNode.prototype.start;
     AudioBufferSourceNode.prototype.start = function (...a) {
-      if (this.buffer) heard.push([this.buffer.sampleRate, this.buffer.duration]);
+      /* the empty ones are only there to wake up the sound */
+      if (this.buffer && this.buffer.duration > 0.1) heard.push([this.buffer.sampleRate, this.buffer.duration]);
       return start.apply(this, a);
     };
     const play = Audio.prototype.play;
     Audio.prototype.play = function () {
       heard.push([this.src, 0]);
+      window.player = this;
       return play.apply(this);
     };
   });
 /* how loud a track is, from one second to another */
 const loudness = (p, url, from, to) =>
   p.evaluate(
-    async ([url, from, to]) => {
-      const v = new DataView(await (await fetch(url)).arrayBuffer());
+    ([url, from, to]) => {
+      const v = new DataView(window.tracks[url][0]);
       const rate = v.getUint32(24, true);
       let sum = 0;
       for (let i = Math.round(from * rate); i < to * rate; i++) sum += Math.abs(v.getInt16(44 + i * 2, true));
@@ -149,6 +151,8 @@ for (const [who, apple] of PHONES)
     for (const k of ['run', 'scran', 'a', 'doors', 'gap']) {
       await p.evaluate(k => WR.jakeCalls(k), k);
       const [what] = (await p.evaluate(() => heard)).at(-1);
+      /* in a race they come one at a time. Safari's engine can stop for ever on Linux, even on an empty page, if a sound is changed for another one before it has begun. */
+      if (apple) await p.waitForFunction(() => window.player.currentTime > 0.05);
       if (apple) assert.ok((await loudness(p, what, 0, 0.5)) > 100, k);
       else assert.equal(what, 16000, k);
     }
@@ -224,7 +228,7 @@ for (const [who, apple] of PHONES)
 
 test('a parkrun goes on without the song if it cannot be fetched', async ({ game }) => {
   const site = await game.site({ broken: /\.mp3$/ });
-  const p = await game.open({ site, live: true });
+  const p = await game.open({ site, apple: false, live: true });
   await p.runner(18);
   await p.click('header b');
   await planWith(p, true);
@@ -238,7 +242,7 @@ test('a parkrun goes on without the song if it cannot be fetched', async ({ game
 
 test('voices and songs are fetched once, and a new release does not fetch them again', async ({ game }) => {
   const site = await game.site({ github: true });
-  const p = await game.open({ site, keeps: true, live: true });
+  const p = await game.open({ site, apple: false, keeps: true, live: true });
   const visit = async () => {
     await p.runner(18);
     await arrived(p);

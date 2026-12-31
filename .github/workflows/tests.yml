@@ -30,6 +30,8 @@ jobs:
             sessions-lost,
             sessions-master,
             sessions-training,
+            safari,
+            safari-history,
             real,
           ]
     steps:
@@ -42,14 +44,14 @@ jobs:
           node-version: 22
       - run: npm ci
         working-directory: tests
-      - run: npx playwright install --with-deps chromium-headless-shell
+      - run: npx playwright install --with-deps ${{ startsWith(matrix.part, 'safari') && 'webkit' || 'chromium-headless-shell' }}
         working-directory: tests
       - run: node tests/run.js ${{ matrix.part }}
         env:
-          # which functions are used is counted here, but not for the layout, for the tests without a browser, or in the two that need the game at its full speed
-          COVER: ${{ !contains(fromJSON('["style", "core", "hardness", "real"]'), matrix.part) && 'cover' || '' }}
+          # which functions are used is counted here, but not for the layout, for the tests without a browser, in the two that need the game at its full speed, or in Safari's engine, which has the same tests again
+          COVER: ${{ !contains(fromJSON('["style", "core", "hardness", "real", "safari", "safari-history"]'), matrix.part) && 'cover' || '' }}
       - uses: actions/upload-artifact@v7
-        if: ${{ !contains(fromJSON('["style", "core", "hardness", "real"]'), matrix.part) }}
+        if: ${{ !contains(fromJSON('["style", "core", "hardness", "real", "safari", "safari-history"]'), matrix.part) }}
         with:
           name: cover-${{ matrix.part }}
           path: cover

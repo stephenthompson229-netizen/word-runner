@@ -114,9 +114,8 @@ test('somebody who lost their link can carry on from a backup, and joins up when
   await b.reload();
   await b.waitForTimeout(1200);
   assert.ok(await b.isHidden('#hereCard'));
-  /* the link turns up */
+  /* the link turns up, and is put in the address while the game is open. The game takes it out again at once, so this must not load the page again. */
   await b.evaluate(k => (location.hash = 'me=' + k), key);
-  await b.reload();
   await b.waitForFunction(id => WR.S().active === id, was.id);
   await b.synced();
   const n = await mine(b);

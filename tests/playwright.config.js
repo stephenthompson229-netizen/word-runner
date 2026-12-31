@@ -14,6 +14,9 @@ const KINDS = {
   'sessions-lost': 'sessions/lost.spec.js',
   'sessions-master': 'sessions/master.spec.js',
   'sessions-training': 'sessions/training.spec.js',
+  /* some of them again, in the engine that iPhones and iPads have. See tests/test.js */
+  safari: ['play.spec.js', 'pages.spec.js', 'sound.spec.js', 'sessions/first.spec.js'],
+  'safari-history': 'history/*.spec.js',
   real: 'real.spec.js',
 };
 module.exports = {

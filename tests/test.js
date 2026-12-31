@@ -9,11 +9,11 @@ const assert = require('assert/strict'),
   { makeDb } = require('./db.js');
 
 const test = base.extend({
-  /* one browser for all the tests that run after each other */
+  /* one browser for all the tests that run after each other. The kinds called safari have the engine of Safari, and are an iPhone unless a test asks for something else. The others have the engine of Chrome. */
   everything: [
     // eslint-disable-next-line no-empty-pattern -- Playwright asks for it to be written like this
-    async ({}, use) => {
-      const game = await start();
+    async ({}, use, { project }) => {
+      const game = await start({ safari: project.name.startsWith('safari') });
       await use(game);
       await game.stop();
     },

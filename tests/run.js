@@ -12,7 +12,10 @@
      node tests/run.js sound           do the voices and songs arrive, and does the game go on without them?
      node tests/run.js sessions        can every session be won, lost and stopped? About four minutes.
      node tests/run.js sessions-lost   a quarter of those: first, lost, master or training
+     node tests/run.js safari          does it play, does every page work, is there sound, and can everything be won on an iPhone?
+     node tests/run.js safari-history  is every player with an iPhone safe?
      node tests/run.js real            three races at their real speed. About two minutes.
+   The two called safari use the engine of Safari: npx playwright install --with-deps webkit, once, in tests. The others use the engine of Chrome.
    Anything that starts with -- goes to Playwright, which runs them. This one records every step, and says how to look at them:
      node tests/run.js pages "a reset" --trace on
    To lay out the code again after changing it:
@@ -30,7 +33,7 @@ const { KINDS } = require('./playwright.config.js');
 
 const SESSIONS = Object.keys(KINDS).filter(k => k.startsWith('sessions-'));
 const QUICK = ['style', 'core', 'history', 'hardness', 'play', 'pages', 'sound'];
-const GROUPS = { quick: QUICK, sessions: SESSIONS, all: [...QUICK, ...SESSIONS, 'real'] };
+const GROUPS = { quick: QUICK, sessions: SESSIONS, all: [...QUICK, ...SESSIONS, 'safari', 'safari-history', 'real'] };
 const JOBS = ['tidy', 'build', 'freeze'];
 
 const args = process.argv.slice(2);
