@@ -1726,6 +1726,8 @@ const BUS = {
   /* the driver waits longer after each miss in a row, from the second one. Only at the first level. */
   kind: { from: 2, secs: 4, most: 12 },
   park: { head: 300, stuck: 1.9 },
+  /* the little brother, who only comes at the harder level. back: how far behind you he runs. far: how far you can get without him. near: how close he has to be before you go on. fast: how fast he catches up. ahead: how far in front he is in the last sprint. apart: the least distance between the two things that he finds. */
+  bro: { on: 0, back: 62, far: 250, near: 150, fast: 1.8, ahead: 54, apart: 800 },
   snack: 4,
   look: { far: 230, secs: 0.7, late: 2.4 },
 };

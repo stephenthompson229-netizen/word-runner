@@ -830,6 +830,93 @@ test('in the School Bus, something different goes wrong each morning, and there 
   ]);
 });
 
+test('at the harder level of the School Bus, your little brother comes too, and nobody leaves him behind', async ({
+  game,
+}) => {
+  const p = await game.open();
+  const got = await p.evaluate(() => {
+    const out = { broken: [], kinds: new Set(), two: 0, all: 0 };
+    out.alone = WR.makeBus().bro;
+    WR.setLevel('bus');
+    /* where he stops */
+    for (let n = 0; n < 300; n++) {
+      const e = WR.makeBus();
+      if (n % 2) {
+        e.n = e.jobs.findIndex(q => q.kind === 'route');
+        e.press(2);
+      }
+      const { finds } = e.bro;
+      out.all++;
+      if (finds.length === 2) out.two++;
+      if (!finds.length) out.broken.push('he never stops');
+      if (finds.length === 2 && (finds[0].kind === finds[1].kind || finds[1].x - finds[0].x < BUS.bro.apart))
+        out.broken.push('the two are too alike, or too close');
+      for (const f of finds) {
+        out.kinds.add(f.kind);
+        if (e.way.some(o => f.x > o.x && f.x < o.x + o.len)) out.broken.push('he stops on top of something');
+        if (e.way.some(o => o.kind === 'road' && o.x > f.x && o.x - f.x < BUS.bro.far + BUS.look.far))
+          out.broken.push('he stops just before a road');
+        if (f.x > BUS.run.long - BUS.run.sprint - BUS.bro.far) out.broken.push('he stops in the sprint');
+      }
+    }
+    out.kinds = [...out.kinds].sort();
+    const outside = (finds, way = []) => {
+      const e = WR.makeBus();
+      e.n = e.jobs.length - 1;
+      e.way = way;
+      e.bro.finds = finds.map(x => ({ x, kind: 'snail' }));
+      return e;
+    };
+    const go = (e, secs, each) => {
+      for (let i = 0; i < secs * 60 && !e.end; i++) {
+        each?.(e);
+        e.step(1 / 60);
+      }
+      return e;
+    };
+    /* called at once, called late, and never called */
+    const call = wait => {
+      let at = 0;
+      const e = outside([400]);
+      go(e, 8, e => {
+        if (e.bro.stop && !at) at = e.t;
+        if (at && e.bro.stop && e.t - at >= wait) e.press(1);
+      });
+      return { d: e.me.d, gap: e.me.d - e.bro.d, ...e.bro.count, got: e.bro.got.length, news: e.news.join() };
+    };
+    out.calls = [0.3, 3, 99].map(call);
+    /* the middle button still stops at a road, and nobody crosses until he has your hand */
+    const e = outside([], [{ kind: 'road', x: 600, len: 150, id: 0 }]);
+    let hands = 999;
+    go(e, 8, e => {
+      if (!e.count.looked && e.me.d > 450) e.press(1);
+      if (e.me.wait > 0 && e.me.wait < BUS.look.secs) hands = Math.min(hands, e.me.d - e.bro.d);
+    });
+    out.road = [e.count.looked, e.count.hits, hands < BUS.bro.back + 10, e.me.d > 800];
+    /* nobody stops in the air */
+    const j = outside([200], [{ kind: 'puddle', x: 430, len: 62, id: 0 }]);
+    go(j, 8, e => e.me.d > 395 && !e.me.air && e.me.d < 410 && e.press(0));
+    out.jump = [j.count.hits, j.me.d > 490];
+    out.far = BUS.bro.far;
+    WR.setLevel('');
+    return out;
+  });
+  assert.equal(got.alone, null, 'he stays at home at the first level');
+  assert.deepEqual(got.broken, []);
+  assert.deepEqual(got.kinds, ['pigeon', 'snail', 'stick', 'worm']);
+  assert.ok(got.two / got.all > 0.95, `${got.two} of ${got.all}`);
+  const [soon, late, never] = got.calls;
+  assert.deepEqual([soon.quick, soon.waits, soon.got], [1, 0, 1]);
+  assert.ok(soon.gap < 70, 'he catches up');
+  assert.deepEqual([late.quick, late.waits, late.got], [0, 1, 1]);
+  assert.ok(late.d < soon.d - 200, 'calling late costs time');
+  assert.deepEqual([never.quick, never.waits, never.got], [0, 1, 0]);
+  assert.ok(never.d < 400 + got.far + 60, 'you cannot go on without him');
+  assert.match(never.news, /alone/);
+  assert.deepEqual(got.road, [1, 0, true, true]);
+  assert.deepEqual(got.jump, [0, true]);
+});
+
 test('in the School Bus, the pictures can be tapped as well as the buttons', async ({ game }) => {
   const p = await game.open({ live: true });
   await p.runner(22);

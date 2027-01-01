@@ -19,7 +19,8 @@ import { OLY_TEXT } from '../olympic/race.js';
 import { briefPage, endPage, lineUp, pressed, raceOver, shelfOf, startRace, winPrize } from '../steps.js';
 import { cardAt, drawHouse, drawThing } from './house.js';
 import { drawBusParty } from './party.js';
-import { EXCUSES, excuseBook, gatePic, gateWords, starRow } from './gate.js';
+import { FIND_SAYS } from './along.js';
+import { EXCUSES, broughtWords, excuseBook, gatePic, gateWords, starRow } from './gate.js';
 import { MESS_SAYS } from './mess.js';
 import { BUS_MOVE, BUS_WORDS, makeBus } from './race.js';
 import { busBadge, busX, drawBus, drawBusGone, drawBusMap, drawJobs, drawStreet } from './street.js';
@@ -102,6 +103,7 @@ export const busBrief = (g, r) => {
       m = e.me,
       was = m.d;
     m.d = (t * 150) % (BUS.run.long - 300);
+    if (e.bro) Object.assign(e.bro, { d: m.d - BUS.bro.back, v: 1, finds: [] });
     if (m.d < was) m.air = m.low = 0;
     const o = e.way.find(q => q.kind !== 'road' && q.x + q.len > m.d - 20),
       near = o ? (m.d - o.x + 60) / (o.len + 120) : 0,
@@ -147,7 +149,7 @@ const TO_DO = {
 const nameOf = q => q.what || q.kind,
   asks = q => (q.kind === 'mess' ? MESS_SAYS[q.id][1] : TO_DO[nameOf(q)][0]);
 /* three words for the three buttons. An empty one does nothing in this job. tap: left and right make the runner go faster now. */
-const buttons = (q, tap) =>
+const buttons = (q, tap, bro) =>
   tap || q.kind === 'teeth' || q.taps
     ? ['Left', '', 'Right']
     : q.of && q.kind !== 'list'
@@ -161,7 +163,7 @@ const buttons = (q, tap) =>
             : q.kind === 'feet'
               ? ['Left foot', '', 'Right foot']
               : q.kind === 'run'
-                ? ['Jump', 'Stop and look', 'Duck']
+                ? ['Jump', bro?.stop ? 'Call him!' : bro ? 'Look, hold hands' : 'Stop and look', 'Duck']
                 : ['', '', ''];
 const runBus = g => {
   const e = startRace(g, makeBus, busEnd);
@@ -188,6 +190,7 @@ const runBus = g => {
     pop = '',
     rate = '',
     last = '',
+    shift = 0, // how far the picture has moved, so that a little brother who has stopped stays in it
     wide = 400;
   $('trWhere').hidden = true;
   const { say, quiet, count } = lineUp(g, () => t);
@@ -216,7 +219,10 @@ const runBus = g => {
     else if (did === 'duck') beep([420, 280], 'sine', 0.05);
     else if (did === 'look') {
       beep([660, 660], 'sine', 0.09);
-      say('Stop. Look left, look right. All clear!', 1.4);
+      say(`Stop. ${e.bro ? 'Hold his hand. ' : ''}Look left, look right. All clear!`, 1.4);
+    } else if (did === 'call') {
+      beep([523, 659, 784], 'triangle', 0.07);
+      say('“Come ON!” Here he comes.', 1);
     } else if (did === 'no') say('There is no road here. Keep running!', 0.8);
     else if (did === 'slip') return;
     else if (did === 'wrong' && q.what !== 'bag') {
@@ -264,6 +270,7 @@ const runBus = g => {
     snack: e.snack,
     dirt: e.dirt,
     stars: e.stars(),
+    bro: e.bro && { stop: !!e.bro.stop, got: [...e.bro.got], ...e.bro.count },
     count: { ...e.count },
   });
   const ROWS = ['Teeth', 'Dress', 'Bag', 'Coat', 'Shoes'],
@@ -288,7 +295,13 @@ const runBus = g => {
           pop = MESS_SAYS[was.id][2];
           beep([523, 784], 'triangle', 0.08);
         }
-        if (BUS_SAYS[q]) {
+        if (FIND_SAYS[q]) {
+          beep([587, 494], 'triangle', 0.1);
+          say(FIND_SAYS[q][1], 1.6);
+        } else if (q === 'alone') {
+          beep([262, 220], 'triangle', 0.1);
+          say('You cannot leave him! Call him.', 1.4);
+        } else if (BUS_SAYS[q]) {
           beep([220, 160, 120], 'triangle', 0.09);
           say(BUS_SAYS[q], 1.4);
         } else if (q === 'forgot') {
@@ -362,7 +375,7 @@ const runBus = g => {
       on = state === 'run';
     wide = w;
     const lk2 = dressed(e, lk);
-    if (gone && after > 0.5) return drawBusGone(c, w, after - 0.5, lk2, e.sky);
+    if (gone && after > 0.5) return drawBusGone(c, w, after - 0.5, lk2, e.sky, e.bro);
     brush += (side - brush) * Math.min(1, dt * 18);
     if (out && !stop) legs += dt * (4 + e.me.v * (tap ? 11 : 8));
     if (!out) {
@@ -387,7 +400,11 @@ const runBus = g => {
       );
       drawBus(c, busX(w) - 32 + go * go * 300, 396, 1.42, tm, { go: 1, open: 0 });
     } else {
-      drawStreet(c, w, busX(w), e, { look: lk2, legs, tm, still: !!stop });
+      if (e.bro) {
+        const to = 22 + Math.min(80, Math.max(0, e.me.d - e.bro.d - T.bro.back) * 0.6);
+        shift += (to - shift) * Math.min(1, dt * 8);
+      }
+      drawStreet(c, w, busX(w) + shift, e, { look: lk2, legs, tm, still: !!stop });
       drawBusMap(c, 10, 10, w - 118, e);
     }
     if (tm - quick < 0.7 && !out) {
@@ -402,7 +419,7 @@ const runBus = g => {
     OLY_TEXT(c, `bus ${goes()}`, w - 55, 59, 16, '#fff', 82);
     if (tm < COUNT_SECS + 0.9) drawCount(c, w, tm);
     /* the buttons change with the job */
-    const words = state === 'set' ? buttons(e.jobs[0]) : buttons(q, tap),
+    const words = state === 'set' ? buttons(e.jobs[0]) : buttons(q, tap, e.bro),
       held = !out && !tap && on && e.lock > 0,
       next = `${words}|${held}|${e.no}|${out}|${tap}`;
     if (next !== shown) {
@@ -421,8 +438,9 @@ const runBus = g => {
     const m = e.me,
       o = on && out && !tap && !m.stuck && !m.wait && e.way.find(x => !x.by && x.x + x.len > m.d - T.run.body),
       far = o ? o.x - m.d : 999,
+      calls = on && out && !tap && !!e.bro?.stop,
       due = o && !m.air && !m.low && far < (o.kind === 'road' ? T.look.far : 78) ? BUS_MOVE[o.kind] : -1;
-    feet.forEach((b, i) => b.classList.toggle('due', i === due));
+    feet.forEach((b, i) => b.classList.toggle('due', i === due || (i === 1 && calls)));
     const word = !on
       ? 'Get ready'
       : out
@@ -436,7 +454,11 @@ const runBus = g => {
                 ? 'Touch nothing!'
                 : due >= 0
                   ? ['Jump!', 'Stop and look!', 'Duck!'][due]
-                  : 'Run!'
+                  : calls
+                    ? 'Call your brother!'
+                    : m.alone
+                      ? 'Wait for him!'
+                      : 'Run!'
         : tap
           ? 'Run! Left, right!'
           : e.why === 'froth'
@@ -456,12 +478,27 @@ const runBus = g => {
                         : 'Choose one';
     if (word !== last) {
       $('buWord').textContent = last = word;
-      $('buWord').classList.toggle('warn', due >= 0 || !!e.why || m.stuck > 0 || word === 'Touch nothing!');
+      $('buWord').classList.toggle('warn', due >= 0 || calls || !!e.why || m.stuck > 0 || word === 'Touch nothing!');
     }
     const s = `${mmss(Math.ceil(e.left()))} until the bus goes`;
     if (s !== rate) $('buRate').textContent = rate = s;
     $('buTime').style.width = Math.max(0, 1 - e.t / T.leave) * 100 + '%';
   });
+};
+/* the harder level has pages of its own. These are the parts that are only for the bus. */
+export const busMore = {
+  brief: () =>
+    `<div class="keyTip" style="margin-top:14px"><h3>Bring your little brother!</h3><p>He runs behind you, and stops when he sees something interesting. Then the middle button says <b>Call him!</b> Press it quickly, because you cannot go on without him. At every road, stop, look, and hold his hand.</p></div>`,
+  end: (e, r, ok) => {
+    const { got, count } = e.bro;
+    if (!ok) return `<p><b>Your excuse:</b> “${EXCUSES[Math.floor(Math.random() * EXCUSES.length)]}”</p>`;
+    const lost = [e.forgot.length && 'forgetting nothing', e.dirt && 'a clean uniform'].filter(Boolean);
+    return `<p class="buRow">${starRow(e.stars())}</p>${lost.length ? `<p>You can still get a star for ${lost.join(', and one for ')}.</p>` : ''}${gatePic(e, prizeLook(r, BUS_PRIZE))}<p>“${gateWords(e)}”</p>${
+      got.length
+        ? `<p>Your brother has brought <b>${broughtWords(e)}</b>. ${count.waits ? `You had to wait for him ${count.waits > 1 ? 'twice' : 'once'}.` : 'He came every time, as soon as you called.'}</p>`
+        : ''
+    }`;
+  },
 };
 export const busParty = () => {
   const r = me(),

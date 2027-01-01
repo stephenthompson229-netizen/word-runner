@@ -10,7 +10,7 @@ import { ultraBrief, ultraNeed, ultraOpen, ultraParty, ultraPic, ultraShelf, ult
 import { horseBrief, horseParty, horseShelf, horseSoFar, horseTime } from './horse/page.js';
 import { tubeBrief, tubeParty, tubeSecs, tubeShelf } from './tube/page.js';
 import { steamBrief, steamNeed, steamOpen, steamParty, steamShelf, steamTime } from './steam/page.js';
-import { busBrief, busParty, busShelf, busTime } from './bus/page.js';
+import { busBrief, busMore, busParty, busShelf, busTime } from './bus/page.js';
 import { swimBrief, swimParty, swimShelf, swimTime } from './swim/page.js';
 import { mileBrief, mileOpen, mileParty, mileShelf } from './mile/page.js';
 import { olyBrief, olyOpen, olyParty, olyPlace, olyShelf, olyTime } from './olympic/page.js';
@@ -42,6 +42,7 @@ const fastNeed = r => {
    open: may start it now. need: what is still to do before that. near: how close that is, from 0 to 1.
    free: there is nothing more to win, or it is the beach run and paid for. paid: the price to enter has been paid. pay: marks it as paid for. How many tries that gives is in src/core/tries.js.
    shelf: its part of the shop. start: goes to the page before the start, and true is for practice. brief: draws that page. party: the celebration. cup: under its trophy on the Progress page, [when it is won, how to win it].
+   more: if it has something of its own for the pages of the master level. brief: what to know before the start. end: what comes after the score, from the race, the runner, and whether it was won.
    says: how the master level went, as [won, the score to keep, what to say after losing]. */
 export const PLAY = Object.fromEntries(
   Object.entries({
@@ -286,12 +287,15 @@ export const PLAY = Object.fromEntries(
         `Won by being on the school bus before it went.${r.busBest ? ` Your quickest morning is ${busTime(r)}` : ''}`,
         `Catch the School Bus to win this and the ${BUS_PRIZE.outfit} outfit. It is open to everybody in the shop`,
       ],
+      more: busMore,
       says: e => [
         e.end === 'done',
         e.clock(),
-        e.forgot.length
-          ? 'The bus went without you. You had to run back for something you forgot. Say the list out loud while you can see it'
-          : 'The bus went without you. Keep your eyes on the right-hand side, and jump or duck just before you get there',
+        e.bro?.count.waits
+          ? 'The bus went without you both. Call your brother as soon as he stops. Then he catches up, and you never have to wait'
+          : e.forgot.length
+            ? 'The bus went without you. You had to run back for something you forgot. Say the list out loud while you can see it'
+            : 'The bus went without you. Keep your eyes on the right-hand side, and jump or duck just before you get there',
       ],
     },
     swim: {

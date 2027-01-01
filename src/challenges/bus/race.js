@@ -4,6 +4,8 @@
    mess: something has gone wrong this morning. One of MESSES, and a different one each time.    route: along the street, or through the park.
    box: a little brother hides a shoe in one of three boxes and swaps them round. Only at master level.    feet: which foot does this shoe go on?    door: what has been forgotten?    run: to the bus stop.
    There are three buttons: 0, 1 and 2. What they do depends on the job. */
+import { makeBrother } from './brother.js';
+
 /* what each thing is called. The pictures have the same names, in house.js. */
 export const BUS_WORDS = {
   blazer: 'School blazer',
@@ -229,11 +231,13 @@ export const makeBus = (dice = Math.random) => {
       turned: -1, // which way was chosen: 0 for the street and 1 for the park
       park: false, // this is the way through the park
       snack: mess === 'toast' ? 'banana' : 'toast', // breakfast, to eat on the way
+      bro: null, // your little brother, at the harder level
       dirt: 0, // how many times the uniform has got dirty
       end: '',
       news: [],
       count: { teeth: 0, froth: 0, wrong: 0, hits: 0, clean: 0, looked: 0, best: 0, quick: 0, ate: 0 },
     };
+  if (T.bro.on) e.bro = makeBrother(dice, e.way);
   let stroke = -1,
     struck = -9,
     foot = -1,
@@ -305,6 +309,7 @@ export const makeBus = (dice = Math.random) => {
       e.park = true;
       e.way = makeWay(dice, sky, true);
       e.me.d = T.park.head;
+      e.bro?.move(e.me.d, e.way);
     }
     e.turned = i / 2;
     done();
@@ -363,6 +368,7 @@ export const makeBus = (dice = Math.random) => {
   const move = i => {
     const m = e.me;
     if (e.sprints()) return stride(i);
+    if (i === 1 && e.bro?.stop) return e.bro.call();
     if (m.stuck > 0 || m.wait > 0 || m.air > 0 || m.low > 0) return '';
     const ice = iced();
     if (ice) return (bump(ice), 'slip');
@@ -397,6 +403,17 @@ export const makeBus = (dice = Math.random) => {
       R = T.run,
       was = m.d;
     for (const k of ['air', 'low', 'stuck']) m[k] = Math.max(0, m[k] - dt);
+    const find = e.bro?.step(dt, m.d, e.sprints());
+    if (find) e.news.push(find);
+    /* you never stop in the air, or on top of something */
+    const over =
+      m.air > 0 || m.low > 0 || e.way.some(o => o.kind !== 'road' && m.d > o.x - 60 && m.d < o.x + o.len + 20);
+    const alone = m.alone;
+    m.alone = !!e.bro && !over && e.bro.holds(m.d);
+    if (m.alone && !alone) {
+      e.run = e.zip = 0;
+      e.news.push('alone');
+    }
     let v = 1 + Math.min(R.flow[1], (e.run + e.zip) * R.flow[0]);
     if (e.sprints()) {
       v *= R.dash[0] + R.dash[1] * m.kick;
@@ -404,13 +421,15 @@ export const makeBus = (dice = Math.random) => {
       e.bus = Math.min(1, Math.max(0, e.bus) + dt / R.pass);
     } else if (iced()) v *= R.slide;
     if (m.stuck > 0) v = R.slow;
+    if (m.alone) v = 0;
     if (m.wait > 0) {
       /* runs up to the kerb, and then looks both ways before crossing */
       const near = m.kerb - 16 - m.d;
       v = Math.min(1, Math.max(0, near / 40));
       if (near < 4) {
         v = 0;
-        m.wait = Math.max(0, m.wait - dt);
+        /* and holds hands first */
+        if (!e.bro || m.d - e.bro.d < T.bro.back + 8) m.wait = Math.max(0, m.wait - dt);
       }
     }
     m.v += (v - m.v) * Math.min(1, dt * 9);

@@ -16,6 +16,7 @@ import {
   tree,
 } from '../../drawing/art.js';
 import { OLY_TEXT } from '../olympic/race.js';
+import { drawAlong } from './along.js';
 import { badge, drawBag } from './house.js';
 import { PARK_WAY, drawMud, drawPark, drawToast } from './mess.js';
 
@@ -438,10 +439,11 @@ export const drawStreet = (c, w, X, e, { look, legs, tm, still }) => {
     if (o.kind === 'road') drawRoad(c, x, o, tm, m.wait > 0 && o.x === m.kerb);
     else if (!HIGH.includes(o.kind)) WAY[o.kind](c, x, o, tm, sky);
   }
+  if (e.bro) drawAlong(c, w, X, e, PATH, at, { tm, still });
   /* the runner */
   const up = m.air > 0 ? 4 * (m.air / BUS.run.air) * (1 - m.air / BUS.run.air) * 62 : 0,
     low = m.low > 0 ? Math.min(1, m.low * 9, (BUS.run.low - m.low) * 12) * 0.42 : 0,
-    halt = m.wait > 0 && m.v < 0.3,
+    halt = (m.wait > 0 || m.alone) && m.v < 0.3,
     slide = !up && !m.stuck && e.way.some(o => o.kind === 'ice' && !o.by && d > o.x && d < o.x + o.len);
   c.save();
   c.translate(X, PATH - up);
@@ -507,8 +509,14 @@ export const drawJobs = (c, x, y, w, list) => {
   });
 };
 /* TOO LATE: the bus goes without you. t: seconds since it left. */
-export const drawBusGone = (c, w, t, look, sky) => {
-  const e = { sky, away: true, me: { d: 300 + Math.min(t, 1) * 20, v: 0, air: 0, low: 0, stuck: 0, wait: 0 }, way: [] },
+export const drawBusGone = (c, w, t, look, sky, bro) => {
+  const e = {
+      sky,
+      bro: bro && { d: 238, v: 0, finds: [], stop: null, got: bro.got },
+      away: true,
+      me: { d: 300 + Math.min(t, 1) * 20, v: 0, air: 0, low: 0, stuck: 0, wait: 0 },
+      way: [],
+    },
     X = busX(w);
   drawStreet(c, w, X, e, { look: { ...look, mood: 'weary' }, legs: t * 3, tm: t, still: true });
   limb(c, [X + 74, PATH - 8], [X + 74, 196], 6, '#8d93a3');

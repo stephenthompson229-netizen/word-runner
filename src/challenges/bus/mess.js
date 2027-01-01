@@ -188,7 +188,7 @@ export const MESS_ART = {
   },
 };
 
-const bubble = (c, x, y, words, wide) => {
+export const bubble = (c, x, y, words, wide) => {
   box(c, x - wide / 2, y - 26, wide, 40, '#fff', 16);
   poly(
     c,

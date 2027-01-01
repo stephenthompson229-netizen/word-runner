@@ -422,9 +422,17 @@ window.PLAYERS = (() => {
         e.press((foot = foot ? 0 : 2));
         at = t + (60 / q.taps) * (1 + nz() * 0.2);
       };
+      let call = 0;
       const out = t => {
         if (e.sprints()) return tap(t);
         at = 0;
+        /* the little brother has stopped. Some people only see that when they cannot go on. */
+        if (!e.bro?.stop) call = 0;
+        else if (!call) call = late(q.lag * 1.7 + (rnd() < q.lapse * 3 ? 1.6 : 0), t);
+        else if (t >= call) {
+          e.press(1);
+          call = 0;
+        }
         /* some people cannot help pressing something on the ice */
         const ice = e.way.find(x => x.kind === 'ice' && !x.by && e.me.d > x.x + 40 && e.me.d < x.x + x.len);
         if (ice && !ice.seen) {

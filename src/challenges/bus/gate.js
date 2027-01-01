@@ -1,6 +1,7 @@
 /* CATCH THE SCHOOL BUS: what happens when you get there. The stars, the teacher at the gate, and the book of excuses for when you missed it. */
 import { box, disc, drawRunner, limb, poly, star } from '../../drawing/art.js';
 import { OLY_TEXT } from '../olympic/race.js';
+import { FIND_SAYS, drawBrother } from './along.js';
 import { drawMud } from './mess.js';
 import { schoolKid } from './street.js';
 
@@ -41,16 +42,26 @@ export const excuseBook = n =>
 export const starRow = n =>
   `<span class="buStars" role="img" aria-label="${n} ${n === 1 ? 'star' : 'stars'} out of 3">${[1, 2, 3].map(i => `<i class="${i <= n ? 'on' : ''}">★</i>`).join('')}</span>`;
 /* what the teacher at the gate says */
+const BROUGHT = {
+  snail: 'Good morning. Is that snail on the register?',
+  stick: 'Good morning. The stick will have to wait outside.',
+  pigeon: 'Good morning. Why has your brother got a pigeon on his head?',
+  worm: 'Good morning. Please tell me that is spaghetti.',
+};
+/* what your little brother has in his pockets, and on his head */
+export const broughtWords = e => e.bro.got.map(k => FIND_SAYS[k][2]).join(' and ');
 export const gateWords = e =>
-  e.dirt > 2
-    ? 'Is there a child under all that mud?'
-    : e.dirt
-      ? 'Is that mud, or a new school uniform?'
-      : e.forgot.length
-        ? 'Very smart! And you remembered everything, in the end.'
-        : e.held
-          ? 'Clean, packed, and only just in time. My favourite sort of morning.'
-          : 'Early, packed and spotless! Are you feeling all right?';
+  e.bro?.got.length
+    ? BROUGHT[e.bro.got.at(-1)]
+    : e.dirt > 2
+      ? 'Is there a child under all that mud?'
+      : e.dirt
+        ? 'Is that mud, or a new school uniform?'
+        : e.forgot.length
+          ? 'Very smart! And you remembered everything, in the end.'
+          : e.held
+            ? 'Clean, packed, and only just in time. My favourite sort of morning.'
+            : 'Early, packed and spotless! Are you feeling all right?';
 const TEACHER = {
   vest: { id: 'but', c: '#7a3fb0', d: '#ffe27a', style: 'plain', long: true },
   shorts: { id: 'buv', c: '#24304f', d: '#24304f', style: 'plain', long: true },
@@ -114,6 +125,7 @@ export const gatePic = (e, look) => {
       [378, 150],
       [392, 250],
     ].forEach(([x, y]) => star(c, x, y, 13, '#ffe27a'));
+  if (e.bro) drawBrother(c, 412, 386, 1.3, 1, { got: e.bro.got, pose: 'rest' });
   c.save();
   c.translate(560, 388);
   c.scale(-1, 1);

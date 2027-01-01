@@ -155,7 +155,7 @@ export const MASTER_CH = {
   bus: {
     title: 'Catch the School Bus: little brother',
     gate: 4,
-    goal: 'Catch the bus with a longer list, and a little brother who hides your shoe',
+    goal: 'Catch the bus with a longer list, and bring your little brother too',
     word: clockWord,
     trophy: 'Head of the school trophy',
     out: [
