@@ -2,6 +2,8 @@
 import { disc, drawRunner, limb, poly } from '../../drawing/art.js';
 import { drawBag } from './house.js';
 import { BROTHER, bubble } from './mess.js';
+import { drawJump } from './moves.js';
+import { BUS_MOVE } from './race.js';
 
 /* kind: [what he says, what you hear, what is written at the end] */
 export const FIND_SAYS = {
@@ -56,11 +58,14 @@ const FIND = {
   },
 };
 /* him, with everything that he has found so far: animals ride on his head, and the stick is in his hand. He puts on a cape, because nobody stopped him. */
-export const drawBrother = (c, x, y, s, t, { got = [], pose = 'run', legs = 0, look = BROTHER }) => {
+export const drawBrother = (c, x, y, s, t, { got = [], pose = 'run', legs = 0, jump = 0 }) => {
   c.save();
   c.translate(x, y);
   c.scale(s, s);
-  const flap = Math.sin(t * 9) * 6;
+  const flap = Math.sin(t * 9) * 6,
+    up = jump ? 4 * jump * (1 - jump) * 56 : 0;
+  c.save();
+  c.translate(0, -up);
   poly(
     c,
     [
@@ -71,7 +76,10 @@ export const drawBrother = (c, x, y, s, t, { got = [], pose = 'run', legs = 0, l
     ],
     '#e0313f',
   );
-  drawRunner(c, 0, 0, 1, legs, look, pose);
+  c.restore();
+  if (jump) drawJump(c, 0, 0, 1, BROTHER, jump, 56);
+  else drawRunner(c, 0, 0, 1, legs, BROTHER, pose);
+  c.translate(0, -up);
   drawBag(c, -12, -50, 0.62, 2);
   let high = -88;
   for (const k of got) {
@@ -97,13 +105,14 @@ export const drawAlong = (c, w, X, e, path, at, { tm, still }) => {
     hands = m.wait > 0 && m.d - b.d < 75 && !b.stop;
   for (const o of b.finds)
     if (!o.by || b.stop === o) at(o.x) < w + 60 && drawFind(c, at(o.x) + 34, path + 4, o.kind, tm);
-  /* he is small enough to run under branches, and he jumps over nearly everything else */
-  const over = e.way.find(o => !['road', 'ice'].includes(o.kind) && b.d > o.x - 40 && b.d < o.x + o.len + 40),
-    up = over && !b.stop ? Math.sin(((b.d - over.x + 40) / (over.len + 80)) * Math.PI) * 52 : 0,
+  /* he is small enough to run under branches, and he jumps over the rest */
+  const over = e.way.find(o => BUS_MOVE[o.kind] === 0 && b.d > o.x - 40 && b.d < o.x + o.len + 40),
+    jump = over && !b.stop ? (b.d - over.x + 40) / (over.len + 80) : 0,
     halt = still || hands || b.stop || b.v < 0.15;
   if (x > -60)
-    drawBrother(c, x, path - up, 0.96, tm, {
+    drawBrother(c, x, path, 0.96, tm, {
       got: b.got,
+      jump,
       pose: halt ? 'rest' : 'run',
       legs: (b.d / 205) * 13,
     });

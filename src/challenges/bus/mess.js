@@ -449,7 +449,7 @@ export const PARK_WAY = {
   },
   /* somebody has kicked their football rather hard */
   ball: (c, x, o, tm) => {
-    const y = 296 + Math.sin(tm * 5) * 4,
+    const y = 274 + Math.sin(tm * 5) * 4,
       m = x + 20;
     for (const q of [-12, 0, 12]) limb(c, [m + 28, y + q], [m + 56 - Math.abs(q), y + q], 3, 'rgba(255,255,255,.8)');
     disc(c, m, y, 21, '#17131f');
@@ -462,7 +462,7 @@ export const PARK_WAY = {
   },
   /* a seagull that wants your breakfast */
   gull: (c, x, o, tm) => {
-    const y = 290 + Math.sin(tm * 6) * 5,
+    const y = 274 + Math.sin(tm * 6) * 5,
       m = x + 24,
       flap = Math.sin(tm * 15) * 22;
     limb(c, [m + 6, y - 6], [m + 32, y - 28 - flap], 12, '#aab4c4');

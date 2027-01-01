@@ -917,6 +917,50 @@ test('at the harder level of the School Bus, your little brother comes too, and 
   assert.deepEqual(got.jump, [0, true]);
 });
 
+test('in the School Bus, a label says jump or duck until somebody has the idea', async ({ game }) => {
+  const p = await game.open({ live: true });
+  await p.runner(24);
+  await p.evaluate(() => {
+    window.words = new Set();
+    const write = CanvasRenderingContext2D.prototype.fillText;
+    CanvasRenderingContext2D.prototype.fillText = function (text, ...a) {
+      window.words.add(text);
+      return write.call(this, text, ...a);
+    };
+    WR.openChallenge('bus', true);
+  });
+  await p.click('#trGo');
+  await p.waitForFunction(() => WR.session()?.peek?.().state === 'run');
+  /* what is written in the picture when one thing is a little way ahead. past: how many of them somebody has got past. */
+  const seen = (kind, past) =>
+    p.evaluate(
+      async ([kind, past]) => {
+        const { e } = WR.session();
+        e.step = () => {};
+        e.n = e.jobs.length - 1;
+        e.me.d = 2000;
+        e.way = [
+          ...Array.from({ length: past }, (_, id) => ({ kind, x: 500 + id * 300, len: 44, id, by: 'past' })),
+          { kind, x: 2200, len: 44, id: 9 },
+        ];
+        const frame = () => new Promise(requestAnimationFrame);
+        await frame();
+        await frame();
+        window.words.clear();
+        await frame();
+        await frame();
+        return [...window.words].filter(x => /^(JUMP|DUCK)/.test(x));
+      },
+      [kind, past],
+    );
+  assert.deepEqual(await seen('puddle', 0), ['JUMP ↑']);
+  assert.deepEqual(await seen('branch', 0), ['DUCK ↓']);
+  assert.deepEqual(await seen('branch', 1), ['DUCK ↓']);
+  assert.deepEqual(await seen('branch', 2), [], 'they know it by now');
+  assert.deepEqual(await seen('ice', 0), [], 'there is nothing to press on ice');
+  assert.deepEqual(p.errors, []);
+});
+
 test('in the School Bus, the pictures can be tapped as well as the buttons', async ({ game }) => {
   const p = await game.open({ live: true });
   await p.runner(22);

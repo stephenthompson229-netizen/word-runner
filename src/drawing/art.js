@@ -1071,7 +1071,7 @@ export const curve = (c, a, q, b, w, f) => {
   c.strokeStyle = f;
   c.stroke();
 };
-/* look.rag puts the runner in any position, for the beach run: near and far are [thigh, shin] angles, arm is both arms, and lean is the whole body. Then x and ground are where the hips are. */
+/* look.rag puts the runner in any position, for the beach run: near and far are [thigh, shin] angles, arm is both arms, and lean is the whole body. Then x and ground are where the hips are. With own, the runner keeps the size that they have when they run, ground is the ground, and hip is how high the hips are: 1 is standing. */
 export const drawRunner = (c, x, ground, s, ph, look, pose = 'run') => {
   const fine = DETAIL === 2 || s > 2,
     rag = look.rag,
@@ -1103,7 +1103,7 @@ export const drawRunner = (c, x, ground, s, ph, look, pose = 'run') => {
   const T = 28 * tall,
     L = 27 * tall,
     tw = 11.5 - 2 * f + bulk;
-  if (rag) s = (s0 * 61) / (T + L + 6);
+  if (rag && !rag.own) s = (s0 * 61) / (T + L + 6);
   const leg = (p, side) => {
     const G = rag && rag[side],
       th = G ? G[0] : win || rest ? A * Math.sin(p) : 0.14 + A * Math.sin(p),
@@ -1152,8 +1152,10 @@ export const drawRunner = (c, x, ground, s, ph, look, pose = 'run') => {
       c.fillStyle = g;
       c.fillRect(x - q, y - q, q * 2, q * 2);
     };
-  if (rag) c.rotate(rag.lean);
-  else c.translate(0, -Math.max(near.low, far.low) - air);
+  if (rag) {
+    if (rag.own) c.translate(0, -(T + L + 6) * rag.hip);
+    c.rotate(rag.lean);
+  } else c.translate(0, -Math.max(near.low, far.low) - air);
   const cloth = look.shorts ? look.shorts.c : '#3a3a44',
     dim =
       '#' +

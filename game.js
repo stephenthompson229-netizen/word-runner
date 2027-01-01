@@ -2702,7 +2702,7 @@
     s *= ({ short: 0.95, tall: 1.04 }[look2.h] || 1) * ({ child: 0.8, teen: 0.93 }[age] || 1);
     const hip = woman ? ({ slim: 0.8, wide: 5 }[look2.hips] ?? 2.7) + ({ curvy: 4.6, slim: -0.7, round: 0.6 }[shape] || 0) : 0, bust = woman ? ({ small: 1.1, large: 5.2 }[look2.bust] ?? 3.1) + (shape === "curvy" ? 1.3 : 0) : 0;
     const T = 28 * tall, L = 27 * tall, tw = 11.5 - 2 * f + bulk;
-    if (rag) s = s0 * 61 / (T + L + 6);
+    if (rag && !rag.own) s = s0 * 61 / (T + L + 6);
     const leg = (p, side) => {
       const G = rag && rag[side], th = G ? G[0] : win || rest ? A * Math.sin(p) : 0.14 + A * Math.sin(p), k = G ? G[0] - G[1] : win ? 0.05 : rest ? 0.05 + 0.4 * Math.max(0, Math.cos(p + 0.55)) * Math.abs(Math.sin(p)) : 0.22 + (1.15 + 0.55 * f) * Math.max(0, Math.cos(p + 0.55)), a = th - k;
       const kn = [T * Math.sin(th), T * Math.cos(th)], an = [kn[0] + L * Math.sin(a), kn[1] + L * Math.cos(a)], toe = [an[0] + 11 * Math.cos(a), an[1] - 11 * Math.sin(a)];
@@ -2734,8 +2734,10 @@
       c.fillStyle = g;
       c.fillRect(x2 - q, y - q, q * 2, q * 2);
     };
-    if (rag) c.rotate(rag.lean);
-    else c.translate(0, -Math.max(near.low, far.low) - air);
+    if (rag) {
+      if (rag.own) c.translate(0, -(T + L + 6) * rag.hip);
+      c.rotate(rag.lean);
+    } else c.translate(0, -Math.max(near.low, far.low) - air);
     const cloth = look2.shorts ? look2.shorts.c : "#3a3a44", dim = "#" + [1, 3, 5].map(
       (i) => Math.round(parseInt(cloth.slice(i, i + 2), 16) * 0.72).toString(16).padStart(2, "0")
     ).join(""), shoeC = look2.tier ? look2.shoe : "#9a9a9a";
@@ -9399,7 +9401,7 @@
         );
       }
     const at = {}, rate = 22050;
-    let t = 4.5, mix2 = null;
+    let t = 4.5, mix3 = null;
     list.forEach(([name, bars, len, again]) => {
       at[name] = { t, len: bars * len, again: again * len };
       t += bars * len + (name.startsWith("build") ? 0 : 1.2);
@@ -9431,10 +9433,10 @@
             setAc(live);
             setHiss(was);
           }
-          mix2 = (await job).getChannelData(0);
+          mix3 = (await job).getChannelData(0);
         }
         const from = Math.round((at[name].t + n * len) * rate);
-        for (let i = 0; i < mix2.length && from + i < all.length; i++) all[from + i] += mix2[i];
+        for (let i = 0; i < mix3.length && from + i < all.length; i++) all[from + i] += mix3[i];
       }
     if (song === "cross") {
       await crowdWarm(rate);
@@ -10656,18 +10658,18 @@
     return `<img src="${twoBadges[won2]}" alt="">`;
   };
   var drawMonza = (c, w, off, t, day2) => {
-    const mix2 = (a, b) => "#" + [1, 3, 5].map(
+    const mix22 = (a, b) => "#" + [1, 3, 5].map(
       (i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - day2) + parseInt(b.slice(i, i + 2), 16) * day2).toString(16).padStart(2, "0")
     ).join(""), g = c.createLinearGradient(0, 0, 0, 260);
-    g.addColorStop(0, mix2("#101a3e", "#6f9fc6"));
-    g.addColorStop(0.7, mix2("#4b3f6e", "#f2c79a"));
-    g.addColorStop(1, mix2("#b06a5c", "#ffe6b8"));
+    g.addColorStop(0, mix22("#101a3e", "#6f9fc6"));
+    g.addColorStop(0.7, mix22("#4b3f6e", "#f2c79a"));
+    g.addColorStop(1, mix22("#b06a5c", "#ffe6b8"));
     c.fillStyle = g;
     c.fillRect(0, 0, w, 420);
     along(w, off * 0.02 + t * 4, 240, 90, (x, i) => {
       c.save();
       c.globalAlpha = 0.5;
-      disc(c, x, 60 + rnd(i) * 60, 70, mix2("#3a3f66", "#dfe4ea"), 13);
+      disc(c, x, 60 + rnd(i) * 60, 70, mix22("#3a3f66", "#dfe4ea"), 13);
       c.restore();
     });
     along(
@@ -10675,9 +10677,9 @@
       off * 0.07,
       60,
       50,
-      (x, i) => tree(c, x, 262, 0.9 + rnd(i) * 0.4, mix2("#1b3a30", "#4f8d52"), mix2("#122a24", "#38703f"))
+      (x, i) => tree(c, x, 262, 0.9 + rnd(i) * 0.4, mix22("#1b3a30", "#4f8d52"), mix22("#122a24", "#38703f"))
     );
-    box(c, 0, 252, w, 60, mix2("#24473a", "#5fa053"));
+    box(c, 0, 252, w, 60, mix22("#24473a", "#5fa053"));
     along(w, off * 0.2, 760, 330, (x, i) => {
       if (i % 2) {
         poly(
@@ -10718,7 +10720,7 @@
     along(w, off * 0.55, 34, 20, (x) => box(c, x, 276, 2, 20, "#7d8592"));
     box(c, 0, 304, w, 10, "#fff");
     along(w, off, 64, 40, (x) => box(c, x, 304, 32, 10, "#d3202f"));
-    box(c, 0, 314, w, 106, mix2("#2c3040", "#5a5f6b"));
+    box(c, 0, 314, w, 106, mix22("#2c3040", "#5a5f6b"));
     along(w, off, 150, 100, (x, i) => box(c, x, 324 + rnd(i) * 84, 60 + rnd(i + 3) * 40, 2, "#ffffff16"));
     along(w, off, 260, 90, (x) => box(c, x, 408, 84, 4, "#ffffffa0"));
   };
@@ -18604,7 +18606,7 @@
     },
     /* somebody has kicked their football rather hard */
     ball: (c, x, o, tm) => {
-      const y = 296 + Math.sin(tm * 5) * 4, m = x + 20;
+      const y = 274 + Math.sin(tm * 5) * 4, m = x + 20;
       for (const q of [-12, 0, 12]) limb(c, [m + 28, y + q], [m + 56 - Math.abs(q), y + q], 3, "rgba(255,255,255,.8)");
       disc(c, m, y, 21, "#17131f");
       disc(c, m, y, 19, "#ffffff");
@@ -18616,7 +18618,7 @@
     },
     /* a seagull that wants your breakfast */
     gull: (c, x, o, tm) => {
-      const y = 290 + Math.sin(tm * 6) * 5, m = x + 24, flap = Math.sin(tm * 15) * 22;
+      const y = 274 + Math.sin(tm * 6) * 5, m = x + 24, flap = Math.sin(tm * 15) * 22;
       limb(c, [m + 6, y - 6], [m + 32, y - 28 - flap], 12, "#aab4c4");
       disc(c, m + 6, y, 27, "#ffffff", 12);
       limb(c, [m + 30, y - 2], [m + 42, y - 6], 8, "#e9edf7");
@@ -19434,6 +19436,66 @@
     }
   };
 
+  // src/challenges/bus/moves.js
+  var mix2 = (a, b, k) => a + (b - a) * k;
+  var drawJump = (c, x, ground, s, look2, k, high, extra) => {
+    const up = 4 * k * (1 - k), t = Math.min(1, up * 2.2), y = ground - up * high;
+    disc(c, x + 2, ground + 2, s * (30 - up * 9), `rgba(20,8,28,${0.34 - up * 0.12})`, s * (5 - up * 1.6));
+    for (const [from, side] of [
+      [0, -1],
+      [0.86, 1]
+    ]) {
+      const q = (k - from) / 0.3;
+      if (q > 0 && q < 1)
+        for (let i = 0; i < 4; i++)
+          disc(c, x + side * (i * 7 + q * 22) - 8, ground - q * (5 + i * 3), 7 * (1 - q) + 1, "rgba(255,255,255,.7)");
+    }
+    for (let i = 0; i < 3 && k < 0.55; i++)
+      limb(c, [x - 20 + i * 18, y + 22], [x - 20 + i * 18, y + 22 + up * 26], 3, "rgba(255,255,255,.75)");
+    const lean = 0.1 * (1 - 2 * k);
+    c.save();
+    c.translate(x, y);
+    drawRunner(c, 0, 0, s, 0, {
+      ...look2,
+      rag: {
+        own: true,
+        hip: 1,
+        lean,
+        near: [mix2(0.5, 1.45, t), mix2(0.3, 0.1, t)],
+        far: [mix2(-0.45, 0.35, t), mix2(-0.8, -1.35, t)],
+        arm: [mix2(0.6, 2.5, t), mix2(-0.5, 2.1, t)],
+        elbow: 0.35
+      }
+    });
+    c.rotate(lean);
+    extra?.();
+    c.restore();
+  };
+  var drawDuck = (c, x, ground, s, look2, low, legs2, extra) => {
+    const lean = 1.12 * low, legAt = (p) => [mix2(0.1, 1.05, low) + 0.34 * Math.sin(p), mix2(-0.3, -0.95, low) + 0.34 * Math.sin(p + 0.5)], pair2 = [legAt(legs2), legAt(legs2 + Math.PI)], hip = (Math.max(...pair2.map(([a, b]) => 28 * Math.cos(a) + 27 * Math.cos(b))) + 6) / 61, [near, far] = pair2.map((q) => q.map((a) => a + lean));
+    disc(c, x + 6, ground + 2, s * (30 + low * 8), "rgba(20,8,28,.34)", s * 5);
+    c.save();
+    c.translate(x - 8 * low, ground);
+    drawRunner(c, 0, 0, s, 0, {
+      ...look2,
+      rag: {
+        own: true,
+        hip,
+        lean,
+        near,
+        far,
+        arm: [mix2(0.6, 2.55, low), mix2(-0.5, 2.3, low)],
+        // over the head
+        elbow: mix2(0.4, 1.1, low)
+      }
+    });
+    c.translate(0, -60 * s * hip);
+    c.rotate(lean);
+    c.translate(0, 60 * s);
+    extra?.();
+    c.restore();
+  };
+
   // src/challenges/bus/along.js
   var FIND_SAYS = {
     snail: ["A SNAIL!", "Your brother is talking to a snail. Call him!", "a snail called Gary"],
@@ -19485,11 +19547,13 @@
       disc(c, x + 1, y - 2, 1.7, "#17131f");
     }
   };
-  var drawBrother = (c, x, y, s, t, { got = [], pose = "run", legs: legs2 = 0, look: look2 = BROTHER }) => {
+  var drawBrother = (c, x, y, s, t, { got = [], pose = "run", legs: legs2 = 0, jump = 0 }) => {
     c.save();
     c.translate(x, y);
     c.scale(s, s);
-    const flap = Math.sin(t * 9) * 6;
+    const flap = Math.sin(t * 9) * 6, up = jump ? 4 * jump * (1 - jump) * 56 : 0;
+    c.save();
+    c.translate(0, -up);
     poly(
       c,
       [
@@ -19500,7 +19564,10 @@
       ],
       "#e0313f"
     );
-    drawRunner(c, 0, 0, 1, legs2, look2, pose);
+    c.restore();
+    if (jump) drawJump(c, 0, 0, 1, BROTHER, jump, 56);
+    else drawRunner(c, 0, 0, 1, legs2, BROTHER, pose);
+    c.translate(0, -up);
     drawBag(c, -12, -50, 0.62, 2);
     let high = -88;
     for (const k of got) {
@@ -19522,10 +19589,11 @@
     const b = e.bro, m = e.me, x = at(b.d), hands = m.wait > 0 && m.d - b.d < 75 && !b.stop;
     for (const o of b.finds)
       if (!o.by || b.stop === o) at(o.x) < w + 60 && drawFind(c, at(o.x) + 34, path + 4, o.kind, tm);
-    const over = e.way.find((o) => !["road", "ice"].includes(o.kind) && b.d > o.x - 40 && b.d < o.x + o.len + 40), up = over && !b.stop ? Math.sin((b.d - over.x + 40) / (over.len + 80) * Math.PI) * 52 : 0, halt = still || hands || b.stop || b.v < 0.15;
+    const over = e.way.find((o) => BUS_MOVE[o.kind] === 0 && b.d > o.x - 40 && b.d < o.x + o.len + 40), jump = over && !b.stop ? (b.d - over.x + 40) / (over.len + 80) : 0, halt = still || hands || b.stop || b.v < 0.15;
     if (x > -60)
-      drawBrother(c, x, path - up, 0.96, tm, {
+      drawBrother(c, x, path, 0.96, tm, {
         got: b.got,
+        jump,
         pose: halt ? "rest" : "run",
         legs: b.d / 205 * 13
       });
@@ -19609,6 +19677,20 @@
       }
     });
     c.restore();
+  };
+  var trunkAt = (o) => o.len + 22;
+  var drawTree = (c, x, o, sky2) => {
+    const cold = sky2 === "cold", trunk = x + trunkAt(o);
+    limb(c, [trunk + 4, KERB + 6], [trunk, 120], 30, "#4f2f1a");
+    limb(c, [trunk - 3, KERB + 2], [trunk - 6, 124], 7, "#8a5a34");
+    for (const a of [-12, 16]) limb(c, [trunk + 3, KERB - 8], [trunk + a * 1.5, KERB + 10], 11, "#4f2f1a");
+    [
+      [44, 116, 44],
+      [-42, 112, 42],
+      [0, 96, 54]
+    ].forEach(
+      ([a, b, r], i) => disc(c, trunk + a, b, r, cold ? ["#d9e6f2", "#f4f8fc"][i % 2] : ["#2f8a45", "#3fa355"][i % 2], r * 0.66)
+    );
   };
   var WAY = {
     mud: (c, x, o, tm) => PARK_WAY.mud(c, x, o, tm, PATH),
@@ -19699,58 +19781,34 @@
       );
       OLY_TEXT(c, "!", x - 10, PATH - 2, 26, "#24102f", 20);
     },
+    /* one long, thick, bare branch across the path, at the height of a head. Its tree is drawTree. Somebody has tied tape on it. A longer one swings about in the wind. */
     branch: (c, x, o, tm, sky2) => {
-      const more = o.len - 44, sway = Math.sin(tm * (more ? 5 : 2) + o.id) * (more ? 7 : 3), y = 292;
-      if (more) {
-        limb(c, [x + 4, y - 20 + sway], [x + more + 50, 226], 12, "#7a4b2a");
-        for (let i = 0; i < 3; i++)
-          disc(c, x + 34 + i * 18, y - 16 - i % 2 * 14 + sway * (1 - i * 0.2), 23, ["#2f8a45", "#3fa355"][i % 2], 18);
-        c.save();
-        c.translate(more, 0);
-        limb(c, [x + 56, KERB + 6], [x + 52, 130], 22, "#7a4b2a");
-        [
-          [50, 110, 52],
-          [90, 130, 40],
-          [14, 130, 38]
-        ].forEach(([a, b, r], i) => disc(c, x + a, b, r, ["#3fa355", "#2f8a45"][i % 2], r * 0.72));
-        c.restore();
-        [
-          [-34, -4, 22],
-          [-10, 4, 24],
-          [14, -6, 24],
-          [-22, -22, 20]
-        ].forEach(([a, b, r], i) => disc(c, x + a, y + b + sway, r, ["#2f8a45", "#3fa355"][i % 2], r * 0.8));
-        return;
+      const more = o.len - 44, cold = sky2 === "cold", sway = Math.sin(tm * (more ? 5 : 2) + o.id) * (more ? 6 : 2), trunk = x + trunkAt(o), tip = x - 34, y = PATH - 98;
+      const at = (k) => [trunk + (tip - trunk) * k, y - 20 * (1 - k) ** 2 + sway * k];
+      for (let i = 0; i < 10; i++) limb(c, at(i / 10), at((i + 1) / 10), 27 - i * 1.1, "#3d2413");
+      for (let i = 0; i < 10; i++) limb(c, at(i / 10), at((i + 1) / 10), 21 - i * 1.1, "#7a4b2a");
+      for (let i = 1; i < 9; i++)
+        limb(c, [at(i / 10)[0], at(i / 10)[1] - 5], [at(i / 10 + 0.07)[0], at(i / 10 + 0.07)[1] - 5], 3, "#b07a4a");
+      if (cold) for (let i = 1; i < 10; i++) disc(c, at(i / 10)[0], at(i / 10)[1] - 11, 9, "#f4f8fc", 4);
+      for (const [k, a, b] of [
+        [0.97, -16, -17],
+        [0.8, -14, -24],
+        [0.99, -20, 4]
+      ]) {
+        const [p, q] = at(k);
+        limb(c, [p, q], [p + a, q + b], 5, "#7a4b2a");
+        disc(c, p + a - 4, q + b - 2, 8, cold ? "#d9e6f2" : "#3fa355", 5);
+        disc(c, p + a + 5, q + b - 6, 7, cold ? "#f4f8fc" : "#2f8a45", 5);
       }
-      limb(c, [x + 56, KERB + 6], [x + 52, 130], 22, "#7a4b2a");
-      limb(c, [x + 52, 214], [x - 26, y - 8 + sway], 12, "#7a4b2a");
-      [
-        [-34, -4, 22],
-        [-10, 4, 24],
-        [14, -12, 24],
-        [30, -38, 26],
-        [-22, -24, 20]
-      ].forEach(
-        ([a, b, r], i) => disc(
-          c,
-          x + a,
-          y + b + sway,
-          r,
-          sky2 === "cold" ? ["#f4f8fc", "#d9e6f2"][i % 2] : ["#2f8a45", "#3fa355"][i % 2],
-          r * 0.8
-        )
-      );
-      [
-        [50, 110, 52],
-        [90, 130, 40],
-        [14, 130, 38]
-      ].forEach(
-        ([a, b, r], i) => disc(c, x + a, b, r, sky2 === "cold" ? "#eef4fa" : ["#3fa355", "#2f8a45"][i % 2], r * 0.72)
-      );
+      for (const k of more ? [0.3, 0.55, 0.8] : [0.45, 0.75]) {
+        const [p, q] = at(k);
+        for (let i = 0; i < 4; i++) box(c, p - 10 + i * 6, q - 13, 6, 25, i % 2 ? "#ffffff" : "#e0313f");
+        limb(c, [p + 2, q + 11], [p + 2 + Math.sin(tm * 8 + k * 9) * 4, q + 25], 5, "#e0313f");
+      }
     },
     /* two window cleaners are carrying a ladder */
     ladder: (c, x) => {
-      const y = 288;
+      const y = PATH - 102;
       for (const [dx, f] of [
         [-58, "#2f8dff"],
         [98, "#ff8a1f"]
@@ -19768,6 +19826,16 @@
     }
   };
   var HIGH = ["branch", "ladder", "ball", "gull"];
+  var drawHints = (c, e, at) => {
+    const next = e.way.find((o) => !o.by && o.x + o.len > e.me.d), move = next && BUS_MOVE[next.kind];
+    if (e.bro || e.me.air || e.me.low || !next || move !== 0 && move !== 2 || next.x - e.me.d > 330 || next.x - e.me.d < 45)
+      return;
+    if (e.way.filter((o) => o.by === "past" && BUS_MOVE[o.kind] === move).length > 1) return;
+    const x = at(next.x + next.len / 2), y = move ? PATH - 24 : PATH - 78;
+    box(c, x - 52, y - 24, 104, 34, "#24102f", 11);
+    box(c, x - 49, y - 21, 98, 28, move ? "#b4f07a" : "#a9e8f2", 9);
+    OLY_TEXT(c, move ? "DUCK ↓" : "JUMP ↑", x, y + 3, 26, "#24102f", 90);
+  };
   var drawRoad = (c, x, o, tm, waits) => {
     const l = o.len;
     poly(
@@ -19922,32 +19990,32 @@
       const x = at(o.x);
       if (x > w + 140 || x + o.len < -160) continue;
       if (o.kind === "road") drawRoad(c, x, o, tm, m.wait > 0 && o.x === m.kerb);
+      else if (o.kind === "branch") drawTree(c, x, o, sky2);
       else if (!HIGH.includes(o.kind)) WAY[o.kind](c, x, o, tm, sky2);
     }
     if (e.bro) drawAlong(c, w, X, e, PATH, at, { tm, still });
-    const up = m.air > 0 ? 4 * (m.air / BUS.run.air) * (1 - m.air / BUS.run.air) * 62 : 0, low = m.low > 0 ? Math.min(1, m.low * 9, (BUS.run.low - m.low) * 12) * 0.42 : 0, halt = (m.wait > 0 || m.alone) && m.v < 0.3, slide = !up && !m.stuck && e.way.some((o) => o.kind === "ice" && !o.by && d > o.x && d < o.x + o.len);
-    c.save();
-    c.translate(X, PATH - up);
-    if (m.stuck > 0) c.rotate(Math.sin(tm * 26) * 0.09);
-    if (slide) c.rotate(-0.12 + Math.sin(tm * 9) * 0.07);
-    c.scale(1 + low * 0.2, 1 - low);
-    drawRunner(
-      c,
-      0,
-      0,
-      1.3,
-      legs2,
-      { ...look2, mood: m.stuck > 0 ? "weary" : look2.mood },
-      slide ? "win" : still || halt ? "rest" : "run"
-    );
-    if (e.dirt) drawMud(c, e.dirt);
-    drawBag(c, -16, -70, 0.9, 3);
-    if (e.snack) drawToast(c, 34, -92, 0.42, e.snack);
-    c.restore();
+    const up = m.air > 0, low = m.low > 0 ? Math.min(1, m.low * 9, (BUS.run.low - m.low) * 12) : 0, halt = (m.wait > 0 || m.alone) && m.v < 0.3, slide = !up && !m.stuck && e.way.some((o) => o.kind === "ice" && !o.by && d > o.x && d < o.x + o.len);
+    const look23 = { ...look2, mood: m.stuck > 0 ? "weary" : look2.mood }, carry = () => {
+      if (e.dirt) drawMud(c, e.dirt);
+      drawBag(c, -16, -70, 0.9, 3);
+      if (e.snack) drawToast(c, 34, -92, 0.42, e.snack);
+    };
+    if (up) drawJump(c, X, PATH, 1.3, look23, 1 - m.air / BUS.run.air, 92, carry);
+    else if (low) drawDuck(c, X, PATH, 1.3, look23, low, legs2, carry);
+    else {
+      c.save();
+      c.translate(X, PATH);
+      if (m.stuck > 0) c.rotate(Math.sin(tm * 26) * 0.09);
+      if (slide) c.rotate(-0.12 + Math.sin(tm * 9) * 0.07);
+      drawRunner(c, 0, 0, 1.3, legs2, look23, slide ? "win" : still || halt ? "rest" : "run");
+      carry();
+      c.restore();
+    }
     for (const o of e.way) {
       const x = at(o.x);
       if (x < w + 140 && x > -200 && HIGH.includes(o.kind)) WAY[o.kind](c, x, o, tm, sky2);
     }
+    drawHints(c, e, at);
     if (m.stuck > 0)
       for (let i = 0; i < 3; i++)
         star(c, X + Math.cos(tm * 7 + i * 2.1) * 26, PATH - 148 + Math.sin(tm * 7 + i * 2.1) * 8, 7, "#ffe27a");

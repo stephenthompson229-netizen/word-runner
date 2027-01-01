@@ -18,6 +18,8 @@ import {
 import { OLY_TEXT } from '../olympic/race.js';
 import { drawAlong } from './along.js';
 import { badge, drawBag } from './house.js';
+import { BUS_MOVE } from './race.js';
+import { drawDuck, drawJump } from './moves.js';
 import { PARK_WAY, drawMud, drawPark, drawToast } from './mess.js';
 
 const PATH = 392, // where the feet go
@@ -99,6 +101,24 @@ export const drawBus = (c, x, y, s, t, { go = 0, open = 1, faces = 1, friend = 0
 };
 
 /* what is in the way. Each one is drawn with its left end at x. */
+/* how far along the trunk of a tree is, from the start of its branch */
+const trunkAt = o => o.len + 22;
+/* it stands behind the runner, and only its branch is in front */
+const drawTree = (c, x, o, sky) => {
+  const cold = sky === 'cold',
+    trunk = x + trunkAt(o);
+  /* the tree, whose leaves are all high up */
+  limb(c, [trunk + 4, KERB + 6], [trunk, 120], 30, '#4f2f1a');
+  limb(c, [trunk - 3, KERB + 2], [trunk - 6, 124], 7, '#8a5a34');
+  for (const a of [-12, 16]) limb(c, [trunk + 3, KERB - 8], [trunk + a * 1.5, KERB + 10], 11, '#4f2f1a');
+  [
+    [44, 116, 44],
+    [-42, 112, 42],
+    [0, 96, 54],
+  ].forEach(([a, b, r], i) =>
+    disc(c, trunk + a, b, r, cold ? ['#d9e6f2', '#f4f8fc'][i % 2] : ['#2f8a45', '#3fa355'][i % 2], r * 0.66),
+  );
+};
 const WAY = {
   mud: (c, x, o, tm) => PARK_WAY.mud(c, x, o, tm, PATH),
   ball: PARK_WAY.ball,
@@ -190,61 +210,42 @@ const WAY = {
     );
     OLY_TEXT(c, '!', x - 10, PATH - 2, 26, '#24102f', 20);
   },
+  /* one long, thick, bare branch across the path, at the height of a head. Its tree is drawTree. Somebody has tied tape on it. A longer one swings about in the wind. */
   branch: (c, x, o, tm, sky) => {
-    /* a long one swings about in the wind */
     const more = o.len - 44,
-      sway = Math.sin(tm * (more ? 5 : 2) + o.id) * (more ? 7 : 3),
-      y = 292;
-    if (more) {
-      limb(c, [x + 4, y - 20 + sway], [x + more + 50, 226], 12, '#7a4b2a');
-      for (let i = 0; i < 3; i++)
-        disc(c, x + 34 + i * 18, y - 16 - (i % 2) * 14 + sway * (1 - i * 0.2), 23, ['#2f8a45', '#3fa355'][i % 2], 18);
-      c.save();
-      c.translate(more, 0);
-      limb(c, [x + 56, KERB + 6], [x + 52, 130], 22, '#7a4b2a');
-      [
-        [50, 110, 52],
-        [90, 130, 40],
-        [14, 130, 38],
-      ].forEach(([a, b, r], i) => disc(c, x + a, b, r, ['#3fa355', '#2f8a45'][i % 2], r * 0.72));
-      c.restore();
-      [
-        [-34, -4, 22],
-        [-10, 4, 24],
-        [14, -6, 24],
-        [-22, -22, 20],
-      ].forEach(([a, b, r], i) => disc(c, x + a, y + b + sway, r, ['#2f8a45', '#3fa355'][i % 2], r * 0.8));
-      return;
+      cold = sky === 'cold',
+      sway = Math.sin(tm * (more ? 5 : 2) + o.id) * (more ? 6 : 2),
+      trunk = x + trunkAt(o),
+      tip = x - 34,
+      y = PATH - 98;
+    /* the branch gets thinner towards its end */
+    const at = k => [trunk + (tip - trunk) * k, y - 20 * (1 - k) ** 2 + sway * k];
+    for (let i = 0; i < 10; i++) limb(c, at(i / 10), at((i + 1) / 10), 27 - i * 1.1, '#3d2413');
+    for (let i = 0; i < 10; i++) limb(c, at(i / 10), at((i + 1) / 10), 21 - i * 1.1, '#7a4b2a');
+    for (let i = 1; i < 9; i++)
+      limb(c, [at(i / 10)[0], at(i / 10)[1] - 5], [at(i / 10 + 0.07)[0], at(i / 10 + 0.07)[1] - 5], 3, '#b07a4a');
+    if (cold) for (let i = 1; i < 10; i++) disc(c, at(i / 10)[0], at(i / 10)[1] - 11, 9, '#f4f8fc', 4);
+    /* a few twigs and leaves, which do not hide it */
+    for (const [k, a, b] of [
+      [0.97, -16, -17],
+      [0.8, -14, -24],
+      [0.99, -20, 4],
+    ]) {
+      const [p, q] = at(k);
+      limb(c, [p, q], [p + a, q + b], 5, '#7a4b2a');
+      disc(c, p + a - 4, q + b - 2, 8, cold ? '#d9e6f2' : '#3fa355', 5);
+      disc(c, p + a + 5, q + b - 6, 7, cold ? '#f4f8fc' : '#2f8a45', 5);
     }
-    limb(c, [x + 56, KERB + 6], [x + 52, 130], 22, '#7a4b2a');
-    limb(c, [x + 52, 214], [x - 26, y - 8 + sway], 12, '#7a4b2a');
-    [
-      [-34, -4, 22],
-      [-10, 4, 24],
-      [14, -12, 24],
-      [30, -38, 26],
-      [-22, -24, 20],
-    ].forEach(([a, b, r], i) =>
-      disc(
-        c,
-        x + a,
-        y + b + sway,
-        r,
-        sky === 'cold' ? ['#f4f8fc', '#d9e6f2'][i % 2] : ['#2f8a45', '#3fa355'][i % 2],
-        r * 0.8,
-      ),
-    );
-    [
-      [50, 110, 52],
-      [90, 130, 40],
-      [14, 130, 38],
-    ].forEach(([a, b, r], i) =>
-      disc(c, x + a, b, r, sky === 'cold' ? '#eef4fa' : ['#3fa355', '#2f8a45'][i % 2], r * 0.72),
-    );
+    /* red and white tape */
+    for (const k of more ? [0.3, 0.55, 0.8] : [0.45, 0.75]) {
+      const [p, q] = at(k);
+      for (let i = 0; i < 4; i++) box(c, p - 10 + i * 6, q - 13, 6, 25, i % 2 ? '#ffffff' : '#e0313f');
+      limb(c, [p + 2, q + 11], [p + 2 + Math.sin(tm * 8 + k * 9) * 4, q + 25], 5, '#e0313f');
+    }
   },
   /* two window cleaners are carrying a ladder */
   ladder: (c, x) => {
-    const y = 288;
+    const y = PATH - 102;
     for (const [dx, f] of [
       [-58, '#2f8dff'],
       [98, '#ff8a1f'],
@@ -264,6 +265,27 @@ const WAY = {
 /* a side road with a zebra crossing and a lollipop lady. o.by is set once somebody has stopped. */
 /* what is up in the air, so it is drawn in front of the runner */
 const HIGH = ['branch', 'ladder', 'ball', 'gull'];
+/* a label over what comes next, until somebody has got past two of that sort. Only at the first level. */
+const drawHints = (c, e, at) => {
+  const next = e.way.find(o => !o.by && o.x + o.len > e.me.d),
+    move = next && BUS_MOVE[next.kind];
+  if (
+    e.bro ||
+    e.me.air ||
+    e.me.low ||
+    !next ||
+    (move !== 0 && move !== 2) ||
+    next.x - e.me.d > 330 ||
+    next.x - e.me.d < 45
+  )
+    return;
+  if (e.way.filter(o => o.by === 'past' && BUS_MOVE[o.kind] === move).length > 1) return;
+  const x = at(next.x + next.len / 2),
+    y = move ? PATH - 24 : PATH - 78;
+  box(c, x - 52, y - 24, 104, 34, '#24102f', 11);
+  box(c, x - 49, y - 21, 98, 28, move ? '#b4f07a' : '#a9e8f2', 9);
+  OLY_TEXT(c, move ? 'DUCK ↓' : 'JUMP ↑', x, y + 3, 26, '#24102f', 90);
+};
 const drawRoad = (c, x, o, tm, waits) => {
   const l = o.len;
   poly(
@@ -437,36 +459,37 @@ export const drawStreet = (c, w, X, e, { look, legs, tm, still }) => {
     const x = at(o.x);
     if (x > w + 140 || x + o.len < -160) continue;
     if (o.kind === 'road') drawRoad(c, x, o, tm, m.wait > 0 && o.x === m.kerb);
+    else if (o.kind === 'branch') drawTree(c, x, o, sky);
     else if (!HIGH.includes(o.kind)) WAY[o.kind](c, x, o, tm, sky);
   }
   if (e.bro) drawAlong(c, w, X, e, PATH, at, { tm, still });
   /* the runner */
-  const up = m.air > 0 ? 4 * (m.air / BUS.run.air) * (1 - m.air / BUS.run.air) * 62 : 0,
-    low = m.low > 0 ? Math.min(1, m.low * 9, (BUS.run.low - m.low) * 12) * 0.42 : 0,
+  const up = m.air > 0,
+    low = m.low > 0 ? Math.min(1, m.low * 9, (BUS.run.low - m.low) * 12) : 0,
     halt = (m.wait > 0 || m.alone) && m.v < 0.3,
     slide = !up && !m.stuck && e.way.some(o => o.kind === 'ice' && !o.by && d > o.x && d < o.x + o.len);
-  c.save();
-  c.translate(X, PATH - up);
-  if (m.stuck > 0) c.rotate(Math.sin(tm * 26) * 0.09);
-  if (slide) c.rotate(-0.12 + Math.sin(tm * 9) * 0.07);
-  c.scale(1 + low * 0.2, 1 - low);
-  drawRunner(
-    c,
-    0,
-    0,
-    1.3,
-    legs,
-    { ...look, mood: m.stuck > 0 ? 'weary' : look.mood },
-    slide ? 'win' : still || halt ? 'rest' : 'run',
-  );
-  if (e.dirt) drawMud(c, e.dirt);
-  drawBag(c, -16, -70, 0.9, 3);
-  if (e.snack) drawToast(c, 34, -92, 0.42, e.snack);
-  c.restore();
+  const look2 = { ...look, mood: m.stuck > 0 ? 'weary' : look.mood },
+    carry = () => {
+      if (e.dirt) drawMud(c, e.dirt);
+      drawBag(c, -16, -70, 0.9, 3);
+      if (e.snack) drawToast(c, 34, -92, 0.42, e.snack);
+    };
+  if (up) drawJump(c, X, PATH, 1.3, look2, 1 - m.air / BUS.run.air, 92, carry);
+  else if (low) drawDuck(c, X, PATH, 1.3, look2, low, legs, carry);
+  else {
+    c.save();
+    c.translate(X, PATH);
+    if (m.stuck > 0) c.rotate(Math.sin(tm * 26) * 0.09);
+    if (slide) c.rotate(-0.12 + Math.sin(tm * 9) * 0.07);
+    drawRunner(c, 0, 0, 1.3, legs, look2, slide ? 'win' : still || halt ? 'rest' : 'run');
+    carry();
+    c.restore();
+  }
   for (const o of e.way) {
     const x = at(o.x);
     if (x < w + 140 && x > -200 && HIGH.includes(o.kind)) WAY[o.kind](c, x, o, tm, sky);
   }
+  drawHints(c, e, at);
   if (m.stuck > 0)
     for (let i = 0; i < 3; i++)
       star(c, X + Math.cos(tm * 7 + i * 2.1) * 26, PATH - 148 + Math.sin(tm * 7 + i * 2.1) * 8, 7, '#ffe27a');
