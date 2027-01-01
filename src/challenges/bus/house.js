@@ -614,7 +614,7 @@ const drawList = (c, w, job, e) => {
     c.textAlign = 'left';
     c.font = `800 ${many ? 23 : 29}px "Barlow Condensed","Arial Narrow",sans-serif`;
     c.fillStyle = '#24102f';
-    c.fillText(BUS_WORDS[k], px + 27, y + 6);
+    c.fillText(BUS_WORDS[k], px + 27, y + 6, wide / (many ? 2 : 1) - 72);
   });
   /* how long it is still there */
   const k = Math.max(0, 1 - e.at / BUS.list.secs);

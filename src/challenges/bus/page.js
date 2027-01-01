@@ -410,7 +410,9 @@ const runBus = g => {
     if (tm - quick < 0.7 && !out) {
       const k = (tm - quick) / 0.7;
       c.globalAlpha = Math.min(1, 3 - k * 3);
-      OLY_TEXT(c, pop, w / 2, 272 - Math.max(0, k) * 26, pop === 'QUICK!' ? 44 : 34, '#eaff3d', w - 24, '#24102f');
+      /* the words for something put right go on the floor, because the next pictures are already there */
+      const short = pop === 'QUICK!';
+      OLY_TEXT(c, pop, w / 2, short ? 272 - k * 26 : 408, short ? 44 : 30, '#eaff3d', w - 24, '#24102f');
       c.globalAlpha = 1;
     }
     const hot = on && T.leave - e.t < 10;

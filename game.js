@@ -19223,7 +19223,7 @@
       c.textAlign = "left";
       c.font = `800 ${many ? 23 : 29}px "Barlow Condensed","Arial Narrow",sans-serif`;
       c.fillStyle = "#24102f";
-      c.fillText(BUS_WORDS[k2], px + 27, y + 6);
+      c.fillText(BUS_WORDS[k2], px + 27, y + 6, wide / (many ? 2 : 1) - 72);
     });
     const k = Math.max(0, 1 - e.at / BUS.list.secs);
     box(c, x + 12, 74 + h - 12, wide - 24, 5, "#e9dfc0", 2);
@@ -25612,7 +25612,8 @@
       if (tm - quick < 0.7 && !out) {
         const k = (tm - quick) / 0.7;
         c.globalAlpha = Math.min(1, 3 - k * 3);
-        OLY_TEXT(c, pop, w / 2, 272 - Math.max(0, k) * 26, pop === "QUICK!" ? 44 : 34, "#eaff3d", w - 24, "#24102f");
+        const short = pop === "QUICK!";
+        OLY_TEXT(c, pop, w / 2, short ? 272 - k * 26 : 408, short ? 44 : 30, "#eaff3d", w - 24, "#24102f");
         c.globalAlpha = 1;
       }
       const hot = on && T.leave - e.t < 10;
