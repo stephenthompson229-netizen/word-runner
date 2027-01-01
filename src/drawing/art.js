@@ -1219,13 +1219,15 @@ export const drawRunner = (c, x, ground, s, ph, look, pose = 'run') => {
       flesh(c, mix(g.kn, g.an, from), g.an, P, tint(q, 1.2), q, tint(q, 0.74), k);
     };
     if (look.socks) {
-      cotton(0.34, look.socks.c, [
+      /* most socks begin a third of the way down. from: 0 is the knee. */
+      const { from = 0.34 } = look.socks;
+      cotton(from, look.socks.c, [
         [-0.04, 4.1, 6.4],
         [0.3, 3.4, 5.1],
         [0.7, 2.8, 3.1],
         [1.1, 2.7, 2.8],
       ]);
-      if (!back) trim(c, g.kn, g.an, 0.34, 0.9, tw / 2 - 1.2, look.socks);
+      if (!back) trim(c, g.kn, g.an, from, 0.9, tw / 2 - 1.2, look.socks);
     } else {
       cotton(0.78, '#f4f4f8', [
         [-0.06, 3, 3.2],
@@ -1468,8 +1470,9 @@ export const drawRunner = (c, x, ground, s, ph, look, pose = 'run') => {
           k,
         );
       if (!back) {
-        curve(c, u2(-0.1, 0), u2(0.5, 0), u2(1, 0), 2.2, look.vest.d);
-        curve(c, f2(0, 0), f2(0.5, 0), f2(0.9, 0), 2.2, look.vest.d);
+        const edge = look.vest.sleeve || look.vest.d;
+        curve(c, u2(-0.1, 0), u2(0.5, 0), u2(1, 0), 2.2, edge);
+        curve(c, f2(0, 0), f2(0.5, 0), f2(0.9, 0), 2.2, edge);
       }
     }
     if (look.wrist) drawWrist(c, el, hd, look.wrist, back);

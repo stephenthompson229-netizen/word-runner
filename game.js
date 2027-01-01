@@ -791,10 +791,10 @@
       out: [
         "Head of the school",
         "school",
-        "#6a1f2e",
+        "#17131f",
         "#ffcf4a",
-        "#1f3a6e",
-        ["Head’s cap", "school", "#6a1f2e"],
+        "#4a5060",
+        ["Head’s beanie", "beanie", "#17131f"],
         ["Gold round glasses", "round", "#ffcf4a"]
       ]
     },
@@ -2787,13 +2787,14 @@
         flesh(c, mix(g.kn, g.an, from), g.an, P, tint(q, 1.2), q, tint(q, 0.74), k);
       };
       if (look2.socks) {
-        cotton(0.34, look2.socks.c, [
+        const { from = 0.34 } = look2.socks;
+        cotton(from, look2.socks.c, [
           [-0.04, 4.1, 6.4],
           [0.3, 3.4, 5.1],
           [0.7, 2.8, 3.1],
           [1.1, 2.7, 2.8]
         ]);
-        if (!back2) trim(c, g.kn, g.an, 0.34, 0.9, tw / 2 - 1.2, look2.socks);
+        if (!back2) trim(c, g.kn, g.an, from, 0.9, tw / 2 - 1.2, look2.socks);
       } else {
         cotton(0.78, "#f4f4f8", [
           [-0.06, 3, 3.2],
@@ -3003,8 +3004,9 @@
           k
         );
         if (!back2) {
-          curve(c, u2(-0.1, 0), u2(0.5, 0), u2(1, 0), 2.2, look2.vest.d);
-          curve(c, f2(0, 0), f2(0.5, 0), f2(0.9, 0), 2.2, look2.vest.d);
+          const edge = look2.vest.sleeve || look2.vest.d;
+          curve(c, u2(-0.1, 0), u2(0.5, 0), u2(1, 0), 2.2, edge);
+          curve(c, f2(0, 0), f2(0.5, 0), f2(0.9, 0), 2.2, edge);
         }
       }
       if (look2.wrist) drawWrist(c, el, hd, look2.wrist, back2);
@@ -17635,11 +17637,11 @@
 
   // src/challenges/bus/race.js
   var BUS_WORDS = {
-    jumper: "School jumper",
+    blazer: "School blazer",
     pyjama: "Pyjama top",
     cape: "Hero cape",
     football: "Football top",
-    trousers: "Grey trousers",
+    shorts: "Grey shorts",
     pyjamaLegs: "Pyjama legs",
     tutu: "Tutu",
     swim: "Swim shorts",
@@ -17660,12 +17662,12 @@
     ruler: "Ruler",
     teddy: "Teddy",
     rain: "Raincoat",
-    cold: "Woolly coat",
+    cold: "Winter coat",
     sun: "Sun hat"
   };
   var CLOTHES = [
-    ["jumper", "pyjama", "cape", "football"],
-    ["trousers", "pyjamaLegs", "tutu", "swim"],
+    ["blazer", "pyjama", "cape", "football"],
+    ["shorts", "pyjamaLegs", "tutu", "swim"],
     ["socks", "flippers", "slippers", "skates"]
   ];
   var SCHOOL = [
@@ -18024,37 +18026,58 @@
   var lines = (c, x, y, w, n, f = "#9aa7c4") => {
     for (let i = 0; i < n; i++) limb(c, [x, y + i * 9], [x + w - i % 2 * 8, y + i * 9], 2.4, f);
   };
+  var BLAZER = BUS_PRIZE.vest.c;
+  var GOLD = BUS_PRIZE.vest.d;
+  var GREY = BUS_PRIZE.kit.short.c;
+  var badge = (c, x, y, r) => star(c, x, y, r, GOLD);
   var coat = (c, f, edge, extra) => top(c, f, edge, () => {
     limb(c, [0, -32], [0, 34], 2.5, edge);
     extra();
   });
   var BUS_ART = {
-    jumper: (c) => top(c, "#1f3a6e", "#142649", () => {
+    blazer: (c) => top(c, BLAZER, "#0b1122", () => {
+      poly(
+        c,
+        [
+          [-14, -33],
+          [14, -33],
+          [0, 18]
+        ],
+        BUS_PRIZE.vest.e
+      );
       poly(
         c,
         [
           [-11, -33],
           [11, -33],
-          [0, -8]
+          [0, -7]
         ],
         "#fff"
       );
+      for (const x of [-1, 1])
+        [GOLD, "#fff", GOLD].forEach((f, n) => limb(c, [x * (11 + n * 1.3), -33], [0, -6 + n * 2.6], 1.5, f));
+      c.save();
       poly(
         c,
         [
-          [-4, -30],
-          [4, -30],
-          [2.6, -22],
-          [5, -10],
-          [0, -5],
-          [-5, -10],
-          [-2.6, -22]
+          [-4, -33],
+          [4, -33],
+          [3, -26],
+          [5, -14],
+          [0, -9],
+          [-5, -14],
+          [-3, -26]
         ],
-        "#c8202f"
+        "#1c2f58"
       );
-      [-25, -18, -11].forEach((y) => limb(c, [-5, y + 2], [5, y - 2], 2, "#ffcf33"));
-      star(c, 11, 4, 6, "#ffcf33");
-      limb(c, [-22, 31], [22, 31], 4, "#ffcf33");
+      c.clip();
+      for (let y = -32; y < -6; y += 7) [0, 2.4].forEach((k) => limb(c, [-7, y + k + 4], [7, y + k - 4], 1.3, GOLD));
+      c.restore();
+      limb(c, [0, 18], [0, 34], 2, "#0b1122");
+      limb(c, [-15, -33], [0, 18], 2.6, "#34436c");
+      limb(c, [15, -33], [0, 18], 2.6, "#34436c");
+      badge(c, 13, 4, 5.4);
+      disc(c, 3.6, 24, 1.8, "#4b5a86");
     }),
     pyjama: (c) => top(c, "#8a6fd0", "#5a3fa0", () => moons(c, "#8a6fd0")),
     cape: (c) => {
@@ -18089,7 +18112,7 @@
       [-32, -12, 8, 28].forEach((x) => box(c, x, -36, 10, 74, "#e0313f"));
       OLY_TEXT(c, "9", 0, 22, 36, "#17131f", 40, "#fff");
     }),
-    trousers: (c) => legs(c, "#6a7080", "#454b5a", 36, () => [-13, 13].forEach((x) => limb(c, [x, -26], [x * 1.1, 36], 1.6, "#8d93a3"))),
+    shorts: (c) => legs(c, GREY, "#5b616e", 14, () => [-13, 13].forEach((x) => limb(c, [x, -26], [x * 1.1, 14], 1.6, "#a9aeb9"))),
     pyjamaLegs: (c) => legs(c, "#8a6fd0", "#5a3fa0", 36, () => moons(c, "#8a6fd0")),
     tutu: (c) => {
       for (let k = 0; k < 3; k++)
@@ -18113,10 +18136,9 @@
       });
     }),
     socks: (c) => pair(c, () => {
-      limb(c, [-5, -28], [-5, 14], 17, "#7b8191");
-      limb(c, [-5, 16], [9, 21], 17, "#7b8191");
-      limb(c, [-12, -27], [2, -27], 4, "#ffcf33");
-      limb(c, [-12, -19], [2, -19], 4, "#1f3a6e");
+      limb(c, [-5, -30], [-5, 14], 17, GREY);
+      limb(c, [-5, 16], [9, 21], 17, GREY);
+      [-29, -21].forEach((y) => limb(c, [-12, y], [2, y], 3.6, BUS_PRIZE.kit.sock.d));
     }),
     flippers: (c) => pair(c, () => {
       poly(
@@ -18162,7 +18184,7 @@
           [30, 30],
           [-30, 30]
         ],
-        "#1f8a4c"
+        "#1f2d54"
       );
       c.beginPath();
       c.moveTo(-20, -18);
@@ -18170,7 +18192,7 @@
       c.lineWidth = 4;
       c.strokeStyle = "#f4f0e6";
       c.stroke();
-      limb(c, [-24, -18], [24, -18], 6, "#146236");
+      limb(c, [-24, -18], [24, -18], 6, "#0c1630");
       OLY_TEXT(c, "PE", 0, 20, 34, "#fff", 44);
     },
     book: (c) => {
@@ -18333,25 +18355,41 @@
       [-6, 6].forEach((x) => disc(c, x, -22, 2.3, "#17131f"));
       disc(c, 0, -16, 2.6, "#17131f", 2);
     },
-    rain: (c) => coat(c, "#ffcf33", "#b98a08", () => {
-      [-20, -4, 12].forEach((y) => disc(c, 6, y, 2.8, "#7a4b00"));
-      [-13, 13].forEach((x) => box(c, x - 6, 14, 12, 12, "#f2b90c", 2));
+    rain: (c) => coat(c, "#24407e", "#0c1630", () => {
+      [-14, 0, 14].forEach((y) => disc(c, 5, y, 2.6, "#c9ced6"));
       poly(
         c,
         [
-          [-14, -34],
-          [14, -34],
-          [0, -18]
+          [-15, -34],
+          [15, -34],
+          [0, -16]
         ],
-        "#f2b90c"
+        "#3a5aa0"
+      );
+      [
+        [-22, -18],
+        [-12, 2],
+        [15, 8],
+        [-9, 24],
+        [20, -14]
+      ].forEach(
+        ([x, y]) => (disc(c, x, y, 2.6, "#9fd0ff", 3.4), poly(
+          c,
+          [
+            [x - 1.8, y - 2],
+            [x + 1.8, y - 2],
+            [x, y - 7]
+          ],
+          "#9fd0ff"
+        ))
       );
     }),
     cold: (c) => {
-      coat(c, "#c8202f", "#7c0f19", () => {
-        for (let y = -24; y < 34; y += 11) limb(c, [-40, y], [40, y], 2, "#9c1522");
-        [-15, 0, 15].forEach((y) => box(c, 3, y - 3, 9, 6, "#f2e3bd", 2));
+      coat(c, "#1f2d54", "#0c1630", () => {
+        for (let y = -22; y < 34; y += 12) limb(c, [-40, y], [40, y], 2, "#33477a");
+        [-15, 0, 15].forEach((y) => box(c, 3, y - 3, 9, 6, "#e3c892", 2));
       });
-      limb(c, [-13, -31], [13, -31], 11, "#f4f0e6");
+      limb(c, [-13, -31], [13, -31], 12, "#e9e2d6");
     },
     sun: (c) => {
       disc(c, 0, 10, 40, "#f2d38a", 13);
@@ -18640,12 +18678,12 @@
     c.beginPath();
     c.arc(0, -44, 10, Math.PI, TAU);
     c.lineWidth = 5;
-    c.strokeStyle = "#7c0f19";
+    c.strokeStyle = "#0c1630";
     c.stroke();
-    box(c, -24 - fat / 2, -44, 48 + fat, 46, "#e0313f", 13);
-    box(c, -17 - fat / 2, -22, 34 + fat, 21, "#b81f2c", 7);
-    limb(c, [-12, -16], [12, -16], 2.5, "#ffcf33");
-    star(c, 0, -32, 6, "#ffcf33");
+    box(c, -24 - fat / 2, -44, 48 + fat, 46, "#1f2d54", 13);
+    box(c, -17 - fat / 2, -22, 34 + fat, 21, "#2c3f6e", 7);
+    limb(c, [-12, -16], [12, -16], 2.5, "#c9ced6");
+    badge(c, 0, -32, 5);
     c.restore();
   };
   var roomOf = (q) => q.kind === "teeth" ? "bathroom" : q.what === "dress" ? "bedroom" : q.kind === "list" || q.what === "bag" ? "kitchen" : "hall";
@@ -19143,46 +19181,63 @@
         me: { d: L - 250, v: 1, air: BUS.run.air * 0.5, low: 0, stuck: 0, wait: 0 },
         way: [{ kind: "puddle", x: L - 275, len: 62, id: 1 }]
       },
-      { look: { ...schoolKid(0), hat: { style: "school", c: "#1f3a6e" } }, legs: 2.1, tm: 2.2 }
+      { look: { ...schoolKid(0), hat: { style: "beanie", c: "#18223f" } }, legs: 2.1, tm: 2.2 }
     );
     const u = v.toDataURL("image/jpeg", 0.86);
     if (document.fonts.check('800 20px "Barlow Condensed"')) busArt = u;
     return `<img src="${u}" alt="">`;
   };
   Object.assign(PRIZE_VESTS, {
-    /* a V-neck jumper over a white shirt and a striped tie */
+    /* an open blazer over a grey jumper with striped edges, a white shirt and a striped tie. c: the blazer, d: the gold, e: the jumper */
     school: (c, v) => {
       poly(
         c,
         [
-          [-4, -48],
-          [16, -48],
-          [9, -20]
+          [-3, -49],
+          [18, -49],
+          [17, -6],
+          [12, 1]
         ],
-        "#ffffff"
+        v.e
       );
       poly(
         c,
         [
-          [6, -43],
-          [12, -43],
-          [11.5, -37],
-          [13, -24],
-          [9, -17],
-          [5.4, -24],
-          [7, -37]
+          [-1, -49],
+          [17, -49],
+          [11, -25]
         ],
-        v.e
+        "#ffffff"
       );
-      [-36, -30, -24].forEach((y) => limb(c, [6, y + 1.4], [12.6, y - 1.4], 1.5, v.d));
-      limb(c, [-4, -46], [9, -19], 1.8, v.d);
-      limb(c, [16, -46], [9, -19], 1.8, v.d);
-      limb(c, [-20, 1], [26, 1], 3, v.d);
+      [v.d, "#ffffff", v.d].forEach((f, n) => {
+        limb(c, [-1.6 - n * 1.2, -48], [11, -23.6 + n * 1.9], 1.3, f);
+        limb(c, [17, -44 + n * 1.9], [11, -23.6 + n * 1.9], 1.3, f);
+      });
+      c.save();
+      poly(
+        c,
+        [
+          [7, -46],
+          [13, -46],
+          [12.4, -40],
+          [13.6, -29],
+          [11, -25],
+          [7.4, -29],
+          [8, -40]
+        ],
+        "#1c2f58"
+      );
+      c.clip();
+      for (let y = -46; y < -22; y += 5.4) [0, 1.9].forEach((k) => limb(c, [6, y + k + 2], [14.4, y + k - 2], 0.9, v.d));
+      c.restore();
+      limb(c, [-4, -48], [12, 0], 2, v.sleeve || tint(v.c, 1.7));
+      badge(c, -3.4, -23, 3.8);
+      disc(c, 8.6, -4, 1.4, v.sleeve || v.d);
     }
   });
   Object.assign(PRIZE_TRIMS, {
     school: (c, q, at, w, line) => {
-      [0.14, 0.34].forEach(
+      [0.1, 0.24].forEach(
         (k, i) => line(
           [
             [k, -w],
@@ -19192,20 +19247,6 @@
           2.2
         )
       );
-    }
-  });
-  Object.assign(PRIZE_HATS, {
-    /* a round cap with a small peak, coloured sections and a button on top */
-    school: (c, dome, peak) => {
-      dome(-18, -3);
-      c.save();
-      c.clip();
-      limb(c, [-2, -20], [-9, -2], 1.6, "#ffcf33");
-      limb(c, [-1, -20], [4, -4], 1.6, "#ffcf33");
-      c.restore();
-      peak([9, -6], [15, -7], [18.6, -4]);
-      disc(c, -1, -18.4, 1.9, "#ffcf33");
-      star(c, 7.4, -11, 3, "#ffcf33");
     }
   });
 
@@ -24266,22 +24307,22 @@
   });
   var PYJAMAS = { id: "bup", c: "#8a6fd0", d: "#ffe27a", e: "#ffffff", style: "dots", long: true };
   var COATS2 = {
-    rain: { id: "bur", c: "#ffcf33", d: "#b98a08", style: "plain", long: true },
-    cold: { id: "buw", c: "#c8202f", d: "#f4f0e6", style: "band", long: true }
+    rain: { id: "bur", c: "#24407e", d: "#4c6bb0", style: "plain", long: true },
+    cold: { id: "buw", c: "#1f2d54", d: "#3a4a7c", style: "plain", long: true }
   };
   var dressed = (e, lk) => {
     const on = /* @__PURE__ */ new Set();
     e.jobs.forEach((q, i) => {
       if (i < e.n || i === e.n && e.last && e.last[1]) on.add(q.kind === "feet" ? "feet" : q.of && q.of[q.right]);
     });
-    const { kit } = BUS_PRIZE, school = { ...BUS_PRIZE.vest, long: true };
+    const { kit } = BUS_PRIZE;
     return {
       ...lk,
-      vest: on.has(e.sky) && COATS2[e.sky] ? COATS2[e.sky] : on.has("jumper") ? school : PYJAMAS,
-      shorts: on.has("trousers") ? { ...kit.short, long: true } : { ...PYJAMAS, id: "buq" },
+      vest: on.has(e.sky) && COATS2[e.sky] ? COATS2[e.sky] : on.has("blazer") ? BUS_PRIZE.vest : PYJAMAS,
+      shorts: on.has("shorts") ? kit.short : { ...PYJAMAS, id: "buq" },
       socks: on.has("socks") ? kit.sock : null,
       shoe: on.has("feet") ? "#17131f" : on.has("socks") ? "#7b8191" : "#ff9acb",
-      hat: !on.has(e.sky) ? null : e.sky === "sun" ? { style: "sun", c: "#ffe6a8" } : e.sky === "cold" ? { style: "bobble", c: "#c8202f" } : null
+      hat: !on.has(e.sky) ? null : e.sky === "sun" ? { style: "sun", c: "#ffe6a8" } : e.sky === "cold" ? { style: "beanie", c: "#18223f" } : null
     };
   };
   var busBrief = (g, r) => {
@@ -24295,7 +24336,7 @@
       card: `<h2>Be on the bus when it goes</h2><p style="margin:6px 0 12px">You get up at <b>${dayTime(BUS.start, 0)}</b>, and the bus goes at <b>${goes()}</b>. It takes about a minute to play.</p>${chBuilds(r, "bus", g.practice)}
     <div class="keyTip"><h3>Remember the list!</h3><p>You see what goes in your bag today for only <b>a few seconds</b>. Anything you forget, you have to run back for. The list is different every time.</p></div>
     <div class="how"><p><b>1. Brush your teeth.</b><span class="byKey"> Keys: <kbd>←</kbd> and <kbd>→</kbd>.</span> Press left, right, left, right. Too fast, and there is toothpaste everywhere.</p>
-    <p style="margin-top:10px"><b>2. Get dressed and pack your bag.</b><span class="byKey"> Keys: <kbd>←</kbd> <kbd>↓</kbd> <kbd>→</kbd>.</span> Tap the right thing out of three. Pyjamas are not for school!</p><div class="hoKey buKey">${k("jumper", "Yes")}${k("pyjama", "No!")}${k("kit", "Is it on the list?")}</div>
+    <p style="margin-top:10px"><b>2. Get dressed and pack your bag.</b><span class="byKey"> Keys: <kbd>←</kbd> <kbd>↓</kbd> <kbd>→</kbd>.</span> Tap the right thing out of three. Pyjamas are not for school!</p><div class="hoKey buKey">${k("blazer", "Yes")}${k("pyjama", "No!")}${k("kit", "Is it on the list?")}</div>
     <p style="margin-top:10px"><b>3. Coat and shoes.</b> Look out of the window to choose a coat, and put each shoe on the right foot.</p>
     <p style="margin-top:10px"><b>4. Run for the bus.</b><span class="byKey"> Keys: <kbd>↑</kbd> to jump, <kbd>↓</kbd> to duck, and the space bar to stop.</span> <b>Jump</b> over puddles, bins and the dog. <b>Duck</b> under branches and ladders. At every road, <b>stop and look</b> both ways.</p></div>
     <p class="small" style="margin:12px 0 0"><b>On a real road,</b> always stop, look and listen before you cross, and never run out to catch a bus. There will be another one.</p>`,
@@ -24547,7 +24588,7 @@
       won: won2,
       tried: still ? null : { busBest: time },
       html: `${won2 ? `<div class="olyMedal">${busBadge(true)}</div>` : ""}<h2>${won2 ? "You caught the bus!" : !home2 && short < 0.12 ? "So close! You missed it by a whisker" : "You missed the bus"}</h2>${still ? "" : `<p>${won2 ? `${esc(r.name)} was ready and on the bus in <b>${mmss(time)}</b>, with <b>${spare2 < 60 ? secsWord(Math.max(1, spare2)) : plural(Math.round(spare2 / 60), "minute")}</b> to spare.` : home2 ? "It went before you were out of the door." : `You had <b>${Math.max(1, Math.round(short * 100))}%</b> of the way to go. It is a long walk to school.`}</p><table><tr><td>In your bag</td><td class="t">${e.bag.filter((k) => e.today.includes(k)).length} of ${e.today.length} first time</td></tr><tr><td>Roads crossed safely</td><td class="t">${n.looked}</td></tr><tr><td>Bumps on the way</td><td class="t">${n.hits}</td></tr><tr><td>Longest clean run</td><td class="t">${n.best} in a row</td></tr></table>${e.forgot.length ? `<p>You ran back for: <b>${e.forgot.map((k) => BUS_WORDS[k].toLowerCase()).join(", ")}</b>.</p>` : ""}`}
-    ${g.practice ? `<p><b>That was practice, so nothing has changed.</b>${IS_OPEN.bus ? r.train.bus ? "" : " The real one is in the shop." : ` The real bus comes soon: ${opensWhen(T).toLowerCase()}.`}</p>` : won1 ? `<div class="big pb">You won the golden bus pass!</div>${chTable(p, r)}<p>You are ${secsWord(p.T - fitness(r))} faster in every race from now on. You also won the <b>${BUS_PRIZE.outfit} outfit</b>, with a cap and tie. It is under Prizes in the shop.</p>` : won2 && !still ? `<p>${old && time < old ? `Your quickest morning yet! It was ${mmss(old)}.` : `Your quickest morning is ${busTime(r)}.`}</p>` : ""}${won2 ? "" : `<p><b>What to try next time:</b> ${tip}.</p>`}`,
+    ${g.practice ? `<p><b>That was practice, so nothing has changed.</b>${IS_OPEN.bus ? r.train.bus ? "" : " The real one is in the shop." : ` The real bus comes soon: ${opensWhen(T).toLowerCase()}.`}</p>` : won1 ? `<div class="big pb">You won the golden bus pass!</div>${chTable(p, r)}<p>You are ${secsWord(p.T - fitness(r))} faster in every race from now on. You also won the <b>${BUS_PRIZE.outfit} outfit</b>, with a striped tie. It is under Prizes in the shop.</p>` : won2 && !still ? `<p>${old && time < old ? `Your quickest morning yet! It was ${mmss(old)}.` : `Your quickest morning is ${busTime(r)}.`}</p>` : ""}${won2 ? "" : `<p><b>What to try next time:</b> ${tip}.</p>`}`,
       shout: won2 ? "The doors shut behind you. Phew!" : "Never mind. There is another bus tomorrow!",
       again: won2 ? "Play again" : "Try again",
       party: busParty,
@@ -30403,11 +30444,11 @@
     return q.goals.filter((x) => x[2] < 1).map((x) => x[0]).join(", and ");
   };
   var masterShelf = (r, k) => {
-    const M = MASTER_CH[k], a = masterPrize(k), q = masterQ(r, k), s = chState(r, q), price = tryPrice(r, k + "2", q.did || q.paid, q.cost), badge = masterBadge(k, q.did);
+    const M = MASTER_CH[k], a = masterPrize(k), q = masterQ(r, k), s = chState(r, q), price = tryPrice(r, k + "2", q.did || q.paid, q.cost), badge2 = masterBadge(k, q.did);
     if (!masterFirst(r, k))
-      return `<div class="shelf masterRow">${badge}<p><b>${LOCK} Master level: ${M.title}</b><small>Finish this challenge first. Then there is a harder level, with a second trophy to win.</small></p></div>`;
+      return `<div class="shelf masterRow">${badge2}<p><b>${LOCK} Master level: ${M.title}</b><small>Finish this challenge first. Then there is a harder level, with a second trophy to win.</small></p></div>`;
     const [secs2, t1, t2] = gainTimes(r, chGain(r, k + "2"), q.did);
-    return `<div class="shelf masterBox"><div class="masterHead">${badge}<div><h3>${MASTER_STAR}Master level</h3><h2>${M.title}</h2>${q.did ? COMPLETE : ""}</div></div><p><b>To win:</b> ${M.goal.replace(/^./, (x) => x.toLowerCase())}.</p>${hardLine(k, 1)}<h3>What makes it harder</h3><ul>${MASTER_NOTES[k]().map((x) => `<li>${x}</li>`).join("")}</ul>
+    return `<div class="shelf masterBox"><div class="masterHead">${badge2}<div><h3>${MASTER_STAR}Master level</h3><h2>${M.title}</h2>${q.did ? COMPLETE : ""}</div></div><p><b>To win:</b> ${M.goal.replace(/^./, (x) => x.toLowerCase())}.</p>${hardLine(k, 1)}<h3>What makes it harder</h3><ul>${MASTER_NOTES[k]().map((x) => `<li>${x}</li>`).join("")}</ul>
   <ul class="wins"><li>${TICK}<span>${a.name}, your second trophy for this challenge</span></li><li>${TICK}<span>The ${a.outfit} outfit</span></li><li>${TICK}<span>${secs2} faster over 5k, for good: ${t1} to <b>${t2}</b></span></li></ul>${chNeeds(r, q)}
   <button class="go" data-k="master" data-id="${k}" ${s === "locked" || r.pts < price ? "disabled" : ""}>${{ locked: "Locked", short: `You need ${plural(q.cost - r.pts, "more point")}`, ready: `Try the master level for ${q.cost} points`, paid: "Try again", done: "Play it again" }[s]}${price && (s === "paid" || s === "done") ? ` for ${price} points` : ""}</button>${s === "locked" ? "" : `<p class="small">${s === "paid" || s === "done" ? `<b>${triesLine(r, k + "2")}</b>` : `${forTries(q.cost)}. ${TRIES.n} more cost ${TRIES.cost}`}.</p>`}${q.did && masterWord(r, k) ? `<p class="small">Your best: <b>${masterWord(r, k)}</b></p>` : ""}</div>`;
   };

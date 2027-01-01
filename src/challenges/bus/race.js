@@ -5,11 +5,11 @@
    There are three buttons: 0, 1 and 2. What they do depends on the job. */
 /* what each thing is called. The pictures have the same names, in house.js. */
 export const BUS_WORDS = {
-  jumper: 'School jumper',
+  blazer: 'School blazer',
   pyjama: 'Pyjama top',
   cape: 'Hero cape',
   football: 'Football top',
-  trousers: 'Grey trousers',
+  shorts: 'Grey shorts',
   pyjamaLegs: 'Pyjama legs',
   tutu: 'Tutu',
   swim: 'Swim shorts',
@@ -30,12 +30,12 @@ export const BUS_WORDS = {
   ruler: 'Ruler',
   teddy: 'Teddy',
   rain: 'Raincoat',
-  cold: 'Woolly coat',
+  cold: 'Winter coat',
   sun: 'Sun hat',
 };
 const CLOTHES = [
-    ['jumper', 'pyjama', 'cape', 'football'],
-    ['trousers', 'pyjamaLegs', 'tutu', 'swim'],
+    ['blazer', 'pyjama', 'cape', 'football'],
+    ['shorts', 'pyjamaLegs', 'tutu', 'swim'],
     ['socks', 'flippers', 'slippers', 'skates'],
   ],
   SCHOOL = [

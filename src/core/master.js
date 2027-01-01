@@ -161,10 +161,10 @@ export const MASTER_CH = {
     out: [
       'Head of the school',
       'school',
-      '#6a1f2e',
+      '#17131f',
       '#ffcf4a',
-      '#1f3a6e',
-      ['Head’s cap', 'school', '#6a1f2e'],
+      '#4a5060',
+      ['Head’s beanie', 'beanie', '#17131f'],
       ['Gold round glasses', 'round', '#ffcf4a'],
     ],
   },

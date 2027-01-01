@@ -1,6 +1,5 @@
 /* CATCH THE SCHOOL BUS: the way to the bus stop, the bus, the golden pass and the school uniform. How the race works is in race.js. */
 import {
-  PRIZE_HATS,
   PRIZE_TRIMS,
   PRIZE_VESTS,
   TAU,
@@ -17,7 +16,7 @@ import {
   tree,
 } from '../../drawing/art.js';
 import { OLY_TEXT } from '../olympic/race.js';
-import { drawBag } from './house.js';
+import { badge, drawBag } from './house.js';
 
 const PATH = 392, // where the feet go
   KERB = 330; // where the pavement begins
@@ -502,7 +501,7 @@ export const busPic = () => {
       me: { d: L - 250, v: 1, air: BUS.run.air * 0.5, low: 0, stuck: 0, wait: 0 },
       way: [{ kind: 'puddle', x: L - 275, len: 62, id: 1 }],
     },
-    { look: { ...schoolKid(0), hat: { style: 'school', c: '#1f3a6e' } }, legs: 2.1, tm: 2.2 },
+    { look: { ...schoolKid(0), hat: { style: 'beanie', c: '#18223f' } }, legs: 2.1, tm: 2.2 },
   );
   const u = v.toDataURL('image/jpeg', 0.86);
   if (document.fonts.check('800 20px "Barlow Condensed"')) busArt = u;
@@ -510,39 +509,57 @@ export const busPic = () => {
 };
 /* THE UNIFORM */
 Object.assign(PRIZE_VESTS, {
-  /* a V-neck jumper over a white shirt and a striped tie */
+  /* an open blazer over a grey jumper with striped edges, a white shirt and a striped tie. c: the blazer, d: the gold, e: the jumper */
   school: (c, v) => {
     poly(
       c,
       [
-        [-4, -48],
-        [16, -48],
-        [9, -20],
+        [-3, -49],
+        [18, -49],
+        [17, -6],
+        [12, 1],
       ],
-      '#ffffff',
+      v.e,
     );
     poly(
       c,
       [
-        [6, -43],
-        [12, -43],
-        [11.5, -37],
-        [13, -24],
-        [9, -17],
-        [5.4, -24],
-        [7, -37],
+        [-1, -49],
+        [17, -49],
+        [11, -25],
       ],
-      v.e,
+      '#ffffff',
     );
-    [-36, -30, -24].forEach(y => limb(c, [6, y + 1.4], [12.6, y - 1.4], 1.5, v.d));
-    limb(c, [-4, -46], [9, -19], 1.8, v.d);
-    limb(c, [16, -46], [9, -19], 1.8, v.d);
-    limb(c, [-20, 1], [26, 1], 3, v.d);
+    [v.d, '#ffffff', v.d].forEach((f, n) => {
+      limb(c, [-1.6 - n * 1.2, -48], [11, -23.6 + n * 1.9], 1.3, f);
+      limb(c, [17, -44 + n * 1.9], [11, -23.6 + n * 1.9], 1.3, f);
+    });
+    c.save();
+    poly(
+      c,
+      [
+        [7, -46],
+        [13, -46],
+        [12.4, -40],
+        [13.6, -29],
+        [11, -25],
+        [7.4, -29],
+        [8, -40],
+      ],
+      '#1c2f58',
+    );
+    c.clip();
+    for (let y = -46; y < -22; y += 5.4) [0, 1.9].forEach(k => limb(c, [6, y + k + 2], [14.4, y + k - 2], 0.9, v.d));
+    c.restore();
+    /* the edge of the blazer, its badge and its button */
+    limb(c, [-4, -48], [12, 0], 2, v.sleeve || tint(v.c, 1.7));
+    badge(c, -3.4, -23, 3.8);
+    disc(c, 8.6, -4, 1.4, v.sleeve || v.d);
   },
 });
 Object.assign(PRIZE_TRIMS, {
   school: (c, q, at, w, line) => {
-    [0.14, 0.34].forEach((k, i) =>
+    [0.1, 0.24].forEach((k, i) =>
       line(
         [
           [k, -w],
@@ -552,19 +569,5 @@ Object.assign(PRIZE_TRIMS, {
         2.2,
       ),
     );
-  },
-});
-Object.assign(PRIZE_HATS, {
-  /* a round cap with a small peak, coloured sections and a button on top */
-  school: (c, dome, peak) => {
-    dome(-18, -3);
-    c.save();
-    c.clip();
-    limb(c, [-2, -20], [-9, -2], 1.6, '#ffcf33');
-    limb(c, [-1, -20], [4, -4], 1.6, '#ffcf33');
-    c.restore();
-    peak([9, -6], [15, -7], [18.6, -4]);
-    disc(c, -1, -18.4, 1.9, '#ffcf33');
-    star(c, 7.4, -11, 3, '#ffcf33');
   },
 });

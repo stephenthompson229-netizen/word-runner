@@ -585,7 +585,7 @@ test('in the School Bus, the pictures can be tapped as well as the buttons', asy
   });
   await p.waitForFunction(() => document.querySelector('#buB b').textContent && !WR.session().peek().lock);
   const words = await p.$$eval('#buPad .foot b', l => l.map(b => b.textContent));
-  assert.equal(words[right], 'School jumper');
+  assert.equal(words[right], 'School blazer');
   const { x, y, width, height } = await p.locator('#trCv').boundingBox();
   await p.mouse.click(x + width * (0.17 + right * 0.33), y + height * 0.35);
   await p.waitForFunction(() => WR.session().peek().n === 2);

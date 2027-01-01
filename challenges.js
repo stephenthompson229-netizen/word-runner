@@ -301,7 +301,7 @@ const CHALLENGE = {
     invite: 'Get up, get ready, remember everything, and catch the school bus!',
     how: 'Catch the School Bus',
     when: 'Catch the bus and you get',
-    wins: () => ['A golden bus pass', 'A school uniform with a cap and tie', 'A party on the back seat'],
+    wins: () => ['A golden bus pass', 'A school uniform with a blazer and tie', 'A party on the back seat'],
     practise: 'Catch the School Bus',
     preview: 'Party on the bus',
     watch: 'the party on the bus',

@@ -80,6 +80,12 @@ const page = (c, f = '#fff') => {
 const lines = (c, x, y, w, n, f = '#9aa7c4') => {
   for (let i = 0; i < n; i++) limb(c, [x, y + i * 9], [x + w - (i % 2) * 8, y + i * 9], 2.4, f);
 };
+/* the uniform: a navy blazer, mid grey, and gold */
+const BLAZER = BUS_PRIZE.vest.c,
+  GOLD = BUS_PRIZE.vest.d,
+  GREY = BUS_PRIZE.kit.short.c;
+/* a gold star on the chest. It is our own, and not the badge of a real school. */
+export const badge = (c, x, y, r) => star(c, x, y, r, GOLD);
 const coat = (c, f, edge, extra) =>
   top(c, f, edge, () => {
     limb(c, [0, -32], [0, 34], 2.5, edge);
@@ -87,33 +93,51 @@ const coat = (c, f, edge, extra) =>
   });
 
 const BUS_ART = {
-  jumper: c =>
-    top(c, '#1f3a6e', '#142649', () => {
+  blazer: c =>
+    top(c, BLAZER, '#0b1122', () => {
+      /* a grey jumper with gold and white round its neck, and a navy tie with thin gold stripes in pairs */
+      poly(
+        c,
+        [
+          [-14, -33],
+          [14, -33],
+          [0, 18],
+        ],
+        BUS_PRIZE.vest.e,
+      );
       poly(
         c,
         [
           [-11, -33],
           [11, -33],
-          [0, -8],
+          [0, -7],
         ],
         '#fff',
       );
+      for (const x of [-1, 1])
+        [GOLD, '#fff', GOLD].forEach((f, n) => limb(c, [x * (11 + n * 1.3), -33], [0, -6 + n * 2.6], 1.5, f));
+      c.save();
       poly(
         c,
         [
-          [-4, -30],
-          [4, -30],
-          [2.6, -22],
-          [5, -10],
-          [0, -5],
-          [-5, -10],
-          [-2.6, -22],
+          [-4, -33],
+          [4, -33],
+          [3, -26],
+          [5, -14],
+          [0, -9],
+          [-5, -14],
+          [-3, -26],
         ],
-        '#c8202f',
+        '#1c2f58',
       );
-      [-25, -18, -11].forEach(y => limb(c, [-5, y + 2], [5, y - 2], 2, '#ffcf33'));
-      star(c, 11, 4, 6, '#ffcf33');
-      limb(c, [-22, 31], [22, 31], 4, '#ffcf33');
+      c.clip();
+      for (let y = -32; y < -6; y += 7) [0, 2.4].forEach(k => limb(c, [-7, y + k + 4], [7, y + k - 4], 1.3, GOLD));
+      c.restore();
+      limb(c, [0, 18], [0, 34], 2, '#0b1122');
+      limb(c, [-15, -33], [0, 18], 2.6, '#34436c');
+      limb(c, [15, -33], [0, 18], 2.6, '#34436c');
+      badge(c, 13, 4, 5.4);
+      disc(c, 3.6, 24, 1.8, '#4b5a86');
     }),
   pyjama: c => top(c, '#8a6fd0', '#5a3fa0', () => moons(c, '#8a6fd0')),
   cape: c => {
@@ -149,8 +173,8 @@ const BUS_ART = {
       [-32, -12, 8, 28].forEach(x => box(c, x, -36, 10, 74, '#e0313f'));
       OLY_TEXT(c, '9', 0, 22, 36, '#17131f', 40, '#fff');
     }),
-  trousers: c =>
-    legs(c, '#6a7080', '#454b5a', 36, () => [-13, 13].forEach(x => limb(c, [x, -26], [x * 1.1, 36], 1.6, '#8d93a3'))),
+  shorts: c =>
+    legs(c, GREY, '#5b616e', 14, () => [-13, 13].forEach(x => limb(c, [x, -26], [x * 1.1, 14], 1.6, '#a9aeb9'))),
   pyjamaLegs: c => legs(c, '#8a6fd0', '#5a3fa0', 36, () => moons(c, '#8a6fd0')),
   tutu: c => {
     for (let k = 0; k < 3; k++)
@@ -176,10 +200,9 @@ const BUS_ART = {
     }),
   socks: c =>
     pair(c, () => {
-      limb(c, [-5, -28], [-5, 14], 17, '#7b8191');
-      limb(c, [-5, 16], [9, 21], 17, '#7b8191');
-      limb(c, [-12, -27], [2, -27], 4, '#ffcf33');
-      limb(c, [-12, -19], [2, -19], 4, '#1f3a6e');
+      limb(c, [-5, -30], [-5, 14], 17, GREY);
+      limb(c, [-5, 16], [9, 21], 17, GREY);
+      [-29, -21].forEach(y => limb(c, [-12, y], [2, y], 3.6, BUS_PRIZE.kit.sock.d));
     }),
   flippers: c =>
     pair(c, () => {
@@ -228,7 +251,7 @@ const BUS_ART = {
         [30, 30],
         [-30, 30],
       ],
-      '#1f8a4c',
+      '#1f2d54',
     );
     c.beginPath();
     c.moveTo(-20, -18);
@@ -236,7 +259,7 @@ const BUS_ART = {
     c.lineWidth = 4;
     c.strokeStyle = '#f4f0e6';
     c.stroke();
-    limb(c, [-24, -18], [24, -18], 6, '#146236');
+    limb(c, [-24, -18], [24, -18], 6, '#0c1630');
     OLY_TEXT(c, 'PE', 0, 20, 34, '#fff', 44);
   },
   book: c => {
@@ -402,25 +425,44 @@ const BUS_ART = {
     disc(c, 0, -16, 2.6, '#17131f', 2);
   },
   rain: c =>
-    coat(c, '#ffcf33', '#b98a08', () => {
-      [-20, -4, 12].forEach(y => disc(c, 6, y, 2.8, '#7a4b00'));
-      [-13, 13].forEach(x => box(c, x - 6, 14, 12, 12, '#f2b90c', 2));
+    coat(c, '#24407e', '#0c1630', () => {
+      [-14, 0, 14].forEach(y => disc(c, 5, y, 2.6, '#c9ced6'));
       poly(
         c,
         [
-          [-14, -34],
-          [14, -34],
-          [0, -18],
+          [-15, -34],
+          [15, -34],
+          [0, -16],
         ],
-        '#f2b90c',
+        '#3a5aa0',
+      );
+      [
+        [-22, -18],
+        [-12, 2],
+        [15, 8],
+        [-9, 24],
+        [20, -14],
+      ].forEach(
+        ([x, y]) => (
+          disc(c, x, y, 2.6, '#9fd0ff', 3.4),
+          poly(
+            c,
+            [
+              [x - 1.8, y - 2],
+              [x + 1.8, y - 2],
+              [x, y - 7],
+            ],
+            '#9fd0ff',
+          )
+        ),
       );
     }),
   cold: c => {
-    coat(c, '#c8202f', '#7c0f19', () => {
-      for (let y = -24; y < 34; y += 11) limb(c, [-40, y], [40, y], 2, '#9c1522');
-      [-15, 0, 15].forEach(y => box(c, 3, y - 3, 9, 6, '#f2e3bd', 2));
+    coat(c, '#1f2d54', '#0c1630', () => {
+      for (let y = -22; y < 34; y += 12) limb(c, [-40, y], [40, y], 2, '#33477a');
+      [-15, 0, 15].forEach(y => box(c, 3, y - 3, 9, 6, '#e3c892', 2));
     });
-    limb(c, [-13, -31], [13, -31], 11, '#f4f0e6');
+    limb(c, [-13, -31], [13, -31], 12, '#e9e2d6');
   },
   sun: c => {
     disc(c, 0, 10, 40, '#f2d38a', 13);
@@ -751,12 +793,12 @@ export const drawBag = (c, x, y, s, n = 0) => {
   c.beginPath();
   c.arc(0, -44, 10, Math.PI, TAU);
   c.lineWidth = 5;
-  c.strokeStyle = '#7c0f19';
+  c.strokeStyle = '#0c1630';
   c.stroke();
-  box(c, -24 - fat / 2, -44, 48 + fat, 46, '#e0313f', 13);
-  box(c, -17 - fat / 2, -22, 34 + fat, 21, '#b81f2c', 7);
-  limb(c, [-12, -16], [12, -16], 2.5, '#ffcf33');
-  star(c, 0, -32, 6, '#ffcf33');
+  box(c, -24 - fat / 2, -44, 48 + fat, 46, '#1f2d54', 13);
+  box(c, -17 - fat / 2, -22, 34 + fat, 21, '#2c3f6e', 7);
+  limb(c, [-12, -16], [12, -16], 2.5, '#c9ced6');
+  badge(c, 0, -32, 5);
   c.restore();
 };
 

@@ -36,8 +36,8 @@ export const busShelf = r =>
 
 const PYJAMAS = { id: 'bup', c: '#8a6fd0', d: '#ffe27a', e: '#ffffff', style: 'dots', long: true },
   COATS = {
-    rain: { id: 'bur', c: '#ffcf33', d: '#b98a08', style: 'plain', long: true },
-    cold: { id: 'buw', c: '#c8202f', d: '#f4f0e6', style: 'band', long: true },
+    rain: { id: 'bur', c: '#24407e', d: '#4c6bb0', style: 'plain', long: true },
+    cold: { id: 'buw', c: '#1f2d54', d: '#3a4a7c', style: 'plain', long: true },
   };
 /* the runner as they are dressed by now: in pyjamas at first, then in the uniform, and then in a coat */
 const dressed = (e, lk) => {
@@ -45,12 +45,11 @@ const dressed = (e, lk) => {
   e.jobs.forEach((q, i) => {
     if (i < e.n || (i === e.n && e.last && e.last[1])) on.add(q.kind === 'feet' ? 'feet' : q.of && q.of[q.right]);
   });
-  const { kit } = BUS_PRIZE,
-    school = { ...BUS_PRIZE.vest, long: true };
+  const { kit } = BUS_PRIZE;
   return {
     ...lk,
-    vest: on.has(e.sky) && COATS[e.sky] ? COATS[e.sky] : on.has('jumper') ? school : PYJAMAS,
-    shorts: on.has('trousers') ? { ...kit.short, long: true } : { ...PYJAMAS, id: 'buq' },
+    vest: on.has(e.sky) && COATS[e.sky] ? COATS[e.sky] : on.has('blazer') ? BUS_PRIZE.vest : PYJAMAS,
+    shorts: on.has('shorts') ? kit.short : { ...PYJAMAS, id: 'buq' },
     socks: on.has('socks') ? kit.sock : null,
     shoe: on.has('feet') ? '#17131f' : on.has('socks') ? '#7b8191' : '#ff9acb',
     hat: !on.has(e.sky)
@@ -58,7 +57,7 @@ const dressed = (e, lk) => {
       : e.sky === 'sun'
         ? { style: 'sun', c: '#ffe6a8' }
         : e.sky === 'cold'
-          ? { style: 'bobble', c: '#c8202f' }
+          ? { style: 'beanie', c: '#18223f' }
           : null,
   };
 };
@@ -74,7 +73,7 @@ export const busBrief = (g, r) => {
     card: `<h2>Be on the bus when it goes</h2><p style="margin:6px 0 12px">You get up at <b>${dayTime(BUS.start, 0)}</b>, and the bus goes at <b>${goes()}</b>. It takes about a minute to play.</p>${chBuilds(r, 'bus', g.practice)}
     <div class="keyTip"><h3>Remember the list!</h3><p>You see what goes in your bag today for only <b>a few seconds</b>. Anything you forget, you have to run back for. The list is different every time.</p></div>
     <div class="how"><p><b>1. Brush your teeth.</b><span class="byKey"> Keys: <kbd>←</kbd> and <kbd>→</kbd>.</span> Press left, right, left, right. Too fast, and there is toothpaste everywhere.</p>
-    <p style="margin-top:10px"><b>2. Get dressed and pack your bag.</b><span class="byKey"> Keys: <kbd>←</kbd> <kbd>↓</kbd> <kbd>→</kbd>.</span> Tap the right thing out of three. Pyjamas are not for school!</p><div class="hoKey buKey">${k('jumper', 'Yes')}${k('pyjama', 'No!')}${k('kit', 'Is it on the list?')}</div>
+    <p style="margin-top:10px"><b>2. Get dressed and pack your bag.</b><span class="byKey"> Keys: <kbd>←</kbd> <kbd>↓</kbd> <kbd>→</kbd>.</span> Tap the right thing out of three. Pyjamas are not for school!</p><div class="hoKey buKey">${k('blazer', 'Yes')}${k('pyjama', 'No!')}${k('kit', 'Is it on the list?')}</div>
     <p style="margin-top:10px"><b>3. Coat and shoes.</b> Look out of the window to choose a coat, and put each shoe on the right foot.</p>
     <p style="margin-top:10px"><b>4. Run for the bus.</b><span class="byKey"> Keys: <kbd>↑</kbd> to jump, <kbd>↓</kbd> to duck, and the space bar to stop.</span> <b>Jump</b> over puddles, bins and the dog. <b>Duck</b> under branches and ladders. At every road, <b>stop and look</b> both ways.</p></div>
     <p class="small" style="margin:12px 0 0"><b>On a real road,</b> always stop, look and listen before you cross, and never run out to catch a bus. There will be another one.</p>`,
@@ -436,7 +435,7 @@ const busEnd = (g, still) => {
     won,
     tried: still ? null : { busBest: time },
     html: `${won ? `<div class="olyMedal">${busBadge(true)}</div>` : ''}<h2>${won ? 'You caught the bus!' : !home && short < 0.12 ? 'So close! You missed it by a whisker' : 'You missed the bus'}</h2>${still ? '' : `<p>${won ? `${esc(r.name)} was ready and on the bus in <b>${mmss(time)}</b>, with <b>${spare < 60 ? secsWord(Math.max(1, spare)) : plural(Math.round(spare / 60), 'minute')}</b> to spare.` : home ? 'It went before you were out of the door.' : `You had <b>${Math.max(1, Math.round(short * 100))}%</b> of the way to go. It is a long walk to school.`}</p><table><tr><td>In your bag</td><td class="t">${e.bag.filter(k => e.today.includes(k)).length} of ${e.today.length} first time</td></tr><tr><td>Roads crossed safely</td><td class="t">${n.looked}</td></tr><tr><td>Bumps on the way</td><td class="t">${n.hits}</td></tr><tr><td>Longest clean run</td><td class="t">${n.best} in a row</td></tr></table>${e.forgot.length ? `<p>You ran back for: <b>${e.forgot.map(k => BUS_WORDS[k].toLowerCase()).join(', ')}</b>.</p>` : ''}`}
-    ${g.practice ? `<p><b>That was practice, so nothing has changed.</b>${IS_OPEN.bus ? (r.train.bus ? '' : ' The real one is in the shop.') : ` The real bus comes soon: ${opensWhen(T).toLowerCase()}.`}</p>` : won1 ? `<div class="big pb">You won the golden bus pass!</div>${chTable(p, r)}<p>You are ${secsWord(p.T - fitness(r))} faster in every race from now on. You also won the <b>${BUS_PRIZE.outfit} outfit</b>, with a cap and tie. It is under Prizes in the shop.</p>` : won && !still ? `<p>${old && time < old ? `Your quickest morning yet! It was ${mmss(old)}.` : `Your quickest morning is ${busTime(r)}.`}</p>` : ''}${won ? '' : `<p><b>What to try next time:</b> ${tip}.</p>`}`,
+    ${g.practice ? `<p><b>That was practice, so nothing has changed.</b>${IS_OPEN.bus ? (r.train.bus ? '' : ' The real one is in the shop.') : ` The real bus comes soon: ${opensWhen(T).toLowerCase()}.`}</p>` : won1 ? `<div class="big pb">You won the golden bus pass!</div>${chTable(p, r)}<p>You are ${secsWord(p.T - fitness(r))} faster in every race from now on. You also won the <b>${BUS_PRIZE.outfit} outfit</b>, with a striped tie. It is under Prizes in the shop.</p>` : won && !still ? `<p>${old && time < old ? `Your quickest morning yet! It was ${mmss(old)}.` : `Your quickest morning is ${busTime(r)}.`}</p>` : ''}${won ? '' : `<p><b>What to try next time:</b> ${tip}.</p>`}`,
     shout: won ? 'The doors shut behind you. Phew!' : 'Never mind. There is another bus tomorrow!',
     again: won ? 'Play again' : 'Try again',
     party: busParty,
