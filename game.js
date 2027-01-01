@@ -17685,8 +17685,19 @@
     "teddy"
   ];
   var COATS = ["rain", "cold", "sun"];
-  var BUS_MOVE = { puddle: 0, bin: 0, dog: 0, branch: 2, ladder: 2, road: 1 };
-  var LENGTH = { puddle: 62, bin: 40, dog: 46, branch: 44, ladder: 40, road: 150 };
+  var ALIKE = [
+    ["kit", "boots", "apron"],
+    ["book", "homework", "letter"],
+    ["water", "lunch", "teddy"],
+    ["pencils", "ruler", "recorder"]
+  ];
+  var BUS_MOVE = { puddle: 0, bin: 0, dog: 0, branch: 2, ladder: 2, road: 1, ice: -1 };
+  var LENGTH = { puddle: 62, bin: 40, dog: 46, branch: 44, ladder: 40, road: 150, ice: 170 };
+  var SKIES2 = {
+    rain: { kinds: ["puddle", "branch", "puddle", "bin", "puddle", "ladder", "dog"], puddle: 100 },
+    cold: { kinds: ["ice", "branch", "bin", "ice", "ladder", "dog"] },
+    sun: { kinds: ["branch", "puddle", "branch", "bin", "branch", "ladder", "dog"], branch: 90 }
+  };
   var mixer = (dice) => {
     const any = (l) => l[Math.floor(dice() * l.length)];
     const mixed = (l) => {
@@ -17707,8 +17718,8 @@
     for (const [right, ...wrong] of CLOTHES) jobs.push(pick("dress", right, mixed(wrong).slice(0, 2)));
     jobs.push({ kind: "list", of: today2, day: any(["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]) });
     mixed(today2).forEach((k, i) => {
-      const n = others.length;
-      jobs.push(pick("bag", k, [others[i * 2 % n], others[(i * 2 + 1) % n]]));
+      const like = others.filter((o) => ALIKE.some((l) => l.includes(k) && l.includes(o))), rest = others.filter((o) => !like.includes(o));
+      jobs.push(pick("bag", k, [...like, rest[i % rest.length], rest[(i + 1) % rest.length]].slice(0, 2)));
     });
     jobs.push(
       pick(
@@ -17732,18 +17743,22 @@
     jobs.push({ kind: "feet", right: dice() < 0.5 ? 0 : 2 }, { kind: "door" }, { kind: "run" });
     return { jobs, sky: sky2, today: today2 };
   };
-  var makeWay = (dice) => {
-    const { long, gap, roads } = BUS.run, { mixed } = mixer(dice), way = [], at = Array.from({ length: roads }, (_, i) => (i + 1) * long / (roads + 1));
-    let kinds = [], was = "";
-    for (let x = 430; x < long - 260; ) {
-      const road = at[0] && x + gap[0] > at[0];
+  var makeWay = (dice, sky2) => {
+    const { long, sprint, gaps, roads } = BUS.run, { any, mixed } = mixer(dice), day2 = SKIES2[sky2], end = long - sprint, way = [], at = Array.from({ length: roads }, (_, i) => (i + 1) * end / (roads + 1));
+    let kinds = [], was = "", pair2 = false;
+    for (let x = 430; x < end - 150; ) {
+      const road = at[0] && x + gaps.calm[0] > at[0];
       if (road) at.shift();
-      if (!kinds.length) kinds = mixed(["puddle", "branch", "bin", "ladder", "dog", "branch"]);
-      if (kinds[0] === was && !road) kinds.push(kinds.shift());
-      const kind = road ? "road" : kinds.shift();
+      const fits = (k) => k !== was && (!pair2 || k !== "ice" && BUS_MOVE[k] !== BUS_MOVE[was]);
+      if (!kinds.some(fits)) kinds.push(...mixed(day2.kinds));
+      const kind = road ? "road" : kinds.splice(kinds.findIndex(fits), 1)[0];
+      const len = day2[kind] || LENGTH[kind];
+      way.push({ kind, x, len, id: way.length });
+      const part = x / end;
+      pair2 = !pair2 && kind !== "road" && kind !== "ice" && part > 0.3 && part < 0.72;
+      const [a, b] = pair2 ? gaps.pair : part < 0.3 ? gaps.calm : part < 0.72 ? gaps.rest : gaps.steady;
       was = kind;
-      way.push({ kind, x, len: LENGTH[kind], id: way.length });
-      x += LENGTH[kind] + gap[0] + dice() * (gap[1] - gap[0]);
+      x += len + a + any([0, 0.25, 0.5, 0.75, 1]) * (b - a);
     }
     return way;
   };
@@ -17757,6 +17772,8 @@
       bag: [],
       // what is in it
       forgot: [],
+      back: 0,
+      // how far there still is to run to fetch what was forgotten. T.forgot.far for each thing
       n: 0,
       // the job that is being done
       at: 0,
@@ -17770,15 +17787,21 @@
       // the last thing that was chosen: [button, was it right]
       no: [],
       // the wrong ones that have been tried in this job
-      way: makeWay(dice),
-      me: { d: 0, v: 0, air: 0, low: 0, stuck: 0, wait: 0 },
+      way: makeWay(dice, sky2),
+      me: { d: 0, v: 0, air: 0, low: 0, stuck: 0, wait: 0, kick: 0 },
       run: 0,
       // things passed in a row without touching one
+      zip: 0,
+      // quick right answers at home. They give a faster start outside, until the first bump
+      bus: -1,
+      // the bus on its way past: from 0 to 1 when it is at the stop, and -1 before it comes
+      held: false,
+      // a friend is holding the doors
       end: "",
       news: [],
-      count: { teeth: 0, froth: 0, wrong: 0, hits: 0, clean: 0, looked: 0, best: 0 }
+      count: { teeth: 0, froth: 0, wrong: 0, hits: 0, clean: 0, looked: 0, best: 0, quick: 0 }
     };
-    let stroke = -1, struck = -9, going = false;
+    let stroke = -1, struck = -9, foot = -1, going = false;
     e.job = () => jobs[e.n];
     const next = () => {
       e.n++;
@@ -17792,8 +17815,8 @@
       e.news.push(q.kind);
       if (q.kind === "door") {
         e.forgot = today2.filter((k) => !e.bag.includes(k));
-        e.lock = 0.5 + e.forgot.length * T.forgot;
-        e.why = e.forgot.length ? "forgot" : "";
+        e.lock = 0.4;
+        e.back = e.forgot.length * T.forgot.far;
         if (e.forgot.length) e.news.push("forgot");
       }
       if (q.kind === "box") e.lock = T.hide.show + q.swaps.length * T.hide.secs;
@@ -17839,6 +17862,11 @@
         done();
       } else if (ok) {
         e.news.push("right");
+        if (!e.no.length && e.at - T.gap < T.quick) {
+          e.zip++;
+          e.count.quick++;
+          e.news.push("quick");
+        }
         done();
       } else {
         e.no.push(i);
@@ -17846,9 +17874,27 @@
       }
       return ok ? "right" : "wrong";
     };
+    e.sprints = () => e.job().kind === "run" && e.me.d >= T.run.long - T.run.sprint;
+    const stride2 = (i) => {
+      if (i === 1 || i === foot) return "";
+      foot = i;
+      e.me.kick = Math.min(1, e.me.kick + T.kick.tap);
+      return "stride";
+    };
+    const bump = (o) => {
+      o.by = "hit";
+      e.me.stuck = T.run.stuck;
+      e.run = e.zip = 0;
+      e.count.hits++;
+      e.news.push(o.kind);
+    };
+    const iced = () => e.way.find((o) => o.kind === "ice" && !o.by && e.me.d > o.x && e.me.d < o.x + o.len);
     const move = (i) => {
       const m = e.me;
+      if (e.sprints()) return stride2(i);
       if (m.stuck > 0 || m.wait > 0 || m.air > 0 || m.low > 0) return "";
+      const ice = iced();
+      if (ice) return bump(ice), "slip";
       if (i === 0) return m.air = T.run.air, "jump";
       if (i === 2) return m.low = T.run.low, "duck";
       const road = e.way.find((o) => o.kind === "road" && !o.by && o.x > m.d && o.x - m.d < T.look.far);
@@ -17866,12 +17912,19 @@
       if (q.kind === "teeth") return brush(i);
       if (q.kind === "pick" || q.kind === "box" || q.kind === "feet") return choose2(q, i);
       if (q.kind === "list" && e.at > T.list.least) return done(), "ready";
+      if (q.kind === "door") return e.back > 0 ? stride2(i) : "";
       return q.kind === "run" ? move(i) : "";
     };
+    const goes2 = () => T.leave + (e.me.d > T.run.long - T.hold.far ? T.hold.secs : 0);
     const dash = (dt) => {
       const m = e.me, R = T.run, was = m.d;
       for (const k of ["air", "low", "stuck"]) m[k] = Math.max(0, m[k] - dt);
-      let v = 1 + Math.min(R.flow[1], e.run * R.flow[0]);
+      let v = 1 + Math.min(R.flow[1], (e.run + e.zip) * R.flow[0]);
+      if (e.sprints()) {
+        v *= R.dash[0] + R.dash[1] * m.kick;
+        if (e.bus < 0) e.news.push("bus");
+        e.bus = Math.min(1, Math.max(0, e.bus) + dt / R.pass);
+      } else if (iced()) v *= R.slide;
       if (m.stuck > 0) v = R.slow;
       if (m.wait > 0) {
         const near = m.kerb - 16 - m.d;
@@ -17892,7 +17945,7 @@
             m.d = o.x - 18;
             m.kerb = o.x;
             m.wait = T.look.late;
-            e.run = 0;
+            e.run = e.zip = 0;
             e.count.hits++;
             e.news.push("road");
           } else if (o.by && m.d > o.x + o.len) {
@@ -17905,17 +17958,11 @@
         if (m.d > o.x + o.len + R.body) {
           o.by = "past";
           passed();
-        } else if (!m.stuck && !(BUS_MOVE[o.kind] ? m.low : m.air)) {
-          o.by = "hit";
-          m.stuck = R.stuck;
-          e.run = 0;
-          e.count.hits++;
-          e.news.push(o.kind);
-        }
+        } else if (!m.stuck && o.kind !== "ice" && !(BUS_MOVE[o.kind] ? m.low : m.air)) bump(o);
       }
       if (m.d >= R.long) {
         e.done = e.t - dt + dt * (R.long - was) / (m.d - was);
-        if (e.done < T.leave) e.end = "done";
+        if (e.done < goes2()) e.end = "done";
       }
     };
     const passed = () => {
@@ -17929,12 +17976,24 @@
       e.at += dt;
       e.lock = Math.max(0, e.lock - dt);
       if (!e.lock) e.why = "";
+      e.me.kick -= e.me.kick * T.kick.fade * dt;
       const q = e.job();
       if (q.kind === "run") dash(dt);
-      else if (going || q.kind === "door") {
+      else if (e.back > 0) {
+        const { far, pace: pace2 } = T.forgot, things = Math.ceil(e.back / far);
+        if (!e.lock) e.back = Math.max(0, e.back - (pace2[0] + pace2[1] * e.me.kick) * dt);
+        if (Math.ceil(e.back / far) < things) e.news.push("fetched");
+        if (!e.back) e.me.kick = 0;
+      } else if (going || q.kind === "door") {
         if (!e.lock) next();
       } else if (q.kind === "list" && e.at > T.list.secs) next();
-      if (!e.end && e.t >= T.leave) e.end = "gone";
+      if (!e.end && e.t >= T.leave) {
+        if (e.t >= goes2()) e.end = "gone";
+        else if (!e.held) {
+          e.held = true;
+          e.news.push("held");
+        }
+      }
     };
     e.step = (dt) => {
       while (dt > 1e-6 && !e.end) {
@@ -17947,7 +18006,7 @@
       const k = (e.at - T.hide.show) / T.hide.secs;
       return k < 0 ? [0, 0] : [Math.min(T.hide.swaps, Math.floor(k)), k >= T.hide.swaps ? 0 : k % 1];
     };
-    e.clock = () => Math.max(1, Math.round((e.done || e.t) * T.clock));
+    e.clock = () => Math.max(1, Math.round(Math.min(T.leave, e.done || e.t) * T.clock));
     e.left = () => Math.max(0, (T.leave - e.t) * T.clock);
     return e;
   };
@@ -18668,7 +18727,15 @@
     if (!e.forgot.length) return;
     box(c, w / 2 - 190, 92, 380, 118, "#fff", 18);
     OLY_TEXT(c, "Wait! You forgot:", w / 2, 128, 32, "#c8202f", 340);
-    e.forgot.slice(0, 5).forEach((k, i, l) => drawThing(c, k, w / 2 + (i - (l.length - 1) / 2) * 68, 170 + Math.sin(t * 8 + i) * 4, 0.68));
+    const got = e.forgot.length - Math.ceil(e.back / BUS.forgot.far);
+    e.forgot.slice(0, 5).forEach((k, i, l) => {
+      const m = w / 2 + (i - (l.length - 1) / 2) * 68;
+      drawThing(c, k, m, 170 + (i < got ? 0 : Math.sin(t * 8 + i) * 4), 0.68);
+      if (i >= got) return;
+      disc(c, m + 20, 190, 13, "#1fa95f");
+      limb(c, [m + 14, 190], [m + 18, 195], 3.6, "#fff");
+      limb(c, [m + 18, 195], [m + 26, 184], 3.6, "#fff");
+    });
   };
   var drawBag = (c, x, y, s, n = 0) => {
     const fat = Math.min(10, n * 2);
@@ -18688,10 +18755,10 @@
   };
   var roomOf = (q) => q.kind === "teeth" ? "bathroom" : q.what === "dress" ? "bedroom" : q.kind === "list" || q.what === "bag" ? "kitchen" : "hall";
   var drawHouse = (c, w, e, { look: look2, tm, side }) => {
-    const job = e.job(), sad = e.lock > 0 && ["froth", "pick", "feet", "box", "forgot"].includes(e.why), glad = e.last && (e.last[1] || job.what === "bag"), ready = job.kind === "door" && !sad, back2 = job.kind === "door" && sad;
+    const job = e.job(), sad = e.lock > 0 && ["froth", "pick", "feet", "box"].includes(e.why), glad = e.last && (e.last[1] || job.what === "bag"), back2 = job.kind === "door" && e.back > 0, ready = job.kind === "door" && !back2, trip = back2 ? -e.back / BUS.forgot.far * TAU : 0;
     ROOMS[roomOf(job)](c, w);
     if (job.what === "coat") drawWindow(c, w - 148, 284, 124, 76, job.sky, tm);
-    const px = job.kind === "teeth" ? Math.max(54, w / 2 - 190) : job.kind === "box" || job.kind === "feet" ? w * 0.14 : back2 ? w / 2 + Math.sin(e.at * 2.4) * w * 0.34 : w * 0.3;
+    const px = job.kind === "teeth" ? Math.max(54, w / 2 - 190) : job.kind === "box" || job.kind === "feet" ? w * 0.14 : back2 ? w / 2 + Math.sin(trip) * w * 0.36 : w * 0.3;
     if (job.kind === "teeth") drawTeeth(c, w, job, e, tm, side);
     else if (job.kind === "list") drawList(c, w, job, e);
     else if (job.kind === "pick") drawCards(c, w, job, e, tm);
@@ -18702,14 +18769,14 @@
     const hop = glad ? Math.abs(Math.sin(tm * 12)) * 9 : 0;
     c.save();
     c.translate(px, 408 - hop);
-    if (back2 && Math.cos(e.at * 2.4) < 0) c.scale(-1, 1);
+    if (back2 && Math.cos(trip) < 0) c.scale(-1, 1);
     drawRunner(
       c,
       0,
       0,
       1.24,
-      tm * (back2 ? 15 : 2.6),
-      { ...look2, mood: sad ? "weary" : look2.mood },
+      back2 ? trip * 14 : tm * 2.6,
+      { ...look2, mood: sad || back2 ? "weary" : look2.mood },
       back2 ? "run" : glad || ready ? "win" : "rest"
     );
     c.restore();
@@ -18739,7 +18806,7 @@
   var busX = (w) => Math.max(92, Math.min(250, w * 0.24));
   var SKY = { rain: ["#6f819c", "#b9c6d6"], cold: ["#a9c4de", "#eef4fa"], sun: ["#54b4ee", "#e4f6ff"] };
   var GRASS = { rain: "#4f8a4c", cold: "#f4f8fc", sun: "#62b455" };
-  var drawBus2 = (c, x, y, s, t, { go: go2 = 0, open = 1, faces: faces2 = 1 } = {}) => {
+  var drawBus2 = (c, x, y, s, t, { go: go2 = 0, open = 1, faces: faces2 = 1, friend = 0 } = {}) => {
     c.save();
     c.translate(x, y - (go2 ? Math.abs(Math.sin(t * 16)) * 1.5 : Math.sin(t * 24) * 0.6));
     c.scale(s, s);
@@ -18766,13 +18833,26 @@
       }
     }
     box(c, 56, -98, 36, 84, "#17131f", 5);
-    if (open) {
-      box(c, 60, -94, 28, 78, "#5d4a69", 3);
-      box(c, 60, -30, 28, 7, "#c9c2d4");
-      box(c, 60, -42, 28, 6, "#a9a2b6");
-    } else {
-      box(c, 59, -95, 14, 78, "#bfe8f7", 3);
-      box(c, 75, -95, 14, 78, "#bfe8f7", 3);
+    box(c, 60, -94, 28, 78, "#5d4a69", 3);
+    box(c, 60, -30, 28, 7, "#c9c2d4");
+    box(c, 60, -42, 28, 6, "#a9a2b6");
+    if (friend) {
+      limb(c, [73, -34], [73, -52], 15, BUS_PRIZE.vest.c);
+      disc(c, 73, -68, 10, "#8a5a3c");
+      disc(c, 73, -75, 10.5, "#17131f", 6);
+      disc(c, 69, -68, 1.6, "#17131f");
+      disc(c, 76, -68, 1.6, "#17131f");
+      disc(c, 72.5, -62.5, 2.6, "#7c0f19");
+    }
+    const leaf = 14.5 * (1 - open);
+    if (leaf > 0.5) {
+      box(c, 59, -95, leaf, 78, "#bfe8f7", 3);
+      box(c, 89 - leaf, -95, leaf, 78, "#bfe8f7", 3);
+    }
+    if (friend === 1) limb(c, [67, -50], [56, -70 + Math.sin(t * 14) * 9], 5.5, "#8a5a3c");
+    if (friend === 2) {
+      limb(c, [68, -50], [60, -56], 5.5, "#8a5a3c");
+      limb(c, [78, -50], [88, -56], 5.5, "#8a5a3c");
     }
     box(c, 97, -98, 20, 28, "#bfe8f7", 4);
     box(c, -98, -116, 128, 15, "#17131f", 4);
@@ -18853,8 +18933,51 @@
       limb(c, [x + 50, y - 18], [x + 51, y - 13], 4, "#ff6f8f");
       limb(c, [x + 33, y - 20], [x + 45, y - 17], 4, "#e0313f");
     },
+    /* a frozen stretch of pavement */
+    ice: (c, x, o, tm) => {
+      const m = x + o.len / 2;
+      disc(c, m, PATH + 2, o.len / 2 + 6, "#8fc4e4", 12);
+      disc(c, m, PATH, o.len / 2, "#d3f1ff", 9);
+      for (let i = 0; i < 4; i++) {
+        const a = x + 22 + i * (o.len / 4.4);
+        limb(c, [a, PATH + 3], [a + 20, PATH - 4], 2.4, "#ffffff");
+      }
+      const k = (tm * 0.8 + o.id * 0.3) % 1;
+      star(c, x + 24 + k * (o.len - 48), PATH - 5, 7 * Math.sin(k * Math.PI), "#ffffff");
+      poly(
+        c,
+        [
+          [x - 28, PATH + 4],
+          [x - 10, PATH - 34],
+          [x + 8, PATH + 4]
+        ],
+        "#ffcf33"
+      );
+      OLY_TEXT(c, "!", x - 10, PATH - 2, 26, "#24102f", 20);
+    },
     branch: (c, x, o, tm, sky2) => {
-      const sway = Math.sin(tm * 2 + o.id) * 3, y = 292;
+      const more = o.len - 44, sway = Math.sin(tm * (more ? 5 : 2) + o.id) * (more ? 7 : 3), y = 292;
+      if (more) {
+        limb(c, [x + 4, y - 20 + sway], [x + more + 50, 226], 12, "#7a4b2a");
+        for (let i = 0; i < 3; i++)
+          disc(c, x + 34 + i * 18, y - 16 - i % 2 * 14 + sway * (1 - i * 0.2), 23, ["#2f8a45", "#3fa355"][i % 2], 18);
+        c.save();
+        c.translate(more, 0);
+        limb(c, [x + 56, KERB + 6], [x + 52, 130], 22, "#7a4b2a");
+        [
+          [50, 110, 52],
+          [90, 130, 40],
+          [14, 130, 38]
+        ].forEach(([a, b, r], i) => disc(c, x + a, b, r, ["#3fa355", "#2f8a45"][i % 2], r * 0.72));
+        c.restore();
+        [
+          [-34, -4, 22],
+          [-10, 4, 24],
+          [14, -6, 24],
+          [-22, -22, 20]
+        ].forEach(([a, b, r], i) => disc(c, x + a, y + b + sway, r, ["#2f8a45", "#3fa355"][i % 2], r * 0.8));
+        return;
+      }
       limb(c, [x + 56, KERB + 6], [x + 52, 130], 22, "#7a4b2a");
       limb(c, [x + 52, 214], [x - 26, y - 8 + sway], 12, "#7a4b2a");
       [
@@ -18999,12 +19122,20 @@
       disc(c, x + 45, 278, 3, "#ffcf33");
     });
   };
-  var drawStop = (c, x, tm) => {
+  var drawStop = (c, x) => {
     limb(c, [x - 64, PATH - 8], [x - 64, 196], 6, "#8d93a3");
     box(c, x - 92, 166, 56, 44, "#e0313f", 6);
     OLY_TEXT(c, "BUS", x - 64, 187, 21, "#fff", 50);
     OLY_TEXT(c, "STOP", x - 64, 205, 18, "#fff", 50);
-    drawBus2(c, x + 78, PATH + 4, 1.42, tm, {});
+  };
+  var drawPassing = (c, w, at, e, tm) => {
+    const { long, sprint } = BUS.run, k = e.bus === void 0 ? 1 : e.bus, from = long - sprint - 430, x = at(from + (long - 32 - from) * (1 - (1 - k) ** 2)), left = BUS.leave - (e.t || 0);
+    if (k < 0 || x < -260 || x > w + 260) return;
+    drawBus2(c, x, PATH + 4, 1.42, tm, {
+      go: k < 1 ? 1 - k : 0,
+      open: k < 1 ? 0 : e.held ? 0.55 + Math.sin(tm * 30) * 0.05 : Math.max(0.3, Math.min(1, left / 5)),
+      friend: k < 1 ? 0 : e.held ? 2 : 1
+    });
   };
   var drawStreet = (c, w, X, e, { look: look2, legs: legs2, tm, still }) => {
     const m = e.me, d = m.d, at = (x) => X + x - d, { sky: sky2 } = e, g = c.createLinearGradient(0, 0, 0, 250);
@@ -19039,19 +19170,29 @@
     box(c, 0, KERB + 70, w, 6, "#8d93a3");
     box(c, 0, KERB + 76, w, 20, "#5b5f6b");
     const stop = at(BUS.run.long);
-    if (stop < w + 260 && !e.away) drawStop(c, stop + 40, tm);
+    if (stop < w + 260 && !e.away) drawStop(c, stop + 250);
+    if (!e.away) drawPassing(c, w, at, e, tm);
     for (const o of e.way) {
       const x = at(o.x);
       if (x > w + 140 || x + o.len < -160) continue;
       if (o.kind === "road") drawRoad(c, x, o, tm, m.wait > 0 && o.x === m.kerb);
       else if (o.kind !== "branch" && o.kind !== "ladder") WAY[o.kind](c, x, o, tm, sky2);
     }
-    const up = m.air > 0 ? 4 * (m.air / BUS.run.air) * (1 - m.air / BUS.run.air) * 62 : 0, low = m.low > 0 ? Math.min(1, m.low * 9, (BUS.run.low - m.low) * 12) * 0.42 : 0, halt = m.wait > 0 && m.v < 0.3;
+    const up = m.air > 0 ? 4 * (m.air / BUS.run.air) * (1 - m.air / BUS.run.air) * 62 : 0, low = m.low > 0 ? Math.min(1, m.low * 9, (BUS.run.low - m.low) * 12) * 0.42 : 0, halt = m.wait > 0 && m.v < 0.3, slide = !up && !m.stuck && e.way.some((o) => o.kind === "ice" && !o.by && d > o.x && d < o.x + o.len);
     c.save();
     c.translate(X, PATH - up);
     if (m.stuck > 0) c.rotate(Math.sin(tm * 26) * 0.09);
+    if (slide) c.rotate(-0.12 + Math.sin(tm * 9) * 0.07);
     c.scale(1 + low * 0.2, 1 - low);
-    drawRunner(c, 0, 0, 1.3, legs2, { ...look2, mood: m.stuck > 0 ? "weary" : look2.mood }, still || halt ? "rest" : "run");
+    drawRunner(
+      c,
+      0,
+      0,
+      1.3,
+      legs2,
+      { ...look2, mood: m.stuck > 0 ? "weary" : look2.mood },
+      slide ? "win" : still || halt ? "rest" : "run"
+    );
     drawBag(c, -16, -70, 0.9, 3);
     c.restore();
     for (const o of e.way) {
@@ -19061,6 +19202,10 @@
     if (m.stuck > 0)
       for (let i = 0; i < 3; i++)
         star(c, X + Math.cos(tm * 7 + i * 2.1) * 26, PATH - 148 + Math.sin(tm * 7 + i * 2.1) * 8, 7, "#ffe27a");
+    for (let i = 0; i < 9 && sky2 === "sun"; i++) {
+      const px = ((rnd(i) * (w + 60) - d * 0.5 - tm * 120) % (w + 60) + w + 60) % (w + 60);
+      disc(c, px - 20, 150 + rnd(i + 9) * 170 + Math.sin(tm * 3 + i) * 16, 5, ["#3fa355", "#d98b2b"][i % 2], 2.6);
+    }
     for (let i = 0; i < 60 && sky2 !== "sun"; i++) {
       const px = ((rnd(i) * w - d * 0.4) % w + w) % w, y = (rnd(i + 70) * 420 + tm * (sky2 === "rain" ? 520 : 70)) % 420;
       if (sky2 === "rain") limb(c, [px, y], [px - 5, y + 15], 1.8, "rgba(225,238,255,.7)");
@@ -21443,7 +21588,7 @@
     ],
     tube: [() => TUBE, { train: [4.2, 27.2, 33.82] }],
     steam: [() => STEAM, { home: 66.5, clock: 5417 }],
-    bus: [() => BUS, { list: { n: 5 }, hide: { swaps: 3 }, run: { speed: 218 } }],
+    bus: [() => BUS, { list: { n: 5 }, hide: { swaps: 4 }, run: { speed: 211 }, hold: { secs: 0.7 } }],
     swim: [() => SWIM, { shut: 66 }],
     oly: [() => OLY, { first: true, rivals: { power: [0.035, 0.1] } }],
     cross: [() => CROSS, { first: true, gain: 0.32, kick: { rivals: [0.103, 0.19] } }],
@@ -21597,7 +21742,7 @@
     bus: () => [
       `There are ${MASTER_RULES.bus[1].list.n} things on the list, and you see it for no longer than before.`,
       "Your little brother hides one of your shoes in a box, and swaps the boxes round.",
-      "You run faster, so there is less time to jump and duck."
+      "Your friend cannot hold the doors for as long, and you run faster, so there is less time to jump and duck."
     ],
     swim: () => [
       "The Neptune shuts a few minutes earlier, so there is no time to lose.",
@@ -24334,11 +24479,12 @@
       where: "First day back",
       shout: "The alarm did not go off. Up, up, up!",
       card: `<h2>Be on the bus when it goes</h2><p style="margin:6px 0 12px">You get up at <b>${dayTime(BUS.start, 0)}</b>, and the bus goes at <b>${goes()}</b>. It takes about a minute to play.</p>${chBuilds(r, "bus", g.practice)}
-    <div class="keyTip"><h3>Remember the list!</h3><p>You see what goes in your bag today for only <b>a few seconds</b>. Anything you forget, you have to run back for. The list is different every time.</p></div>
+    <div class="keyTip"><h3>Remember the list!</h3><p>You see what goes in your bag today for only <b>a few seconds</b>. Two of the three things look right, so know <b>exactly</b> what you need. Anything you forget, you have to run back for.</p></div>
     <div class="how"><p><b>1. Brush your teeth.</b><span class="byKey"> Keys: <kbd>←</kbd> and <kbd>→</kbd>.</span> Press left, right, left, right. Too fast, and there is toothpaste everywhere.</p>
-    <p style="margin-top:10px"><b>2. Get dressed and pack your bag.</b><span class="byKey"> Keys: <kbd>←</kbd> <kbd>↓</kbd> <kbd>→</kbd>.</span> Tap the right thing out of three. Pyjamas are not for school!</p><div class="hoKey buKey">${k("blazer", "Yes")}${k("pyjama", "No!")}${k("kit", "Is it on the list?")}</div>
+    <p style="margin-top:10px"><b>2. Get dressed and pack your bag.</b><span class="byKey"> Keys: <kbd>←</kbd> <kbd>↓</kbd> <kbd>→</kbd>.</span> Tap the right thing out of three. A quick right answer gives you a faster start outside.</p><div class="hoKey buKey">${k("blazer", "Yes")}${k("pyjama", "No!")}${k("kit", "Is it on the list?")}</div>
     <p style="margin-top:10px"><b>3. Coat and shoes.</b> Look out of the window to choose a coat, and put each shoe on the right foot.</p>
-    <p style="margin-top:10px"><b>4. Run for the bus.</b><span class="byKey"> Keys: <kbd>↑</kbd> to jump, <kbd>↓</kbd> to duck, and the space bar to stop.</span> <b>Jump</b> over puddles, bins and the dog. <b>Duck</b> under branches and ladders. At every road, <b>stop and look</b> both ways.</p></div>
+    <p style="margin-top:10px"><b>4. Run for the bus.</b><span class="byKey"> Keys: <kbd>↑</kbd> to jump, <kbd>↓</kbd> to duck, and the space bar to stop.</span> <b>Jump</b> over puddles, bins and the dog. <b>Duck</b> under branches and ladders. On <b>ice</b>, touch nothing and slide. At every road, <b>stop and look</b> both ways.</p>
+    <p style="margin-top:10px"><b>5. Sprint!</b><span class="byKey"> Keys: <kbd>←</kbd> and <kbd>→</kbd>.</span> When the bus goes past you, press left, right, left, right until you are on it.</p></div>
     <p class="small" style="margin:12px 0 0"><b>On a real road,</b> always stop, look and listen before you cross, and never run out to catch a bus. There will be another one.</p>`,
       won: () => `You have already caught the bus.${r.busBest ? ` Your quickest morning is ${busTime(r)}. Can you beat it?` : ""}`,
       start: ["Get out of bed", "Get out of bed"],
@@ -24350,12 +24496,13 @@
       drawThing(c, v.dataset.bu, 76, 78, 1.6);
     });
     const e = makeBus(), lk = dressed({ ...e, n: e.jobs.length }, look(r));
+    e.bus = void 0;
     animate((t) => {
       const { c, w } = fit($("trCv")), m = e.me, was = m.d;
       m.d = t * 150 % (BUS.run.long - 300);
       if (m.d < was) m.air = m.low = 0;
       const o = e.way.find((q) => q.kind !== "road" && q.x + q.len > m.d - 20), near = o ? (m.d - o.x + 60) / (o.len + 120) : 0, on = near > 0 && near < 1;
-      m.air = on && !BUS_MOVE[o.kind] ? BUS.run.air * (1 - near) : 0;
+      m.air = on && BUS_MOVE[o.kind] === 0 ? BUS.run.air * (1 - near) : 0;
       m.low = on && BUS_MOVE[o.kind] === 2 ? BUS.run.low * (1 - near) : 0;
       drawStreet(c, w, busX(w), e, { look: lk, legs: t * 11, tm: t });
     });
@@ -24377,6 +24524,7 @@
     dog: "Woof! The dog wants to play. Jump next time.",
     branch: "Ouch! Duck under the branches.",
     ladder: "Clang! Duck under the ladder.",
+    ice: "Whoops! On ice, touch nothing.",
     road: "STOP! The lollipop lady saves you. Always stop and look."
   };
   var NOT_THAT = {
@@ -24386,12 +24534,12 @@
     feet: "Wrong foot! The buckle goes on the outside."
   };
   var nameOf2 = (q) => q.what || q.kind;
-  var buttons = (q) => q.kind === "teeth" ? ["Left", "", "Right"] : q.kind === "pick" ? q.of.map((k) => BUS_WORDS[k]) : q.kind === "list" ? ["", "Got it!", ""] : q.kind === "box" ? ["Left box", "Middle box", "Right box"] : q.kind === "feet" ? ["Left foot", "", "Right foot"] : q.kind === "run" ? ["Jump", "Stop and look", "Duck"] : ["", "", ""];
+  var buttons = (q, tap) => tap || q.kind === "teeth" ? ["Left", "", "Right"] : q.kind === "pick" ? q.of.map((k) => BUS_WORDS[k]) : q.kind === "list" ? ["", "Got it!", ""] : q.kind === "box" ? ["Left box", "Middle box", "Right box"] : q.kind === "feet" ? ["Left foot", "", "Right foot"] : q.kind === "run" ? ["Jump", "Stop and look", "Duck"] : ["", "", ""];
   var runBus = (g) => {
     const e = startRace(g, makeBus, busEnd);
     if (!e) return;
     const r = me(), T = BUS, lk = look(r), song = PARKSONGS.bus, feet = [$("buA"), $("buB"), $("buC")], cv = $("trCv");
-    let state = "set", t = -COUNT_SECS, was = 0, legs2 = 0, stop = 0, side = -1, brush = -1, job = -1, told = 0, shown = "", rate = "", last2 = "", wide = 400;
+    let state = "set", t = -COUNT_SECS, was = 0, legs2 = 0, stop = 0, side = -1, brush = -1, job = -1, told = 0, shown = "", quick = -9, rate = "", last2 = "", wide = 400;
     $("trWhere").hidden = true;
     const { say, quiet, count: count2 } = lineUp(g, () => t);
     const start = () => {
@@ -24405,7 +24553,8 @@
       if (did === "brush") {
         side = i - 1;
         beep([i ? 520 : 440], "sine", 0.03);
-      } else if (did === "froth") {
+      } else if (did === "stride") beep([i ? 330 : 294], "triangle", 0.03);
+      else if (did === "froth") {
         side = i - 1;
         beep([200, 160], "sine", 0.08);
         say("Splat! Too fast. Toothpaste everywhere!", 1);
@@ -24415,6 +24564,7 @@
         beep([660, 660], "sine", 0.09);
         say("Stop. Look left, look right. All clear!", 1.4);
       } else if (did === "no") say("There is no road here. Keep running!", 0.8);
+      else if (did === "slip") return;
       else if (did === "wrong" && q.what !== "bag") {
         beep([220, 160], "triangle", 0.1);
         say(NOT_THAT[nameOf2(q)], 1.4);
@@ -24444,6 +24594,9 @@
       d: e.me.d,
       end: e.end,
       forgot: [...e.forgot],
+      back: e.back,
+      sprint: e.sprints(),
+      held: e.held,
       count: { ...e.count }
     });
     const ROWS2 = ["Teeth", "Dress", "Bag", "Coat", "Shoes"], rowOf = (n) => ROWS2.indexOf(TO_DO[nameOf2(e.jobs[n])][1]);
@@ -24467,16 +24620,29 @@
           } else if (q2 === "forgot") {
             beep([330, 262, 220], "triangle", 0.12);
             say(
-              `Oh no! Back for the ${BUS_WORDS[e.forgot[0]].toLowerCase()}${e.forgot.length > 1 ? " and more" : ""}.`,
+              `Oh no! Back for the ${BUS_WORDS[e.forgot[0]].toLowerCase()}${e.forgot.length > 1 ? " and more" : ""}. Left, right, left, right!`,
               2
             );
+          } else if (q2 === "fetched") {
+            const got = e.forgot.length - Math.ceil(e.back / T.forgot.far);
+            beep([660, 880], "sine", 0.06);
+            say(`Got the ${BUS_WORDS[e.forgot[got - 1]].toLowerCase()}! ${e.back ? "And again!" : "Now go!"}`, 1.1);
+          } else if (q2 === "quick") {
+            quick = tm;
+            beep([880, 1175], "sine", 0.05);
+          } else if (q2 === "bus") {
+            beep([392, 392], "square", 0.12);
+            say("Beep beep! There is the bus! Left, right, left, right!", 2);
+          } else if (q2 === "held") {
+            beep([523, 659], "square", 0.1);
+            say("Your friend is holding the doors! GO, GO, GO!", 2);
           } else if (q2 === "flow") {
             beep([784, 988, 1175], "sine", 0.05);
             say(`${e.run} clean in a row! You are flying.`, 1.2);
           }
         }
         if (T.leave - e.t < 10 && Math.floor(t * 2) > Math.floor((t - dt) * 2)) beep([880], "square", 0.05);
-        if (e.job().kind === "run" && quiet() && t - told > 5) {
+        if (e.job().kind === "run" && quiet() && !e.sprints() && t - told > 5) {
           told = t;
           const left = Math.max(1, Math.round(e.left() / 60));
           say(`${plural(left, "minute")} until the bus goes!`, 1.2);
@@ -24486,7 +24652,9 @@
           stop = tm;
           $("buPad").hidden = $("trStop").hidden = true;
           if (state === "done") {
-            say(`${r.name} CAUGHT THE BUS, at ${dayTime(T.start, e.clock())}!`);
+            say(
+              e.held ? `${r.name} squeezed through the doors. WHAT A FINISH!` : `${r.name} CAUGHT THE BUS, at ${dayTime(T.start, e.clock())}!`
+            );
             beep([523, 659, 784, 1047, 1319], "triangle", 0.13);
           } else {
             say("There goes the bus! You will have to walk.");
@@ -24503,12 +24671,12 @@
           return busEnd(g), false;
         }
       } else if (t >= 0) keepPlaying("song", t, songLen(song), 9e3, 0.5, songBar("bus"));
-      const { c, w } = fit(cv), q = e.job(), out = q.kind === "run", on = state === "run";
+      const { c, w } = fit(cv), q = e.job(), out = q.kind === "run", tap = state === "run" && (e.back > 0 || e.sprints()), on = state === "run";
       wide = w;
       const lk2 = dressed(e, lk);
       if (gone && after > 0.5) return drawBusGone(c, w, after - 0.5, lk2, e.sky);
       brush += (side - brush) * Math.min(1, dt * 18);
-      if (out && !stop) legs2 += dt * (4 + e.me.v * 8);
+      if (out && !stop) legs2 += dt * (4 + e.me.v * (tap ? 11 : 8));
       if (!out) {
         drawHouse(c, w, e, { look: lk2, tm, side: brush });
         const now = rowOf(e.n);
@@ -24528,35 +24696,41 @@
           { ...e, me: { ...e.me, d: T.run.long - 300 }, way: [], away: true },
           { look: lk2, legs: legs2, tm, still: true }
         );
-        drawBus2(c, busX(w) + 118 + go2 * go2 * 300, 396, 1.35, tm, { go: 1, open: 0 });
+        drawBus2(c, busX(w) - 32 + go2 * go2 * 300, 396, 1.42, tm, { go: 1, open: 0 });
       } else {
         drawStreet(c, w, busX(w), e, { look: lk2, legs: legs2, tm, still: !!stop });
         drawBusMap(c, 10, 10, w - 118, e);
+      }
+      if (tm - quick < 0.7 && !out) {
+        const k = (tm - quick) / 0.7;
+        c.globalAlpha = Math.min(1, 3 - k * 3);
+        OLY_TEXT(c, "QUICK!", w / 2, 268 - k * 26, 44, "#eaff3d", 200, "#24102f");
+        c.globalAlpha = 1;
       }
       const hot = on && T.leave - e.t < 10;
       box(c, w - 100, 10, 90, 56, hot && t * 2 % 1 < 0.5 ? "#d3202f" : "#0b2440d8", 12);
       OLY_TEXT(c, dayTime(T.start, state === "set" ? 0 : e.clock()), w - 55, 42, 34, hot ? "#fff" : "#eaff3d", 80);
       OLY_TEXT(c, `bus ${goes()}`, w - 55, 59, 16, "#fff", 82);
       if (tm < COUNT_SECS + 0.9) drawCount(c, w, tm);
-      const words2 = state === "set" ? buttons(e.jobs[0]) : buttons(q), held2 = !out && on && e.lock > 0, next = `${words2}|${held2}|${e.no}|${out}`;
+      const words2 = state === "set" ? buttons(e.jobs[0]) : buttons(q, tap), held2 = !out && !tap && on && e.lock > 0, next = `${words2}|${held2}|${e.no}|${out}|${tap}`;
       if (next !== shown) {
         shown = next;
         feet.forEach((b, i) => {
           b.querySelector("b").textContent = words2[i];
-          b.querySelector("kbd").textContent = (out ? ["↑", "space", "↓"] : ["←", "↓", "→"])[i];
+          b.querySelector("kbd").textContent = (out && !tap ? ["↑", "space", "↓"] : ["←", "↓", "→"])[i];
           b.classList.toggle("off", !words2[i]);
           b.classList.toggle("wait", held2);
           b.setAttribute("aria-disabled", !words2[i] || held2 || e.no.includes(i) && !out);
           b.classList.toggle("none", !out && e.no.includes(i));
         });
-        $("buPad").classList.toggle("out", out);
+        $("buPad").classList.toggle("out", out && !tap);
       }
-      const m = e.me, o = on && out && !m.stuck && !m.wait && e.way.find((x) => !x.by && x.x + x.len > m.d - T.run.body), far = o ? o.x - m.d : 999, due = o && !m.air && !m.low && far < (o.kind === "road" ? T.look.far : 78) ? BUS_MOVE[o.kind] : -1;
+      const m = e.me, o = on && out && !tap && !m.stuck && !m.wait && e.way.find((x) => !x.by && x.x + x.len > m.d - T.run.body), far = o ? o.x - m.d : 999, due = o && !m.air && !m.low && far < (o.kind === "road" ? T.look.far : 78) ? BUS_MOVE[o.kind] : -1;
       feet.forEach((b, i) => b.classList.toggle("due", i === due));
-      const word = !on ? "Get ready" : out ? m.stuck ? "Ouch!" : m.wait ? "Look both ways" : due >= 0 ? ["Jump!", "Stop and look!", "Duck!"][due] : "Run!" : e.why === "forgot" ? "Run back!" : e.why === "froth" ? "Wipe it up!" : e.why ? "Try again" : q.kind === "teeth" ? `${Math.max(0, T.teeth.strokes - q.done)} to go` : q.kind === "list" ? "Remember it all" : q.what === "bag" ? `${e.bag.length} of ${e.today.length} packed` : q.kind === "door" ? "Off you go!" : "Choose one";
+      const word = !on ? "Get ready" : out ? tap ? "Sprint! Left, right!" : m.stuck ? "Ouch!" : m.wait ? "Look both ways" : o && o.kind === "ice" && far < 110 ? "Touch nothing!" : due >= 0 ? ["Jump!", "Stop and look!", "Duck!"][due] : "Run!" : tap ? "Run! Left, right!" : e.why === "froth" ? "Wipe it up!" : e.why ? "Try again" : q.kind === "teeth" ? `${Math.max(0, T.teeth.strokes - q.done)} to go` : q.kind === "list" ? "Remember it all" : q.what === "bag" ? `${e.bag.length} of ${e.today.length} packed` : q.kind === "door" ? "Off you go!" : "Choose one";
       if (word !== last2) {
         $("buWord").textContent = last2 = word;
-        $("buWord").classList.toggle("warn", due >= 0 || !!e.why || m.stuck > 0);
+        $("buWord").classList.toggle("warn", due >= 0 || !!e.why || m.stuck > 0 || word === "Touch nothing!");
       }
       const s = `${mmss(Math.ceil(e.left()))} until the bus goes`;
       if (s !== rate) $("buRate").textContent = rate = s;
@@ -24583,11 +24757,11 @@
       save(r);
     }
     const home2 = e.job().kind !== "run", short = 1 - e.me.d / T.run.long;
-    const tip = e.forgot.length ? "say the list out loud while you can see it. Every thing that you forget costs you a run back home" : n.froth > 1 ? "brush at a steady speed. Too fast, and you have to wipe up the toothpaste" : n.wrong > 2 ? "look at all three things before you choose. A wrong one costs more time than a good look" : home2 ? "start each job as soon as the last one is done. You can tap the pictures too" : n.hits > 3 ? "watch the right-hand side of the picture, and jump or duck when the button turns red" : "you were very close! Put the list away as soon as you know it, and do not wait between jobs";
+    const tip = e.forgot.length ? "say the list out loud while you can see it. Every thing that you forget costs you a run back home" : n.froth > 1 ? "brush at a steady speed. Too fast, and you have to wipe up the toothpaste" : n.wrong > 2 ? "look at all three things before you choose. A wrong one costs more time than a good look" : home2 ? "start each job as soon as the last one is done. You can tap the pictures too" : n.hits > 3 ? "watch the right-hand side of the picture, and jump or duck when the button turns red. On ice, touch nothing" : "you were very close! Put the list away as soon as you know it, and do not wait between jobs";
     endPage(g, {
       won: won2,
       tried: still ? null : { busBest: time },
-      html: `${won2 ? `<div class="olyMedal">${busBadge(true)}</div>` : ""}<h2>${won2 ? "You caught the bus!" : !home2 && short < 0.12 ? "So close! You missed it by a whisker" : "You missed the bus"}</h2>${still ? "" : `<p>${won2 ? `${esc(r.name)} was ready and on the bus in <b>${mmss(time)}</b>, with <b>${spare2 < 60 ? secsWord(Math.max(1, spare2)) : plural(Math.round(spare2 / 60), "minute")}</b> to spare.` : home2 ? "It went before you were out of the door." : `You had <b>${Math.max(1, Math.round(short * 100))}%</b> of the way to go. It is a long walk to school.`}</p><table><tr><td>In your bag</td><td class="t">${e.bag.filter((k) => e.today.includes(k)).length} of ${e.today.length} first time</td></tr><tr><td>Roads crossed safely</td><td class="t">${n.looked}</td></tr><tr><td>Bumps on the way</td><td class="t">${n.hits}</td></tr><tr><td>Longest clean run</td><td class="t">${n.best} in a row</td></tr></table>${e.forgot.length ? `<p>You ran back for: <b>${e.forgot.map((k) => BUS_WORDS[k].toLowerCase()).join(", ")}</b>.</p>` : ""}`}
+      html: `${won2 ? `<div class="olyMedal">${busBadge(true)}</div>` : ""}<h2>${won2 ? "You caught the bus!" : !home2 && short < 0.12 ? "So close! You missed it by a whisker" : "You missed the bus"}</h2>${still ? "" : `<p>${won2 ? e.held ? `The doors were closing, but a friend held them open. ${esc(r.name)} jumped on with <b>no time to spare</b>!` : `${esc(r.name)} was ready and on the bus in <b>${mmss(time)}</b>, with <b>${spare2 < 60 ? secsWord(Math.max(1, spare2)) : plural(Math.round(spare2 / 60), "minute")}</b> to spare.` : home2 ? "It went before you were out of the door." : `You had <b>${Math.max(1, Math.round(short * 100))}%</b> of the way to go. It is a long walk to school.`}</p><table><tr><td>In your bag</td><td class="t">${e.bag.filter((k) => e.today.includes(k)).length} of ${e.today.length} first time</td></tr><tr><td>Quick answers</td><td class="t">${n.quick}</td></tr><tr><td>Bumps on the way</td><td class="t">${n.hits}</td></tr><tr><td>Longest clean run</td><td class="t">${n.best} in a row</td></tr></table>${e.forgot.length ? `<p>You ran back for: <b>${e.forgot.map((k) => BUS_WORDS[k].toLowerCase()).join(", ")}</b>.</p>` : ""}`}
     ${g.practice ? `<p><b>That was practice, so nothing has changed.</b>${IS_OPEN.bus ? r.train.bus ? "" : " The real one is in the shop." : ` The real bus comes soon: ${opensWhen(T).toLowerCase()}.`}</p>` : won1 ? `<div class="big pb">You won the golden bus pass!</div>${chTable(p, r)}<p>You are ${secsWord(p.T - fitness(r))} faster in every race from now on. You also won the <b>${BUS_PRIZE.outfit} outfit</b>, with a striped tie. It is under Prizes in the shop.</p>` : won2 && !still ? `<p>${old && time < old ? `Your quickest morning yet! It was ${mmss(old)}.` : `Your quickest morning is ${busTime(r)}.`}</p>` : ""}${won2 ? "" : `<p><b>What to try next time:</b> ${tip}.</p>`}`,
       shout: won2 ? "The doors shut behind you. Phew!" : "Never mind. There is another bus tomorrow!",
       again: won2 ? "Play again" : "Try again",

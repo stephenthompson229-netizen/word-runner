@@ -572,6 +572,127 @@ test('the rules of Catch the School Bus', async ({ game }) => {
   assert.ok(got.same, 'the clock is the same at both levels');
 });
 
+test('in the School Bus, the street, the weather and the last sprint work as they should', async ({ game }) => {
+  const p = await game.open();
+  const got = await p.evaluate(() => {
+    const out = { ways: [] };
+    /* at the start of the last job, with a street of our own */
+    const outside = (way = [], d = 0, t = 20) => {
+      const e = WR.makeBus();
+      e.n = e.jobs.length - 1;
+      e.way = way;
+      e.me.d = d;
+      e.t = t;
+      return e;
+    };
+    const goOn = (e, secs, tap) => {
+      let foot = 0;
+      for (let i = 0; i < secs * 60 && !e.end; i++) {
+        if (tap && i % 10 === 0) e.press((foot = tap === 'both' ? 2 - foot : 0));
+        e.step(1 / 60);
+      }
+      return e;
+    };
+    for (let n = 0; n < 60; n++) {
+      const e = WR.makeBus();
+      const kinds = e.way.map(o => o.kind);
+      out.ways.push({
+        sky: e.sky,
+        kinds,
+        roads: kinds.filter(k => k === 'road').length,
+        twice: kinds.some((k, i) => i && k === kinds[i - 1]),
+        last: Math.max(...e.way.map(o => o.x + o.len)),
+        gaps: e.way.slice(1).map((o, i) => o.x - e.way[i].x - e.way[i].len),
+        first: e.way[1].x - e.way[0].x - e.way[0].len,
+      });
+    }
+    out.long = BUS.run.long - BUS.run.sprint;
+    /* ice: touch nothing and slide. Pressing anything is a fall. */
+    const ice = press => {
+      const e = outside([{ kind: 'ice', x: 300, len: 170, id: 0 }]);
+      let did = '';
+      for (let i = 0; i < 400 && e.me.d < 600; i++) {
+        if (!did && press >= 0 && e.me.d > 350) did = e.press(press);
+        e.step(1 / 60);
+      }
+      return [did, e.count.hits, e.count.clean];
+    };
+    out.ice = [-1, 0, 2].map(ice);
+    /* the sprint: two feet are faster than one, and one is hardly better than none */
+    const from = BUS.run.long - BUS.run.sprint;
+    const time = tap => goOn(outside([], from), 20, tap).t;
+    out.sprint = ['both', 'one', ''].map(time);
+    out.bus = goOn(outside([], from), 3).bus;
+    /* a friend holds the doors for somebody who is nearly there, and not for anybody else */
+    const late = far => {
+      const e = goOn(outside([], BUS.run.long - far, BUS.leave - 0.1), 5);
+      return [e.end, e.held, e.clock()];
+    };
+    out.late = [late(100), late(BUS.hold.far - 30), late(BUS.hold.far + 60)];
+    /* something forgotten: running back is quicker with both feet */
+    const back = tap => {
+      const e = outside();
+      e.n = e.jobs.length - 2;
+      e.forgot = e.today.slice(0, 2);
+      e.back = 2 * BUS.forgot.far;
+      let foot = 0;
+      let fetched = 0;
+      for (let i = 0; i < 2400 && e.job().kind === 'door'; i++) {
+        if (tap && i % 10 === 0) e.press((foot = 2 - foot));
+        e.step(1 / 60);
+        fetched += e.news.splice(0).filter(q => q === 'fetched').length;
+      }
+      return [e.t - 20, fetched, e.back];
+    };
+    out.back = [back(true), back(false)];
+    /* a quick right answer gives a faster start, and a slow one does not. Nobody is told about the bag. */
+    const answer = (n, secs, bad) => {
+      const e = WR.makeBus();
+      e.n = n;
+      e.step(secs);
+      const { right } = e.job();
+      if (bad) {
+        e.press((right + 1) % 3);
+        e.step(BUS.wrong + 0.1);
+      }
+      e.press(right);
+      return [e.zip, e.count.quick, e.news.includes('quick')];
+    };
+    out.quick = [answer(1, 0.3), answer(1, 2), answer(1, 0.3, true), answer(5, 0.3)];
+    return out;
+  });
+  for (const w of got.ways) {
+    assert.equal(w.roads, 2);
+    assert.ok(!w.twice, 'nothing comes twice in a row');
+    assert.ok(w.last < got.long, 'the sprint is clear');
+    assert.ok(w.first > 300, 'it starts gently');
+    assert.ok(Math.min(...w.gaps) >= 190, 'there is always time to land');
+    assert.ok(w.gaps.filter(g => g < 240).length >= 2, 'some things come in pairs');
+    assert.equal(w.kinds.includes('ice'), w.sky === 'cold');
+  }
+  assert.equal(new Set(got.ways.map(w => w.sky)).size, 3);
+  assert.deepEqual(got.ice, [
+    ['', 0, 1],
+    ['slip', 1, 0],
+    ['slip', 1, 0],
+  ]);
+  const [both, one, none] = got.sprint;
+  assert.ok(both < one - 0.8 && one <= none, `${got.sprint}`);
+  assert.equal(got.bus, 1);
+  assert.deepEqual(got.late[0], ['done', true, 1200]);
+  assert.equal(got.late[1][1], true);
+  assert.deepEqual(got.late[2], ['gone', false, 1200]);
+  const [quickly, slowly] = got.back;
+  assert.ok(quickly[0] < slowly[0] - 5, 'both feet are quicker');
+  for (const [, fetched, left] of got.back) assert.deepEqual([fetched, left], [2, 0]);
+  assert.deepEqual(got.quick, [
+    [1, 1, true],
+    [0, 0, false],
+    [0, 0, false],
+    [0, 0, false],
+  ]);
+});
+
 test('in the School Bus, the pictures can be tapped as well as the buttons', async ({ game }) => {
   const p = await game.open({ live: true });
   await p.runner(22);

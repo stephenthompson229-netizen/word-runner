@@ -780,9 +780,15 @@ const drawDoor = (c, w, e, t) => {
   if (!e.forgot.length) return;
   box(c, w / 2 - 190, 92, 380, 118, '#fff', 18);
   OLY_TEXT(c, 'Wait! You forgot:', w / 2, 128, 32, '#c8202f', 340);
-  e.forgot
-    .slice(0, 5)
-    .forEach((k, i, l) => drawThing(c, k, w / 2 + (i - (l.length - 1) / 2) * 68, 170 + Math.sin(t * 8 + i) * 4, 0.68));
+  const got = e.forgot.length - Math.ceil(e.back / BUS.forgot.far);
+  e.forgot.slice(0, 5).forEach((k, i, l) => {
+    const m = w / 2 + (i - (l.length - 1) / 2) * 68;
+    drawThing(c, k, m, 170 + (i < got ? 0 : Math.sin(t * 8 + i) * 4), 0.68);
+    if (i >= got) return;
+    disc(c, m + 20, 190, 13, '#1fa95f');
+    limb(c, [m + 14, 190], [m + 18, 195], 3.6, '#fff');
+    limb(c, [m + 18, 195], [m + 26, 184], 3.6, '#fff');
+  });
 };
 /* the school bag, which gets fatter */
 export const drawBag = (c, x, y, s, n = 0) => {
@@ -813,10 +819,11 @@ const roomOf = q =>
 /* the whole picture of a job at home. q: { look: the runner as they are dressed now, tm: seconds, side: where the toothbrush is, from -1 to 1 } */
 export const drawHouse = (c, w, e, { look, tm, side }) => {
   const job = e.job(),
-    sad = e.lock > 0 && ['froth', 'pick', 'feet', 'box', 'forgot'].includes(e.why),
+    sad = e.lock > 0 && ['froth', 'pick', 'feet', 'box'].includes(e.why),
     glad = e.last && (e.last[1] || job.what === 'bag'),
-    ready = job.kind === 'door' && !sad,
-    back = job.kind === 'door' && sad;
+    back = job.kind === 'door' && e.back > 0,
+    ready = job.kind === 'door' && !back,
+    trip = back ? (-e.back / BUS.forgot.far) * TAU : 0; // there and back again for each thing
   ROOMS[roomOf(job)](c, w);
   if (job.what === 'coat') drawWindow(c, w - 148, 284, 124, 76, job.sky, tm);
   const px =
@@ -825,7 +832,7 @@ export const drawHouse = (c, w, e, { look, tm, side }) => {
       : job.kind === 'box' || job.kind === 'feet'
         ? w * 0.14
         : back
-          ? w / 2 + Math.sin(e.at * 2.4) * w * 0.34
+          ? w / 2 + Math.sin(trip) * w * 0.36
           : w * 0.3;
   if (job.kind === 'teeth') drawTeeth(c, w, job, e, tm, side);
   else if (job.kind === 'list') drawList(c, w, job, e);
@@ -837,14 +844,14 @@ export const drawHouse = (c, w, e, { look, tm, side }) => {
   const hop = glad ? Math.abs(Math.sin(tm * 12)) * 9 : 0;
   c.save();
   c.translate(px, 408 - hop);
-  if (back && Math.cos(e.at * 2.4) < 0) c.scale(-1, 1);
+  if (back && Math.cos(trip) < 0) c.scale(-1, 1);
   drawRunner(
     c,
     0,
     0,
     1.24,
-    tm * (back ? 15 : 2.6),
-    { ...look, mood: sad ? 'weary' : look.mood },
+    back ? trip * 14 : tm * 2.6,
+    { ...look, mood: sad || back ? 'weary' : look.mood },
     back ? 'run' : glad || ready ? 'win' : 'rest',
   );
   c.restore();

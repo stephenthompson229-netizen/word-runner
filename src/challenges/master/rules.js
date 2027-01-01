@@ -49,7 +49,7 @@ export const MASTER_RULES = {
   ],
   tube: [() => TUBE, { train: [4.2, 27.2, 33.82] }],
   steam: [() => STEAM, { home: 66.5, clock: 5417 }],
-  bus: [() => BUS, { list: { n: 5 }, hide: { swaps: 3 }, run: { speed: 218 } }],
+  bus: [() => BUS, { list: { n: 5 }, hide: { swaps: 4 }, run: { speed: 211 }, hold: { secs: 0.7 } }],
   swim: [() => SWIM, { shut: 66 }],
   oly: [() => OLY, { first: true, rivals: { power: [0.035, 0.1] } }],
   cross: [() => CROSS, { first: true, gain: 0.32, kick: { rivals: [0.103, 0.19] } }],
@@ -211,7 +211,7 @@ Object.assign(MASTER_NOTES, {
   bus: () => [
     `There are ${MASTER_RULES.bus[1].list.n} things on the list, and you see it for no longer than before.`,
     'Your little brother hides one of your shoes in a box, and swaps the boxes round.',
-    'You run faster, so there is less time to jump and duck.',
+    'Your friend cannot hold the doors for as long, and you run faster, so there is less time to jump and duck.',
   ],
   swim: () => [
     'The Neptune shuts a few minutes earlier, so there is no time to lose.',

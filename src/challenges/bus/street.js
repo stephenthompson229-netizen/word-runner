@@ -24,8 +24,8 @@ export const busX = w => Math.max(92, Math.min(250, w * 0.24));
 const SKY = { rain: ['#6f819c', '#b9c6d6'], cold: ['#a9c4de', '#eef4fa'], sun: ['#54b4ee', '#e4f6ff'] };
 const GRASS = { rain: '#4f8a4c', cold: '#f4f8fc', sun: '#62b455' };
 
-/* a yellow school bus, facing right. x is its middle and y is the road. t: seconds, for the wheels. go: how fast it is moving, from 0 to 1. */
-export const drawBus = (c, x, y, s, t, { go = 0, open = 1, faces = 1 } = {}) => {
+/* a yellow school bus, facing right. x is its middle and y is the road. t: seconds, for the wheels. go: how fast it is moving, from 0 to 1. open: how far the door is open, from 0 to 1. friend: somebody is in the doorway, 1 to wave and 2 to hold the doors. */
+export const drawBus = (c, x, y, s, t, { go = 0, open = 1, faces = 1, friend = 0 } = {}) => {
   c.save();
   c.translate(x, y - (go ? Math.abs(Math.sin(t * 16)) * 1.5 : Math.sin(t * 24) * 0.6));
   c.scale(s, s);
@@ -53,13 +53,27 @@ export const drawBus = (c, x, y, s, t, { go = 0, open = 1, faces = 1 } = {}) => 
   }
   /* the door at the front */
   box(c, 56, -98, 36, 84, '#17131f', 5);
-  if (open) {
-    box(c, 60, -94, 28, 78, '#5d4a69', 3);
-    box(c, 60, -30, 28, 7, '#c9c2d4');
-    box(c, 60, -42, 28, 6, '#a9a2b6');
-  } else {
-    box(c, 59, -95, 14, 78, '#bfe8f7', 3);
-    box(c, 75, -95, 14, 78, '#bfe8f7', 3);
+  box(c, 60, -94, 28, 78, '#5d4a69', 3);
+  box(c, 60, -30, 28, 7, '#c9c2d4');
+  box(c, 60, -42, 28, 6, '#a9a2b6');
+  if (friend) {
+    limb(c, [73, -34], [73, -52], 15, BUS_PRIZE.vest.c);
+    disc(c, 73, -68, 10, '#8a5a3c');
+    disc(c, 73, -75, 10.5, '#17131f', 6);
+    disc(c, 69, -68, 1.6, '#17131f');
+    disc(c, 76, -68, 1.6, '#17131f');
+    disc(c, 72.5, -62.5, 2.6, '#7c0f19');
+  }
+  const leaf = 14.5 * (1 - open);
+  if (leaf > 0.5) {
+    box(c, 59, -95, leaf, 78, '#bfe8f7', 3);
+    box(c, 89 - leaf, -95, leaf, 78, '#bfe8f7', 3);
+  }
+  /* an arm that waves, or two that push the doors apart */
+  if (friend === 1) limb(c, [67, -50], [56, -70 + Math.sin(t * 14) * 9], 5.5, '#8a5a3c');
+  if (friend === 2) {
+    limb(c, [68, -50], [60, -56], 5.5, '#8a5a3c');
+    limb(c, [78, -50], [88, -56], 5.5, '#8a5a3c');
   }
   box(c, 97, -98, 20, 28, '#bfe8f7', 4);
   box(c, -98, -116, 128, 15, '#17131f', 4);
@@ -144,9 +158,54 @@ const WAY = {
     limb(c, [x + 50, y - 18], [x + 51, y - 13], 4, '#ff6f8f');
     limb(c, [x + 33, y - 20], [x + 45, y - 17], 4, '#e0313f');
   },
+  /* a frozen stretch of pavement */
+  ice: (c, x, o, tm) => {
+    const m = x + o.len / 2;
+    disc(c, m, PATH + 2, o.len / 2 + 6, '#8fc4e4', 12);
+    disc(c, m, PATH, o.len / 2, '#d3f1ff', 9);
+    for (let i = 0; i < 4; i++) {
+      const a = x + 22 + i * (o.len / 4.4);
+      limb(c, [a, PATH + 3], [a + 20, PATH - 4], 2.4, '#ffffff');
+    }
+    const k = (tm * 0.8 + o.id * 0.3) % 1;
+    star(c, x + 24 + k * (o.len - 48), PATH - 5, 7 * Math.sin(k * Math.PI), '#ffffff');
+    poly(
+      c,
+      [
+        [x - 28, PATH + 4],
+        [x - 10, PATH - 34],
+        [x + 8, PATH + 4],
+      ],
+      '#ffcf33',
+    );
+    OLY_TEXT(c, '!', x - 10, PATH - 2, 26, '#24102f', 20);
+  },
   branch: (c, x, o, tm, sky) => {
-    const sway = Math.sin(tm * 2 + o.id) * 3,
+    /* a long one swings about in the wind */
+    const more = o.len - 44,
+      sway = Math.sin(tm * (more ? 5 : 2) + o.id) * (more ? 7 : 3),
       y = 292;
+    if (more) {
+      limb(c, [x + 4, y - 20 + sway], [x + more + 50, 226], 12, '#7a4b2a');
+      for (let i = 0; i < 3; i++)
+        disc(c, x + 34 + i * 18, y - 16 - (i % 2) * 14 + sway * (1 - i * 0.2), 23, ['#2f8a45', '#3fa355'][i % 2], 18);
+      c.save();
+      c.translate(more, 0);
+      limb(c, [x + 56, KERB + 6], [x + 52, 130], 22, '#7a4b2a');
+      [
+        [50, 110, 52],
+        [90, 130, 40],
+        [14, 130, 38],
+      ].forEach(([a, b, r], i) => disc(c, x + a, b, r, ['#3fa355', '#2f8a45'][i % 2], r * 0.72));
+      c.restore();
+      [
+        [-34, -4, 22],
+        [-10, 4, 24],
+        [14, -6, 24],
+        [-22, -22, 20],
+      ].forEach(([a, b, r], i) => disc(c, x + a, y + b + sway, r, ['#2f8a45', '#3fa355'][i % 2], r * 0.8));
+      return;
+    }
     limb(c, [x + 56, KERB + 6], [x + 52, 130], 22, '#7a4b2a');
     limb(c, [x + 52, 214], [x - 26, y - 8 + sway], 12, '#7a4b2a');
     [
@@ -301,13 +360,26 @@ const drawHouses = (c, d, w, sky) => {
     disc(c, x + 45, 278, 3, '#ffcf33');
   });
 };
-/* the bus stop, with the bus waiting at it */
-const drawStop = (c, x, tm) => {
+/* the bus stop */
+const drawStop = (c, x) => {
   limb(c, [x - 64, PATH - 8], [x - 64, 196], 6, '#8d93a3');
   box(c, x - 92, 166, 56, 44, '#e0313f', 6);
   OLY_TEXT(c, 'BUS', x - 64, 187, 21, '#fff', 50);
   OLY_TEXT(c, 'STOP', x - 64, 205, 18, '#fff', 50);
-  drawBus(c, x + 78, PATH + 4, 1.42, tm, {});
+};
+/* the bus goes past the runner and stops. Near the end the doors begin to close, and a friend holds them. */
+const drawPassing = (c, w, at, e, tm) => {
+  const { long, sprint } = BUS.run,
+    k = e.bus === undefined ? 1 : e.bus,
+    from = long - sprint - 430,
+    x = at(from + (long - 32 - from) * (1 - (1 - k) ** 2)),
+    left = BUS.leave - (e.t || 0);
+  if (k < 0 || x < -260 || x > w + 260) return;
+  drawBus(c, x, PATH + 4, 1.42, tm, {
+    go: k < 1 ? 1 - k : 0,
+    open: k < 1 ? 0 : e.held ? 0.55 + Math.sin(tm * 30) * 0.05 : Math.max(0.3, Math.min(1, left / 5)),
+    friend: k < 1 ? 0 : e.held ? 2 : 1,
+  });
 };
 
 /* everything outside. q: { look, legs: how far round the legs are, tm: seconds, still: nobody is running } */
@@ -346,7 +418,8 @@ export const drawStreet = (c, w, X, e, { look, legs, tm, still }) => {
   box(c, 0, KERB + 70, w, 6, '#8d93a3');
   box(c, 0, KERB + 76, w, 20, '#5b5f6b');
   const stop = at(BUS.run.long);
-  if (stop < w + 260 && !e.away) drawStop(c, stop + 40, tm);
+  if (stop < w + 260 && !e.away) drawStop(c, stop + 250);
+  if (!e.away) drawPassing(c, w, at, e, tm);
   for (const o of e.way) {
     const x = at(o.x);
     if (x > w + 140 || x + o.len < -160) continue;
@@ -356,12 +429,22 @@ export const drawStreet = (c, w, X, e, { look, legs, tm, still }) => {
   /* the runner */
   const up = m.air > 0 ? 4 * (m.air / BUS.run.air) * (1 - m.air / BUS.run.air) * 62 : 0,
     low = m.low > 0 ? Math.min(1, m.low * 9, (BUS.run.low - m.low) * 12) * 0.42 : 0,
-    halt = m.wait > 0 && m.v < 0.3;
+    halt = m.wait > 0 && m.v < 0.3,
+    slide = !up && !m.stuck && e.way.some(o => o.kind === 'ice' && !o.by && d > o.x && d < o.x + o.len);
   c.save();
   c.translate(X, PATH - up);
   if (m.stuck > 0) c.rotate(Math.sin(tm * 26) * 0.09);
+  if (slide) c.rotate(-0.12 + Math.sin(tm * 9) * 0.07);
   c.scale(1 + low * 0.2, 1 - low);
-  drawRunner(c, 0, 0, 1.3, legs, { ...look, mood: m.stuck > 0 ? 'weary' : look.mood }, still || halt ? 'rest' : 'run');
+  drawRunner(
+    c,
+    0,
+    0,
+    1.3,
+    legs,
+    { ...look, mood: m.stuck > 0 ? 'weary' : look.mood },
+    slide ? 'win' : still || halt ? 'rest' : 'run',
+  );
   drawBag(c, -16, -70, 0.9, 3);
   c.restore();
   for (const o of e.way) {
@@ -371,6 +454,11 @@ export const drawStreet = (c, w, X, e, { look, legs, tm, still }) => {
   if (m.stuck > 0)
     for (let i = 0; i < 3; i++)
       star(c, X + Math.cos(tm * 7 + i * 2.1) * 26, PATH - 148 + Math.sin(tm * 7 + i * 2.1) * 8, 7, '#ffe27a');
+  /* leaves, blown along by the wind */
+  for (let i = 0; i < 9 && sky === 'sun'; i++) {
+    const px = (((rnd(i) * (w + 60) - d * 0.5 - tm * 120) % (w + 60)) + w + 60) % (w + 60);
+    disc(c, px - 20, 150 + rnd(i + 9) * 170 + Math.sin(tm * 3 + i) * 16, 5, ['#3fa355', '#d98b2b'][i % 2], 2.6);
+  }
   for (let i = 0; i < 60 && sky !== 'sun'; i++) {
     const px = (((rnd(i) * w - d * 0.4) % w) + w) % w,
       y = (rnd(i + 70) * 420 + tm * (sky === 'rain' ? 520 : 70)) % 420;

@@ -1485,7 +1485,9 @@ sup {
 #buPad .foot.off {
   visibility: hidden;
 }
-#buPad .foot.due {
+#buPad .foot.due,
+#buPad.out #buA.due,
+#buPad.out #buC.due {
   background: #d3202f;
   color: #fff;
   box-shadow: 0 6px 0 #7c0f19;

@@ -105,6 +105,14 @@ for (const k of Object.keys(WANT))
     );
   });
 
+test('in the School Bus, nobody can win by guessing what goes in the bag', async ({ game }) => {
+  const p = await game.open();
+  await p.evaluate(fs.readFileSync(path.join(__dirname, 'players.js'), 'utf8'));
+  const [won] = await p.evaluate(() => PLAYERS.many('bus', false, 'guesser', 400));
+  console.log(`     a quick player who never looks at the list wins ${won}%. We want 15% at the most`);
+  assert.ok(won <= 15, `${won}%`);
+});
+
 /* TRAINING. Nobody loses a session, so this looks at the average score, out of 100, of the AVERAGE player at each level.
    These are where it stands today: at the first level, at the sixth (elite) and at the last (master). */
 const SCORES = {

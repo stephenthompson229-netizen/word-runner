@@ -53,9 +53,22 @@ const CLOTHES = [
     'teddy',
   ],
   COATS = ['rain', 'cold', 'sun'];
-/* what gets you past each thing on the way: 0 is jump, 1 is stop and look, and 2 is duck */
-export const BUS_MOVE = { puddle: 0, bin: 0, dog: 0, branch: 2, ladder: 2, road: 1 };
-const LENGTH = { puddle: 62, bin: 40, dog: 46, branch: 44, ladder: 40, road: 150 };
+/* things that are easy to mix up. The wrong answers come from the same group as the right one when they can. */
+const ALIKE = [
+  ['kit', 'boots', 'apron'],
+  ['book', 'homework', 'letter'],
+  ['water', 'lunch', 'teddy'],
+  ['pencils', 'ruler', 'recorder'],
+];
+/* what gets you past each thing on the way: 0 is jump, 1 is stop and look, 2 is duck, and -1 is to touch nothing and slide */
+export const BUS_MOVE = { puddle: 0, bin: 0, dog: 0, branch: 2, ladder: 2, road: 1, ice: -1 };
+const LENGTH = { puddle: 62, bin: 40, dog: 46, branch: 44, ladder: 40, road: 150, ice: 170 },
+  /* the weather changes the street: wide puddles in the rain, ice in the snow, and long branches that swing in the wind when it is sunny */
+  SKIES = {
+    rain: { kinds: ['puddle', 'branch', 'puddle', 'bin', 'puddle', 'ladder', 'dog'], puddle: 100 },
+    cold: { kinds: ['ice', 'branch', 'bin', 'ice', 'ladder', 'dog'] },
+    sun: { kinds: ['branch', 'puddle', 'branch', 'bin', 'branch', 'ladder', 'dog'], branch: 90 },
+  };
 
 const mixer = dice => {
   const any = l => l[Math.floor(dice() * l.length)];
@@ -83,8 +96,9 @@ const makeJobs = dice => {
   for (const [right, ...wrong] of CLOTHES) jobs.push(pick('dress', right, mixed(wrong).slice(0, 2)));
   jobs.push({ kind: 'list', of: today, day: any(['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday']) });
   mixed(today).forEach((k, i) => {
-    const n = others.length;
-    jobs.push(pick('bag', k, [others[(i * 2) % n], others[(i * 2 + 1) % n]]));
+    const like = others.filter(o => ALIKE.some(l => l.includes(k) && l.includes(o))),
+      rest = others.filter(o => !like.includes(o));
+    jobs.push(pick('bag', k, [...like, rest[i % rest.length], rest[(i + 1) % rest.length]].slice(0, 2)));
   });
   jobs.push(
     pick(
@@ -108,23 +122,32 @@ const makeJobs = dice => {
   jobs.push({ kind: 'feet', right: dice() < 0.5 ? 0 : 2 }, { kind: 'door' }, { kind: 'run' });
   return { jobs, sky, today };
 };
-/* everything on the way to the bus stop. The roads come at even distances, with other things in between. */
-const makeWay = dice => {
-  const { long, gap, roads } = BUS.run,
-    { mixed } = mixer(dice),
+/* everything on the way to the bus stop. It starts gently. In the middle, things come in quick pairs. Then they come steadily, and the last part is empty, for the sprint.
+   The roads come at even distances. */
+const makeWay = (dice, sky) => {
+  const { long, sprint, gaps, roads } = BUS.run,
+    { any, mixed } = mixer(dice),
+    day = SKIES[sky],
+    end = long - sprint,
     way = [],
-    at = Array.from({ length: roads }, (_, i) => ((i + 1) * long) / (roads + 1));
+    at = Array.from({ length: roads }, (_, i) => ((i + 1) * end) / (roads + 1));
   let kinds = [],
-    was = '';
-  for (let x = 430; x < long - 260;) {
-    const road = at[0] && x + gap[0] > at[0];
+    was = '',
+    pair = false;
+  for (let x = 430; x < end - 150;) {
+    const road = at[0] && x + gaps.calm[0] > at[0];
     if (road) at.shift();
-    if (!kinds.length) kinds = mixed(['puddle', 'branch', 'bin', 'ladder', 'dog', 'branch']);
-    if (kinds[0] === was && !road) kinds.push(kinds.shift());
-    const kind = road ? 'road' : kinds.shift();
+    /* the second of a pair needs the other button, and nothing comes twice in a row */
+    const fits = k => k !== was && (!pair || (k !== 'ice' && BUS_MOVE[k] !== BUS_MOVE[was]));
+    if (!kinds.some(fits)) kinds.push(...mixed(day.kinds));
+    const kind = road ? 'road' : kinds.splice(kinds.findIndex(fits), 1)[0];
+    const len = day[kind] || LENGTH[kind];
+    way.push({ kind, x, len, id: way.length });
+    const part = x / end;
+    pair = !pair && kind !== 'road' && kind !== 'ice' && part > 0.3 && part < 0.72;
+    const [a, b] = pair ? gaps.pair : part < 0.3 ? gaps.calm : part < 0.72 ? gaps.rest : gaps.steady;
     was = kind;
-    way.push({ kind, x, len: LENGTH[kind], id: way.length });
-    x += LENGTH[kind] + gap[0] + dice() * (gap[1] - gap[0]);
+    x += len + a + any([0, 0.25, 0.5, 0.75, 1]) * (b - a);
   }
   return way;
 };
@@ -138,6 +161,7 @@ export const makeBus = (dice = Math.random) => {
       today, // what should be in the bag
       bag: [], // what is in it
       forgot: [],
+      back: 0, // how far there still is to run to fetch what was forgotten. T.forgot.far for each thing
       n: 0, // the job that is being done
       at: 0, // seconds since it began
       t: 0,
@@ -145,15 +169,19 @@ export const makeBus = (dice = Math.random) => {
       why: '', // why they do not
       last: null, // the last thing that was chosen: [button, was it right]
       no: [], // the wrong ones that have been tried in this job
-      way: makeWay(dice),
-      me: { d: 0, v: 0, air: 0, low: 0, stuck: 0, wait: 0 },
+      way: makeWay(dice, sky),
+      me: { d: 0, v: 0, air: 0, low: 0, stuck: 0, wait: 0, kick: 0 },
       run: 0, // things passed in a row without touching one
+      zip: 0, // quick right answers at home. They give a faster start outside, until the first bump
+      bus: -1, // the bus on its way past: from 0 to 1 when it is at the stop, and -1 before it comes
+      held: false, // a friend is holding the doors
       end: '',
       news: [],
-      count: { teeth: 0, froth: 0, wrong: 0, hits: 0, clean: 0, looked: 0, best: 0 },
+      count: { teeth: 0, froth: 0, wrong: 0, hits: 0, clean: 0, looked: 0, best: 0, quick: 0 },
     };
   let stroke = -1,
     struck = -9,
+    foot = -1,
     going = false;
   e.job = () => jobs[e.n];
   const next = () => {
@@ -168,8 +196,8 @@ export const makeBus = (dice = Math.random) => {
     e.news.push(q.kind);
     if (q.kind === 'door') {
       e.forgot = today.filter(k => !e.bag.includes(k));
-      e.lock = 0.5 + e.forgot.length * T.forgot;
-      e.why = e.forgot.length ? 'forgot' : '';
+      e.lock = 0.4;
+      e.back = e.forgot.length * T.forgot.far;
       if (e.forgot.length) e.news.push('forgot');
     }
     if (q.kind === 'box') e.lock = T.hide.show + q.swaps.length * T.hide.secs;
@@ -216,6 +244,11 @@ export const makeBus = (dice = Math.random) => {
       done();
     } else if (ok) {
       e.news.push('right');
+      if (!e.no.length && e.at - T.gap < T.quick) {
+        e.zip++;
+        e.count.quick++;
+        e.news.push('quick');
+      }
       done();
     } else {
       e.no.push(i);
@@ -223,9 +256,28 @@ export const makeBus = (dice = Math.random) => {
     }
     return ok ? 'right' : 'wrong';
   };
+  /* the end of the way, where left, right, left, right makes you sprint */
+  e.sprints = () => e.job().kind === 'run' && e.me.d >= T.run.long - T.run.sprint;
+  const stride = i => {
+    if (i === 1 || i === foot) return '';
+    foot = i;
+    e.me.kick = Math.min(1, e.me.kick + T.kick.tap);
+    return 'stride';
+  };
+  const bump = o => {
+    o.by = 'hit';
+    e.me.stuck = T.run.stuck;
+    e.run = e.zip = 0;
+    e.count.hits++;
+    e.news.push(o.kind);
+  };
+  const iced = () => e.way.find(o => o.kind === 'ice' && !o.by && e.me.d > o.x && e.me.d < o.x + o.len);
   const move = i => {
     const m = e.me;
+    if (e.sprints()) return stride(i);
     if (m.stuck > 0 || m.wait > 0 || m.air > 0 || m.low > 0) return '';
+    const ice = iced();
+    if (ice) return (bump(ice), 'slip');
     if (i === 0) return ((m.air = T.run.air), 'jump');
     if (i === 2) return ((m.low = T.run.low), 'duck');
     const road = e.way.find(o => o.kind === 'road' && !o.by && o.x > m.d && o.x - m.d < T.look.far);
@@ -244,14 +296,22 @@ export const makeBus = (dice = Math.random) => {
     if (q.kind === 'teeth') return brush(i);
     if (q.kind === 'pick' || q.kind === 'box' || q.kind === 'feet') return choose(q, i);
     if (q.kind === 'list' && e.at > T.list.least) return (done(), 'ready');
+    if (q.kind === 'door') return e.back > 0 ? stride(i) : '';
     return q.kind === 'run' ? move(i) : '';
   };
+  /* when the bus goes. A friend holds the doors for a moment if you are nearly there. */
+  const goes = () => T.leave + (e.me.d > T.run.long - T.hold.far ? T.hold.secs : 0);
   const dash = dt => {
     const m = e.me,
       R = T.run,
       was = m.d;
     for (const k of ['air', 'low', 'stuck']) m[k] = Math.max(0, m[k] - dt);
-    let v = 1 + Math.min(R.flow[1], e.run * R.flow[0]);
+    let v = 1 + Math.min(R.flow[1], (e.run + e.zip) * R.flow[0]);
+    if (e.sprints()) {
+      v *= R.dash[0] + R.dash[1] * m.kick;
+      if (e.bus < 0) e.news.push('bus');
+      e.bus = Math.min(1, Math.max(0, e.bus) + dt / R.pass);
+    } else if (iced()) v *= R.slide;
     if (m.stuck > 0) v = R.slow;
     if (m.wait > 0) {
       /* runs up to the kerb, and then looks both ways before crossing */
@@ -274,7 +334,7 @@ export const makeBus = (dice = Math.random) => {
           m.d = o.x - 18;
           m.kerb = o.x;
           m.wait = T.look.late;
-          e.run = 0;
+          e.run = e.zip = 0;
           e.count.hits++;
           e.news.push('road');
         } else if (o.by && m.d > o.x + o.len) {
@@ -287,17 +347,11 @@ export const makeBus = (dice = Math.random) => {
       if (m.d > o.x + o.len + R.body) {
         o.by = 'past';
         passed();
-      } else if (!m.stuck && !(BUS_MOVE[o.kind] ? m.low : m.air)) {
-        o.by = 'hit';
-        m.stuck = R.stuck;
-        e.run = 0;
-        e.count.hits++;
-        e.news.push(o.kind);
-      }
+      } else if (!m.stuck && o.kind !== 'ice' && !(BUS_MOVE[o.kind] ? m.low : m.air)) bump(o);
     }
     if (m.d >= R.long) {
       e.done = e.t - dt + (dt * (R.long - was)) / (m.d - was);
-      if (e.done < T.leave) e.end = 'done';
+      if (e.done < goes()) e.end = 'done';
     }
   };
   const passed = () => {
@@ -311,12 +365,25 @@ export const makeBus = (dice = Math.random) => {
     e.at += dt;
     e.lock = Math.max(0, e.lock - dt);
     if (!e.lock) e.why = '';
+    e.me.kick -= e.me.kick * T.kick.fade * dt;
     const q = e.job();
     if (q.kind === 'run') dash(dt);
-    else if (going || q.kind === 'door') {
+    else if (e.back > 0) {
+      const { far, pace } = T.forgot,
+        things = Math.ceil(e.back / far);
+      if (!e.lock) e.back = Math.max(0, e.back - (pace[0] + pace[1] * e.me.kick) * dt);
+      if (Math.ceil(e.back / far) < things) e.news.push('fetched');
+      if (!e.back) e.me.kick = 0;
+    } else if (going || q.kind === 'door') {
       if (!e.lock) next();
     } else if (q.kind === 'list' && e.at > T.list.secs) next();
-    if (!e.end && e.t >= T.leave) e.end = 'gone';
+    if (!e.end && e.t >= T.leave) {
+      if (e.t >= goes()) e.end = 'gone';
+      else if (!e.held) {
+        e.held = true;
+        e.news.push('held');
+      }
+    }
   };
   e.step = dt => {
     while (dt > 1e-6 && !e.end) {
@@ -331,7 +398,7 @@ export const makeBus = (dice = Math.random) => {
     return k < 0 ? [0, 0] : [Math.min(T.hide.swaps, Math.floor(k)), k >= T.hide.swaps ? 0 : k % 1];
   };
   /* seconds of the morning since it began, and until the bus leaves */
-  e.clock = () => Math.max(1, Math.round((e.done || e.t) * T.clock));
+  e.clock = () => Math.max(1, Math.round(Math.min(T.leave, e.done || e.t) * T.clock));
   e.left = () => Math.max(0, (T.leave - e.t) * T.clock);
   return e;
 };

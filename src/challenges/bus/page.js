@@ -71,11 +71,12 @@ export const busBrief = (g, r) => {
     where: 'First day back',
     shout: 'The alarm did not go off. Up, up, up!',
     card: `<h2>Be on the bus when it goes</h2><p style="margin:6px 0 12px">You get up at <b>${dayTime(BUS.start, 0)}</b>, and the bus goes at <b>${goes()}</b>. It takes about a minute to play.</p>${chBuilds(r, 'bus', g.practice)}
-    <div class="keyTip"><h3>Remember the list!</h3><p>You see what goes in your bag today for only <b>a few seconds</b>. Anything you forget, you have to run back for. The list is different every time.</p></div>
+    <div class="keyTip"><h3>Remember the list!</h3><p>You see what goes in your bag today for only <b>a few seconds</b>. Two of the three things look right, so know <b>exactly</b> what you need. Anything you forget, you have to run back for.</p></div>
     <div class="how"><p><b>1. Brush your teeth.</b><span class="byKey"> Keys: <kbd>←</kbd> and <kbd>→</kbd>.</span> Press left, right, left, right. Too fast, and there is toothpaste everywhere.</p>
-    <p style="margin-top:10px"><b>2. Get dressed and pack your bag.</b><span class="byKey"> Keys: <kbd>←</kbd> <kbd>↓</kbd> <kbd>→</kbd>.</span> Tap the right thing out of three. Pyjamas are not for school!</p><div class="hoKey buKey">${k('blazer', 'Yes')}${k('pyjama', 'No!')}${k('kit', 'Is it on the list?')}</div>
+    <p style="margin-top:10px"><b>2. Get dressed and pack your bag.</b><span class="byKey"> Keys: <kbd>←</kbd> <kbd>↓</kbd> <kbd>→</kbd>.</span> Tap the right thing out of three. A quick right answer gives you a faster start outside.</p><div class="hoKey buKey">${k('blazer', 'Yes')}${k('pyjama', 'No!')}${k('kit', 'Is it on the list?')}</div>
     <p style="margin-top:10px"><b>3. Coat and shoes.</b> Look out of the window to choose a coat, and put each shoe on the right foot.</p>
-    <p style="margin-top:10px"><b>4. Run for the bus.</b><span class="byKey"> Keys: <kbd>↑</kbd> to jump, <kbd>↓</kbd> to duck, and the space bar to stop.</span> <b>Jump</b> over puddles, bins and the dog. <b>Duck</b> under branches and ladders. At every road, <b>stop and look</b> both ways.</p></div>
+    <p style="margin-top:10px"><b>4. Run for the bus.</b><span class="byKey"> Keys: <kbd>↑</kbd> to jump, <kbd>↓</kbd> to duck, and the space bar to stop.</span> <b>Jump</b> over puddles, bins and the dog. <b>Duck</b> under branches and ladders. On <b>ice</b>, touch nothing and slide. At every road, <b>stop and look</b> both ways.</p>
+    <p style="margin-top:10px"><b>5. Sprint!</b><span class="byKey"> Keys: <kbd>←</kbd> and <kbd>→</kbd>.</span> When the bus goes past you, press left, right, left, right until you are on it.</p></div>
     <p class="small" style="margin:12px 0 0"><b>On a real road,</b> always stop, look and listen before you cross, and never run out to catch a bus. There will be another one.</p>`,
     won: () =>
       `You have already caught the bus.${r.busBest ? ` Your quickest morning is ${busTime(r)}. Can you beat it?` : ''}`,
@@ -91,6 +92,7 @@ export const busBrief = (g, r) => {
     });
   const e = makeBus(),
     lk = dressed({ ...e, n: e.jobs.length }, look(r));
+  e.bus = undefined; // it is already at the stop
   animate(t => {
     const { c, w } = fit($('trCv')),
       m = e.me,
@@ -100,7 +102,7 @@ export const busBrief = (g, r) => {
     const o = e.way.find(q => q.kind !== 'road' && q.x + q.len > m.d - 20),
       near = o ? (m.d - o.x + 60) / (o.len + 120) : 0,
       on = near > 0 && near < 1;
-    m.air = on && !BUS_MOVE[o.kind] ? BUS.run.air * (1 - near) : 0;
+    m.air = on && BUS_MOVE[o.kind] === 0 ? BUS.run.air * (1 - near) : 0;
     m.low = on && BUS_MOVE[o.kind] === 2 ? BUS.run.low * (1 - near) : 0;
     drawStreet(c, w, busX(w), e, { look: lk, legs: t * 11, tm: t });
   });
@@ -124,6 +126,7 @@ const TO_DO = {
     dog: 'Woof! The dog wants to play. Jump next time.',
     branch: 'Ouch! Duck under the branches.',
     ladder: 'Clang! Duck under the ladder.',
+    ice: 'Whoops! On ice, touch nothing.',
     road: 'STOP! The lollipop lady saves you. Always stop and look.',
   },
   NOT_THAT = {
@@ -133,9 +136,9 @@ const TO_DO = {
     feet: 'Wrong foot! The buckle goes on the outside.',
   };
 const nameOf = q => q.what || q.kind;
-/* three words for the three buttons. An empty one does nothing in this job. */
-const buttons = q =>
-  q.kind === 'teeth'
+/* three words for the three buttons. An empty one does nothing in this job. tap: left and right make the runner go faster now. */
+const buttons = (q, tap) =>
+  tap || q.kind === 'teeth'
     ? ['Left', '', 'Right']
     : q.kind === 'pick'
       ? q.of.map(k => BUS_WORDS[k])
@@ -167,6 +170,7 @@ const runBus = g => {
     job = -1,
     told = 0,
     shown = '',
+    quick = -9,
     rate = '',
     last = '',
     wide = 400;
@@ -185,7 +189,8 @@ const runBus = g => {
     if (did === 'brush') {
       side = i - 1;
       beep([i ? 520 : 440], 'sine', 0.03);
-    } else if (did === 'froth') {
+    } else if (did === 'stride') beep([i ? 330 : 294], 'triangle', 0.03);
+    else if (did === 'froth') {
       side = i - 1;
       beep([200, 160], 'sine', 0.08);
       say('Splat! Too fast. Toothpaste everywhere!', 1);
@@ -195,6 +200,7 @@ const runBus = g => {
       beep([660, 660], 'sine', 0.09);
       say('Stop. Look left, look right. All clear!', 1.4);
     } else if (did === 'no') say('There is no road here. Keep running!', 0.8);
+    else if (did === 'slip') return;
     else if (did === 'wrong' && q.what !== 'bag') {
       beep([220, 160], 'triangle', 0.1);
       say(NOT_THAT[nameOf(q)], 1.4);
@@ -232,6 +238,9 @@ const runBus = g => {
     d: e.me.d,
     end: e.end,
     forgot: [...e.forgot],
+    back: e.back,
+    sprint: e.sprints(),
+    held: e.held,
     count: { ...e.count },
   });
   const ROWS = ['Teeth', 'Dress', 'Bag', 'Coat', 'Shoes'],
@@ -256,16 +265,29 @@ const runBus = g => {
         } else if (q === 'forgot') {
           beep([330, 262, 220], 'triangle', 0.12);
           say(
-            `Oh no! Back for the ${BUS_WORDS[e.forgot[0]].toLowerCase()}${e.forgot.length > 1 ? ' and more' : ''}.`,
+            `Oh no! Back for the ${BUS_WORDS[e.forgot[0]].toLowerCase()}${e.forgot.length > 1 ? ' and more' : ''}. Left, right, left, right!`,
             2,
           );
+        } else if (q === 'fetched') {
+          const got = e.forgot.length - Math.ceil(e.back / T.forgot.far);
+          beep([660, 880], 'sine', 0.06);
+          say(`Got the ${BUS_WORDS[e.forgot[got - 1]].toLowerCase()}! ${e.back ? 'And again!' : 'Now go!'}`, 1.1);
+        } else if (q === 'quick') {
+          quick = tm;
+          beep([880, 1175], 'sine', 0.05);
+        } else if (q === 'bus') {
+          beep([392, 392], 'square', 0.12);
+          say('Beep beep! There is the bus! Left, right, left, right!', 2);
+        } else if (q === 'held') {
+          beep([523, 659], 'square', 0.1);
+          say('Your friend is holding the doors! GO, GO, GO!', 2);
         } else if (q === 'flow') {
           beep([784, 988, 1175], 'sine', 0.05);
           say(`${e.run} clean in a row! You are flying.`, 1.2);
         }
       }
       if (T.leave - e.t < 10 && Math.floor(t * 2) > Math.floor((t - dt) * 2)) beep([880], 'square', 0.05);
-      if (e.job().kind === 'run' && quiet() && t - told > 5) {
+      if (e.job().kind === 'run' && quiet() && !e.sprints() && t - told > 5) {
         told = t;
         const left = Math.max(1, Math.round(e.left() / 60));
         say(`${plural(left, 'minute')} until the bus goes!`, 1.2);
@@ -275,7 +297,11 @@ const runBus = g => {
         stop = tm;
         $('buPad').hidden = $('trStop').hidden = true;
         if (state === 'done') {
-          say(`${r.name} CAUGHT THE BUS, at ${dayTime(T.start, e.clock())}!`);
+          say(
+            e.held
+              ? `${r.name} squeezed through the doors. WHAT A FINISH!`
+              : `${r.name} CAUGHT THE BUS, at ${dayTime(T.start, e.clock())}!`,
+          );
           beep([523, 659, 784, 1047, 1319], 'triangle', 0.13);
         } else {
           say('There goes the bus! You will have to walk.');
@@ -296,12 +322,13 @@ const runBus = g => {
     const { c, w } = fit(cv),
       q = e.job(),
       out = q.kind === 'run',
+      tap = state === 'run' && (e.back > 0 || e.sprints()),
       on = state === 'run';
     wide = w;
     const lk2 = dressed(e, lk);
     if (gone && after > 0.5) return drawBusGone(c, w, after - 0.5, lk2, e.sky);
     brush += (side - brush) * Math.min(1, dt * 18);
-    if (out && !stop) legs += dt * (4 + e.me.v * 8);
+    if (out && !stop) legs += dt * (4 + e.me.v * (tap ? 11 : 8));
     if (!out) {
       drawHouse(c, w, e, { look: lk2, tm, side: brush });
       const now = rowOf(e.n);
@@ -322,10 +349,16 @@ const runBus = g => {
         { ...e, me: { ...e.me, d: T.run.long - 300 }, way: [], away: true },
         { look: lk2, legs, tm, still: true },
       );
-      drawBus(c, busX(w) + 118 + go * go * 300, 396, 1.35, tm, { go: 1, open: 0 });
+      drawBus(c, busX(w) - 32 + go * go * 300, 396, 1.42, tm, { go: 1, open: 0 });
     } else {
       drawStreet(c, w, busX(w), e, { look: lk2, legs, tm, still: !!stop });
       drawBusMap(c, 10, 10, w - 118, e);
+    }
+    if (tm - quick < 0.7 && !out) {
+      const k = (tm - quick) / 0.7;
+      c.globalAlpha = Math.min(1, 3 - k * 3);
+      OLY_TEXT(c, 'QUICK!', w / 2, 268 - k * 26, 44, '#eaff3d', 200, '#24102f');
+      c.globalAlpha = 1;
     }
     const hot = on && T.leave - e.t < 10;
     box(c, w - 100, 10, 90, 56, hot && (t * 2) % 1 < 0.5 ? '#d3202f' : '#0b2440d8', 12);
@@ -333,39 +366,43 @@ const runBus = g => {
     OLY_TEXT(c, `bus ${goes()}`, w - 55, 59, 16, '#fff', 82);
     if (tm < COUNT_SECS + 0.9) drawCount(c, w, tm);
     /* the buttons change with the job */
-    const words = state === 'set' ? buttons(e.jobs[0]) : buttons(q),
-      held = !out && on && e.lock > 0,
-      next = `${words}|${held}|${e.no}|${out}`;
+    const words = state === 'set' ? buttons(e.jobs[0]) : buttons(q, tap),
+      held = !out && !tap && on && e.lock > 0,
+      next = `${words}|${held}|${e.no}|${out}|${tap}`;
     if (next !== shown) {
       shown = next;
       feet.forEach((b, i) => {
         b.querySelector('b').textContent = words[i];
-        b.querySelector('kbd').textContent = (out ? ['↑', 'space', '↓'] : ['←', '↓', '→'])[i];
+        b.querySelector('kbd').textContent = (out && !tap ? ['↑', 'space', '↓'] : ['←', '↓', '→'])[i];
         b.classList.toggle('off', !words[i]);
         b.classList.toggle('wait', held);
         b.setAttribute('aria-disabled', !words[i] || held || (e.no.includes(i) && !out));
         b.classList.toggle('none', !out && e.no.includes(i));
       });
-      $('buPad').classList.toggle('out', out);
+      $('buPad').classList.toggle('out', out && !tap);
     }
     /* something that has to be answered now */
     const m = e.me,
-      o = on && out && !m.stuck && !m.wait && e.way.find(x => !x.by && x.x + x.len > m.d - T.run.body),
+      o = on && out && !tap && !m.stuck && !m.wait && e.way.find(x => !x.by && x.x + x.len > m.d - T.run.body),
       far = o ? o.x - m.d : 999,
       due = o && !m.air && !m.low && far < (o.kind === 'road' ? T.look.far : 78) ? BUS_MOVE[o.kind] : -1;
     feet.forEach((b, i) => b.classList.toggle('due', i === due));
     const word = !on
       ? 'Get ready'
       : out
-        ? m.stuck
-          ? 'Ouch!'
-          : m.wait
-            ? 'Look both ways'
-            : due >= 0
-              ? ['Jump!', 'Stop and look!', 'Duck!'][due]
-              : 'Run!'
-        : e.why === 'forgot'
-          ? 'Run back!'
+        ? tap
+          ? 'Sprint! Left, right!'
+          : m.stuck
+            ? 'Ouch!'
+            : m.wait
+              ? 'Look both ways'
+              : o && o.kind === 'ice' && far < 110
+                ? 'Touch nothing!'
+                : due >= 0
+                  ? ['Jump!', 'Stop and look!', 'Duck!'][due]
+                  : 'Run!'
+        : tap
+          ? 'Run! Left, right!'
           : e.why === 'froth'
             ? 'Wipe it up!'
             : e.why
@@ -381,7 +418,7 @@ const runBus = g => {
                       : 'Choose one';
     if (word !== last) {
       $('buWord').textContent = last = word;
-      $('buWord').classList.toggle('warn', due >= 0 || !!e.why || m.stuck > 0);
+      $('buWord').classList.toggle('warn', due >= 0 || !!e.why || m.stuck > 0 || word === 'Touch nothing!');
     }
     const s = `${mmss(Math.ceil(e.left()))} until the bus goes`;
     if (s !== rate) $('buRate').textContent = rate = s;
@@ -429,12 +466,12 @@ const busEnd = (g, still) => {
         : home
           ? 'start each job as soon as the last one is done. You can tap the pictures too'
           : n.hits > 3
-            ? 'watch the right-hand side of the picture, and jump or duck when the button turns red'
+            ? 'watch the right-hand side of the picture, and jump or duck when the button turns red. On ice, touch nothing'
             : 'you were very close! Put the list away as soon as you know it, and do not wait between jobs';
   endPage(g, {
     won,
     tried: still ? null : { busBest: time },
-    html: `${won ? `<div class="olyMedal">${busBadge(true)}</div>` : ''}<h2>${won ? 'You caught the bus!' : !home && short < 0.12 ? 'So close! You missed it by a whisker' : 'You missed the bus'}</h2>${still ? '' : `<p>${won ? `${esc(r.name)} was ready and on the bus in <b>${mmss(time)}</b>, with <b>${spare < 60 ? secsWord(Math.max(1, spare)) : plural(Math.round(spare / 60), 'minute')}</b> to spare.` : home ? 'It went before you were out of the door.' : `You had <b>${Math.max(1, Math.round(short * 100))}%</b> of the way to go. It is a long walk to school.`}</p><table><tr><td>In your bag</td><td class="t">${e.bag.filter(k => e.today.includes(k)).length} of ${e.today.length} first time</td></tr><tr><td>Roads crossed safely</td><td class="t">${n.looked}</td></tr><tr><td>Bumps on the way</td><td class="t">${n.hits}</td></tr><tr><td>Longest clean run</td><td class="t">${n.best} in a row</td></tr></table>${e.forgot.length ? `<p>You ran back for: <b>${e.forgot.map(k => BUS_WORDS[k].toLowerCase()).join(', ')}</b>.</p>` : ''}`}
+    html: `${won ? `<div class="olyMedal">${busBadge(true)}</div>` : ''}<h2>${won ? 'You caught the bus!' : !home && short < 0.12 ? 'So close! You missed it by a whisker' : 'You missed the bus'}</h2>${still ? '' : `<p>${won ? (e.held ? `The doors were closing, but a friend held them open. ${esc(r.name)} jumped on with <b>no time to spare</b>!` : `${esc(r.name)} was ready and on the bus in <b>${mmss(time)}</b>, with <b>${spare < 60 ? secsWord(Math.max(1, spare)) : plural(Math.round(spare / 60), 'minute')}</b> to spare.`) : home ? 'It went before you were out of the door.' : `You had <b>${Math.max(1, Math.round(short * 100))}%</b> of the way to go. It is a long walk to school.`}</p><table><tr><td>In your bag</td><td class="t">${e.bag.filter(k => e.today.includes(k)).length} of ${e.today.length} first time</td></tr><tr><td>Quick answers</td><td class="t">${n.quick}</td></tr><tr><td>Bumps on the way</td><td class="t">${n.hits}</td></tr><tr><td>Longest clean run</td><td class="t">${n.best} in a row</td></tr></table>${e.forgot.length ? `<p>You ran back for: <b>${e.forgot.map(k => BUS_WORDS[k].toLowerCase()).join(', ')}</b>.</p>` : ''}`}
     ${g.practice ? `<p><b>That was practice, so nothing has changed.</b>${IS_OPEN.bus ? (r.train.bus ? '' : ' The real one is in the shop.') : ` The real bus comes soon: ${opensWhen(T).toLowerCase()}.`}</p>` : won1 ? `<div class="big pb">You won the golden bus pass!</div>${chTable(p, r)}<p>You are ${secsWord(p.T - fitness(r))} faster in every race from now on. You also won the <b>${BUS_PRIZE.outfit} outfit</b>, with a striped tie. It is under Prizes in the shop.</p>` : won && !still ? `<p>${old && time < old ? `Your quickest morning yet! It was ${mmss(old)}.` : `Your quickest morning is ${busTime(r)}.`}</p>` : ''}${won ? '' : `<p><b>What to try next time:</b> ${tip}.</p>`}`,
     shout: won ? 'The doors shut behind you. Phew!' : 'Never mind. There is another bus tomorrow!',
     again: won ? 'Play again' : 'Try again',
