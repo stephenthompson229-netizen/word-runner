@@ -287,6 +287,8 @@
     shown: {},
     cur: { start: () => null, tidy: (v, { Q: Q2 }) => goodRound(v, Q2) },
     body: { start: () => firstLook() },
+    busMiss: { ok: (v) => v === void 0 || whole(0, 1e6)(v) },
+    // school buses missed in a row
     ...SCORE_FIELDS
   };
   var owedOf = (k) => "owed" + k[0].toUpperCase() + k.slice(1);
@@ -3407,7 +3409,7 @@
       c.lineWidth = w;
       c.strokeStyle = hair;
       c.stroke();
-    }, tie = v ? v.c : "#e4576b";
+    }, tie2 = v ? v.c : "#e4576b";
     if (style === "bob") {
       c.beginPath();
       c.moveTo(3, -13);
@@ -3440,13 +3442,13 @@
     }
     if (style === "plaits") {
       for (let k = 0; k < 6; k++) disc(c, -13 - k * 2.6 - flop * k * 0.3, 4 + k * 4.6, 4 - k * 0.3, hair, 3.5);
-      disc(c, -28 - flop * 1.7, 30, 2, tie);
+      disc(c, -28 - flop * 1.7, 30, 2, tie2);
     }
     if (style === "braids")
       for (let k = 0; k < 6; k++) {
         const x2 = -16 + k * 2.7, e = [x2 - 9 + k * 0.9 - flop * 1.2, 21 + k * 1.6 + flop];
         lock([[x2 * 0.75, -6], [x2 - 3, 8], e], 2);
-        disc(c, e[0], e[1], 1.6, k & 1 ? "#ffd23d" : tie);
+        disc(c, e[0], e[1], 1.6, k & 1 ? "#ffd23d" : tie2);
       }
     if (style === "space")
       [
@@ -3461,7 +3463,7 @@
       c.closePath();
       c.fillStyle = hair;
       c.fill();
-      disc(c, x2, y, 2.4, tie);
+      disc(c, x2, y, 2.4, tie2);
     };
     if (style === "pigtails") bunch(-10, -8, -24 - flop, 9 + flop * 2);
     if (style === "mohawk") {
@@ -3488,7 +3490,7 @@
       c.fill();
       curve(c, [-1.6, 9.4], [0.8, 11.6], [1.8, 15], 0.7, INK);
     }
-    const face = () => {
+    const face2 = () => {
       c.beginPath();
       if (soft) {
         c.moveTo(0, -12.2);
@@ -3524,7 +3526,7 @@
       g.addColorStop(0, lit);
       g.addColorStop(0.42, skin);
       g.addColorStop(1, dark);
-      face();
+      face2();
       c.fillStyle = g;
       c.fill();
       c.save();
@@ -3705,9 +3707,9 @@
       );
     if (style === "plaits") {
       for (let k = 0; k < 5; k++) disc(c, -7 - k * 0.9 - flop * k * 0.2, 7 + k * 4.4, 3.9 - k * 0.25, hair, 3.4);
-      disc(c, -11.4 - flop, 28, 2, tie);
+      disc(c, -11.4 - flop, 28, 2, tie2);
     }
-    if (style === "highpony") disc(c, -6.6, -12.4, 2.6, tie);
+    if (style === "highpony") disc(c, -6.6, -12.4, 2.6, tie2);
     if (style === "pony" || style === "bun") disc(c, -9.5, -8.5, 2.3, v ? v.c : "#e4576b");
     if (fine) {
       const LT = "rgba(255,255,255,.13)", DK = "rgba(10,4,8,.2)", open = !look2.hat || look2.hat.style === "visor", lerp = (a, b, q) => a + (b - a) * q;
@@ -17663,7 +17665,29 @@
     teddy: "Teddy",
     rain: "Raincoat",
     cold: "Winter coat",
-    sun: "Sun hat"
+    sun: "Sun hat",
+    tieNeck: "Round my neck",
+    tieHead: "On my head",
+    tieKnee: "On my knee",
+    sockGrey: "Grey sock",
+    sockSpot: "Spotty sock",
+    sockHole: "Holey sock",
+    banana: "Banana",
+    cinder: "Burnt toast",
+    dogFood: "Dog food",
+    bagMine: "School bag",
+    bagDino: "Dino bag",
+    bagShop: "Shopping bag"
+  };
+  var MESSES = {
+    loo: { before: "teeth", taps: 9 },
+    cat: { before: "dress", taps: 9 },
+    sock: { before: "list", of: ["sockGrey", "sockSpot", "sockHole"] },
+    tie: { before: "list", of: ["tieNeck", "tieHead", "tieKnee"] },
+    toast: { before: "list", of: ["banana", "cinder", "dogFood"] },
+    zip: { before: "coat", taps: 9 },
+    bags: { before: "coat", of: ["bagMine", "bagDino", "bagShop"] },
+    dog: { before: "feet", taps: 9 }
   };
   var CLOTHES = [
     ["blazer", "pyjama", "cape", "football"],
@@ -17691,8 +17715,20 @@
     ["water", "lunch", "teddy"],
     ["pencils", "ruler", "recorder"]
   ];
-  var BUS_MOVE = { puddle: 0, bin: 0, dog: 0, branch: 2, ladder: 2, road: 1, ice: -1 };
-  var LENGTH = { puddle: 62, bin: 40, dog: 46, branch: 44, ladder: 40, road: 150, ice: 170 };
+  var BUS_MOVE = { puddle: 0, bin: 0, dog: 0, branch: 2, ladder: 2, road: 1, ice: -1, mud: 0, ball: 2, gull: 2 };
+  var LENGTH = {
+    puddle: 62,
+    bin: 40,
+    dog: 46,
+    branch: 44,
+    ladder: 40,
+    road: 150,
+    ice: 170,
+    mud: 84,
+    ball: 40,
+    gull: 50
+  };
+  var MUCKY = ["puddle", "mud", "bin", "ice", "dog"];
   var SKIES2 = {
     rain: { kinds: ["puddle", "branch", "puddle", "bin", "puddle", "ladder", "dog"], puddle: 100 },
     cold: { kinds: ["ice", "branch", "bin", "ice", "ladder", "dog"] },
@@ -17711,9 +17747,9 @@
     return { any, mixed };
   };
   var makeJobs = (dice) => {
-    const T = BUS, { any, mixed } = mixer(dice), pick = (what, right, wrong, more) => {
-      const of2 = mixed([right, ...wrong]);
-      return { kind: "pick", what, of: of2, right: of2.indexOf(right), ...more };
+    const T = BUS, { any, mixed } = mixer(dice), pick = (what2, right, wrong, more) => {
+      const of3 = mixed([right, ...wrong]);
+      return { kind: "pick", what: what2, of: of3, right: of3.indexOf(right), ...more };
     }, today2 = mixed(SCHOOL).slice(0, T.list.n), others = mixed(SCHOOL.filter((k) => !today2.includes(k))), sky2 = any(COATS), jobs = [{ kind: "teeth", done: 0 }];
     for (const [right, ...wrong] of CLOTHES) jobs.push(pick("dress", right, mixed(wrong).slice(0, 2)));
     jobs.push({ kind: "list", of: today2, day: any(["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]) });
@@ -17740,33 +17776,43 @@
       );
       jobs.push({ kind: "box", at, swaps, right: swaps.reduce((n, [a, b]) => n === a ? b : n === b ? a : n, at) });
     }
-    jobs.push({ kind: "feet", right: dice() < 0.5 ? 0 : 2 }, { kind: "door" }, { kind: "run" });
-    return { jobs, sky: sky2, today: today2 };
+    jobs.push({ kind: "feet", right: dice() < 0.5 ? 0 : 2 }, { kind: "door" }, { kind: "route" }, { kind: "run" });
+    const mess = any(Object.keys(MESSES)), { before, taps, of: of2 } = MESSES[mess], what = of2 ? pick("mess", of2[0], of2.slice(1)) : { taps, done: 0 };
+    jobs.splice(
+      jobs.findIndex((q) => q.kind === before || q.what === before),
+      0,
+      { ...what, kind: "mess", what: "", id: mess }
+    );
+    return { jobs, sky: sky2, today: today2, mess };
   };
-  var makeWay = (dice, sky2) => {
-    const { long, sprint, gaps, roads } = BUS.run, { any, mixed } = mixer(dice), day2 = SKIES2[sky2], end = long - sprint, way = [], at = Array.from({ length: roads }, (_, i) => (i + 1) * end / (roads + 1));
+  var makeWay = (dice, sky2, park) => {
+    const { long, sprint, gaps, roads } = BUS.run, { head } = BUS.park, { any, mixed } = mixer(dice), day2 = park ? { kinds: ["mud", "branch", "dog", "mud", "ball", sky2 === "cold" ? "ice" : "mud"] } : SKIES2[sky2], end = long - sprint, way = [], at = Array.from({ length: roads }, (_, i) => (i + 1) * end / (roads + 1)).filter((x) => !park || x > end / 2), gulls = [0.38, 0.6].map((k) => k * end);
     let kinds = [], was = "", pair2 = false;
-    for (let x = 430; x < end - 260; ) {
+    for (let x = 430 + (park ? head : 0); x < end - 260; ) {
       const road = at[0] && x + gaps.calm[0] > at[0];
       if (road) at.shift();
       const fits = (k) => k !== was && (!pair2 || k !== "ice" && BUS_MOVE[k] !== BUS_MOVE[was]);
       if (!kinds.some(fits)) kinds.push(...mixed(day2.kinds));
-      const kind = road ? "road" : kinds.splice(kinds.findIndex(fits), 1)[0];
+      const gull = !road && !pair2 && x > gulls[0];
+      if (gull) gulls.shift();
+      const kind = road ? "road" : gull ? "gull" : kinds.splice(kinds.findIndex(fits), 1)[0];
       const len = day2[kind] || LENGTH[kind];
       way.push({ kind, x, len, id: way.length });
       const part = x / end;
       pair2 = !pair2 && kind !== "road" && kind !== "ice" && part > 0.3 && part < 0.72;
-      const [a, b] = pair2 ? gaps.pair : part < 0.3 ? gaps.calm : part < 0.72 ? gaps.rest : gaps.steady;
+      const [a, b] = pair2 ? gaps.pair : part < 0.3 && !park ? gaps.calm : part < 0.72 ? gaps.rest : gaps.steady;
       was = kind;
       x += len + a + any([0, 0.25, 0.5, 0.75, 1]) * (b - a);
     }
     return way;
   };
   var makeBus = (dice = Math.random) => {
-    const T = BUS, { jobs, sky: sky2, today: today2 } = makeJobs(dice), e = {
+    const T = BUS, { jobs, sky: sky2, today: today2, mess } = makeJobs(dice), e = {
       jobs,
       sky: sky2,
       // the weather: rain, cold or sun
+      mess,
+      // what goes wrong
       today: today2,
       // what should be in the bag
       bag: [],
@@ -17797,9 +17843,19 @@
       // the bus on its way past: from 0 to 1 when it is at the stop, and -1 before it comes
       held: false,
       // a friend is holding the doors
+      wait: 0,
+      // seconds that the driver waits, for somebody who has missed it a few times
+      turned: -1,
+      // which way was chosen: 0 for the street and 1 for the park
+      park: false,
+      // this is the way through the park
+      snack: mess === "toast" ? "banana" : "toast",
+      // breakfast, to eat on the way
+      dirt: 0,
+      // how many times the uniform has got dirty
       end: "",
       news: [],
-      count: { teeth: 0, froth: 0, wrong: 0, hits: 0, clean: 0, looked: 0, best: 0, quick: 0 }
+      count: { teeth: 0, froth: 0, wrong: 0, hits: 0, clean: 0, looked: 0, best: 0, quick: 0, ate: 0 }
     };
     let stroke = -1, struck = -9, foot = -1, going = false;
     e.job = () => jobs[e.n];
@@ -17850,6 +17906,27 @@
       if (q.done >= T.teeth.strokes) done();
       return "brush";
     };
+    const shove = (q, i) => {
+      if (i === 1 || i === stroke) return "";
+      stroke = i;
+      q.done++;
+      if (q.done >= q.taps) {
+        e.news.push("right");
+        done();
+      }
+      return "shove";
+    };
+    const turn = (i) => {
+      if (i === 1) return "";
+      if (i === 2) {
+        e.park = true;
+        e.way = makeWay(dice, sky2, true);
+        e.me.d = T.park.head;
+      }
+      e.turned = i / 2;
+      done();
+      return i ? "park" : "street";
+    };
     const choose2 = (q, i) => {
       if (q.kind === "feet" && i === 1) return "";
       if (e.no.includes(i)) return "";
@@ -17883,10 +17960,19 @@
     };
     const bump = (o) => {
       o.by = "hit";
-      e.me.stuck = T.run.stuck;
+      e.me.stuck = e.park ? T.park.stuck : T.run.stuck;
       e.run = e.zip = 0;
       e.count.hits++;
+      if (MUCKY.includes(o.kind)) e.dirt++;
+      if (o.kind === "gull") e.snack = "";
       e.news.push(o.kind);
+    };
+    const eat = () => {
+      if (!e.snack || e.way.some((o) => o.kind === "gull" && o.by !== "past")) return;
+      e.snack = "";
+      e.count.ate = 1;
+      e.zip += T.snack;
+      e.news.push("eaten");
     };
     const iced = () => e.way.find((o) => o.kind === "ice" && !o.by && e.me.d > o.x && e.me.d < o.x + o.len);
     const move = (i) => {
@@ -17910,12 +17996,15 @@
       const q = e.job();
       if (e.end || going || e.lock > 0) return "";
       if (q.kind === "teeth") return brush(i);
+      if (q.taps) return shove(q, i);
+      if (q.kind === "mess") return choose2(q, i);
+      if (q.kind === "route") return turn(i);
       if (q.kind === "pick" || q.kind === "box" || q.kind === "feet") return choose2(q, i);
       if (q.kind === "list" && e.at > T.list.least) return done(), "ready";
       if (q.kind === "door") return e.back > 0 ? stride2(i) : "";
       return q.kind === "run" ? move(i) : "";
     };
-    const goes2 = () => T.leave + (e.me.d > T.run.long - T.hold.far ? T.hold.secs : 0);
+    const goes2 = () => T.leave + e.wait + (e.me.d > T.run.long - T.hold.far ? T.hold.secs : 0);
     const dash = (dt) => {
       const m = e.me, R = T.run, was = m.d;
       for (const k of ["air", "low", "stuck"]) m[k] = Math.max(0, m[k] - dt);
@@ -17958,6 +18047,7 @@
         if (m.d > o.x + o.len + R.body) {
           o.by = "past";
           passed();
+          eat();
         } else if (!m.stuck && o.kind !== "ice" && !(BUS_MOVE[o.kind] ? m.low : m.air)) bump(o);
       }
       if (m.d >= R.long) {
@@ -17989,9 +18079,12 @@
       } else if (q.kind === "list" && e.at > T.list.secs) next();
       if (!e.end && e.t >= T.leave) {
         if (e.t >= goes2()) e.end = "gone";
-        else if (!e.held) {
+        else if (!e.held && e.me.d > T.run.long - T.hold.far) {
           e.held = true;
           e.news.push("held");
+        } else if (!e.waits && e.wait) {
+          e.waits = true;
+          e.news.push("waits");
         }
       }
     };
@@ -18007,8 +18100,488 @@
       return k < 0 ? [0, 0] : [Math.min(T.hide.swaps, Math.floor(k)), k >= T.hide.swaps ? 0 : k % 1];
     };
     e.clock = () => Math.max(1, Math.round(Math.min(T.leave, e.done || e.t) * T.clock));
+    e.stars = () => e.end === "done" ? [true, !e.forgot.length, !e.dirt].filter(Boolean).length : 0;
     e.left = () => Math.max(0, (T.leave - e.t) * T.clock);
     return e;
+  };
+
+  // src/challenges/bus/mess.js
+  var BROTHER = {
+    vest: { id: "bub", c: "#1fa95f", d: "#ffcf33", style: "band", long: true },
+    shorts: { id: "buc", c: "#3f7fd0", d: "#ffffff", style: "plain" },
+    tier: 0,
+    shoe: "#ffffff",
+    fit: 0,
+    g: "m",
+    age: "child",
+    h: "short",
+    style: "curly",
+    hair: "#5a3420",
+    skin: "#e8b48c",
+    skinD: "#c98f68"
+  };
+  var MESS_SAYS = {
+    loo: [
+      "hall",
+      "Your brother has locked himself in the bathroom! Knock: left, right!",
+      "At last! What was he doing in there?"
+    ],
+    cat: ["bedroom", "The cat is asleep on your blazer! Tickle it: left, right!", "Miaow! It will not forget this."],
+    sock: ["bedroom", "One of your socks has gone! Which one matches?", "A matching pair. A miracle!"],
+    tie: ["bedroom", "Where does a school tie go?", "Very smart!"],
+    toast: ["kitchen", "The toast is burnt to a cinder! What will you eat?", "Good choice. The dog looks sad."],
+    zip: ["hall", "Your bag will not shut! Squash it: left, right!", "Zip! Do not open it near anybody."],
+    bags: ["hall", "Everybody has left a bag here. Which one is yours?", "That is the one!"],
+    dog: ["hall", "The dog has your shoe! Pull: left, right!", "Got it! It is a bit wet."]
+  };
+  var tie = (c, x, y, r = 0) => {
+    c.save();
+    c.translate(x, y);
+    c.rotate(r);
+    poly(
+      c,
+      [
+        [-5, 0],
+        [5, 0],
+        [4, 7],
+        [7, 26],
+        [0, 33],
+        [-7, 26],
+        [-4, 7]
+      ],
+      BUS_PRIZE.vest.c
+    );
+    [10, 17, 24].forEach((a) => limb(c, [-5, a + 3], [5, a - 2], 2, BUS_PRIZE.vest.d));
+    c.restore();
+  };
+  var face = (c, y) => {
+    disc(c, 0, y, 18, "#e8b48c");
+    disc(c, 0, y - 10, 18, "#5a3420", 10);
+    disc(c, -6, y + 1, 2, "#17131f");
+    disc(c, 6, y + 1, 2, "#17131f");
+    c.beginPath();
+    c.arc(0, y + 5, 6, 0.2, 2.9);
+    c.lineWidth = 2;
+    c.strokeStyle = "#7c0f19";
+    c.stroke();
+  };
+  var person = (c, y) => {
+    box(c, -24, y + 18, 48, 34, "#ffffff", 10);
+    face(c, y);
+  };
+  var sock = (c, f, extra) => {
+    limb(c, [-5, -28], [-5, 14], 21, f);
+    limb(c, [-5, 16], [11, 22], 21, f);
+    extra();
+  };
+  var bag = (c, f, edge) => {
+    c.beginPath();
+    c.arc(0, -24, 11, Math.PI, TAU);
+    c.lineWidth = 5;
+    c.strokeStyle = edge;
+    c.stroke();
+    box(c, -27, -24, 54, 54, f, 14);
+    box(c, -19, 2, 38, 23, edge, 7);
+  };
+  var drawToast = (c, x, y, s, what, burnt) => {
+    c.save();
+    c.translate(x, y);
+    c.scale(s, s);
+    if (what === "banana") {
+      c.beginPath();
+      c.arc(0, -16, 28, 0.35, 2.6);
+      c.lineWidth = 15;
+      c.lineCap = "round";
+      c.strokeStyle = "#ffd23d";
+      c.stroke();
+      disc(c, 27, -5, 4, "#5a3a1a");
+      disc(c, -25, -1, 4, "#5a3a1a");
+    } else {
+      box(c, -25, -24, 50, 50, burnt ? "#17131f" : "#a9662c", 13);
+      box(c, -19, -18, 38, 38, burnt ? "#3a3138" : "#eebd72", 9);
+      if (!burnt) disc(c, 2, 1, 11, "#ffe98a", 8);
+    }
+    c.restore();
+  };
+  var MESS_ART = {
+    tieNeck: (c) => (person(c, -18), tie(c, 0, 4)),
+    tieHead: (c) => {
+      person(c, -6);
+      limb(c, [-17, -17], [17, -17], 8, BUS_PRIZE.vest.c);
+      [-10, 0, 10].forEach((x) => limb(c, [x - 2, -14], [x + 2, -20], 2, BUS_PRIZE.vest.d));
+      tie(c, 18, -18, -0.5);
+    },
+    tieKnee: (c) => {
+      limb(c, [-6, -36], [4, -2], 22, "#7d8088");
+      limb(c, [4, 2], [0, 28], 15, "#e8b48c");
+      limb(c, [-2, 33], [14, 33], 12, "#17131f");
+      limb(c, [-7, 0], [15, -1], 7, BUS_PRIZE.vest.c);
+      tie(c, 15, -2, -0.7);
+    },
+    sockGrey: (c) => sock(c, "#7d8088", () => [-25, -16].forEach((y) => limb(c, [-14, y], [4, y], 4, "#f9c900"))),
+    sockSpot: (c) => sock(
+      c,
+      "#ff6fae",
+      () => [
+        [-9, -24],
+        [0, -12],
+        [-8, 0],
+        [0, 12],
+        [10, 22]
+      ].forEach(([x, y]) => disc(c, x, y, 4, "#fff"))
+    ),
+    sockHole: (c) => sock(c, "#8a6a4a", () => {
+      disc(c, 15, 20, 8, "#e8b48c");
+      disc(c, 18, 18, 3, "#f6d3b8");
+      disc(c, -6, -8, 6, "#fff");
+    }),
+    banana: (c) => drawToast(c, 0, 4, 1.15, "banana"),
+    cinder: (c) => {
+      drawToast(c, 0, 8, 1, "toast", true);
+      [-12, 0, 12].forEach((x, i) => limb(c, [x, -22], [x + (i % 2 ? 6 : -6), -38], 4, "#b9b2c2"));
+    },
+    dogFood: (c) => {
+      poly(
+        c,
+        [
+          [-28, 0],
+          [28, 0],
+          [34, 30],
+          [-34, 30]
+        ],
+        "#e0313f"
+      );
+      for (let i = 0; i < 9; i++) disc(c, -22 + i * 5.5, -2 - i % 3 * 5, 6, i % 2 ? "#8a5a34" : "#6b4226");
+      OLY_TEXT(c, "DOG", 0, 24, 21, "#fff", 50);
+    },
+    bagMine: (c) => (bag(c, "#1f2d54", "#2c3f6e"), star(c, 0, -10, 8, "#eeaa1c")),
+    bagDino: (c) => {
+      bag(c, "#6cc24a", "#3f8f2b");
+      [-18, -6, 6, 18].forEach(
+        (x) => poly(
+          c,
+          [
+            [x - 7, -22],
+            [x + 7, -22],
+            [x, -36]
+          ],
+          "#ff8a1f"
+        )
+      );
+      [-9, 9].forEach((x) => (disc(c, x, -10, 7, "#fff"), disc(c, x + 1, -9, 3, "#17131f")));
+    },
+    bagShop: (c) => {
+      for (const x of [-12, 12]) limb(c, [x, -30], [x, -10], 5, "#5f97c8");
+      poly(
+        c,
+        [
+          [-25, -16],
+          [25, -16],
+          [29, 32],
+          [-29, 32]
+        ],
+        "#9fd0ff"
+      );
+      limb(c, [14, -12], [24, -34], 9, "#3fa355");
+      box(c, -25, 0, 50, 16, "#1f8a4c");
+      OLY_TEXT(c, "SHOP", 0, 14, 16, "#fff", 44);
+    }
+  };
+  var bubble = (c, x, y, words2, wide) => {
+    box(c, x - wide / 2, y - 26, wide, 40, "#fff", 16);
+    poly(
+      c,
+      [
+        [x + 8, y + 10],
+        [x + 30, y + 10],
+        [x + 30, y + 28]
+      ],
+      "#fff"
+    );
+    OLY_TEXT(c, words2, x, y + 3, 25, "#24102f", wide - 14);
+  };
+  var SCENE = {
+    cat: (c, m, k, t, side, ok) => {
+      box(c, m - 105, 222, 210, 26, "#8a5a34", 8);
+      poly(
+        c,
+        [
+          [m - 84, 222],
+          [m - 60, 186],
+          [m + 66, 186],
+          [m + 88, 222]
+        ],
+        BUS_PRIZE.vest.c
+      );
+      limb(c, [m - 30, 187], [m + 4, 221], 3, "#34436c");
+      const y = ok ? 128 : 176, up = ok ? 1 : 0;
+      for (const a of ok ? [-34, -14, 18, 36] : []) limb(c, [m + a, y + 12], [m + a * 1.3, y + 38], 9, "#ef8f35");
+      limb(c, [m + 46, y + 4], [m + 74, y - 18 * k - 30 * up], 11, "#ef8f35");
+      disc(c, m, y, 54, "#ef8f35", up ? 24 : 27);
+      [-20, 0, 20].forEach((a) => limb(c, [m + a, y - 23], [m + a + 4, y - 7], 5, "#c9661a"));
+      disc(c, m - 50, y - 12, 25, "#ef8f35", 22);
+      [-66, -40].forEach(
+        (a) => poly(
+          c,
+          [
+            [m + a - 9, y - 26],
+            [m + a + 9, y - 28],
+            [m + a, y - 46]
+          ],
+          "#ef8f35"
+        )
+      );
+      for (const a of [-60, -42]) {
+        if (ok) disc(c, m + a, y - 14, 5, "#eaff3d");
+        if (ok) disc(c, m + a, y - 14, 2.4, "#17131f");
+        else limb(c, [m + a - 5, y - 13], [m + a + 4, y - 13], k > 0.5 ? 4 : 2.4, "#5a3210");
+      }
+      disc(c, m - 52, y - 4, 3, "#ff6f8f");
+      if (ok) return bubble(c, m - 20, 92, "MIAOW!", 130);
+      OLY_TEXT(c, k > 0.6 ? "hee hee" : "z z Z", m - 82, y - 52 - Math.sin(t * 3) * 5, 28, "#5a3aa0", 90);
+      const x = m + 6 + side * 24;
+      limb(c, [x, y - 20], [x + 30, y - 76], 3, "#8a5fd0");
+      limb(c, [x + 8, y - 36], [x + 26, y - 68], 15, "#b996ff");
+    },
+    loo: (c, m, k, t, side, ok) => {
+      const jump = Math.sin(t * 40) * (Math.abs(side) > 0.6 && !ok ? 2 : 0);
+      box(c, m - 74, 72, 148, 268, "#fff", 6);
+      box(c, m - 62, 84, 124, 256, ok ? "#bfe8ee" : "#3f7fd0", 4);
+      if (ok) {
+        c.save();
+        c.translate(m, 334);
+        drawRunner(c, 0, 0, 1.06, t * 4, BROTHER, "win");
+        c.restore();
+        disc(c, m + 34, 196, 15, "#fff");
+        return bubble(c, m - 96, 120, "All yours!", 140);
+      }
+      box(c, m - 48 + jump, 180, 96, 130, "#2f63ab", 6);
+      disc(c, m + 48, 214, 7, "#ffcf33");
+      box(c, m - 36 + jump, 102, 72, 34, "#fff", 6);
+      OLY_TEXT(c, "BUSY", m + jump, 128, 26, "#d3202f", 64);
+      disc(c, m + side * 30, 166, 13, "#e8b48c");
+      if (Math.abs(side) > 0.6) OLY_TEXT(c, "KNOCK", m + side * 104, 170, 30, "#ff8a1f", 90, "#24102f");
+      bubble(c, m - 98, 110, k < 0.35 ? "Go away!" : k < 0.7 ? "Nearly…" : "OK, OK!", 130);
+    },
+    zip: (c, m, k, t, side, ok) => {
+      const fat = ok ? 0 : 1 - k, h = 92 + fat * 42, y = 250 - h;
+      for (const [x, f, a] of fat > 0.05 ? [
+        [-38, "#e0313f", -0.3],
+        [-12, "#ffcf33", 0.1],
+        [14, "#8a5fd0", -0.1],
+        [40, "#1fa95f", 0.35]
+      ] : []) {
+        c.save();
+        c.translate(m + x, y + 8);
+        c.rotate(a + Math.sin(t * 9 + x) * 0.05);
+        box(c, -10, -46 * fat, 20, 60, f, 5);
+        c.restore();
+      }
+      box(c, m - 72 - fat * 10, y, 144 + fat * 20, h, "#1f2d54", 30);
+      box(c, m - 52, y + h * 0.5, 104, h * 0.4, "#2c3f6e", 12);
+      star(c, m, y + h * 0.3, 14, "#eeaa1c");
+      limb(c, [m - 58, y + 8], [m + 58, y + 8], 5, "#c9ced6");
+      limb(c, [m - 58, y + 8], [m - 58 + 116 * (ok ? 1 : k), y + 8], 8, "#ffcf33");
+      if (!ok)
+        for (const s of [-1, 1])
+          limb(
+            c,
+            [m + s * 46, y - 42 + (side * s > 0 ? 24 : 0)],
+            [m + s * 46, y - 20 + (side * s > 0 ? 24 : 0)],
+            19,
+            "#e8b48c"
+          );
+    },
+    dog: (c, m, k, t, side, ok) => {
+      const x = m + 74 - k * 34 + side * 5, y = 244;
+      limb(c, [x + 62, y - 34], [x + 84, y - 54 + Math.sin(t * 18) * 9], 9, "#b9773f");
+      disc(c, x + 26, y - 34, 42, "#b9773f", 24);
+      [0, 14, 42, 54].forEach((a) => limb(c, [x + a, y - 20], [x + a + (ok ? 0 : 8), y + 6], 10, "#a3652f"));
+      disc(c, x - 20, y - 50, 24, "#b9773f", 21);
+      disc(c, x - 38, y - 42, 13, "#e3b27c", 11);
+      disc(c, x - 50, y - 47, 5, "#17131f");
+      disc(c, x - 22, y - 56, 4, "#17131f");
+      disc(c, x - 4, y - 46, 10, "#7a4b2a", 19);
+      const s = ok ? m - 86 : x - 76;
+      box(c, s - 30, y - 50, 56, 24, "#17131f", 10);
+      box(c, s + 2, y - 64, 26, 34, "#17131f", 8);
+      box(c, s - 32, y - 30, 62, 8, "#5c3a1c", 3);
+      if (!ok) for (const a of [-16, 0]) disc(c, s + 24, y - 12 + a * 0.3, 3, "#9fd0ff", 5);
+      bubble(c, m - 46, 112, ok ? "Woof?" : "Grrrr!", 110);
+    }
+  };
+  var messRoom = (id) => MESS_SAYS[id][0];
+  var drawMess = (c, w, job, t, side) => {
+    const ok = job.done >= MESSES[job.id].taps;
+    SCENE[job.id](c, w / 2 + 26, Math.min(1, job.done / job.taps), t, side, ok);
+    return ok;
+  };
+  var routeAt = (w, i) => {
+    const wide = Math.min(250, (w - 30) / 2);
+    return [w / 2 + (i ? 1 : -1) * (wide / 2 + 5), wide];
+  };
+  var drawRoute2 = (c, w, chosen2) => {
+    for (const i of [0, 1]) {
+      const [x, wide] = routeAt(w, i), on = chosen2 === i;
+      limb(c, [x, 200], [x, 372], 12, "#8a5a34");
+      box(c, x - wide / 2, 80, wide, 176, on ? "#d8f7c9" : "#fff", 16);
+      c.save();
+      c.beginPath();
+      c.roundRect(x - wide / 2 + 9, 89, wide - 18, 98, 10);
+      c.clip();
+      box(c, x - wide / 2, 89, wide, 98, "#bfe8f7");
+      if (i) {
+        box(c, x - wide / 2, 150, wide, 40, "#62b455");
+        [-52, 50].forEach((a) => tree(c, x + a, 164, 0.5, "#3fa355", "#2f8a45"));
+        poly(
+          c,
+          [
+            [x - 10, 150],
+            [x + 8, 150],
+            [x + 34, 190],
+            [x - 34, 190]
+          ],
+          "#b98a5a"
+        );
+        disc(c, x + 2, 178, 17, "#6b4226", 6);
+      } else {
+        [-58, 0, 58].forEach((a, n) => {
+          box(c, x + a - 26, 122, 52, 46, ["#c9705a", "#e8c48a", "#b9c9d9"][n]);
+          poly(
+            c,
+            [
+              [x + a - 30, 124],
+              [x + a, 98],
+              [x + a + 30, 124]
+            ],
+            "#54586b"
+          );
+          box(c, x + a - 7, 142, 14, 26, "#1f3a6e", 2);
+        });
+        box(c, x - wide / 2, 166, wide, 24, "#c3c0c8");
+      }
+      c.restore();
+      OLY_TEXT(c, i ? "THE PARK" : "THE STREET", x, 215, 29, "#24102f", wide - 16);
+      OLY_TEXT(c, i ? "Shorter, but muddy" : "Longer, but clean", x, 241, 21, "#5d4a69", wide - 14);
+    }
+  };
+  var drawPark2 = (c, x, w, d, sky2, tm) => {
+    if (x <= 0) return;
+    const cold = sky2 === "cold", [a, b, path, line] = cold ? ["#f4f8fc", "#e0eaf4", "#dcd3c6", "#c2b6a6"] : sky2 === "rain" ? ["#4f8a4c", "#437a41", "#a87c50", "#8c6440"] : ["#62b455", "#54a548", "#c89a68", "#a87c50"];
+    c.save();
+    c.beginPath();
+    c.rect(0, 232, Math.min(w, x), 190);
+    c.clip();
+    box(c, 0, 232, w, 110, a);
+    along(w, d * 0.3, 330, 200, (px, i) => {
+      disc(c, px + 80, 268, 74, cold ? "#cfe6f2" : "#5aa9d6", 13);
+      for (let n = 0; n < 2; n++) {
+        const q = px + 52 + n * 42 + Math.sin(tm + i + n) * 6;
+        disc(c, q, 263, 10, n ? "#fff" : "#8a5a34", 6);
+        disc(c, q + 9, 255, 5, n ? "#fff" : "#1f8a4c");
+        limb(c, [q + 13, 256], [q + 17, 256], 3, "#ff8a1f");
+      }
+    });
+    c.restore();
+    c.save();
+    c.beginPath();
+    c.rect(0, 0, Math.min(w, x), 420);
+    c.clip();
+    along(
+      w,
+      d * 0.55,
+      170,
+      140,
+      (px, i) => tree(c, px, 318, 1.5 + (i & 1) * 0.35, cold ? "#eef4fa" : "#3fa355", cold ? "#d3dfeb" : "#2f8a45")
+    );
+    along(w, d * 0.8, 430, 160, (px) => {
+      for (const y of [286, 298, 312]) limb(c, [px, y], [px + 84, y], 6, "#8a5a34");
+      for (const q of [8, 76]) limb(c, [px + q, 284], [px + q, 334], 5, "#3a3a4a");
+    });
+    box(c, 0, 326, w, 100, b);
+    box(c, 0, 344, w, 62, path, 4);
+    along(w, d, 46, 40, (px, i) => disc(c, px, 352 + rnd(i) * 46, 2 + rnd(i + 5) * 3, line, 2));
+    along(
+      w,
+      d,
+      120,
+      60,
+      (px, i) => [0, 6, 12].forEach((q) => limb(c, [px + q, 343], [px + q * 1.5 - 4, 331 - (i & 1) * 4], 2.4, a))
+    );
+    c.restore();
+    for (const q of [0, 54]) {
+      box(c, x - 12 + q, 236, 20, 104, "#a3563f", 3);
+      disc(c, x - 2 + q, 232, 12, "#e2dcc8");
+    }
+    c.beginPath();
+    c.arc(x + 25, 236, 30, Math.PI, TAU);
+    c.lineWidth = 6;
+    c.strokeStyle = "#24304f";
+    c.stroke();
+  };
+  var PARK_WAY = {
+    mud: (c, x, o, tm, path) => {
+      const m = x + o.len / 2;
+      disc(c, m, path + 1, o.len / 2 + 8, "#4f2f1a", 11);
+      disc(c, m - 5, path - 1, o.len / 2 - 6, "#7a4b2a", 6);
+      disc(c, m + 15, path + 3, 9, "#94613a", 2.6);
+      for (let i = 0; i < 2; i++) {
+        const k = (tm * 0.8 + i / 2) % 1;
+        disc(c, m - 18 + i * 30, path - k * 3, 5 * Math.sin(k * Math.PI), "#94613a");
+      }
+    },
+    /* somebody has kicked their football rather hard */
+    ball: (c, x, o, tm) => {
+      const y = 296 + Math.sin(tm * 5) * 4, m = x + 20;
+      for (const q of [-12, 0, 12]) limb(c, [m + 28, y + q], [m + 56 - Math.abs(q), y + q], 3, "rgba(255,255,255,.8)");
+      disc(c, m, y, 21, "#17131f");
+      disc(c, m, y, 19, "#ffffff");
+      for (let i = 0; i < 5; i++) {
+        const a = tm * -8 + i * TAU / 5;
+        disc(c, m + Math.cos(a) * 14, y + Math.sin(a) * 14, 4.6, "#17131f");
+      }
+      disc(c, m, y, 5.5, "#17131f");
+    },
+    /* a seagull that wants your breakfast */
+    gull: (c, x, o, tm) => {
+      const y = 290 + Math.sin(tm * 6) * 5, m = x + 24, flap = Math.sin(tm * 15) * 22;
+      limb(c, [m + 6, y - 6], [m + 32, y - 28 - flap], 12, "#aab4c4");
+      disc(c, m + 6, y, 27, "#ffffff", 12);
+      limb(c, [m + 30, y - 2], [m + 42, y - 6], 8, "#e9edf7");
+      limb(c, [m + 4, y - 6], [m + 18, y - 34 - flap], 13, "#c9d2df");
+      limb(c, [m + 18, y - 34 - flap], [m + 26, y - 44 - flap], 8, "#24304f");
+      disc(c, m - 20, y - 7, 11, "#ffffff");
+      poly(
+        c,
+        [
+          [m - 28, y - 11],
+          [m - 46, y - 3],
+          [m - 28, y - 2]
+        ],
+        "#ffb01f"
+      );
+      poly(
+        c,
+        [
+          [m - 27, y + 2],
+          [m - 42, y + 5],
+          [m - 26, y - 1]
+        ],
+        "#e08a00"
+      );
+      disc(c, m - 22, y - 10, 2.4, "#17131f");
+      limb(c, [m - 28, y - 17], [m - 18, y - 14], 2.4, "#17131f");
+    }
+  };
+  var drawMud = (c, n) => {
+    for (let i = 0; i < Math.min(16, n * 4); i++)
+      disc(
+        c,
+        -12 + rnd(i * 7 + 3) * 24,
+        -14 - rnd(i * 5 + 1) * 88,
+        2.4 + rnd(i + 2) * 3.4,
+        i % 3 ? "#6b4226" : "#8a5a34"
+      );
   };
 
   // src/challenges/bus/house.js
@@ -18094,6 +18667,7 @@
     extra();
   });
   var BUS_ART = {
+    ...MESS_ART,
     blazer: (c) => top(c, BLAZER, "#0b1122", () => {
       poly(
         c,
@@ -18753,20 +19327,22 @@
     badge(c, 0, -32, 5);
     c.restore();
   };
-  var roomOf = (q) => q.kind === "teeth" ? "bathroom" : q.what === "dress" ? "bedroom" : q.kind === "list" || q.what === "bag" ? "kitchen" : "hall";
+  var roomOf = (q) => q.kind === "mess" ? messRoom(q.id) : q.kind === "teeth" ? "bathroom" : q.what === "dress" ? "bedroom" : q.kind === "list" || q.what === "bag" ? "kitchen" : "hall";
   var drawHouse = (c, w, e, { look: look2, tm, side }) => {
-    const job = e.job(), sad = e.lock > 0 && ["froth", "pick", "feet", "box"].includes(e.why), glad = e.last && (e.last[1] || job.what === "bag"), back2 = job.kind === "door" && e.back > 0, ready = job.kind === "door" && !back2, trip = back2 ? -e.back / BUS.forgot.far * TAU : 0;
+    const job = e.job(), sad = e.lock > 0 && ["froth", "pick", "mess", "feet", "box"].includes(e.why), glad = e.last && (e.last[1] || job.what === "bag"), back2 = job.kind === "door" && e.back > 0, ready = job.kind === "door" && !back2, trip = back2 ? -e.back / BUS.forgot.far * TAU : 0;
     ROOMS[roomOf(job)](c, w);
     if (job.what === "coat") drawWindow(c, w - 148, 284, 124, 76, job.sky, tm);
-    const px = job.kind === "teeth" ? Math.max(54, w / 2 - 190) : job.kind === "box" || job.kind === "feet" ? w * 0.14 : back2 ? w / 2 + Math.sin(trip) * w * 0.36 : w * 0.3;
+    const fixed = !!job.taps && drawMess(c, w, job, tm, side);
+    const px = job.taps ? Math.max(42, w * 0.13) : job.kind === "teeth" ? Math.max(54, w / 2 - 190) : job.kind === "box" || job.kind === "feet" ? w * 0.14 : back2 ? w / 2 + Math.sin(trip) * w * 0.36 : w * 0.3;
     if (job.kind === "teeth") drawTeeth(c, w, job, e, tm, side);
     else if (job.kind === "list") drawList(c, w, job, e);
-    else if (job.kind === "pick") drawCards(c, w, job, e, tm);
+    else if (job.of) drawCards(c, w, job, e, tm);
     else if (job.kind === "box") drawBoxes(c, w, job, e, tm);
     else if (job.kind === "feet") drawFeet(c, w, job, e, tm);
-    else drawDoor(c, w, e, tm);
+    else if (job.kind === "route") drawRoute2(c, w, e.turned);
+    else if (!job.taps) drawDoor(c, w, e, tm);
     if (job.kind === "list") return;
-    const hop = glad ? Math.abs(Math.sin(tm * 12)) * 9 : 0;
+    const hop = glad || fixed ? Math.abs(Math.sin(tm * 12)) * 9 : 0;
     c.save();
     c.translate(px, 408 - hop);
     if (back2 && Math.cos(trip) < 0) c.scale(-1, 1);
@@ -18777,27 +19353,13 @@
       1.24,
       back2 ? trip * 14 : tm * 2.6,
       { ...look2, mood: sad || back2 ? "weary" : look2.mood },
-      back2 ? "run" : glad || ready ? "win" : "rest"
+      back2 ? "run" : glad || fixed || ready ? "win" : "rest"
     );
     c.restore();
     if (job.what === "bag") drawBag(c, w * 0.62, 404, 1.9, e.bag.length);
     if (job.kind === "box") {
       drawRunner(c, w * 0.8, 404 - Math.abs(Math.sin(tm * 7)) * 8, 1, tm * 5, BROTHER, "win");
     }
-  };
-  var BROTHER = {
-    vest: { id: "bub", c: "#1fa95f", d: "#ffcf33", style: "band", long: true },
-    shorts: { id: "buc", c: "#3f7fd0", d: "#ffffff", style: "plain" },
-    tier: 0,
-    shoe: "#ffffff",
-    fit: 0,
-    g: "m",
-    age: "child",
-    h: "short",
-    style: "curly",
-    hair: "#5a3420",
-    skin: "#e8b48c",
-    skinD: "#c98f68"
   };
 
   // src/challenges/bus/street.js
@@ -18811,22 +19373,22 @@
     c.translate(x, y - (go2 ? Math.abs(Math.sin(t * 16)) * 1.5 : Math.sin(t * 24) * 0.6));
     c.scale(s, s);
     disc(c, 0, 2, 138, "rgba(20,8,28,.25)", 7);
-    box(c, -130, -116, 226, 102, "#ffc21a", 14);
-    box(c, 70, -76, 62, 62, "#ffc21a", 12);
-    box(c, -130, -116, 226, 16, "#ffe07a", 10);
-    box(c, -130, -46, 262, 6, "#17131f");
-    box(c, -130, -32, 262, 4, "#17131f");
-    for (let i = 0; i < 5; i++) {
-      const wx = -122 + i * 35;
-      box(c, wx, -94, 30, 34, "#17131f", 5);
-      box(c, wx + 2, -92, 26, 30, "#bfe8f7", 4);
-      if (faces2) {
-        const b = Math.abs(Math.sin(t * 5 + i * 1.3)) * 3;
-        disc(c, wx + 15, -70 - b, 9, ["#e8b48c", "#8a5a3c", "#f6d3b8", "#5c3a28", "#c98f68"][i]);
-        disc(c, wx + 15, -77 - b, 9, ["#5a3420", "#17131f", "#d98b2b", "#17131f", "#7a2f10"][i], 5);
-        disc(c, wx + 18, -70 - b, 1.5, "#17131f");
+    box(c, -130, -196, 250, 184, "#d3202f", 16);
+    box(c, -130, -196, 250, 15, "#f0565f", 10);
+    box(c, -130, -110, 250, 12, "#f6ead2");
+    box(c, -130, -46, 250, 5, "#8f0f1b");
+    box(c, 100, -60, 28, 46, "#d3202f", 10);
+    for (let i = 0; i < 12; i++) {
+      const up = i > 4, wx = up ? -122 + (i - 5) * 34 : -122 + i * 35, wy = up ? -174 : -92;
+      box(c, wx, wy, 30, 36, "#17131f", 5);
+      box(c, wx + 2, wy + 2, 26, 32, "#bfe8f7", 4);
+      if (faces2 && i !== 8) {
+        const b = Math.abs(Math.sin(t * 5 + i * 1.3)) * 3, y2 = wy + 24 - b, n = i * 3 % 5;
+        disc(c, wx + 15, y2, 9, ["#e8b48c", "#8a5a3c", "#f6d3b8", "#5c3a28", "#c98f68"][n]);
+        disc(c, wx + 15, y2 - 7, 9, ["#5a3420", "#17131f", "#d98b2b", "#17131f", "#7a2f10"][n], 5);
+        disc(c, wx + 18, y2, 1.5, "#17131f");
         c.beginPath();
-        c.arc(wx + 17, -68 - b, 3.4, 0.2, 2.6);
+        c.arc(wx + 17, y2 + 2, 3.4, 0.2, 2.6);
         c.lineWidth = 1.4;
         c.strokeStyle = "#7c0f19";
         c.stroke();
@@ -18854,10 +19416,10 @@
       limb(c, [68, -50], [60, -56], 5.5, "#8a5a3c");
       limb(c, [78, -50], [88, -56], 5.5, "#8a5a3c");
     }
-    box(c, 97, -98, 20, 28, "#bfe8f7", 4);
-    box(c, -98, -116, 128, 15, "#17131f", 4);
-    OLY_TEXT(c, "SCHOOL BUS", -34, -104, 15, "#ffc21a", 120);
-    disc(c, 127, -42, 6, "#fff6c8");
+    box(c, 97, -94, 20, 32, "#bfe8f7", 4);
+    box(c, -98, -135, 150, 22, "#17131f", 4);
+    OLY_TEXT(c, "SCHOOL BUS", -23, -118, 20, "#ffc21a", 140);
+    disc(c, 123, -34, 6, "#fff6c8");
     disc(c, -127, -42, 5, "#e0313f");
     [-82, 84].forEach((wx) => {
       disc(c, wx, -12, 20, "#17131f");
@@ -18870,6 +19432,9 @@
     c.restore();
   };
   var WAY = {
+    mud: (c, x, o, tm) => PARK_WAY.mud(c, x, o, tm, PATH),
+    ball: PARK_WAY.ball,
+    gull: PARK_WAY.gull,
     puddle: (c, x, o, tm, sky2) => {
       const m = x + o.len / 2;
       disc(c, m, PATH + 1, o.len / 2 + 7, sky2 === "cold" ? "#d9ecf7" : "#3f79b8", 10);
@@ -19023,6 +19588,7 @@
       [20].forEach((a) => box(c, x + a - 14, y + 16, 28, 12, "#e0313f", 2));
     }
   };
+  var HIGH = ["branch", "ladder", "ball", "gull"];
   var drawRoad = (c, x, o, tm, waits) => {
     const l = o.len;
     poly(
@@ -19169,6 +19735,7 @@
     along(w, d, 68, 60, (x) => limb(c, [x, KERB + 2], [x - 20, KERB + 72], 1.6, "rgba(70,60,84,.28)"));
     box(c, 0, KERB + 70, w, 6, "#8d93a3");
     box(c, 0, KERB + 76, w, 20, "#5b5f6b");
+    if (e.park) drawPark2(c, at(BUS.run.long - BUS.run.sprint - 60), w, d, sky2, tm);
     const stop = at(BUS.run.long);
     if (stop < w + 260 && !e.away) drawStop(c, stop + 250);
     if (!e.away) drawPassing(c, w, at, e, tm);
@@ -19176,7 +19743,7 @@
       const x = at(o.x);
       if (x > w + 140 || x + o.len < -160) continue;
       if (o.kind === "road") drawRoad(c, x, o, tm, m.wait > 0 && o.x === m.kerb);
-      else if (o.kind !== "branch" && o.kind !== "ladder") WAY[o.kind](c, x, o, tm, sky2);
+      else if (!HIGH.includes(o.kind)) WAY[o.kind](c, x, o, tm, sky2);
     }
     const up = m.air > 0 ? 4 * (m.air / BUS.run.air) * (1 - m.air / BUS.run.air) * 62 : 0, low = m.low > 0 ? Math.min(1, m.low * 9, (BUS.run.low - m.low) * 12) * 0.42 : 0, halt = m.wait > 0 && m.v < 0.3, slide = !up && !m.stuck && e.way.some((o) => o.kind === "ice" && !o.by && d > o.x && d < o.x + o.len);
     c.save();
@@ -19193,11 +19760,13 @@
       { ...look2, mood: m.stuck > 0 ? "weary" : look2.mood },
       slide ? "win" : still || halt ? "rest" : "run"
     );
+    if (e.dirt) drawMud(c, e.dirt);
     drawBag(c, -16, -70, 0.9, 3);
+    if (e.snack) drawToast(c, 34, -92, 0.42, e.snack);
     c.restore();
     for (const o of e.way) {
       const x = at(o.x);
-      if (x < w + 140 && x > -200 && (o.kind === "branch" || o.kind === "ladder")) WAY[o.kind](c, x, o, tm, sky2);
+      if (x < w + 140 && x > -200 && HIGH.includes(o.kind)) WAY[o.kind](c, x, o, tm, sky2);
     }
     if (m.stuck > 0)
       for (let i = 0; i < 3; i++)
@@ -19220,7 +19789,7 @@
     for (const o of e.way) if (o.kind === "road") box(c, x + 21 + (w - 66) * o.x / L, y + 28, 6, 16, "#fff", 2);
     disc(c, x + 24 + (w - 66) * k, y + 36, 9, "#e0313f");
     disc(c, x + 24 + (w - 66) * k, y + 36, 4, "#fff");
-    drawBus2(c, x + w - 30, y + 42, 0.2, 0, { faces: 0 });
+    drawBus2(c, x + w - 28, y + 46, 0.18, 0, { faces: 0 });
   };
   var drawJobs = (c, x, y, w, list) => {
     box(c, x, y, w, 56, "#0b2440d8", 12);
@@ -19260,9 +19829,9 @@
     box(c, -r * 0.95, -r * 0.5, r * 1.9, r * 0.32, won2 ? "#c8202f" : "#9d93a8");
     OLY_TEXT(c, "BUS PASS", 0, -r * 0.25, r * 0.28, "#fff", r * 1.7);
     c.save();
-    c.translate(-r * 0.1, r * 0.46);
+    c.translate(-r * 0.1, r * 0.5);
     if (!won2) c.filter = "grayscale(1)";
-    drawBus2(c, 0, 0, r / 168, 0, {});
+    drawBus2(c, 0, 0, r / 310, 0, {});
     c.restore();
     star(c, r * 0.72, r * 0.1, r * 0.17, won2 ? "#fff6b0" : "#eae5ee");
     OLY_TEXT(c, "GOLD", r * 0.71, r * 0.5, r * 0.2, ink, r * 0.4);
@@ -21588,7 +22157,7 @@
     ],
     tube: [() => TUBE, { train: [4.2, 27.2, 33.82] }],
     steam: [() => STEAM, { home: 66.5, clock: 5417 }],
-    bus: [() => BUS, { list: { n: 5 }, hide: { swaps: 4 }, run: { speed: 211 }, hold: { secs: 0.7 } }],
+    bus: [() => BUS, { list: { n: 5 }, hide: { swaps: 4 }, run: { speed: 209 }, hold: { secs: 0.7 } }],
     swim: [() => SWIM, { shut: 66 }],
     oly: [() => OLY, { first: true, rivals: { power: [0.035, 0.1] } }],
     cross: [() => CROSS, { first: true, gain: 0.32, kick: { rivals: [0.103, 0.19] } }],
@@ -22040,7 +22609,7 @@
         b.dataset.h ? visit("chalSec", b.dataset.h) : b.dataset.p ? visit("person", b.dataset.p) : visit("courseSec", b.dataset.c);
     };
   $("personBack").onclick = $("courseBack").onclick = $("chalBack").onclick = goBack;
-  var person = async () => {
+  var person2 = async () => {
     const id = personId, own = S.runners[id], seen = boardAll().find((x) => !x.real && (x.fid || x.id) === id);
     if (!own && !seen) return go("board");
     if (own) return personShow(own, own.races.length);
@@ -24264,10 +24833,10 @@
   // src/challenges/bus/party.js
   var drawBusParty = (cv, t, name, look2, beat, won2) => {
     const q = cv.getBoundingClientRect(), { c, w, h } = fit(cv, 640 * Math.max(1, q.height / Math.max(320, q.width) / 1.25)), foot = cv.nextElementSibling ? cv.nextElementSibling.offsetHeight : 0, fl = h - Math.max(110, (foot + 40) * h / Math.max(1, q.height)) - 30, mid = w / 2, b = t / beat, hop = (z) => Math.abs(Math.sin(z * Math.PI)), big = Math.min(1.35, Math.max(1.05, w / 440)), by = h * 0.1, jolt = Math.sin(t * 9) * 1.5, top2 = Math.max(by + 190, fl - 440 * big), seat = fl - 116 * big;
-    box(c, 0, 0, w, h, "#ffc21a");
+    box(c, 0, 0, w, h, "#d3202f");
     c.save();
     c.translate(0, jolt);
-    box(c, -10, by - 70, w + 20, 66, "#ffe07a");
+    box(c, -10, by - 70, w + 20, 66, "#f6ead2");
     const ww = Math.min(w - 30, 760), wx = mid - ww / 2, wh = seat - top2 - 8;
     box(c, wx - 9, top2 - 9, ww + 18, wh + 18, "#17131f", 26);
     c.save();
@@ -24292,7 +24861,7 @@
       "#5b5f6b"
     );
     for (let i = 0; i < 6; i++) {
-      const k = 1 - (t * 0.5 + i / 6) % 1, z = k * k, y = far + z * wh * 0.6;
+      const k = (t * 0.5 + i / 6) % 1, z = k * k, y = far + z * wh * 0.6;
       limb(c, [mid, y], [mid, y + 18 * z], 1 + 6 * z, "#fff");
       for (const s of [-1, 1]) {
         const x = mid + s * (26 + z * ww * 0.5);
@@ -24339,8 +24908,8 @@
       for (let k = 0; k < 3; k++) star(c, x + 20 + k * 20, seat + 26 + k % 2 * 22, 6, "#ffcf33");
     }
     [w * 0.1, w * 0.9].forEach((x) => {
-      limb(c, [x, by - 8], [x, fl + 8], 8, "#e0313f");
-      limb(c, [x - 2, by - 8], [x - 2, fl + 8], 2, "#ff9aa2");
+      limb(c, [x, by - 8], [x, fl + 8], 8, "#ffcf33");
+      limb(c, [x - 2, by - 8], [x - 2, fl + 8], 2, "#fff2b0");
     });
     const wide = Math.min(w * 0.3, 190), dance = (x, z, i, lk) => {
       const part = Math.floor(b / 8) % 2;
@@ -24440,6 +25009,104 @@
     ]
   };
 
+  // src/challenges/bus/gate.js
+  var EXCUSES = [
+    "My alarm clock is still asleep.",
+    "A seagull is holding my toast for ransom.",
+    "I was early, but for Tuesday.",
+    "My shoelaces were having an argument.",
+    "The dog ate my bus.",
+    "I had to wait for my socks to agree on a colour.",
+    "A snail was in front of me, and it is rude to overtake.",
+    "I put my jumper on, and it took me an hour to find the way out.",
+    "My little brother sold my shoes to a cat.",
+    "I ran so fast that I arrived yesterday and had to come back.",
+    "The lollipop lady told me to stop, and never told me to start.",
+    "My bag was so full that it set off without me.",
+    "I was teaching a pigeon to read, and it got to a good bit.",
+    "The mirror would not let me leave until my hair said sorry.",
+    "I jumped over a puddle and landed in Wednesday.",
+    "My homework needed a lie-in.",
+    "A squirrel asked me for directions, and then for a second opinion.",
+    "I brushed my teeth so well that I had to stop and show everybody.",
+    "The wind was going the other way, and I did not like to argue.",
+    "I did catch the bus, but it was too heavy to carry."
+  ];
+  var excuseBook = (n) => n ? `<div class="shelf"><details id="busBook"><summary><b>Your book of excuses: ${n} of ${EXCUSES.length}</b></summary><ol>${EXCUSES.slice(
+    0,
+    n
+  ).map((x) => `<li>${x}</li>`).join("")}</ol></details></div>` : "";
+  var starRow = (n) => `<span class="buStars" role="img" aria-label="${n} ${n === 1 ? "star" : "stars"} out of 3">${[1, 2, 3].map((i) => `<i class="${i <= n ? "on" : ""}">★</i>`).join("")}</span>`;
+  var gateWords = (e) => e.dirt > 2 ? "Is there a child under all that mud?" : e.dirt ? "Is that mud, or a new school uniform?" : e.forgot.length ? "Very smart! And you remembered everything, in the end." : e.held ? "Clean, packed, and only just in time. My favourite sort of morning." : "Early, packed and spotless! Are you feeling all right?";
+  var TEACHER = {
+    vest: { id: "but", c: "#7a3fb0", d: "#ffe27a", style: "plain", long: true },
+    shorts: { id: "buv", c: "#24304f", d: "#24304f", style: "plain", long: true },
+    tier: 0,
+    shoe: "#17131f",
+    fit: 0.1,
+    g: "f",
+    age: "adult",
+    h: "tall",
+    style: "bun",
+    hair: "#8d93a3",
+    skin: "#c98f68",
+    skinD: "#a56f4b",
+    glasses: { style: "round", c: "#17131f" }
+  };
+  var gatePic = (e, look2) => {
+    const v = document.createElement("canvas");
+    v.width = 840;
+    v.height = 400;
+    const c = v.getContext("2d");
+    c.lineCap = c.lineJoin = "round";
+    box(c, 0, 0, 840, 400, "#8fd0f2");
+    box(c, 250, 70, 420, 250, "#b8604a");
+    poly(
+      c,
+      [
+        [400, 72],
+        [460, 20],
+        [520, 72]
+      ],
+      "#54586b"
+    );
+    disc(c, 460, 50, 17, "#fff");
+    limb(c, [460, 50], [460, 61], 4, "#17131f");
+    limb(c, [460, 50], [469, 45], 4, "#17131f");
+    for (const x of [275, 335, 555, 615]) for (const y of [130, 200]) box(c, x, y, 34, 52, "#dff3fb", 3);
+    box(c, 430, 210, 60, 110, "#1f3a6e", 4);
+    box(c, 0, 316, 840, 90, "#c3c0c8");
+    for (const x of [170, 690]) {
+      box(c, x, 120, 34, 216, "#a3563f", 4);
+      disc(c, x + 17, 112, 21, "#e2dcc8");
+    }
+    box(c, 262, 76, 396, 42, "#24304f", 10);
+    OLY_TEXT(c, "WELCOME BACK TO SCHOOL", 460, 107, 30, "#ffcf33", 370);
+    [0, 1].forEach((i) => {
+      c.save();
+      c.translate(740 + i * 60, 344);
+      drawRunner(c, 0, 0, 1.1, i, schoolKid(i + 2), "win");
+      c.restore();
+    });
+    c.save();
+    c.translate(300, 384);
+    drawRunner(c, 0, 0, 1.75, 1, { ...look2, mood: e.dirt ? "weary" : look2.mood }, e.dirt ? "rest" : "win");
+    drawMud(c, e.dirt * 2);
+    c.restore();
+    if (!e.dirt)
+      [
+        [226, 170],
+        [378, 150],
+        [392, 250]
+      ].forEach(([x, y]) => star(c, x, y, 13, "#ffe27a"));
+    c.save();
+    c.translate(560, 388);
+    c.scale(-1, 1);
+    drawRunner(c, 0, 0, 1.9, 1, { ...TEACHER, mood: e.dirt ? "weary" : void 0 }, "rest");
+    c.restore();
+    return `<img class="buGate" src="${v.toDataURL("image/jpeg", 0.86)}" alt="A teacher looking at you at the school gate">`;
+  };
+
   // src/challenges/bus/page.js
   var goes = () => dayTime(BUS.start, BUS.leave * BUS.clock);
   var busTime = (r) => r.busBest ? mmss(r.busBest) : "";
@@ -24448,8 +25115,8 @@
     place: "town",
     start: ["Get out of bed", "Get up again"],
     how: "Look at the list, remember what goes in your bag, and find it all. Then jump, duck, and stop at the roads on the way to the bus.",
-    win: r.train.bus ? `You caught the bus!${r.busBest ? ` Your quickest morning is ${busTime(r)}` : ""}` : "Get there in time to win a golden bus pass and a school uniform. You also get faster for good"
-  });
+    win: r.train.bus ? `You caught the bus!${r.busBest ? ` Your quickest morning is ${busTime(r)}` : ""}${r.busStars ? `. Most stars: ${r.busStars} of 3` : ""}` : "Get there in time to win a golden bus pass and a school uniform. You also get faster for good"
+  }) + excuseBook(Math.min(EXCUSES.length, r.busLines || 0));
   var PYJAMAS = { id: "bup", c: "#8a6fd0", d: "#ffe27a", e: "#ffffff", style: "dots", long: true };
   var COATS2 = {
     rain: { id: "bur", c: "#24407e", d: "#4c6bb0", style: "plain", long: true },
@@ -24475,7 +25142,7 @@
     briefPage(g, r, {
       title: "Catch the School Bus",
       practice: "School bus practice",
-      sees: "Your runner with a school bag, running along a street of houses to a yellow school bus",
+      sees: "Your runner with a school bag, running along a street of houses to a red double-decker bus",
       where: "First day back",
       shout: "The alarm did not go off. Up, up, up!",
       card: `<h2>Be on the bus when it goes</h2><p style="margin:6px 0 12px">You get up at <b>${dayTime(BUS.start, 0)}</b>, and the bus goes at <b>${goes()}</b>. It takes about a minute to play.</p>${chBuilds(r, "bus", g.practice)}
@@ -24483,8 +25150,9 @@
     <div class="how"><p><b>1. Brush your teeth.</b><span class="byKey"> Keys: <kbd>←</kbd> and <kbd>→</kbd>.</span> Press left, right, left, right. Too fast, and there is toothpaste everywhere.</p>
     <p style="margin-top:10px"><b>2. Get dressed and pack your bag.</b><span class="byKey"> Keys: <kbd>←</kbd> <kbd>↓</kbd> <kbd>→</kbd>.</span> Tap the right thing out of three. A quick right answer gives you a faster start outside.</p><div class="hoKey buKey">${k("blazer", "Yes")}${k("pyjama", "No!")}${k("kit", "Is it on the list?")}</div>
     <p style="margin-top:10px"><b>3. Coat and shoes.</b> Look out of the window to choose a coat, and put each shoe on the right foot.</p>
-    <p style="margin-top:10px"><b>4. Run for the bus.</b><span class="byKey"> Keys: <kbd>↑</kbd> to jump, <kbd>↓</kbd> to duck, and the space bar to stop.</span> <b>Jump</b> over puddles, bins and the dog. <b>Duck</b> under branches and ladders. On <b>ice</b>, touch nothing and slide. At every road, <b>stop and look</b> both ways.</p>
-    <p style="margin-top:10px"><b>5. Sprint!</b><span class="byKey"> Keys: <kbd>←</kbd> and <kbd>→</kbd>.</span> When the bus goes past you, press left, right, left, right until you are on it.</p></div>
+    <p style="margin-top:10px"><b>4. Choose your way, and run.</b><span class="byKey"> Keys: <kbd>↑</kbd> to jump, <kbd>↓</kbd> to duck, and the space bar to stop.</span> The park is shorter, but mud holds you up. <b>Jump</b> over puddles, bins and the dog. <b>Duck</b> under branches, ladders and the seagulls, who want your toast. Keep it, and it gives you energy. On <b>ice</b>, touch nothing and slide. At every road, <b>stop and look</b> both ways.</p>
+    <p style="margin-top:10px"><b>5. Sprint!</b><span class="byKey"> Keys: <kbd>←</kbd> and <kbd>→</kbd>.</span> When the bus goes past you, press left, right, left, right until you are on it.</p>
+    <p style="margin-top:10px"><b>Three stars:</b> be on time, forget nothing, and keep your uniform clean. And be ready for a surprise. Something goes wrong every morning!</p></div>
     <p class="small" style="margin:12px 0 0"><b>On a real road,</b> always stop, look and listen before you cross, and never run out to catch a bus. There will be another one.</p>`,
       won: () => `You have already caught the bus.${r.busBest ? ` Your quickest morning is ${busTime(r)}. Can you beat it?` : ""}`,
       start: ["Get out of bed", "Get out of bed"],
@@ -24516,6 +25184,7 @@
     box: ["Your little brother has hidden your shoe! Watch the boxes.", "Shoes"],
     feet: ["Which foot does this shoe go on?", "Shoes"],
     door: ["Have you got everything?", ""],
+    route: ["Which way? The park is shorter, but it is very muddy.", ""],
     run: ["Run for the bus!", ""]
   };
   var BUS_SAYS = {
@@ -24524,33 +25193,44 @@
     dog: "Woof! The dog wants to play. Jump next time.",
     branch: "Ouch! Duck under the branches.",
     ladder: "Clang! Duck under the ladder.",
+    mud: "SPLAT! Jump over the mud.",
+    ball: "Bonk! Duck under the football.",
+    gull: "SQUAWK! The seagull has your breakfast! Duck next time.",
     ice: "Whoops! On ice, touch nothing.",
     road: "STOP! The lollipop lady saves you. Always stop and look."
   };
   var NOT_THAT = {
     dress: "You cannot wear that to school!",
     coat: "Look at the weather again!",
+    mess: "Not that one! Try again.",
     box: "Not in there! Your brother is laughing.",
     feet: "Wrong foot! The buckle goes on the outside."
   };
   var nameOf2 = (q) => q.what || q.kind;
-  var buttons = (q, tap) => tap || q.kind === "teeth" ? ["Left", "", "Right"] : q.kind === "pick" ? q.of.map((k) => BUS_WORDS[k]) : q.kind === "list" ? ["", "Got it!", ""] : q.kind === "box" ? ["Left box", "Middle box", "Right box"] : q.kind === "feet" ? ["Left foot", "", "Right foot"] : q.kind === "run" ? ["Jump", "Stop and look", "Duck"] : ["", "", ""];
+  var asks = (q) => q.kind === "mess" ? MESS_SAYS[q.id][1] : TO_DO[nameOf2(q)][0];
+  var buttons = (q, tap) => tap || q.kind === "teeth" || q.taps ? ["Left", "", "Right"] : q.of && q.kind !== "list" ? q.of.map((k) => BUS_WORDS[k]) : q.kind === "list" ? ["", "Got it!", ""] : q.kind === "box" ? ["Left box", "Middle box", "Right box"] : q.kind === "route" ? ["Street", "", "Park"] : q.kind === "feet" ? ["Left foot", "", "Right foot"] : q.kind === "run" ? ["Jump", "Stop and look", "Duck"] : ["", "", ""];
   var runBus = (g) => {
     const e = startRace(g, makeBus, busEnd);
     if (!e) return;
-    const r = me(), T = BUS, lk = look(r), song = PARKSONGS.bus, feet = [$("buA"), $("buB"), $("buC")], cv = $("trCv");
-    let state = "set", t = -COUNT_SECS, was = 0, legs2 = 0, stop = 0, side = -1, brush = -1, job = -1, told = 0, shown = "", quick = -9, rate = "", last2 = "", wide = 400;
+    const r = me();
+    if (!g.practice && !levelOf && r.busMiss >= BUS.kind.from)
+      e.wait = Math.min(BUS.kind.most, BUS.kind.secs * (r.busMiss - BUS.kind.from + 1));
+    const T = BUS, lk = look(r), song = PARKSONGS.bus, feet = [$("buA"), $("buB"), $("buC")], cv = $("trCv");
+    let state = "set", t = -COUNT_SECS, was = 0, legs2 = 0, stop = 0, side = -1, brush = -1, job = -1, told = 0, shown = "", quick = -9, pop = "", rate = "", last2 = "", wide = 400;
     $("trWhere").hidden = true;
     const { say, quiet, count: count2 } = lineUp(g, () => t);
     const start = () => {
       job = e.n;
-      say(TO_DO[nameOf2(e.job())][0], 1.6);
+      say(asks(e.job()), 1.6);
     };
     const press = (i) => {
       if (state !== "run") return;
       const q = e.job(), did = e.press(i);
       if (!did) return;
-      if (did === "brush") {
+      if (did === "shove") {
+        side = i - 1;
+        beep([i ? 262 : 220], "triangle", 0.05);
+      } else if (did === "brush") {
         side = i - 1;
         beep([i ? 520 : 440], "sine", 0.03);
       } else if (did === "stride") beep([i ? 330 : 294], "triangle", 0.03);
@@ -24578,9 +25258,9 @@
     };
     cv.onpointerdown = (ev) => {
       const q = e.job();
-      if (g.over || !["pick", "box", "feet"].includes(q.kind) || ev.button) return;
+      if (g.over || !["pick", "mess", "box", "feet", "route"].includes(q.kind) || ev.button) return;
       const at = cv.getBoundingClientRect(), x = (ev.clientX - at.left) / at.width * wide;
-      const i = q.kind === "feet" ? x < wide / 2 ? 0 : 2 : [0, 1, 2].find((n) => Math.abs(x - cardAt(wide, n)[0]) < cardAt(wide, n)[1] / 2 + 5);
+      const i = q.taps || q.kind === "feet" || q.kind === "route" ? x < wide / 2 ? 0 : 2 : [0, 1, 2].find((n) => Math.abs(x - cardAt(wide, n)[0]) < cardAt(wide, n)[1] / 2 + 5);
       if (i !== void 0) press(i);
     };
     g.peek = () => ({
@@ -24597,9 +25277,14 @@
       back: e.back,
       sprint: e.sprints(),
       held: e.held,
+      mess: e.mess,
+      park: e.park,
+      snack: e.snack,
+      dirt: e.dirt,
+      stars: e.stars(),
       count: { ...e.count }
     });
-    const ROWS2 = ["Teeth", "Dress", "Bag", "Coat", "Shoes"], rowOf = (n) => ROWS2.indexOf(TO_DO[nameOf2(e.jobs[n])][1]);
+    const ROWS2 = ["Teeth", "Dress", "Bag", "Coat", "Shoes"], rowOf = (n) => ROWS2.indexOf(TO_DO[nameOf2(e.jobs[e.jobs[n].kind === "mess" ? n + 1 : n])][1]);
     animate((tm) => {
       if (g.over) return false;
       const dt = Math.min(0.1, tm - was);
@@ -24614,6 +25299,12 @@
         e.step(dt);
         if (e.n !== job && !e.end) start();
         for (const q2 of e.news.splice(0)) {
+          const was2 = e.jobs[e.n];
+          if (q2 === "right" && was2.kind === "mess") {
+            quick = tm + 0.5;
+            pop = MESS_SAYS[was2.id][2];
+            beep([523, 784], "triangle", 0.08);
+          }
           if (BUS_SAYS[q2]) {
             beep([220, 160, 120], "triangle", 0.09);
             say(BUS_SAYS[q2], 1.4);
@@ -24629,10 +25320,17 @@
             say(`Got the ${BUS_WORDS[e.forgot[got - 1]].toLowerCase()}! ${e.back ? "And again!" : "Now go!"}`, 1.1);
           } else if (q2 === "quick") {
             quick = tm;
+            pop = "QUICK!";
             beep([880, 1175], "sine", 0.05);
           } else if (q2 === "bus") {
             beep([392, 392], "square", 0.12);
             say("Beep beep! There is the bus! Left, right, left, right!", 2);
+          } else if (q2 === "eaten") {
+            beep([392, 330, 392], "triangle", 0.06);
+            say(`Munch, munch! That ${e.mess === "toast" ? "banana" : "toast"} gives you energy.`, 1.4);
+          } else if (q2 === "waits") {
+            beep([523, 659], "square", 0.1);
+            say("The driver has seen you running, and is waiting!", 2);
           } else if (q2 === "held") {
             beep([523, 659], "square", 0.1);
             say("Your friend is holding the doors! GO, GO, GO!", 2);
@@ -24685,7 +25383,7 @@
           10,
           10,
           w - 118,
-          ROWS2.map((name, i) => [name, q.kind === "door" || i < now ? 2 : i === now ? 1 : 0])
+          ROWS2.map((name, i) => [name, ["door", "route"].includes(q.kind) || i < now ? 2 : i === now ? 1 : 0])
         );
       } else if (state === "done" && after > 0.8) {
         const go2 = after - 0.8;
@@ -24704,7 +25402,7 @@
       if (tm - quick < 0.7 && !out) {
         const k = (tm - quick) / 0.7;
         c.globalAlpha = Math.min(1, 3 - k * 3);
-        OLY_TEXT(c, "QUICK!", w / 2, 268 - k * 26, 44, "#eaff3d", 200, "#24102f");
+        OLY_TEXT(c, pop, w / 2, 272 - Math.max(0, k) * 26, pop === "QUICK!" ? 44 : 34, "#eaff3d", w - 24, "#24102f");
         c.globalAlpha = 1;
       }
       const hot = on && T.leave - e.t < 10;
@@ -24727,7 +25425,7 @@
       }
       const m = e.me, o = on && out && !tap && !m.stuck && !m.wait && e.way.find((x) => !x.by && x.x + x.len > m.d - T.run.body), far = o ? o.x - m.d : 999, due = o && !m.air && !m.low && far < (o.kind === "road" ? T.look.far : 78) ? BUS_MOVE[o.kind] : -1;
       feet.forEach((b, i) => b.classList.toggle("due", i === due));
-      const word = !on ? "Get ready" : out ? tap ? "Sprint! Left, right!" : m.stuck ? "Ouch!" : m.wait ? "Look both ways" : o && o.kind === "ice" && far < 110 ? "Touch nothing!" : due >= 0 ? ["Jump!", "Stop and look!", "Duck!"][due] : "Run!" : tap ? "Run! Left, right!" : e.why === "froth" ? "Wipe it up!" : e.why ? "Try again" : q.kind === "teeth" ? `${Math.max(0, T.teeth.strokes - q.done)} to go` : q.kind === "list" ? "Remember it all" : q.what === "bag" ? `${e.bag.length} of ${e.today.length} packed` : q.kind === "door" ? "Off you go!" : "Choose one";
+      const word = !on ? "Get ready" : out ? tap ? "Sprint! Left, right!" : m.stuck ? "Ouch!" : m.wait ? "Look both ways" : o && o.kind === "ice" && far < 110 ? "Touch nothing!" : due >= 0 ? ["Jump!", "Stop and look!", "Duck!"][due] : "Run!" : tap ? "Run! Left, right!" : e.why === "froth" ? "Wipe it up!" : e.why ? "Try again" : q.taps ? `Left, right! ${Math.max(0, q.taps - q.done)} to go` : q.kind === "teeth" ? `${Math.max(0, T.teeth.strokes - q.done)} to go` : q.kind === "list" ? "Remember it all" : q.what === "bag" ? `${e.bag.length} of ${e.today.length} packed` : q.kind === "door" ? "Off you go!" : "Choose one";
       if (word !== last2) {
         $("buWord").textContent = last2 = word;
         $("buWord").classList.toggle("warn", due >= 0 || !!e.why || m.stuck > 0 || word === "Touch nothing!");
@@ -24740,8 +25438,8 @@
   var busParty = () => {
     const r = me(), has = !!r.train.bus, lk = prizeLook(r, BUS_PRIZE);
     startParty({
-      label: "Party on the back seat of the school bus",
-      words: has ? `“All aboard!” says the driver. ${r.name} made it, and the back seat is saved for you. The golden bus pass is yours!` : "Preview only. Catch the school bus to win the golden bus pass.",
+      label: "Party on the top deck of the school bus",
+      words: has ? `“All aboard!” says the driver. ${r.name} made it, and there is a seat for you at the front of the top deck. The golden bus pass is yours!` : "Preview only. Catch the school bus to win the golden bus pass.",
       leave: "Get off the bus",
       tune: "busparty",
       draw: (t, beat) => drawBusParty($("finCv"), t, r.name, lk, beat, has)
@@ -24752,8 +25450,16 @@
     if (!r) return;
     const T = BUS, e = g.e, won2 = still || e.end === "done", time = e.clock(), p = profileOf(r), old = r.busBest || 0, n = e.count, spare2 = T.leave * T.clock - time;
     const won1 = won2 && winPrize(g, r);
-    if (!g.practice && won2) {
-      if (!still) r.busBest = old ? Math.min(old, time) : time;
+    const stars = e.stars(), lines2 = Math.min(EXCUSES.length, r.busLines || 0), fresh = !won2 && !g.practice && lines2 < EXCUSES.length, excuse = EXCUSES[fresh ? lines2 : Math.floor(Math.random() * EXCUSES.length)];
+    if (!g.practice && !still) {
+      if (won2) {
+        r.busBest = old ? Math.min(old, time) : time;
+        r.busStars = Math.max(r.busStars || 0, stars);
+        r.busMiss = 0;
+      } else {
+        r.busMiss = (r.busMiss || 0) + 1;
+        if (fresh) r.busLines = lines2 + 1;
+      }
       save(r);
     }
     const home2 = e.job().kind !== "run", short = 1 - e.me.d / T.run.long;
@@ -24761,12 +25467,12 @@
     endPage(g, {
       won: won2,
       tried: still ? null : { busBest: time },
-      html: `${won2 ? `<div class="olyMedal">${busBadge(true)}</div>` : ""}<h2>${won2 ? "You caught the bus!" : !home2 && short < 0.12 ? "So close! You missed it by a whisker" : "You missed the bus"}</h2>${still ? "" : `<p>${won2 ? e.held ? `The doors were closing, but a friend held them open. ${esc(r.name)} jumped on with <b>no time to spare</b>!` : `${esc(r.name)} was ready and on the bus in <b>${mmss(time)}</b>, with <b>${spare2 < 60 ? secsWord(Math.max(1, spare2)) : plural(Math.round(spare2 / 60), "minute")}</b> to spare.` : home2 ? "It went before you were out of the door." : `You had <b>${Math.max(1, Math.round(short * 100))}%</b> of the way to go. It is a long walk to school.`}</p><table><tr><td>In your bag</td><td class="t">${e.bag.filter((k) => e.today.includes(k)).length} of ${e.today.length} first time</td></tr><tr><td>Quick answers</td><td class="t">${n.quick}</td></tr><tr><td>Bumps on the way</td><td class="t">${n.hits}</td></tr><tr><td>Longest clean run</td><td class="t">${n.best} in a row</td></tr></table>${e.forgot.length ? `<p>You ran back for: <b>${e.forgot.map((k) => BUS_WORDS[k].toLowerCase()).join(", ")}</b>.</p>` : ""}`}
-    ${g.practice ? `<p><b>That was practice, so nothing has changed.</b>${IS_OPEN.bus ? r.train.bus ? "" : " The real one is in the shop." : ` The real bus comes soon: ${opensWhen(T).toLowerCase()}.`}</p>` : won1 ? `<div class="big pb">You won the golden bus pass!</div>${chTable(p, r)}<p>You are ${secsWord(p.T - fitness(r))} faster in every race from now on. You also won the <b>${BUS_PRIZE.outfit} outfit</b>, with a striped tie. It is under Prizes in the shop.</p>` : won2 && !still ? `<p>${old && time < old ? `Your quickest morning yet! It was ${mmss(old)}.` : `Your quickest morning is ${busTime(r)}.`}</p>` : ""}${won2 ? "" : `<p><b>What to try next time:</b> ${tip}.</p>`}`,
+      html: `${won2 ? `<div class="olyMedal">${busBadge(true)}</div>` : ""}<h2>${won2 ? "You caught the bus!" : !home2 && short < 0.12 ? "So close! You missed it by a whisker" : "You missed the bus"}</h2>${still ? "" : `<p>${won2 ? e.held ? `The doors were closing, but a friend held them open. ${esc(r.name)} jumped on with <b>no time to spare</b>!` : `${esc(r.name)} was ready and on the bus in <b>${mmss(time)}</b>, with <b>${spare2 < 60 ? secsWord(Math.max(1, spare2)) : plural(Math.round(spare2 / 60), "minute")}</b> to spare.` : home2 ? "It went before you were out of the door." : `You had <b>${Math.max(1, Math.round(short * 100))}%</b> of the way to go. It is a long walk to school.`}</p>${won2 ? `<p class="buRow">${starRow(stars)}</p>${gatePic(e, prizeLook(r, BUS_PRIZE))}<p>“${gateWords(e)}”</p>` : ""}<table><tr><td>On time</td><td class="t">${won2 ? "★" : "No"}</td></tr><tr><td>Nothing forgotten</td><td class="t">${e.forgot.length ? `${e.forgot.length} forgotten` : home2 && !won2 ? "Not there yet" : "★"}</td></tr><tr><td>Uniform</td><td class="t">${e.dirt ? "Muddy" : home2 && !won2 ? "Not there yet" : "Clean ★"}</td></tr><tr><td>Quick answers</td><td class="t">${n.quick}</td></tr><tr><td>Bumps on the way</td><td class="t">${n.hits}</td></tr><tr><td>Breakfast</td><td class="t">${n.ate ? "Eaten" : e.snack ? "Not eaten yet" : "A seagull had it"}</td></tr></table>${e.forgot.length ? `<p>You ran back for: <b>${e.forgot.map((k) => BUS_WORDS[k].toLowerCase()).join(", ")}</b>.</p>` : ""}`}
+    ${g.practice ? `<p><b>That was practice, so nothing has changed.</b>${IS_OPEN.bus ? r.train.bus ? "" : " The real one is in the shop." : ` The real bus comes soon: ${opensWhen(T).toLowerCase()}.`}</p>` : won1 ? `<div class="big pb">You won the golden bus pass!</div>${chTable(p, r)}<p>You are ${secsWord(p.T - fitness(r))} faster in every race from now on. You also won the <b>${BUS_PRIZE.outfit} outfit</b>, with a striped tie. It is under Prizes in the shop.</p>` : won2 && !still ? `<p>${old && time < old ? `Your quickest morning yet! It was ${mmss(old)}.` : `Your quickest morning is ${busTime(r)}.`}</p>` : ""}${won2 ? "" : `<p><b>${fresh ? `Excuse ${lines2 + 1} of ${EXCUSES.length} for your book` : "Your excuse"}:</b> “${excuse}”</p>${!g.practice && !levelOf && r.busMiss >= T.kind.from ? "<p>The driver has noticed how hard you are trying, and will <b>wait a little longer</b> for you next time.</p>" : ""}<p><b>What to try next time:</b> ${tip}.</p>`}`,
       shout: won2 ? "The doors shut behind you. Phew!" : "Never mind. There is another bus tomorrow!",
       again: won2 ? "Play again" : "Try again",
       party: busParty,
-      toParty: "Go to the back seat"
+      toParty: "Go up to the top deck"
     });
   };
 
@@ -27018,7 +27724,7 @@
       buy = false;
     }
     if (k === "glass" || k === "hat") {
-      const bag = k === "hat" ? "hats" : "glasses", own = r[bag] = r[bag] || [];
+      const bag2 = k === "hat" ? "hats" : "glasses", own = r[bag2] = r[bag2] || [];
       if (own.includes(id)) {
         r[k] = r[k] === id ? null : id;
         buy = false;
@@ -32860,7 +33566,7 @@ ${tame(p.backup.code)}`;
       },
       track: trackPage,
       board,
-      person,
+      person: person2,
       courseSec: coursePage,
       chalSec: chalPage,
       report,

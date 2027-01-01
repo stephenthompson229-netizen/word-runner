@@ -1,6 +1,7 @@
 /* CATCH THE SCHOOL BUS: the jobs at home. Each thing that can be chosen has a picture in BUS_ART, about 80 units across with 0,0 in the middle. Its name is in BUS_WORDS in race.js. */
 import { TAU, box, disc, drawRunner, limb, poly, star } from '../../drawing/art.js';
 import { OLY_TEXT } from '../olympic/race.js';
+import { BROTHER, MESS_ART, drawMess, drawRoute, messRoom } from './mess.js';
 import { BUS_WORDS } from './race.js';
 
 /* clothes, drawn as they look when they are laid out flat */
@@ -93,6 +94,7 @@ const coat = (c, f, edge, extra) =>
   });
 
 const BUS_ART = {
+  ...MESS_ART,
   blazer: c =>
     top(c, BLAZER, '#0b1122', () => {
       /* a grey jumper with gold and white round its neck, and a navy tie with thin gold stripes in pairs */
@@ -809,25 +811,29 @@ export const drawBag = (c, x, y, s, n = 0) => {
 };
 
 const roomOf = q =>
-  q.kind === 'teeth'
-    ? 'bathroom'
-    : q.what === 'dress'
-      ? 'bedroom'
-      : q.kind === 'list' || q.what === 'bag'
-        ? 'kitchen'
-        : 'hall';
+  q.kind === 'mess'
+    ? messRoom(q.id)
+    : q.kind === 'teeth'
+      ? 'bathroom'
+      : q.what === 'dress'
+        ? 'bedroom'
+        : q.kind === 'list' || q.what === 'bag'
+          ? 'kitchen'
+          : 'hall';
 /* the whole picture of a job at home. q: { look: the runner as they are dressed now, tm: seconds, side: where the toothbrush is, from -1 to 1 } */
 export const drawHouse = (c, w, e, { look, tm, side }) => {
   const job = e.job(),
-    sad = e.lock > 0 && ['froth', 'pick', 'feet', 'box'].includes(e.why),
+    sad = e.lock > 0 && ['froth', 'pick', 'mess', 'feet', 'box'].includes(e.why),
     glad = e.last && (e.last[1] || job.what === 'bag'),
     back = job.kind === 'door' && e.back > 0,
     ready = job.kind === 'door' && !back,
     trip = back ? (-e.back / BUS.forgot.far) * TAU : 0; // there and back again for each thing
   ROOMS[roomOf(job)](c, w);
   if (job.what === 'coat') drawWindow(c, w - 148, 284, 124, 76, job.sky, tm);
-  const px =
-    job.kind === 'teeth'
+  const fixed = !!job.taps && drawMess(c, w, job, tm, side);
+  const px = job.taps
+    ? Math.max(42, w * 0.13)
+    : job.kind === 'teeth'
       ? Math.max(54, w / 2 - 190)
       : job.kind === 'box' || job.kind === 'feet'
         ? w * 0.14
@@ -836,12 +842,13 @@ export const drawHouse = (c, w, e, { look, tm, side }) => {
           : w * 0.3;
   if (job.kind === 'teeth') drawTeeth(c, w, job, e, tm, side);
   else if (job.kind === 'list') drawList(c, w, job, e);
-  else if (job.kind === 'pick') drawCards(c, w, job, e, tm);
+  else if (job.of) drawCards(c, w, job, e, tm);
   else if (job.kind === 'box') drawBoxes(c, w, job, e, tm);
   else if (job.kind === 'feet') drawFeet(c, w, job, e, tm);
-  else drawDoor(c, w, e, tm);
+  else if (job.kind === 'route') drawRoute(c, w, e.turned);
+  else if (!job.taps) drawDoor(c, w, e, tm);
   if (job.kind === 'list') return;
-  const hop = glad ? Math.abs(Math.sin(tm * 12)) * 9 : 0;
+  const hop = glad || fixed ? Math.abs(Math.sin(tm * 12)) * 9 : 0;
   c.save();
   c.translate(px, 408 - hop);
   if (back && Math.cos(trip) < 0) c.scale(-1, 1);
@@ -852,7 +859,7 @@ export const drawHouse = (c, w, e, { look, tm, side }) => {
     1.24,
     back ? trip * 14 : tm * 2.6,
     { ...look, mood: sad || back ? 'weary' : look.mood },
-    back ? 'run' : glad || ready ? 'win' : 'rest',
+    back ? 'run' : glad || fixed || ready ? 'win' : 'rest',
   );
   c.restore();
   if (job.what === 'bag') drawBag(c, w * 0.62, 404, 1.9, e.bag.length);
@@ -860,18 +867,4 @@ export const drawHouse = (c, w, e, { look, tm, side }) => {
     /* the little brother thinks that it is very funny */
     drawRunner(c, w * 0.8, 404 - Math.abs(Math.sin(tm * 7)) * 8, 1, tm * 5, BROTHER, 'win');
   }
-};
-const BROTHER = {
-  vest: { id: 'bub', c: '#1fa95f', d: '#ffcf33', style: 'band', long: true },
-  shorts: { id: 'buc', c: '#3f7fd0', d: '#ffffff', style: 'plain' },
-  tier: 0,
-  shoe: '#ffffff',
-  fit: 0,
-  g: 'm',
-  age: 'child',
-  h: 'short',
-  style: 'curly',
-  hair: '#5a3420',
-  skin: '#e8b48c',
-  skinD: '#c98f68',
 };

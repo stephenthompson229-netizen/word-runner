@@ -413,6 +413,7 @@ window.PLAYERS = (() => {
       const choice = j => {
         if (j.kind === 'feet') return rnd() < q.lapse * 2 && !e.no.length ? 2 - j.right : j.right;
         if (j.kind === 'box') return rnd() < q.watch ? j.right : any(free());
+        if (j.kind === 'route') return q.way ?? (rnd() < 0.5 ? 0 : 2);
         if (j.what === 'bag' && !knows.has(j.of[j.right])) return any(free());
         return rnd() < q.lapse ? any(free()) : j.right;
       };
@@ -447,7 +448,7 @@ window.PLAYERS = (() => {
         const last = o.x - body;
         const first = o.x + o.len + body - BUS.run.air * v;
         if (e.me.d >= (first + last) / 2 + plan.err * v) {
-          e.press(['branch', 'ladder'].includes(o.kind) ? 2 : 0);
+          e.press(['branch', 'ladder', 'ball', 'gull'].includes(o.kind) ? 2 : 0);
           plan.miss = !!(e.me.air || e.me.low);
         }
       };
@@ -455,6 +456,11 @@ window.PLAYERS = (() => {
         const j = e.job();
         if (j.kind === 'run') return out(t);
         if (e.back > 0) return tap(t);
+        if (j.taps) {
+          if (job !== e.n) at = t + q.look * 0.8;
+          job = e.n;
+          return e.lock > 0 ? undefined : tap(t);
+        }
         if (e.lock > 0) {
           at = 0;
           return;

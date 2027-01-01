@@ -49,7 +49,7 @@ export const MASTER_RULES = {
   ],
   tube: [() => TUBE, { train: [4.2, 27.2, 33.82] }],
   steam: [() => STEAM, { home: 66.5, clock: 5417 }],
-  bus: [() => BUS, { list: { n: 5 }, hide: { swaps: 4 }, run: { speed: 211 }, hold: { secs: 0.7 } }],
+  bus: [() => BUS, { list: { n: 5 }, hide: { swaps: 4 }, run: { speed: 209 }, hold: { secs: 0.7 } }],
   swim: [() => SWIM, { shut: 66 }],
   oly: [() => OLY, { first: true, rivals: { power: [0.035, 0.1] } }],
   cross: [() => CROSS, { first: true, gain: 0.32, kick: { rivals: [0.103, 0.19] } }],

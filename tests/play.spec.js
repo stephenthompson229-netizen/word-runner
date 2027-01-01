@@ -477,7 +477,9 @@ test('the rules of Catch the School Bus', async ({ game }) => {
         } else if (q.kind === 'list') {
           e.step(1);
           e.press(1);
-        } else e.press(q.what === 'bag' && bad-- > 0 ? (q.right + 1) % 3 : q.right);
+        } else if (q.taps) e.press((foot = 2 - foot));
+        else if (q.kind === 'route') e.press(0);
+        else e.press(q.what === 'bag' && bad-- > 0 ? (q.right + 1) % 3 : q.right);
       }
       return e;
     };
@@ -486,7 +488,10 @@ test('the rules of Catch the School Bus', async ({ game }) => {
     for (const level of ['', 'bus']) {
       WR.setLevel(level);
       const e = WR.makeBus();
-      const jobs = e.jobs.map(q => q.what || q.kind).join(' ');
+      const jobs = e.jobs
+        .filter(q => q.kind !== 'mess')
+        .map(q => q.what || q.kind)
+        .join(' ');
       const choices = e.jobs.filter(q => q.of && q.kind === 'pick');
       out.level[level] = {
         jobs,
@@ -506,7 +511,7 @@ test('the rules of Catch the School Bus', async ({ game }) => {
     out.brush.push(e.press(0));
     /* the wrong clothes cost time, and cannot be chosen again */
     const d = WR.makeBus();
-    d.n = 1;
+    d.n = d.jobs.findIndex(q => q.what === 'dress');
     const no = (d.job().right + 1) % 3;
     out.dress = [d.press(no), d.press(d.job().right)];
     d.step(BUS.wrong + 0.1);
@@ -547,8 +552,8 @@ test('the rules of Catch the School Bus', async ({ game }) => {
     return out;
   });
   const { '': one, bus: two } = got.level;
-  assert.equal(one.jobs, 'teeth dress dress dress list bag bag bag bag coat feet door run');
-  assert.equal(two.jobs, 'teeth dress dress dress list bag bag bag bag bag coat box feet door run');
+  assert.equal(one.jobs, 'teeth dress dress dress list bag bag bag bag coat feet door route run');
+  assert.equal(two.jobs, 'teeth dress dress dress list bag bag bag bag bag coat box feet door route run');
   for (const q of [one, two]) {
     assert.ok(q.three, 'there are three different things to choose from');
     assert.ok(
@@ -567,7 +572,8 @@ test('the rules of Catch the School Bus', async ({ game }) => {
     assert.equal(tries[right].clean, 1);
   }
   assert.deepEqual(got.ends, ['done', 'gone', '']);
-  assert.deepEqual(got.idle, ['gone', 'teeth']);
+  assert.equal(got.idle[0], 'gone');
+  assert.ok(['teeth', 'mess'].includes(got.idle[1]));
   assert.ok(Math.abs(got.minutes - 20) < 0.01);
   assert.ok(got.same, 'the clock is the same at both levels');
 });
@@ -632,7 +638,7 @@ test('in the School Bus, the street, the weather and the last sprint work as the
     /* something forgotten: running back is quicker with both feet */
     const back = tap => {
       const e = outside();
-      e.n = e.jobs.length - 2;
+      e.n = e.jobs.findIndex(q => q.kind === 'door');
       e.forgot = e.today.slice(0, 2);
       e.back = 2 * BUS.forgot.far;
       let foot = 0;
@@ -646,9 +652,9 @@ test('in the School Bus, the street, the weather and the last sprint work as the
     };
     out.back = [back(true), back(false)];
     /* a quick right answer gives a faster start, and a slow one does not. Nobody is told about the bag. */
-    const answer = (n, secs, bad) => {
+    const answer = (what, secs, bad) => {
       const e = WR.makeBus();
-      e.n = n;
+      e.n = e.jobs.findIndex(q => q.what === what);
       e.step(secs);
       const { right } = e.job();
       if (bad) {
@@ -658,7 +664,7 @@ test('in the School Bus, the street, the weather and the last sprint work as the
       e.press(right);
       return [e.zip, e.count.quick, e.news.includes('quick')];
     };
-    out.quick = [answer(1, 0.3), answer(1, 2), answer(1, 0.3, true), answer(5, 0.3)];
+    out.quick = [answer('dress', 0.3), answer('dress', 2), answer('dress', 0.3, true), answer('bag', 0.3)];
     return out;
   });
   const pairs = w => w.gaps.filter(g => g < 240).length;
@@ -695,6 +701,135 @@ test('in the School Bus, the street, the weather and the last sprint work as the
   ]);
 });
 
+test('in the School Bus, something different goes wrong each morning, and there are two ways to go', async ({
+  game,
+}) => {
+  const p = await game.open();
+  const got = await p.evaluate(() => {
+    const out = { mornings: {}, broken: [] };
+    const go = (e, secs) => e.step(secs);
+    for (let n = 0; n < 400; n++) {
+      const e = WR.makeBus();
+      const all = e.jobs.filter(q => q.kind === 'mess');
+      const i = e.jobs.indexOf(all[0]);
+      const q = e.jobs[i + 1];
+      if (all.length !== 1 || all[0].id !== e.mess) out.broken.push(e.mess);
+      (out.mornings[e.mess] ||= new Set()).add(q.what || q.kind);
+      if (n > 80) continue;
+      /* it can be put right, with the other foot each time or with the right answer */
+      e.n = i;
+      if (all[0].taps) {
+        e.press(0);
+        e.press(0); // the same side again does nothing
+        for (let k = 1; k < all[0].taps; k++) {
+          if (e.job() !== all[0] || all[0].done !== k) out.broken.push(`${e.mess} ${k}`);
+          e.press(k % 2 ? 2 : 0);
+        }
+      } else e.press(all[0].right);
+      go(e, 0.3);
+      if (e.n !== i + 1) out.broken.push(`${e.mess} is not finished`);
+    }
+    out.mornings = Object.fromEntries(Object.entries(out.mornings).map(([k, v]) => [k, [...v].join()]));
+    /* the park */
+    const choose = i => {
+      const e = WR.makeBus();
+      e.n = e.jobs.findIndex(q => q.kind === 'route');
+      e.press(1); // the middle button does nothing
+      if (e.turned !== -1) out.broken.push('the middle button chose a way');
+      e.press(i);
+      go(e, 0.3);
+      return e;
+    };
+    out.ways = [0, 2].map(i =>
+      Array.from({ length: 60 }, () => {
+        const e = choose(i);
+        const k = e.way.map(o => o.kind);
+        return {
+          park: e.park,
+          d: e.me.d,
+          roads: k.filter(x => x === 'road').length,
+          gulls: k.filter(x => x === 'gull').length,
+          mud: k.includes('mud'),
+          first: e.way[0].x - e.me.d,
+          last: Math.max(...e.way.map(o => o.x + o.len)),
+          near: Math.min(...e.way.slice(1).map((o, n) => o.x - e.way[n].x - e.way[n].len)),
+        };
+      }),
+    );
+    out.clear = BUS.run.long - BUS.run.sprint;
+    /* breakfast: eaten when both seagulls have gone by, and lost if one of them gets it */
+    const meal = duck => {
+      const e = choose(0);
+      e.way = [300, 800].map((x, id) => ({ kind: 'gull', x, len: 50, id }));
+      for (let i = 0; i < 600 && e.me.d < 1200; i++) {
+        const o = e.way.find(x => !x.by);
+        if (duck && o && o.x - e.me.d < 50) e.press(2);
+        e.step(1 / 60);
+      }
+      return [e.count.ate, e.zip, e.snack, e.dirt];
+    };
+    out.meals = [meal(true), meal(false)];
+    out.snack = BUS.snack;
+    /* the stars */
+    const stars = (forgot, dirt) => {
+      const e = choose(0);
+      e.way = dirt ? [{ kind: 'puddle', x: BUS.run.long - 900, len: 62, id: 0 }] : [];
+      e.forgot = forgot ? ['kit'] : [];
+      e.me.d = BUS.run.long - 1000;
+      const before = e.stars();
+      go(e, 12);
+      return [before, e.end, e.stars()];
+    };
+    out.stars = [stars(0, 0), stars(1, 0), stars(0, 1), stars(1, 1)];
+    /* the driver waits for somebody who has missed it a few times. The time on the clock is never later than that. */
+    const late = wait => {
+      const e = choose(0);
+      e.way = [];
+      e.wait = wait;
+      e.t = BUS.leave - 0.1;
+      e.me.d = BUS.run.long - 1000;
+      go(e, 8);
+      return [e.end, e.clock()];
+    };
+    out.late = [late(0), late(12)];
+    return out;
+  });
+  assert.deepEqual(got.broken, []);
+  assert.deepEqual(got.mornings, {
+    ...got.mornings,
+    loo: 'teeth',
+    cat: 'dress',
+    sock: 'list',
+    tie: 'list',
+    toast: 'list',
+    zip: 'coat',
+    bags: 'coat',
+    dog: 'feet',
+  });
+  assert.equal(Object.keys(got.mornings).length, 8);
+  const [street, park] = got.ways;
+  for (const w of street) assert.deepEqual([w.park, w.d < 50, w.roads, w.mud], [false, true, 2, false]);
+  for (const w of park) assert.ok(w.park && w.d >= 300 && w.roads === 1 && w.mud, 'shorter and muddier');
+  for (const w of [...street, ...park]) {
+    assert.equal(w.gulls, 2);
+    assert.ok(w.first > 300 && w.last < got.clear && w.near >= 190, JSON.stringify(w));
+  }
+  assert.deepEqual(got.meals, [
+    [1, got.snack, '', 0],
+    [0, 0, '', 0],
+  ]);
+  assert.deepEqual(got.stars, [
+    [0, 'done', 3],
+    [0, 'done', 2],
+    [0, 'done', 2],
+    [0, 'done', 1],
+  ]);
+  assert.deepEqual(got.late, [
+    ['gone', 1200],
+    ['done', 1200],
+  ]);
+});
+
 test('in the School Bus, the pictures can be tapped as well as the buttons', async ({ game }) => {
   const p = await game.open({ live: true });
   await p.runner(22);
@@ -703,7 +838,8 @@ test('in the School Bus, the pictures can be tapped as well as the buttons', asy
   await p.waitForFunction(() => WR.session().peek().state === 'run');
   const right = await p.evaluate(() => {
     const { e } = WR.session();
-    e.n = 1;
+    e.n = e.jobs.findIndex(q => q.what === 'dress');
+    window.from = e.n;
     return e.job().right;
   });
   await p.waitForFunction(() => document.querySelector('#buB b').textContent && !WR.session().peek().lock);
@@ -711,7 +847,7 @@ test('in the School Bus, the pictures can be tapped as well as the buttons', asy
   assert.equal(words[right], 'School blazer');
   const { x, y, width, height } = await p.locator('#trCv').boundingBox();
   await p.mouse.click(x + width * (0.17 + right * 0.33), y + height * 0.35);
-  await p.waitForFunction(() => WR.session().peek().n === 2);
+  await p.waitForFunction(() => WR.session().peek().n > window.from);
   await p.click('#trStop');
 });
 

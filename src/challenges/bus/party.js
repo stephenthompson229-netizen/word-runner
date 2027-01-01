@@ -1,4 +1,4 @@
-/* CATCH THE SCHOOL BUS: the party on the back seat, and the music. */
+/* CATCH THE SCHOOL BUS: the party on the top deck, and the music. */
 import { calm, box, disc, drawRunner, fit, limb, poly, rnd, star } from '../../drawing/art.js';
 import { MAJOR, PARKSONGS } from '../../sound/tunes.js';
 import { drawBunting } from '../horse/race.js';
@@ -20,11 +20,11 @@ export const drawBusParty = (cv, t, name, look, beat, won) => {
     jolt = Math.sin(t * 9) * 1.5,
     top = Math.max(by + 190, fl - 440 * big),
     seat = fl - 116 * big;
-  box(c, 0, 0, w, h, '#ffc21a');
+  box(c, 0, 0, w, h, '#d3202f');
   c.save();
   c.translate(0, jolt);
-  /* the roof, and the big window at the back with the road going away behind it */
-  box(c, -10, by - 70, w + 20, 66, '#ffe07a');
+  /* the roof, and the big window at the front of the top deck, with the road coming */
+  box(c, -10, by - 70, w + 20, 66, '#f6ead2');
   const ww = Math.min(w - 30, 760),
     wx = mid - ww / 2,
     wh = seat - top - 8;
@@ -51,8 +51,8 @@ export const drawBusParty = (cv, t, name, look, beat, won) => {
     '#5b5f6b',
   );
   for (let i = 0; i < 6; i++) {
-    /* things get smaller, because the bus is driving away from them */
-    const k = 1 - ((t * 0.5 + i / 6) % 1),
+    /* things get bigger, because the bus is driving towards them */
+    const k = (t * 0.5 + i / 6) % 1,
       z = k * k,
       y = far + z * wh * 0.6;
     limb(c, [mid, y], [mid, y + 18 * z], 1 + 6 * z, '#fff');
@@ -86,7 +86,7 @@ export const drawBusParty = (cv, t, name, look, beat, won) => {
   box(c, -10, fl - 4, w + 20, h, '#5d5668');
   for (let i = 0; i < 80; i++)
     disc(c, rnd(i) * w, fl + 6 + rnd(i + 40) * (h - fl), 2, ['#ffcf33', '#ff6fae', '#8df3ff'][i % 3]);
-  /* friends jump about on the back seat */
+  /* friends jump about on the front seats */
   const n = Math.max(4, Math.round(w / 92));
   for (let i = 0; i < n; i++)
     drawRunner(
@@ -103,8 +103,8 @@ export const drawBusParty = (cv, t, name, look, beat, won) => {
     for (let k = 0; k < 3; k++) star(c, x + 20 + k * 20, seat + 26 + (k % 2) * 22, 6, '#ffcf33');
   }
   [w * 0.1, w * 0.9].forEach(x => {
-    limb(c, [x, by - 8], [x, fl + 8], 8, '#e0313f');
-    limb(c, [x - 2, by - 8], [x - 2, fl + 8], 2, '#ff9aa2');
+    limb(c, [x, by - 8], [x, fl + 8], 8, '#ffcf33');
+    limb(c, [x - 2, by - 8], [x - 2, fl + 8], 2, '#fff2b0');
   });
   const wide = Math.min(w * 0.3, 190),
     dance = (x, z, i, lk) => {
@@ -184,7 +184,7 @@ PARKSONGS.bus = {
     comp: '..x..x....x..x..',
   },
 };
-/* and everybody sings on the back seat */
+/* and everybody sings on the top deck */
 PARKSONGS.busparty = {
   key: 62,
   steps: 232,

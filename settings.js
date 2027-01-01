@@ -1703,11 +1703,11 @@ const BUS = {
   wrong: 1.5,
   forgot: { far: 7, pace: [0.6, 0.5] },
   kick: { tap: 0.11, fade: 0.9 },
-  teeth: { strokes: 16, least: 0.13, froth: 0.9 },
+  teeth: { strokes: 12, least: 0.13, froth: 0.9 },
   list: { n: 4, secs: 4.5, least: 0.8 },
   hide: { swaps: 0, show: 1.1, secs: 0.45 },
   run: {
-    long: 7400,
+    long: 7150,
     roads: 2,
     sprint: 1100,
     gaps: { calm: [330, 430], pair: [195, 235], rest: [290, 370], steady: [240, 320] },
@@ -1723,6 +1723,10 @@ const BUS = {
     pass: 2.6,
   },
   hold: { far: 320, secs: 1.5 },
+  /* the driver waits longer after each miss in a row, from the second one. Only at the first level. */
+  kind: { from: 2, secs: 4, most: 12 },
+  park: { head: 300, stuck: 1.9 },
+  snack: 4,
   look: { far: 230, secs: 0.7, late: 2.4 },
 };
 const BUS_PRIZE = {

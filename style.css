@@ -1498,6 +1498,31 @@ sup {
   transform: translateY(5px);
   box-shadow: none;
 }
+/* the stars for a morning, and the school gate */
+.buStars {
+  font-size: 44px;
+  line-height: 1;
+}
+.buStars i {
+  font-style: normal;
+  color: #d6cbdb;
+}
+.buStars i.on {
+  color: #b97f00;
+}
+.buRow {
+  text-align: center;
+}
+.buGate {
+  display: block;
+  width: 100%;
+  border-radius: 12px;
+  margin: 8px 0;
+}
+#busBook ol {
+  margin: 8px 0 0;
+  padding-left: 26px;
+}
 #buTime {
   background: #e0313f;
 }

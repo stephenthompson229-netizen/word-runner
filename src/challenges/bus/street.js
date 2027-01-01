@@ -17,6 +17,7 @@ import {
 } from '../../drawing/art.js';
 import { OLY_TEXT } from '../olympic/race.js';
 import { badge, drawBag } from './house.js';
+import { PARK_WAY, drawMud, drawPark, drawToast } from './mess.js';
 
 const PATH = 392, // where the feet go
   KERB = 330; // where the pavement begins
@@ -24,28 +25,33 @@ export const busX = w => Math.max(92, Math.min(250, w * 0.24));
 const SKY = { rain: ['#6f819c', '#b9c6d6'], cold: ['#a9c4de', '#eef4fa'], sun: ['#54b4ee', '#e4f6ff'] };
 const GRASS = { rain: '#4f8a4c', cold: '#f4f8fc', sun: '#62b455' };
 
-/* a yellow school bus, facing right. x is its middle and y is the road. t: seconds, for the wheels. go: how fast it is moving, from 0 to 1. open: how far the door is open, from 0 to 1. friend: somebody is in the doorway, 1 to wave and 2 to hold the doors. */
+/* a red double-decker bus, facing right. x is its middle and y is the road. t: seconds, for the wheels. go: how fast it is moving, from 0 to 1. open: how far the door is open, from 0 to 1. friend: somebody is in the doorway, 1 to wave and 2 to hold the doors. */
 export const drawBus = (c, x, y, s, t, { go = 0, open = 1, faces = 1, friend = 0 } = {}) => {
   c.save();
   c.translate(x, y - (go ? Math.abs(Math.sin(t * 16)) * 1.5 : Math.sin(t * 24) * 0.6));
   c.scale(s, s);
   disc(c, 0, 2, 138, 'rgba(20,8,28,.25)', 7);
-  box(c, -130, -116, 226, 102, '#ffc21a', 14);
-  box(c, 70, -76, 62, 62, '#ffc21a', 12);
-  box(c, -130, -116, 226, 16, '#ffe07a', 10);
-  box(c, -130, -46, 262, 6, '#17131f');
-  box(c, -130, -32, 262, 4, '#17131f');
-  for (let i = 0; i < 5; i++) {
-    const wx = -122 + i * 35;
-    box(c, wx, -94, 30, 34, '#17131f', 5);
-    box(c, wx + 2, -92, 26, 30, '#bfe8f7', 4);
-    if (faces) {
-      const b = Math.abs(Math.sin(t * 5 + i * 1.3)) * 3;
-      disc(c, wx + 15, -70 - b, 9, ['#e8b48c', '#8a5a3c', '#f6d3b8', '#5c3a28', '#c98f68'][i]);
-      disc(c, wx + 15, -77 - b, 9, ['#5a3420', '#17131f', '#d98b2b', '#17131f', '#7a2f10'][i], 5);
-      disc(c, wx + 18, -70 - b, 1.5, '#17131f');
+  box(c, -130, -196, 250, 184, '#d3202f', 16);
+  box(c, -130, -196, 250, 15, '#f0565f', 10);
+  box(c, -130, -110, 250, 12, '#f6ead2');
+  box(c, -130, -46, 250, 5, '#8f0f1b');
+  box(c, 100, -60, 28, 46, '#d3202f', 10);
+  for (let i = 0; i < 12; i++) {
+    /* five windows downstairs, and seven on the top deck */
+    const up = i > 4,
+      wx = up ? -122 + (i - 5) * 34 : -122 + i * 35,
+      wy = up ? -174 : -92;
+    box(c, wx, wy, 30, 36, '#17131f', 5);
+    box(c, wx + 2, wy + 2, 26, 32, '#bfe8f7', 4);
+    if (faces && i !== 8) {
+      const b = Math.abs(Math.sin(t * 5 + i * 1.3)) * 3,
+        y = wy + 24 - b,
+        n = (i * 3) % 5;
+      disc(c, wx + 15, y, 9, ['#e8b48c', '#8a5a3c', '#f6d3b8', '#5c3a28', '#c98f68'][n]);
+      disc(c, wx + 15, y - 7, 9, ['#5a3420', '#17131f', '#d98b2b', '#17131f', '#7a2f10'][n], 5);
+      disc(c, wx + 18, y, 1.5, '#17131f');
       c.beginPath();
-      c.arc(wx + 17, -68 - b, 3.4, 0.2, 2.6);
+      c.arc(wx + 17, y + 2, 3.4, 0.2, 2.6);
       c.lineWidth = 1.4;
       c.strokeStyle = '#7c0f19';
       c.stroke();
@@ -75,10 +81,10 @@ export const drawBus = (c, x, y, s, t, { go = 0, open = 1, faces = 1, friend = 0
     limb(c, [68, -50], [60, -56], 5.5, '#8a5a3c');
     limb(c, [78, -50], [88, -56], 5.5, '#8a5a3c');
   }
-  box(c, 97, -98, 20, 28, '#bfe8f7', 4);
-  box(c, -98, -116, 128, 15, '#17131f', 4);
-  OLY_TEXT(c, 'SCHOOL BUS', -34, -104, 15, '#ffc21a', 120);
-  disc(c, 127, -42, 6, '#fff6c8');
+  box(c, 97, -94, 20, 32, '#bfe8f7', 4);
+  box(c, -98, -135, 150, 22, '#17131f', 4);
+  OLY_TEXT(c, 'SCHOOL BUS', -23, -118, 20, '#ffc21a', 140);
+  disc(c, 123, -34, 6, '#fff6c8');
   disc(c, -127, -42, 5, '#e0313f');
   [-82, 84].forEach(wx => {
     disc(c, wx, -12, 20, '#17131f');
@@ -93,6 +99,9 @@ export const drawBus = (c, x, y, s, t, { go = 0, open = 1, faces = 1, friend = 0
 
 /* what is in the way. Each one is drawn with its left end at x. */
 const WAY = {
+  mud: (c, x, o, tm) => PARK_WAY.mud(c, x, o, tm, PATH),
+  ball: PARK_WAY.ball,
+  gull: PARK_WAY.gull,
   puddle: (c, x, o, tm, sky) => {
     const m = x + o.len / 2;
     disc(c, m, PATH + 1, o.len / 2 + 7, sky === 'cold' ? '#d9ecf7' : '#3f79b8', 10);
@@ -252,6 +261,8 @@ const WAY = {
   },
 };
 /* a side road with a zebra crossing and a lollipop lady. o.by is set once somebody has stopped. */
+/* what is up in the air, so it is drawn in front of the runner */
+const HIGH = ['branch', 'ladder', 'ball', 'gull'];
 const drawRoad = (c, x, o, tm, waits) => {
   const l = o.len;
   poly(
@@ -417,6 +428,7 @@ export const drawStreet = (c, w, X, e, { look, legs, tm, still }) => {
   along(w, d, 68, 60, x => limb(c, [x, KERB + 2], [x - 20, KERB + 72], 1.6, 'rgba(70,60,84,.28)'));
   box(c, 0, KERB + 70, w, 6, '#8d93a3');
   box(c, 0, KERB + 76, w, 20, '#5b5f6b');
+  if (e.park) drawPark(c, at(BUS.run.long - BUS.run.sprint - 60), w, d, sky, tm);
   const stop = at(BUS.run.long);
   if (stop < w + 260 && !e.away) drawStop(c, stop + 250);
   if (!e.away) drawPassing(c, w, at, e, tm);
@@ -424,7 +436,7 @@ export const drawStreet = (c, w, X, e, { look, legs, tm, still }) => {
     const x = at(o.x);
     if (x > w + 140 || x + o.len < -160) continue;
     if (o.kind === 'road') drawRoad(c, x, o, tm, m.wait > 0 && o.x === m.kerb);
-    else if (o.kind !== 'branch' && o.kind !== 'ladder') WAY[o.kind](c, x, o, tm, sky);
+    else if (!HIGH.includes(o.kind)) WAY[o.kind](c, x, o, tm, sky);
   }
   /* the runner */
   const up = m.air > 0 ? 4 * (m.air / BUS.run.air) * (1 - m.air / BUS.run.air) * 62 : 0,
@@ -445,11 +457,13 @@ export const drawStreet = (c, w, X, e, { look, legs, tm, still }) => {
     { ...look, mood: m.stuck > 0 ? 'weary' : look.mood },
     slide ? 'win' : still || halt ? 'rest' : 'run',
   );
+  if (e.dirt) drawMud(c, e.dirt);
   drawBag(c, -16, -70, 0.9, 3);
+  if (e.snack) drawToast(c, 34, -92, 0.42, e.snack);
   c.restore();
   for (const o of e.way) {
     const x = at(o.x);
-    if (x < w + 140 && x > -200 && (o.kind === 'branch' || o.kind === 'ladder')) WAY[o.kind](c, x, o, tm, sky);
+    if (x < w + 140 && x > -200 && HIGH.includes(o.kind)) WAY[o.kind](c, x, o, tm, sky);
   }
   if (m.stuck > 0)
     for (let i = 0; i < 3; i++)
@@ -476,7 +490,7 @@ export const drawBusMap = (c, x, y, w, e) => {
   for (const o of e.way) if (o.kind === 'road') box(c, x + 21 + ((w - 66) * o.x) / L, y + 28, 6, 16, '#fff', 2);
   disc(c, x + 24 + (w - 66) * k, y + 36, 9, '#e0313f');
   disc(c, x + 24 + (w - 66) * k, y + 36, 4, '#fff');
-  drawBus(c, x + w - 30, y + 42, 0.2, 0, { faces: 0 });
+  drawBus(c, x + w - 28, y + 46, 0.18, 0, { faces: 0 });
 };
 /* the jobs at home, with a tick for each one that is done. list: [name, 0 for not yet, 1 for now, 2 for done] */
 export const drawJobs = (c, x, y, w, list) => {
@@ -521,9 +535,9 @@ export const drawBusPass = (c, x, y, r, turn, won) => {
   box(c, -r * 0.95, -r * 0.5, r * 1.9, r * 0.32, won ? '#c8202f' : '#9d93a8');
   OLY_TEXT(c, 'BUS PASS', 0, -r * 0.25, r * 0.28, '#fff', r * 1.7);
   c.save();
-  c.translate(-r * 0.1, r * 0.46);
+  c.translate(-r * 0.1, r * 0.5);
   if (!won) c.filter = 'grayscale(1)';
-  drawBus(c, 0, 0, r / 168, 0, {});
+  drawBus(c, 0, 0, r / 310, 0, {});
   c.restore();
   star(c, r * 0.72, r * 0.1, r * 0.17, won ? '#fff6b0' : '#eae5ee');
   OLY_TEXT(c, 'GOLD', r * 0.71, r * 0.5, r * 0.2, ink, r * 0.4);

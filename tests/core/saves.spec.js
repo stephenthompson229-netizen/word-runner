@@ -27,7 +27,7 @@ const LOW =
     'twoTop olyTop olyBest crossTop crossBest ultraBest horseTop horseBest tubeBest steamBest swimBest busBest'.split(
       ' ',
     ),
-  HIGH = 'campTop mileTop beach beachTop beachRuns horseTries tens nines prime'.split(' '),
+  HIGH = 'campTop mileTop beach beachTop beachRuns horseTries tens nines prime busStars busLines'.split(' '),
   LIMITS = {
     olyTop: [1, 10],
     crossTop: [1, 14],
@@ -36,6 +36,8 @@ const LOW =
     mileTop: [0, 300],
     pts: [0, 1e7],
     prime: [0, 1],
+    busStars: [0, 3],
+    busLines: [0, 20],
   };
 
 test('every save from the past is accepted, and nothing in it changes', async () => {
@@ -81,6 +83,7 @@ test('what cannot be true is refused', async () => {
     ['steamBest', -1],
     ['swimBest', -1],
     ['busBest', -1],
+    ['busMiss', -1],
     ['streak', { n: 5, best: 4, last: 1 }],
     ['beach', 2],
   ])
