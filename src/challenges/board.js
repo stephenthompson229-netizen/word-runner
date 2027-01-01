@@ -37,7 +37,7 @@ const draw = (g, c, tried, late) => {
           ? `You are <b>top of the leaderboard</b>, out of ${all}!`
           : `${now ? 'This try puts' : 'Your best puts'} you ${nth(mine)} of ${all} on the leaderboard.`
       : on
-        ? `${g.practice ? 'In the real one, this try' : 'This try'} would be ${nth(now)} on the leaderboard. ${still}`
+        ? `${g.practice ? 'In the real one' : 'On its own'}, this try would be ${nth(now)} on the leaderboard. ${still}`
         : mine
           ? `This try is not on the leaderboard. ${still}`
           : rows.length

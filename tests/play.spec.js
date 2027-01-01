@@ -259,7 +259,7 @@ test('the challenges are a short list, and each one opens on a page of its own',
   const row = await p.words('#shelves [data-id=steam]');
   assert.match(row, /^Beat the Steam Train \d+ seconds faster over 5k The brass engine whistle \d+ points/);
   assert.match(await p.words('#shelves [data-id=oly]'), /Locked\. \d+ points/);
-  assert.match(await p.words('#shelves [data-id=camp]'), /Free/);
+  assert.match(await p.words('#shelves [data-id=camp]'), /Complete .*5 tries left/);
   assert.doesNotMatch(await p.words('#shelves'), /How hard it is|What makes it harder|What you need/);
 
   /* everything about it is on its page, and the button can be seen without scrolling */

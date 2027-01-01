@@ -121,7 +121,10 @@ test('the leaderboard at the end has the other players, and the place of this tr
   /* a try that is not as good as the best one has a line of its own */
   await p.evaluate(() => (WR.S().runners[WR.S().active].beachTop = 4000));
   await run(p, '#trAgain');
-  assert.match(await p.words('#trPlace'), /This try would be 5th on the leaderboard\. Your best keeps you 3rd of 6\./);
+  assert.match(
+    await p.words('#trPlace'),
+    /On its own, this try would be 5th on the leaderboard\. Your best keeps you 3rd of 6\./,
+  );
   assert.match(
     await p.words('#trBoard'),
     /2 Bo \S+ metres 3 Tester 40\.0 metres 4 Cy .* 5 Dee \S+ metres This try 0\.\d metres 6 Eli/,

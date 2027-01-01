@@ -20,7 +20,7 @@ const masterLine = (r, k) => {
     s = chState(r, q);
   if (s === 'locked') return '';
   const now = s === 'done' || s === 'paid' ? triesShort(r, k + '2') : `${q.cost} points`;
-  return `<small class="mDone">${MASTER_STAR}Master level: ${now}${s === 'done' ? COMPLETE : ''}</small>`;
+  return `<small class="mDone">${MASTER_STAR}Master level: ${now}${s === 'done' ? ` ${COMPLETE}` : ''}</small>`;
 };
 const row = (r, k) => {
   const { T, name, wins } = CHALLENGE[k],
