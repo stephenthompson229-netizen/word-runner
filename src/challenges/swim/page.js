@@ -57,7 +57,7 @@ export const swimBrief = (g, r) => {
     <p style="margin-top:10px"><b>3. Use the current.</b> In a light lane with yellow arrows it carries you along. In a dark lane with red arrows it holds you back.</p>
     <p style="margin-top:10px"><b>4. Watch the wind.</b> A WIND sign shows which way it is about to push you. Move first, or dive under it.</p>
     <p style="margin-top:10px"><b>5. Grab the pearls.</b> Each one gives you a burst of speed and some breath.</p><div class="hoKey swKey">${k('pearl', 'Pearl: go faster')}</div></div>
-    <h3 style="margin:16px 0 6px">It is a real place</h3><p>The Old Neptune stands right on the beach at Whitstable, in Kent. The sea has knocked it down before: a great storm wrecked it in 1897, and it was put up again with some of the old wood. The town has been famous for its oysters since Roman times.</p>
+    <h3 style="margin:16px 0 6px">It is a real place</h3><img class="realPic" src="old-neptune.jpg?v=1" width="1120" height="630" loading="lazy" alt="The Old Neptune: a white wooden pub with two pointed roofs and dark blue windows, next to the sea"><p class="small" style="margin:0 0 10px">A photo of the real Old Neptune</p><p>The Old Neptune stands right on the beach at Whitstable, in Kent. The sea has knocked it down before: a great storm wrecked it in 1897, and it was put up again with some of the old wood. The town has been famous for its oysters since Roman times.</p>
     <p class="small" style="margin:12px 0 0"><b>This swim is only for the game.</b> Never swim in the sea alone, in strong wind, or after drinking alcohol. The landlord, the race and the opening times are made up, and it is not connected with the real pub. Song: “iPad Eyes” by Hakim Mendjeli.</p>
     `,
     won: () =>

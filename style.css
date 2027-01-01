@@ -3623,6 +3623,14 @@ details p {
 #tryMsg:empty {
   display: none;
 }
+/* a photo of a real place, on the page before a challenge */
+.realPic {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+  margin: 0 0 6px;
+}
 .keyTip {
   background: var(--vis);
   border-radius: 12px;

@@ -14,6 +14,7 @@ const ROOT = path.join(__dirname, '..'),
     '.css': 'text/css',
     '.json': 'application/json',
     '.png': 'image/png',
+    '.jpg': 'image/jpeg',
     '.mp3': 'audio/mpeg',
   };
 /* every phone in the tests has the same clock, on a day after every challenge has opened, so that the tests do not change with the calendar */

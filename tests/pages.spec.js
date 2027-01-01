@@ -434,6 +434,16 @@ test('nothing is missing from what the game knows about each challenge', async (
   assert.deepEqual(scores.sort(), Object.keys(BESTS).sort());
 });
 
+test('the page before the swim has a photo of the real pub', async ({ game }) => {
+  const p = await game.open();
+  await p.runner(24, BESTS);
+  await p.evaluate(() => WR.openChallenge('swim', true));
+  await p.locator('.realPic').scrollIntoViewIfNeeded();
+  await p.waitForFunction(() => document.querySelector('.realPic').naturalWidth > 0);
+  const [pic, card] = await p.evaluate(() => ['.realPic', '#trCard'].map(q => document.querySelector(q).offsetWidth));
+  assert.ok(pic > 200 && pic <= card, 'it fits on the page');
+});
+
 test('the right keys work in each challenge, and turning the sound on again plays its own music', async ({ game }) => {
   const p = await game.open({ live: true, apple: true }); /* an iPhone plays the music of a race as one track */
   await p.runner(24, BESTS);
