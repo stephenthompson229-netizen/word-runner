@@ -85,3 +85,37 @@ test('somebody who has asked for less movement does not play, so there is no tal
   await p.waitForSelector('#trEnd:not([hidden])');
   assert.equal((await mine(p)).train.lt, 13);
 });
+
+test('the track starts with surges only, and the rest comes in one level at a time', async ({ game }) => {
+  const p = await game.open({ fast: true });
+  await p.evaluate(PLAYERS);
+  const kinds = level =>
+    p.evaluate(level => {
+      WR.useLevel('vo2', level);
+      const all = new Set();
+      for (let i = 0; i < 30; i++)
+        for (const rep of [0, 1, 2]) {
+          const { list } = WR.trackPlan(rep, 20);
+          list.forEach(([, k], n) => {
+            if (n && list[n - 1][1] === k) all.add('the same twice');
+            all.add(k);
+          });
+        }
+      WR.setLevel('');
+      return [...all].sort().join();
+    }, level);
+  assert.equal(await kinds(1), 'steady,surge');
+  assert.equal(await kinds(2), 'float,steady,surge');
+  for (const level of [3, 4, 5, 6, 7]) assert.equal(await kinds(level), 'float,kick,steady,surge');
+  await p.runner(0);
+  const first = await session(p, 'vo2');
+  assert.match(first.before, /Level 1 of 7/);
+  assert.match(first.before, /when the group surges, so/);
+  assert.doesNotMatch(first.before + first.after, /breath|kick|eases off/i, 'nothing about what is not there yet');
+  assert.match(first.after, /Smooth steps/);
+  assert.ok(+first.after.match(/Your score (\d+)%/)[1] >= 85, first.after);
+  await p.runner(10, { log: [['vo2', 1, 80, 3]] });
+  const fourth = await session(p, 'vo2');
+  assert.match(fourth.before, /Level 4 of 7 New today: Breathing/);
+  assert.match(fourth.after, /Breathing \d+ of \d+ on time/);
+});

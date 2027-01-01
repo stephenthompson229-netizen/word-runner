@@ -8,18 +8,42 @@ import { calm } from '../drawing/art.js';
 import { MASTER_STAR, useRules } from '../challenges/master/rules.js';
 
 const STEPS = {
+  /* the fifth is how every track session was before there were levels. Real players found that hard at first. */
   vo2: [
-    { says: 'The green zone is narrower, so match the group more closely.', rules: { zone: 0.072 } },
     {
-      says: 'The surges are faster and the easy parts are slower.',
-      rules: { pace: { float: [0.9, 0.83, -0.3], surge: [1.08, 1.16, 0.14], kick: [1.13, 1.23, 0.13] } },
+      says: 'Now and then the group eases off. Slow your feet with them, and save your legs for the surges.',
+      rules: { does: ['surge', 'float'] },
     },
-    { says: 'Your steps have to be more even.', rules: { even: 0.16, flow: 12 } },
-    { says: 'Each breath needs better timing.', rules: { breath: { near: 0.2 } } },
+    {
+      says: 'In the last rep the group kicks for the line. Go with them!',
+      rules: { does: ['surge', 'float', 'kick'] },
+    },
+    {
+      says: 'Breathing. Between the reps, tap each time the ring fills the circle, and you start the next rep fresher.',
+      rules: { breath: { on: true }, zone: 0.1, soft: 0.3 },
+    },
+    {
+      says: 'The surges are faster, the easy parts are slower, and the green zone is narrower.',
+      rules: {
+        pace: { float: [0.93, 0.87, -0.3], surge: [1.07, 1.13, 0.13], kick: [1.11, 1.2, 0.12] },
+        zone: 0.085,
+        soft: 0.28,
+        grace: 1.1,
+        even: 0.2,
+        breath: { on: true, near: 0.28 },
+      },
+    },
     { says: 'The group changes pace much more often.', rules: { more: true } },
     {
-      says: 'The green zone is narrower again, and you have less time to find each new pace.',
-      rules: { zone: 0.06, grace: 0.95, even: 0.15, flow: 14 },
+      says: 'The changes of pace are bigger, the green zone is at its narrowest, and each breath needs better timing.',
+      rules: {
+        zone: 0.07,
+        grace: 1,
+        even: 0.17,
+        flow: 14,
+        pace: { float: [0.91, 0.84, -0.3], surge: [1.08, 1.15, 0.14], kick: [1.12, 1.22, 0.13] },
+        breath: { on: true, near: 0.23 },
+      },
     },
   ],
   long: [

@@ -84,7 +84,7 @@ for (const k of Object.keys(WANT))
 /* TRAINING. Nobody loses a session, so this looks at the average score, out of 100, of the AVERAGE player at each level.
    These are where it stands today: at the first level, at the sixth (elite) and at the last (master). */
 const SCORES = {
-  vo2: { name: 'VO2 max', first: [93, 99], elite: [85, 94], master: [82, 91] },
+  vo2: { name: 'VO2 max', first: [90, 99], elite: [72, 86], master: [64, 78] },
   long: { name: 'Long run', first: [93, 99], elite: [88, 96], master: [87, 95] },
   lt: { name: 'Threshold', first: [93, 99], elite: [80, 90], master: [68, 80] },
 };

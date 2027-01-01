@@ -122,7 +122,9 @@ export const trackPlan = (rep, secs) => {
                   [0.82, 'kick'],
                 ],
           ]
-    )[rep].map(([p, k]) => [p * secs, k]);
+    )[rep]
+      .map(([p, k]) => [p * secs, k === 'steady' || TRACK.does.includes(k) ? k : 'steady'])
+      .filter(([, k], n, all) => !n || k !== all[n - 1][1]);
   const mean = list.reduce((s, [t, k], n) => s + ((list[n + 1] || [secs])[0] - t) * TRACK.pace[k][0], 0) / secs,
     at = t => {
       let n = 0;
@@ -177,7 +179,7 @@ export const makeSession = () => {
     taps = [];
   let step = 60 / T.need[0],
     easy = true;
-  /* the score has three parts: the rhythm of the group, leaving out a moment for each change of pace, smooth steps, and breathing */
+  /* the score has three parts: the rhythm of the group, leaving out a moment for each change of pace, smooth steps, and breathing when there is any */
   e.grade = (dt, now) => {
     easy = now.since < (now.n ? T.grace : 1.5);
     if (easy) return;
@@ -193,7 +195,7 @@ export const makeSession = () => {
   e.score = () => {
     const p = e.parts(),
       [a, b, c] = T.share;
-    return p.rhythm * a + p.smooth * b + p.air * c;
+    return T.breath.on ? p.rhythm * a + p.smooth * b + p.air * c : (p.rhythm * a + p.smooth * b) / (a + b);
   };
   e.flow = () => e.chain >= T.flow && !e.maxed;
   e.tap = (now, foot) => {
@@ -243,6 +245,7 @@ export const makeSession = () => {
   /* the recovery. secs: how long there is to breathe. Each breath on time brings the effort down further. */
   e.recover = secs => {
     e.breaths = [];
+    if (!T.breath.on) return;
     for (let t = T.breath.first; t < secs - 0.3; t += T.breath.every) e.breaths.push({ t, ok: null });
     e.airs += e.breaths.length;
   };
@@ -492,8 +495,8 @@ export const runTrack = g => {
           lines = [off, off + WALK + 24, off + WALK + 24 + 400 * PX, off + WALK + 24 + 800 * PX];
           say(
             d < groups[rep - 1] * 0.015
-              ? `${mmss(times[rep - 1])}. You stayed with the group! Now breathe.`
-              : `${mmss(times[rep - 1])}. That was ${secsWord(d)} behind the group. Now breathe!`,
+              ? `${mmss(times[rep - 1])}. You stayed with the group! ${T.breath.on ? 'Now breathe.' : 'Now rest.'}`
+              : `${mmss(times[rep - 1])}. That was ${secsWord(d)} behind the group. ${T.breath.on ? 'Now breathe!' : 'Now rest.'}`,
             2.2,
           );
         }
@@ -516,7 +519,9 @@ export const runTrack = g => {
         if (tm > hush)
           say(
             left > 2.6
-              ? 'Breathe! Tap each time the ring fills the circle.'
+              ? T.breath.on
+                ? 'Breathe! Tap each time the ring fills the circle.'
+                : 'Shake out your legs and get your breath back.'
               : `Rep ${rep + 1} of ${T.reps} is next. Back to the line...`,
           );
         if (left <= 1.6) {
@@ -590,7 +595,7 @@ export const runTrack = g => {
     if (tm < COUNT_SECS + 0.9) drawCount(c, w, tm);
     if (state === 'run' && e.flow()) drawFlow(c, X, tm, Math.min(1, (e.chain - T.flow) / 20));
     if (state === 'run') drawPaceSign(c, plan);
-    if (state === 'rest') drawBreath(c, w, e.breaths, walk, tm - puff, puffOk);
+    if (state === 'rest' && T.breath.on) drawBreath(c, w, e.breaths, walk, tm - puff, puffOk);
     const m = lk.track.mouth.map(z => z / ($('trCv').height / 420));
     if (e.effort > 0.8) drawSweat(c, m[0], m[1], tm);
     /* an arrow marks the player, because everyone is in the same vest */
@@ -642,7 +647,9 @@ export const runTrack = g => {
             ? puffOk
               ? 'Lovely breath!'
               : 'Not quite. Watch the ring'
-            : 'Breathe with the ring'
+            : T.breath.on
+              ? 'Breathe with the ring'
+              : 'Have a rest'
           : 'Get ready'
         : oops
           ? `Now the ${next === 'L' ? 'left' : 'right'} foot!`
@@ -682,13 +689,14 @@ export const runTrack = g => {
             : `${Math.round(-gap)}m ahead`;
     for (const f in feet) {
       const k = feet[f].classList;
-      k.toggle('flat', state !== 'run' && state !== 'rest');
+      k.toggle('flat', state !== 'run' && !(state === 'rest' && T.breath.on));
       k.toggle('bad', state === 'run' && e.maxed);
       k.toggle('due', state === 'run' && oops && f === next);
       k.toggle('dim', state === 'run' && !e.maxed && !oops);
       k.toggle('lit', state === 'run' && !e.maxed && f === next && Math.floor(beat) > hitAt && beat % 1 < 0.5);
-      k.toggle('air', state === 'rest');
-      feet[f].querySelector('b').textContent = state === 'rest' ? 'Breathe' : f === 'L' ? 'Left' : 'Right';
+      k.toggle('air', state === 'rest' && T.breath.on);
+      feet[f].querySelector('b').textContent =
+        state === 'rest' && T.breath.on ? 'Breathe' : f === 'L' ? 'Left' : 'Right';
     }
   });
 };
@@ -714,7 +722,7 @@ const trackEnd = (g, groups) => {
       })
       .join('')}</table>
     ${g.practice ? `<p><b>That was practice, so nothing has changed.</b> VO2 max is still ${was.toFixed(1)}. To get the training boost, run the session from the shop.</p>${boostLine(g, r, q, got)}` : `${boostLine(g, r, q, got)}<p>VO2 max: ${was.toFixed(1)} before, <b>${vo2.toFixed(1)} now</b>. ${fasterLine(r, before)}</p>`}
-    ${p ? `<table class="parts"><tr><th>Skill</th><th>How you did</th></tr><tr><td>Rhythm of the group</td><td><b>${pct(p.rhythm)}</b></td></tr><tr><td>Smooth steps</td><td><b>${pct(p.smooth)}</b>, best run of ${g.e.best}</td></tr><tr><td>Breathing</td><td><b>${g.e.air} of ${g.e.airs}</b> on time</td></tr></table><p class="small">Tip: ${g.e.burst ? 'your effort hit the maximum. Slow right down when the group eases off, and save something for the surges.' : p.air < Math.min(p.rhythm, p.smooth) ? 'in the recovery, tap just as the ring reaches the edge of the circle.' : p.smooth < p.rhythm ? 'tap evenly, as if you were drumming. Let the lights on the feet set the beat.' : p.rhythm < 0.9 ? 'the signs tell you what is next. Change your rhythm as soon as the group does.' : 'that was superb running. Can you build an even longer flow?'}</p>` : ''}
+    ${p ? `<table class="parts"><tr><th>Skill</th><th>How you did</th></tr><tr><td>Rhythm of the group</td><td><b>${pct(p.rhythm)}</b></td></tr><tr><td>Smooth steps</td><td><b>${pct(p.smooth)}</b>, best run of ${g.e.best}</td></tr>${g.e.airs ? `<tr><td>Breathing</td><td><b>${g.e.air} of ${g.e.airs}</b> on time</td></tr>` : ''}</table><p class="small">Tip: ${g.e.burst ? `your effort hit the maximum. Slow ${TRACK.does.includes('float') ? 'right down when the group eases off' : 'your feet as soon as a surge is over'}, and save something for the ${TRACK.does.includes('float') ? 'surges' : 'next one'}.` : p.air < Math.min(p.rhythm, p.smooth) ? 'in the recovery, tap just as the ring reaches the edge of the circle.' : p.smooth < p.rhythm ? 'tap evenly, as if you were drumming. Let the lights on the feet set the beat.' : p.rhythm < 0.9 ? 'the signs tell you what is next. Change your rhythm as soon as the group does.' : 'that was superb running. Can you build an even longer flow?'}</p>` : ''}
     <div class="row" style="justify-content:center">${g.practice ? '<button class="go" id="trAgain">Practise again</button><button id="trOut">Back to settings</button>' : '<button class="go" id="trOut">Back to the shop</button>'}</div>`;
   el.style.pointerEvents = 'none';
   setTimeout(() => (el.style.pointerEvents = ''), 1000);

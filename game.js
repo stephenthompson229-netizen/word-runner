@@ -19965,18 +19965,42 @@
 
   // src/sessions/levels.js
   var STEPS = {
+    /* the fifth is how every track session was before there were levels. Real players found that hard at first. */
     vo2: [
-      { says: "The green zone is narrower, so match the group more closely.", rules: { zone: 0.072 } },
       {
-        says: "The surges are faster and the easy parts are slower.",
-        rules: { pace: { float: [0.9, 0.83, -0.3], surge: [1.08, 1.16, 0.14], kick: [1.13, 1.23, 0.13] } }
+        says: "Now and then the group eases off. Slow your feet with them, and save your legs for the surges.",
+        rules: { does: ["surge", "float"] }
       },
-      { says: "Your steps have to be more even.", rules: { even: 0.16, flow: 12 } },
-      { says: "Each breath needs better timing.", rules: { breath: { near: 0.2 } } },
+      {
+        says: "In the last rep the group kicks for the line. Go with them!",
+        rules: { does: ["surge", "float", "kick"] }
+      },
+      {
+        says: "Breathing. Between the reps, tap each time the ring fills the circle, and you start the next rep fresher.",
+        rules: { breath: { on: true }, zone: 0.1, soft: 0.3 }
+      },
+      {
+        says: "The surges are faster, the easy parts are slower, and the green zone is narrower.",
+        rules: {
+          pace: { float: [0.93, 0.87, -0.3], surge: [1.07, 1.13, 0.13], kick: [1.11, 1.2, 0.12] },
+          zone: 0.085,
+          soft: 0.28,
+          grace: 1.1,
+          even: 0.2,
+          breath: { on: true, near: 0.28 }
+        }
+      },
       { says: "The group changes pace much more often.", rules: { more: true } },
       {
-        says: "The green zone is narrower again, and you have less time to find each new pace.",
-        rules: { zone: 0.06, grace: 0.95, even: 0.15, flow: 14 }
+        says: "The changes of pace are bigger, the green zone is at its narrowest, and each breath needs better timing.",
+        rules: {
+          zone: 0.07,
+          grace: 1,
+          even: 0.17,
+          flow: 14,
+          pace: { float: [0.91, 0.84, -0.3], surge: [1.08, 1.15, 0.14], kick: [1.12, 1.22, 0.13] },
+          breath: { on: true, near: 0.23 }
+        }
       }
     ],
     long: [
@@ -24885,7 +24909,7 @@
         [0.68 + j(), "steady"],
         [0.82, "kick"]
       ]
-    ])[rep].map(([p, k]) => [p * secs2, k]);
+    ])[rep].map(([p, k]) => [p * secs2, k === "steady" || TRACK.does.includes(k) ? k : "steady"]).filter(([, k], n, all) => !n || k !== all[n - 1][1]);
     const mean = list.reduce((s, [t, k], n) => s + ((list[n + 1] || [secs2])[0] - t) * TRACK.pace[k][0], 0) / secs2, at = (t) => {
       let n = 0;
       while (list[n + 1] && list[n + 1][0] <= t) n++;
@@ -24947,7 +24971,7 @@
     });
     e.score = () => {
       const p = e.parts(), [a, b, c] = T.share;
-      return p.rhythm * a + p.smooth * b + p.air * c;
+      return T.breath.on ? p.rhythm * a + p.smooth * b + p.air * c : (p.rhythm * a + p.smooth * b) / (a + b);
     };
     e.flow = () => e.chain >= T.flow && !e.maxed;
     e.tap = (now, foot) => {
@@ -24994,6 +25018,7 @@
     };
     e.recover = (secs2) => {
       e.breaths = [];
+      if (!T.breath.on) return;
       for (let t = T.breath.first; t < secs2 - 0.3; t += T.breath.every) e.breaths.push({ t, ok: null });
       e.airs += e.breaths.length;
     };
@@ -25176,7 +25201,7 @@
             e.recover(left - 1.6);
             lines = [off, off + WALK + 24, off + WALK + 24 + 400 * PX, off + WALK + 24 + 800 * PX];
             say(
-              d < groups[rep - 1] * 0.015 ? `${mmss(times[rep - 1])}. You stayed with the group! Now breathe.` : `${mmss(times[rep - 1])}. That was ${secsWord(d)} behind the group. Now breathe!`,
+              d < groups[rep - 1] * 0.015 ? `${mmss(times[rep - 1])}. You stayed with the group! ${T.breath.on ? "Now breathe." : "Now rest."}` : `${mmss(times[rep - 1])}. That was ${secsWord(d)} behind the group. ${T.breath.on ? "Now breathe!" : "Now rest."}`,
               2.2
             );
           }
@@ -25197,7 +25222,7 @@
           left -= dt;
           if (tm > hush)
             say(
-              left > 2.6 ? "Breathe! Tap each time the ring fills the circle." : `Rep ${rep + 1} of ${T.reps} is next. Back to the line...`
+              left > 2.6 ? T.breath.on ? "Breathe! Tap each time the ring fills the circle." : "Shake out your legs and get your breath back." : `Rep ${rep + 1} of ${T.reps} is next. Back to the line...`
             );
           if (left <= 1.6) {
             state = "set";
@@ -25265,7 +25290,7 @@
       if (tm < COUNT_SECS + 0.9) drawCount(c, w, tm);
       if (state === "run" && e.flow()) drawFlow(c, X, tm, Math.min(1, (e.chain - T.flow) / 20));
       if (state === "run") drawPaceSign(c, plan2);
-      if (state === "rest") drawBreath(c, w, e.breaths, walk, tm - puff, puffOk);
+      if (state === "rest" && T.breath.on) drawBreath(c, w, e.breaths, walk, tm - puff, puffOk);
       const m = lk.track.mouth.map((z) => z / ($("trCv").height / 420));
       if (e.effort > 0.8) drawSweat(c, m[0], m[1], tm);
       const top = 178 + Math.sin(tm * 5) * 3 + Math.min(0, m[1] - 225);
@@ -25295,7 +25320,7 @@
         z.className = run ? inZone ? "in" : "" : "off";
         $("trBeat").style.left = where(e.cad) + "%";
       }
-      $("trWord").textContent = state !== "run" ? state === "rest" ? puff > was - 0.7 ? puffOk ? "Lovely breath!" : "Not quite. Watch the ring" : "Breathe with the ring" : "Get ready" : oops ? `Now the ${next === "L" ? "left" : "right"} foot!` : e.maxed ? "Too much! Ease off" : e.cad < 40 ? "Left, right!" : beatIs < 1 - T.zone ? plan2.kind === "surge" || plan2.kind === "kick" ? "Quicker! Go with them" : "A bit quicker" : beatIs > 1 + T.zone ? plan2.kind === "float" ? "Slow your feet" : "A bit slower" : gap > 5 ? "Good. Close the gap" : e.flow() ? `Flow! ${e.chain} smooth steps` : "Perfect rhythm!";
+      $("trWord").textContent = state !== "run" ? state === "rest" ? puff > was - 0.7 ? puffOk ? "Lovely breath!" : "Not quite. Watch the ring" : T.breath.on ? "Breathe with the ring" : "Have a rest" : "Get ready" : oops ? `Now the ${next === "L" ? "left" : "right"} foot!` : e.maxed ? "Too much! Ease off" : e.cad < 40 ? "Left, right!" : beatIs < 1 - T.zone ? plan2.kind === "surge" || plan2.kind === "kick" ? "Quicker! Go with them" : "A bit quicker" : beatIs > 1 + T.zone ? plan2.kind === "float" ? "Slow your feet" : "A bit slower" : gap > 5 ? "Good. Close the gap" : e.flow() ? `Flow! ${e.chain} smooth steps` : "Perfect rhythm!";
       $("trWord").classList.toggle("warn", run && (oops || e.maxed || gap > 25));
       $("trRate").textContent = run && e.chain && !e.flow() ? `${e.chain} smooth ${e.chain === 1 ? "step" : "steps"}. ${T.flow} for flow` : `Score so far ${pct(e.score())}`;
       if (state === "set" && !rep) $("trRate").textContent = "Watch the feet light up";
@@ -25304,13 +25329,13 @@
       $("trGap").textContent = state !== "run" ? "With the group" : Math.abs(gap) < 3 ? "In the group" : gap > 0 ? `${Math.round(gap)}m behind` : `${Math.round(-gap)}m ahead`;
       for (const f in feet) {
         const k = feet[f].classList;
-        k.toggle("flat", state !== "run" && state !== "rest");
+        k.toggle("flat", state !== "run" && !(state === "rest" && T.breath.on));
         k.toggle("bad", state === "run" && e.maxed);
         k.toggle("due", state === "run" && oops && f === next);
         k.toggle("dim", state === "run" && !e.maxed && !oops);
         k.toggle("lit", state === "run" && !e.maxed && f === next && Math.floor(beat) > hitAt && beat % 1 < 0.5);
-        k.toggle("air", state === "rest");
-        feet[f].querySelector("b").textContent = state === "rest" ? "Breathe" : f === "L" ? "Left" : "Right";
+        k.toggle("air", state === "rest" && T.breath.on);
+        feet[f].querySelector("b").textContent = state === "rest" && T.breath.on ? "Breathe" : f === "L" ? "Left" : "Right";
       }
     });
   };
@@ -25328,7 +25353,7 @@
       return `<tr><td>${i + 1}</td><td class="t">${mmss(Math.round(t))}</td><td class="t">${mmss(Math.round(groups[i]))}</td><td>${d > 0 ? `${secsWord(d)} behind` : d < 0 ? `${secsWord(-d)} ahead` : "Together"}</td></tr>`;
     }).join("")}</table>
     ${g.practice ? `<p><b>That was practice, so nothing has changed.</b> VO2 max is still ${was.toFixed(1)}. To get the training boost, run the session from the shop.</p>${boostLine(g, r, q, got)}` : `${boostLine(g, r, q, got)}<p>VO2 max: ${was.toFixed(1)} before, <b>${vo2.toFixed(1)} now</b>. ${fasterLine(r, before)}</p>`}
-    ${p ? `<table class="parts"><tr><th>Skill</th><th>How you did</th></tr><tr><td>Rhythm of the group</td><td><b>${pct(p.rhythm)}</b></td></tr><tr><td>Smooth steps</td><td><b>${pct(p.smooth)}</b>, best run of ${g.e.best}</td></tr><tr><td>Breathing</td><td><b>${g.e.air} of ${g.e.airs}</b> on time</td></tr></table><p class="small">Tip: ${g.e.burst ? "your effort hit the maximum. Slow right down when the group eases off, and save something for the surges." : p.air < Math.min(p.rhythm, p.smooth) ? "in the recovery, tap just as the ring reaches the edge of the circle." : p.smooth < p.rhythm ? "tap evenly, as if you were drumming. Let the lights on the feet set the beat." : p.rhythm < 0.9 ? "the signs tell you what is next. Change your rhythm as soon as the group does." : "that was superb running. Can you build an even longer flow?"}</p>` : ""}
+    ${p ? `<table class="parts"><tr><th>Skill</th><th>How you did</th></tr><tr><td>Rhythm of the group</td><td><b>${pct(p.rhythm)}</b></td></tr><tr><td>Smooth steps</td><td><b>${pct(p.smooth)}</b>, best run of ${g.e.best}</td></tr>${g.e.airs ? `<tr><td>Breathing</td><td><b>${g.e.air} of ${g.e.airs}</b> on time</td></tr>` : ""}</table><p class="small">Tip: ${g.e.burst ? `your effort hit the maximum. Slow ${TRACK.does.includes("float") ? "right down when the group eases off" : "your feet as soon as a surge is over"}, and save something for the ${TRACK.does.includes("float") ? "surges" : "next one"}.` : p.air < Math.min(p.rhythm, p.smooth) ? "in the recovery, tap just as the ring reaches the edge of the circle." : p.smooth < p.rhythm ? "tap evenly, as if you were drumming. Let the lights on the feet set the beat." : p.rhythm < 0.9 ? "the signs tell you what is next. Change your rhythm as soon as the group does." : "that was superb running. Can you build an even longer flow?"}</p>` : ""}
     <div class="row" style="justify-content:center">${g.practice ? '<button class="go" id="trAgain">Practise again</button><button id="trOut">Back to settings</button>' : '<button class="go" id="trOut">Back to the shop</button>'}</div>`;
     el.style.pointerEvents = "none";
     setTimeout(() => el.style.pointerEvents = "", 1e3);
@@ -26046,8 +26071,8 @@
     $("trCard").hidden = false;
     $("trCard").innerHTML = `<h2>${TRACK.reps} x ${TRACK.metres}m with ${CLUB.name}</h2><p style="margin:6px 0 10px">Each rep is two laps, with a short recovery in between. Stay with the light blue vests. They will run at ${esc(r.name)}’s own VO2 max pace: about <b>${mmss(rep)} for ${TRACK.metres}m</b>, or ${mmss(rep / 0.8)} per km.</p>
     <p class="how"><b>How to run:</b> go left, right, left, right. <span class="byTouch">Use your left thumb and your right thumb.</span><span class="byKey">Press <kbd>←</kbd> then <kbd>→</kbd>, or <kbd>F</kbd> then <kbd>J</kbd>.</span> Each foot lights up on the beat.</p>
-    <ul class="skills"><li><b>Match the group.</b> Keep the white marker in the green zone. The zone moves when the group surges, eases off or kicks, so watch for the signs.</li><li><b>Find your flow.</b> ${T.flow} smooth steps in a row and running feels easier.</li><li><b>Save your legs.</b> Effort climbs in every surge. If it hits the maximum, your legs give up for a moment.</li><li><b>Breathe.</b> Between reps, tap each time the ring fills the circle, and you start the next rep fresher.</li></ul>
-    <p style="margin-top:10px">${g.practice ? "This is practice. It is free, and your VO2 max and points stay the same. You will get a score for your rhythm, smooth steps and breathing." : r.owed ? "You have already paid for this session. Finish all three reps to get the training boost. " + SCORED() : `Finish all three reps to get the training boost. ${SCORED()} It costs ${TRAIN_COST} points. If you stop early, you can run it again without paying twice.`}</p>
+    <ul class="skills"><li><b>Match the group.</b> Keep the white marker in the green zone. The zone moves when the group ${T.does.includes("kick") ? "surges, eases off or kicks" : T.does.includes("float") ? "surges or eases off" : "surges"}, so watch for the signs.</li><li><b>Find your flow.</b> ${T.flow} smooth steps in a row and running feels easier.</li><li><b>Save your legs.</b> Effort climbs in every surge. If it hits the maximum, your legs give up for a moment.</li>${T.breath.on ? "<li><b>Breathe.</b> Between reps, tap each time the ring fills the circle, and you start the next rep fresher.</li>" : ""}</ul>
+    <p style="margin-top:10px">${g.practice ? `This is practice. It is free, and your VO2 max and points stay the same. You will get a score for your rhythm${T.breath.on ? ", smooth steps and breathing" : " and smooth steps"}.` : r.owed ? "You have already paid for this session. Finish all three reps to get the training boost. " + SCORED() : `Finish all three reps to get the training boost. ${SCORED()} It costs ${TRAIN_COST} points. If you stop early, you can run it again without paying twice.`}</p>
     <div class="row" style="margin-top:16px"><button class="go" id="trGo" style="min-height:54px;font-size:19px">${free ? "Start the session" : `Start the session for ${TRAIN_COST} points`}</button><button id="trBack">${g.practice ? "Back to settings" : "Back to the shop"}</button></div>`;
     $("trBack").onclick = () => go(g.practice ? "settings" : "shop");
     $("trGo").onclick = () => runTrack(g);

@@ -66,9 +66,10 @@ const LEVELS = [
 /* the VO2 max session the player runs on the track. secs: how long one rep lasts on screen, for a new runner and for a fully trained one. rest: the recovery on screen, shown as jog seconds.
    need: steps a minute to stay with the group in each rep. push: the group's speed in each rep, against the runner's own VO2 max pace.
    rise and fall: seconds for effort to climb and to drop. warn: effort has to come down to this after hitting the maximum.
-   pace: what the group does during a rep: [its speed, its steps a minute, how much harder it feels], against its usual ones. zone: how near the right rhythm earns full marks. soft: how far outside that still earns some. grace: seconds after each change that do not count.
+   These are the settings of the first level. The others are in src/sessions/levels.js.
+   does: how the group changes pace. What is not on the list is run at a steady pace. pace: what the group does during a rep: [its speed, its steps a minute, how much harder it feels], against its usual ones. zone: how near the right rhythm earns full marks. soft: how far outside that still earns some. grace: seconds after each change that do not count.
    even: how close a step has to be to the beat to be smooth. flow: smooth steps in a row to be in flow, ease: how much easier that feels, and slip: how many of those steps an uneven one costs. share: how much of the score comes from rhythm, smooth steps and breathing.
-   breath: seconds to the first breath of a recovery, seconds between breaths, and how close a tap has to be. */
+   breath: on is whether there is any breathing to do, then seconds to the first breath of a recovery, seconds between breaths, and how close a tap has to be. */
 const TRACK = {
   reps: 3,
   metres: 800,
@@ -80,16 +81,17 @@ const TRACK = {
   rise: 9,
   fall: 5,
   warn: 0.7,
-  pace: { steady: [1, 1, 0], float: [0.93, 0.87, -0.3], surge: [1.07, 1.13, 0.13], kick: [1.11, 1.2, 0.12] },
-  zone: 0.085,
-  soft: 0.28,
-  grace: 1.1,
-  even: 0.2,
+  does: ['surge'],
+  pace: { steady: [1, 1, 0], float: [0.95, 0.91, -0.25], surge: [1.05, 1.09, 0.1], kick: [1.08, 1.14, 0.1] },
+  zone: 0.12,
+  soft: 0.34,
+  grace: 1.5,
+  even: 0.25,
   flow: 10,
   ease: 0.07,
   slip: 4,
   share: [0.6, 0.2, 0.2],
-  breath: { first: 1, every: 1.55, near: 0.28 },
+  breath: { on: false, first: 1, every: 1.55, near: 0.32 },
 };
 /* the long run the player runs with three clubmates. mins: how long the run is meant to be, and secs: how long it lasts on screen. beat: seconds between green lights.
    A press counts from "early" seconds before the light until "late" seconds after it. It earns full marks up to "full" seconds after it. gain and lose: how much rhythm a good press wins and a miss costs. wait: the group never gets further ahead than this, in metres.

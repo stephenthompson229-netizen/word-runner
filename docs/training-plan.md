@@ -111,23 +111,24 @@ The levels are in `src/core/level.js` (which one a runner is at) and `src/sessio
 
 | Level | VO2 max | Threshold | Long run |
 |---|---|---|---|
-| 1 | As before | As before | As before |
-| 2 | Narrower green zone | Narrower green zone | Red lights |
-| 3 | Faster surges, slower easy parts | Legs tire faster | Press closer to the light |
-| 4 | Steps have to be more even | More hills | Drink signs go away sooner |
-| 5 | Breaths need better timing | Narrower again | Less time for each light |
+| 1 | Easier than before: a steady pace and gentle surges | As before | As before |
+| 2 | The group eases off now and then | Narrower green zone | Red lights |
+| 3 | A kick at the end | Legs tire faster | Press closer to the light |
+| 4 | Breathing between the reps | More hills | Drink signs go away sooner |
+| 5 | As it was before there were levels | Narrower again | Less time for each light |
 | 6, elite | The pace changes more often | Hills one after another | More red lights and drinks |
-| 7, master | As master level was before | The same | The same |
+| 7, master | A little gentler than master level was | As before | As before |
 
 The average simulated player, at each level:
 
 | | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
 |---|---|---|---|---|---|---|---|
-| VO2 max | 97% | 96% | 95% | 95% | 95% | 91% | 89% |
+| VO2 max | 95% | 95% | 95% | 89% | 83% | 79% | 71% |
 | Threshold | 97% | 95% | 95% | 92% | 88% | 86% | 74% |
 | Long run | 96% | 96% | 94% | 94% | 93% | 92% | 92% |
 
 - **The threshold run now climbs steadily.** The drop from 97% to 74% in one session is gone.
-- **The track and the long run climb gently, and the aim of 80 to 85% in the middle levels is not met yet.** Tighter timing alone does not do it. The new things in steps 4 and 5 have to.
+- **The track was changed after looking at real scores.** They showed that the long run and the threshold run are easy for everybody, as the simulated players said. But the track session is hard for real players, much harder than the simulated ones had said. So the first level is now easier than before, and the changes of pace, the kick and the breathing come in one at a time. The simulated players were changed to match.
+- **The long run still climbs too gently.** Tighter timing alone does not do it, so its new things (step 4) should come before the ones on the hills (step 3).
 - Red lights came early, because the game already had them.
-- Going from no blocks to 24 takes the average player about 23 sessions on the track, 26 on the hills and 21 on the long run.
+- Going from no blocks to 24 takes the average player about 27 sessions on the track, 26 on the hills and 21 on the long run.

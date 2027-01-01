@@ -7,6 +7,7 @@
 
    lag: seconds to react. jit: how uneven the hands are, in seconds. lapse: the chance of missing something. taps: taps a minute.
    ahead, surge: Man v Horse, seconds they read ahead, and how well they time a surge.
+   vo2: the track. Real players find it harder than these players did with their usual hands. So they find it harder to keep to the group: lag is the seconds to find a new pace.
    hills: the steam train, how much of the shape of a hill they expect.
    current: the New Year's Swim, how well they use it. ahead is the same as for the horses.
    away: the tube, seconds a thumb is off the Run button for another press. sprint: taps a minute in the tube, where thumbs are busy. */
@@ -17,6 +18,7 @@ window.PLAYERS = (() => {
       jit: 0.11,
       lapse: 0.12,
       taps: 330,
+      vo2: { lag: 1.2, jit: 0.26, lapse: 0.45 },
       horse: { lag: 0.45, jit: 0.14, lapse: 0.16, ahead: 0.8, surge: 0.35 },
       swim: { lag: 0.5, jit: 0.15, lapse: 0.15, ahead: 1.1, current: 0.2 },
       steam: { lag: 0.36, jit: 0.12, lapse: 0.14, hills: 0.2 },
@@ -27,6 +29,7 @@ window.PLAYERS = (() => {
       jit: 0.07,
       lapse: 0.06,
       taps: 390,
+      vo2: { lag: 0.85, jit: 0.2, lapse: 0.32 },
       horse: { lag: 0.33, jit: 0.09, lapse: 0.08, ahead: 1.1, surge: 0.6 },
       swim: { lag: 0.37, jit: 0.1, lapse: 0.08, ahead: 1.6, current: 0.5 },
       steam: { lag: 0.29, jit: 0.08, lapse: 0.07, hills: 0.45 },
@@ -37,6 +40,7 @@ window.PLAYERS = (() => {
       jit: 0.045,
       lapse: 0.03,
       taps: 435,
+      vo2: { lag: 0.45, jit: 0.12, lapse: 0.15 },
       horse: { lag: 0.25, jit: 0.06, lapse: 0.04, ahead: 1.5, surge: 0.85 },
       swim: { lag: 0.28, jit: 0.065, lapse: 0.04, ahead: 2.1, current: 0.8 },
       steam: { lag: 0.23, jit: 0.055, lapse: 0.035, hills: 0.7 },
@@ -47,6 +51,7 @@ window.PLAYERS = (() => {
       jit: 0.025,
       lapse: 0.01,
       taps: 480,
+      vo2: { lag: 0.1, jit: 0.025, lapse: 0.01 },
       horse: { lag: 0.2, jit: 0.035, lapse: 0.012, ahead: 2, surge: 1 },
       swim: { lag: 0.2, jit: 0.04, lapse: 0.012, ahead: 2.6, current: 1 },
       steam: { lag: 0.18, jit: 0.03, lapse: 0.01, hills: 0.9 },
@@ -476,7 +481,7 @@ window.PLAYERS = (() => {
       };
     },
     /* steps on the beat of the group, and is a little late with a new one, although the sign counts down to it. Breathes with the ring. look() gives what is on the screen. */
-    vo2: (e, q, look) => {
+    vo2: (e, { vo2: q }, look) => {
       let next = 0;
       let left = true;
       let pace = 0;
@@ -489,7 +494,7 @@ window.PLAYERS = (() => {
           pace = 0;
           const b = e.breaths.find(b => b.ok === null);
           if (!b) return;
-          if (!aim || aim.b !== b) aim = { b, t: b.t + nz() * q.jit * 2.2, skip: rnd() < q.lapse };
+          if (!aim || aim.b !== b) aim = { b, t: b.t + nz() * (q.jit * 0.8 + 0.03), skip: rnd() < q.lapse };
           if (!aim.skip && now.walk >= aim.t) e.breathe(now.walk);
         } else if (now.state === 'run') {
           const need = now.plan.need;
