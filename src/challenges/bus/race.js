@@ -134,7 +134,7 @@ const makeWay = (dice, sky) => {
   let kinds = [],
     was = '',
     pair = false;
-  for (let x = 430; x < end - 150;) {
+  for (let x = 430; x < end - 260;) {
     const road = at[0] && x + gaps.calm[0] > at[0];
     if (road) at.shift();
     /* the second of a pair needs the other button, and nothing comes twice in a row */

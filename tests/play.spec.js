@@ -661,16 +661,18 @@ test('in the School Bus, the street, the weather and the last sprint work as the
     out.quick = [answer(1, 0.3), answer(1, 2), answer(1, 0.3, true), answer(5, 0.3)];
     return out;
   });
+  const pairs = w => w.gaps.filter(g => g < 240).length;
   for (const w of got.ways) {
     assert.equal(w.roads, 2);
     assert.ok(!w.twice, 'nothing comes twice in a row');
     assert.ok(w.last < got.long, 'the sprint is clear');
     assert.ok(w.first > 300, 'it starts gently');
     assert.ok(Math.min(...w.gaps) >= 190, 'there is always time to land');
-    assert.ok(w.gaps.filter(g => g < 240).length >= 2, 'some things come in pairs');
+    assert.ok(pairs(w) >= 1, 'some things come in quick pairs');
     assert.equal(w.kinds.includes('ice'), w.sky === 'cold');
   }
   assert.equal(new Set(got.ways.map(w => w.sky)).size, 3);
+  assert.ok(got.ways.reduce((n, w) => n + pairs(w), 0) > 2 * got.ways.length, 'most mornings have a few pairs');
   assert.deepEqual(got.ice, [
     ['', 0, 1],
     ['slip', 1, 0],

@@ -17746,7 +17746,7 @@
   var makeWay = (dice, sky2) => {
     const { long, sprint, gaps, roads } = BUS.run, { any, mixed } = mixer(dice), day2 = SKIES2[sky2], end = long - sprint, way = [], at = Array.from({ length: roads }, (_, i) => (i + 1) * end / (roads + 1));
     let kinds = [], was = "", pair2 = false;
-    for (let x = 430; x < end - 150; ) {
+    for (let x = 430; x < end - 260; ) {
       const road = at[0] && x + gaps.calm[0] > at[0];
       if (road) at.shift();
       const fits = (k) => k !== was && (!pair2 || k !== "ice" && BUS_MOVE[k] !== BUS_MOVE[was]);
