@@ -15,14 +15,34 @@ import { hms } from '../../pages/profile.js';
 import { opensWhen } from '../../pages/soon.js';
 import { chBuilds, chTable } from '../needs.js';
 import { CHALLENGES } from '../play.js';
-import { drawBoiler, drawSteamMap, drawSteamParty, drawValley, makeSteam, stTrain, steamBadge } from './race.js';
+import {
+  drawBoiler,
+  drawSteamMap,
+  drawSteamParty,
+  drawValley,
+  makeSteam,
+  stTrain,
+  steamBadge,
+  steamHome,
+} from './race.js';
 import { OLY_TEXT } from '../olympic/race.js';
 import { prizeLook, startParty } from '../../pages/stage.js';
 import { briefPage, endPage, lineUp, raceOver, shelfOf, startRace, winPrize } from '../steps.js';
 
 export const steamDone = r => CHALLENGES.filter(c => c.id !== 'steam' && c.did(r)).length,
   steamOpen = r => !!r.train.steam || steamDone(r) >= STEAM.done,
-  steamTime = r => (r.steamBest ? hms(r.steamBest) : '');
+  steamTime = r => (r.steamBest ? hms(r.steamBest) : ''),
+  /* how often they have beaten the train. Somebody who won before this was counted has won at least once. */
+  steamWins = r => r.steamWins || (r.train.steam ? 1 : 0);
+/* when the train gets home, on the clock of the race */
+const trainClock = home => Math.round((home / STEAM.home) * STEAM.clock),
+  coalWords = r => {
+    const n = steamWins(r),
+      T = STEAM;
+    return n
+      ? ` ${n < T.coal.most ? 'Every time you win, the driver puts more coal on the fire.' : 'The fire is as hot as it will go.'} The next train gets home in <b>${hms(trainClock(steamHome(n)))}</b>.`
+      : '';
+  };
 export const steamNeed = r =>
   `Finish any ${STEAM.done === 1 ? 'other challenge' : `${STEAM.done} other challenges`} first${STEAM.done > 1 ? `. ${steamDone(r)} of ${STEAM.done} done` : ''}`;
 export const steamShelf = r => {
@@ -40,7 +60,7 @@ export const steamShelf = r => {
       ],
     ],
     start: ['Race the steam train', 'Race the train again'],
-    how: 'One button, and a lot of skill. Hold it down the hills, let go to fly, and land smoothly to build up steam.',
+    how: `One button, and a lot of skill. Hold it down the hills, let go to fly, and land smoothly to build up steam.${coalWords(r)}`,
     win: did
       ? `You beat the train!${r.steamBest ? ` Your best time is ${steamTime(r)}` : ''}`
       : 'Get home first to boost your fitness for good, and win a brass engine whistle, an engine driver’s outfit, and a party at the station',
@@ -74,15 +94,15 @@ export const steamBrief = (g, r) => {
     card: `<h2>One button. ${T.miles} miles. One steam train.</h2><p style="margin:6px 0 12px">Run up the valley to Abergynolwyn, turn round, and get back to Tywyn before the train does. It takes just over a minute, and it is <b>hard</b>. You will need a few tries to get the feel of it.</p>${chBuilds(r, 'steam', g.practice)}
     <div class="keyTip"><h3>Hold down the hills. Let go up them.</h3><p><b>Hold</b> on the bright slopes with the arrows, and you dive down them and speed up.</p><p><b>Let go</b> at the bottom, and all that speed throws you up the next hill and into the air.</p></div>
     <div class="how"><p><b>1. Use the big button,</b> or press anywhere on the picture.<span class="byKey"> Key: hold the space bar.</span> The first few hills tell you what to do.</p>
-    <p style="margin-top:10px"><b>2. Land on a downhill slope.</b> In the air, wait until a bright slope is coming up under you, and then hold to drop onto it. A <b>smooth landing</b> makes you faster. Land on an uphill slope and you go <b>thud</b>, and lose some speed.</p><p style="margin-top:10px"><b>Watch the ring.</b> It shows where you are going to land. <b>Green</b> is a good downhill landing. If it is <b>orange</b>, hold to land sooner, or let go to fly further.</p>
-    <p style="margin-top:10px"><b>3. Build up steam.</b> Smooth landings and brass whistles fill your boiler. When it is full you get <b>FULL STEAM</b> for a few seconds, and nothing can keep up with you. A thud lets steam out.</p>
-    <p style="margin-top:10px"><b>4. Fly over the stone walls.</b> They stand just past the top of some hills. If you are running well you hurdle them. You only have to climb one if you are going very slowly.</p>
+    <p style="margin-top:10px"><b>2. Land on a downhill slope.</b> In the air, wait until a bright slope is coming up under you, and then hold to drop onto it. A <b>smooth landing</b> makes you faster, and every one in a row is worth more. Land on an uphill slope and you go <b>thud</b>, and lose some speed.</p><p style="margin-top:10px"><b>Watch the ring.</b> It shows where you are going to land. <b>Green</b> is a good downhill landing. <b>Gold</b> is a smooth one. If it is <b>orange</b>, hold to land sooner, or let go to fly further.</p>
+    <p style="margin-top:10px"><b>3. Build up steam.</b> Smooth landings and brass whistles fill your boiler. When it is full you get <b>FULL STEAM</b>: a big push, and a few seconds when nothing slows you down. A thud lets steam out.</p>
+    <p style="margin-top:10px"><b>4. Leap the stone walls.</b> They stand just past the top of some hills. <b>Hold</b> as you run up to one, and <b>let go just before it</b>. A good leap makes you faster. If you run into it, you have to climb over.</p>
     <p style="margin-top:10px"><b>5. Watch the train.</b> It is faster than a runner, but it stops for water at Dolgoch, both ways, and for longer at Abergynolwyn. That is your chance. On the way home <b>everything runs the other way</b>, so be ready!</p></div>
     <h3 style="margin:16px 0 6px">The real race</h3><p>Every August hundreds of runners race a steam train on the Talyllyn Railway in Wales. The first race was in 1984, with about 48 runners. The course is fields, farm tracks and hills beside the line, and the train takes about an hour and three quarters. Only the best runners beat it. The record is just over 1 hour 18 minutes.</p>
     <p class="small" style="margin:12px 0 0">The hills in the game are much bouncier than the real ones. The course is made up, and the race is not connected with the game or with the railway.</p>
     `,
     won: () =>
-      `You have already beaten the train.${r.steamBest ? ` Your best time is ${steamTime(r)}. Can you beat it?` : ''}`,
+      `You have already beaten the train.${r.steamBest ? ` Your best time is ${steamTime(r)}. Can you beat it?` : ''}${coalWords(r)}`,
     start: ['Go to the start line', 'Enter the race'],
     run: runSteam,
   });
@@ -134,7 +154,9 @@ const steamToot = () => {
   setTimeout(() => beep([740, 988], 'square', 0.3), 230);
 };
 const runSteam = g => {
-  const e = startRace(g, makeSteam, steamEnd);
+  /* practice and the master level always have the same train */
+  const coal = g.practice || g.master ? 0 : Math.min(STEAM.coal.most, steamWins(me())),
+    e = startRace(g, () => makeSteam(Math.random, coal), steamEnd);
   if (!e) return;
   const r = me(),
     T = STEAM;
@@ -173,7 +195,8 @@ const runSteam = g => {
     steam: e.steam,
     full: e.full,
     back: e.back,
-    train: stTrain(e.t),
+    train: stTrain(e.t, e.home),
+    home: e.home,
     end: e.end,
     count: { ...e.count },
   });
@@ -187,12 +210,12 @@ const runSteam = g => {
       state = 'run';
       e.hold = !!g.held;
       steamToot();
-      say('The whistle blows! Off you go!', 1.6);
+      say(coal ? 'The driver puts on more coal! Off you go!' : 'The whistle blows! Off you go!', 1.6);
     }
     if (state === 'run') {
       e.step(dt);
       const m = e.d / T.mile,
-        tr = stTrain(e.t);
+        tr = stTrain(e.t, e.home);
       for (const n of e.news.splice(0)) {
         if (n === 'smooth') {
           v.dust = 1;
@@ -212,10 +235,14 @@ const runSteam = g => {
         else if (n === 'wall') {
           v.bad = 0.6;
           beep([200, 160, 120], 'triangle', 0.08);
-          say('Too slow to jump the wall! Up and over.', 1.2);
+          say('Oof! Let go just before the wall to leap it.', 1.4);
         } else if (n === 'over') {
           beep([660, 880], 'sine', 0.05);
           say('Over the wall!', 0.9);
+        } else if (n === 'leap') {
+          v.dust = 1;
+          v.good = true;
+          beep([392, 587], 'triangle', 0.06);
         } else if (n === 'full') {
           steamToot();
           say('FULL STEAM! Go, go, go!', 2);
@@ -262,7 +289,7 @@ const runSteam = g => {
           1.5,
         );
       }
-      if (e.end || e.t >= T.home) {
+      if (e.end || e.t >= e.home) {
         state = e.end ? 'done' : 'gone';
         e.end = state;
         stop = tm;
@@ -295,7 +322,7 @@ const runSteam = g => {
     const { c, w } = fit($('trCv'));
     steamView(e, v, state === 'set' ? 0 : dt, stop && (state === 'gone' || after > 2));
     lk.mood = v.bad > 0 || state === 'gone' ? 'weary' : null;
-    const tr = stTrain(Math.max(0, e.t + (stop ? after : 0))),
+    const tr = stTrain(Math.max(0, e.t + (stop ? after : 0)), e.home),
       go = Math.max(0, Math.min(1, (tr - before) / Math.max(0.001, dt) / 0.15));
     before = tr;
     drawValley(c, w, e, {
@@ -312,6 +339,8 @@ const runSteam = g => {
       tm,
       train: tr,
       go: state === 'set' ? 0.12 : go,
+      coal,
+      tips: e.count.leaps < 2,
     });
     drawSteamMap(c, 10, 10, w - 128, e, tr, tm);
     {
@@ -340,7 +369,7 @@ const runSteam = g => {
       hint = on && !e.air && e.d < T.mile * 3 && down && !e.hold;
     $('stHold').classList.toggle('due', hint);
     $('stHold').classList.toggle('hot', e.full > 0);
-    $('stHoldB').textContent = e.hold ? 'Let go to fly' : 'HOLD';
+    $('stHoldB').textContent = e.crouch ? 'Let go!' : e.hold ? 'Let go to fly' : 'HOLD';
     const word = !on
       ? state === 'run'
         ? 'Turn round!'
@@ -355,13 +384,15 @@ const runSteam = g => {
               ? e.y - e.ground(e.d) > 60
                 ? 'Flying!'
                 : 'In the air'
-              : e.hold
-                ? down
-                  ? 'Diving!'
-                  : 'Let go!'
-                : down
-                  ? 'Hold!'
-                  : 'Running';
+              : e.crouch
+                ? 'Ready to leap'
+                : e.hold
+                  ? down
+                    ? 'Diving!'
+                    : 'Let go!'
+                  : down
+                    ? 'Hold!'
+                    : 'Running';
     if (word !== last) {
       $('stWord').textContent = last = word;
       $('stWord').classList.toggle('warn', ['Thud!', 'Let go!', 'Climbing the wall'].includes(word));
@@ -429,13 +460,18 @@ const steamEnd = (g, still) => {
   const T = STEAM,
     e = g.e,
     won = still || e.end === 'done',
-    time = still ? 0 : Math.min(T.clock - 1, e.clock()),
+    home = still ? T.clock : trainClock(e.home),
+    time = still ? 0 : Math.min(home - 1, e.clock()),
     p = profileOf(r),
     old = r.steamBest || 0,
     n = e.count;
-  const won1 = won && winPrize(g, r);
+  const before = steamWins(r),
+    won1 = won && winPrize(g, r);
   if (!g.practice && won) {
-    if (!still) r.steamBest = old ? Math.min(old, time) : time;
+    if (!still) {
+      r.steamBest = old ? Math.min(old, time) : time;
+      r.steamWins = before + 1;
+    }
     save(r);
   }
   const left = Math.max(0.1, T.miles - e.d / T.mile),
@@ -445,16 +481,17 @@ const steamEnd = (g, still) => {
       ? 'you hardly left the ground. Hold all the way down each bright slope, and let go right at the bottom, so that your speed throws you into the air'
       : n.thud > 6
         ? `you had ${n.thud} thuds. In the air, look for the next bright slope. Hold only when it is nearly underneath you, so that you come down on it`
-        : n.walls > 4
-          ? 'the stone walls cost you a lot of speed. Get a good dive on the hill before each wall, and you will sail over it'
+        : n.walls > 2
+          ? 'the stone walls cost you a lot of speed. Hold as you run up to one, and let go just before it to leap over'
           : share < 0.4
             ? 'you are flying well. Now work on your landings. The closer you come down to the angle of the slope, the smoother it is'
             : 'you were very close! Fill the boiler with smooth landings and whistles, because every burst of full steam gains you a lot of ground';
+  const coal = won && !still && !g.practice ? `<p>${coalWords(r).trim()}</p>` : '';
   endPage(g, {
     won,
     tried: still ? null : { steamBest: time },
-    html: `${won ? `<div class="olyMedal">${steamBadge(true)}</div>` : ''}<h2>${won ? 'You beat the steam train!' : left < 1 ? 'So close! The train got home first' : 'The train got home first'}</h2>${still ? '' : `<p>${won ? `Home in <b>${hms(time)}</b>, and the train was <b>${mmss(T.clock - time)}</b> behind you.` : `The train was home in <b>${hms(T.clock)}</b>. You had <b>${left.toFixed(1)} ${left.toFixed(1) === '1.0' ? 'mile' : 'miles'}</b> to go.`}</p><table><tr><td>Smooth landings</td><td class="t">${n.smooth} of ${n.land}</td></tr><tr><td>Best run of smooth landings</td><td class="t">${e.best}</td></tr><tr><td>Thuds</td><td class="t">${n.thud}</td></tr><tr><td>Walls climbed</td><td class="t">${n.walls}</td></tr><tr><td>Brass whistles</td><td class="t">${n.whistle}</td></tr><tr><td>Bursts of full steam</td><td class="t">${n.full}</td></tr></table>`}
-    ${g.practice ? `<p><b>That was practice, so nothing has changed.</b>${IS_OPEN.steam ? (r.train.steam ? '' : ' The real one is in the shop.') : ` The real race opens ${opensWhen(T).replace(/^./, x => x.toLowerCase())}.`}</p>` : won1 ? `<div class="big pb">You won the brass engine whistle!</div>${chTable(p, r)}<p>You are ${secsWord(p.T - fitness(r))} faster in every race from now on. You also won the <b>engine driver’s outfit</b>. It is under Prizes in the shop.</p>` : won && !still ? `<p>${old && time < old ? `A new best time! It was ${hms(old)}.` : `Your best time is ${steamTime(r)}.`}</p>` : ''}${won ? '' : `<p><b>What to try next time:</b> ${tip}.</p>`}
+    html: `${won ? `<div class="olyMedal">${steamBadge(true)}</div>` : ''}<h2>${won ? 'You beat the steam train!' : left < 1 ? 'So close! The train got home first' : 'The train got home first'}</h2>${still ? '' : `<p>${won ? `Home in <b>${hms(time)}</b>, and the train was <b>${mmss(home - time)}</b> behind you.` : `The train was home in <b>${hms(home)}</b>. You had <b>${left.toFixed(1)} ${left.toFixed(1) === '1.0' ? 'mile' : 'miles'}</b> to go.`}</p><table><tr><td>Smooth landings</td><td class="t">${n.smooth} of ${n.land}</td></tr><tr><td>Best run of smooth landings</td><td class="t">${e.best}</td></tr><tr><td>Thuds</td><td class="t">${n.thud}</td></tr><tr><td>Walls leapt</td><td class="t">${n.leaps}</td></tr><tr><td>Walls climbed</td><td class="t">${n.walls}</td></tr><tr><td>Brass whistles</td><td class="t">${n.whistle}</td></tr><tr><td>Bursts of full steam</td><td class="t">${n.full}</td></tr></table>`}
+    ${coal}${g.practice ? `<p><b>That was practice, so nothing has changed.</b>${IS_OPEN.steam ? (r.train.steam ? '' : ' The real one is in the shop.') : ` The real race opens ${opensWhen(T).replace(/^./, x => x.toLowerCase())}.`}</p>` : won1 ? `<div class="big pb">You won the brass engine whistle!</div>${chTable(p, r)}<p>You are ${secsWord(p.T - fitness(r))} faster in every race from now on. You also won the <b>engine driver’s outfit</b>. It is under Prizes in the shop.</p>` : won && !still ? `<p>${old && time < old ? `A new best time! It was ${hms(old)}.` : `Your best time is ${steamTime(r)}.`}</p>` : ''}${won ? '' : `<p><b>What to try next time:</b> ${tip}.</p>`}
     `,
     shout: won ? 'The driver takes off his cap to you!' : 'The passengers wave as you come in. Have another go!',
     again: won ? 'Race again' : 'Try again',

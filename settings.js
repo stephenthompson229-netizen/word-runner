@@ -1588,9 +1588,9 @@ const TUBE_PRIZE = {
 };
 /* Beat the Steam Train: up a Welsh valley and back against a little steam train. It opens at `from`, which is 7pm on 30 December 2026 in London, and costs less for the first `intro` hours. Before that, only the practice in Settings shows it. done: how many other challenges a runner has to finish first.
    How the race works (makeSteam) and the drawing are in steam.js. miles, mile: the length, and drawing units to a mile. turn: the mile where everybody turns round and comes home. base: the speed of plain running, in units a second. pull: gravity. dive: how much stronger it is while the button is held.
-   drag: how fast speed above the plain running speed fades away. smooth: the most degrees between the runner and the slope for a perfect landing, and the speed it adds. thud: degrees for a bad landing, and the share of the speed that is left. keep: the least share of the speed that is left after any landing, even on an uphill. help: how much lighter and heavier the game may make a flight, so that it comes down on a downhill slope. Closer to 1 is harder.
-   wall: how high the walls are, the share of the speed left after climbing one, how far past the top of a hill they stand, and the speed at which a runner hurdles one without slowing down. arc: where the whistles hang.
-   steam: what a perfect landing and a whistle add to the boiler, what a thud takes away, how many seconds full steam lasts, and the extra speed. clock: race seconds when the train gets home. train: [mile, seconds it stops there]. home: when the train gets home, in seconds. */
+   drag: how fast speed above the plain running speed fades away. smooth: the most degrees between the runner and the slope for a smooth landing, the speed that the first one adds, how much more each one after it in a row adds, and the most. thud: degrees for a bad landing, and the share of the speed that is left. keep: the least share of the speed that is left after any landing, even on an uphill. help: how much lighter and heavier the game may make a flight, so that it comes down on a downhill slope. Closer to 1 is harder. fade: that help is all there until the first mile, and by the second only this share of it is left.
+   wall: how high the walls are, the share of the speed left after climbing one, how far past the top of a hill they stand, how many seconds before one is soon enough to let go for a leap, how fast a leap goes up, and the speed it adds. arc: where the whistles hang.
+   steam: what a perfect landing and a whistle add to the boiler, what a thud takes away, how many seconds full steam lasts, the extra speed for a slow runner, and the push that everybody gets. clock: race seconds when the train gets home. train: [mile, seconds it stops there]. home: when the train gets home, in seconds. coal: each win gets the next train home this many seconds sooner, up to this many wins. */
 const STEAM = {
   cost: 300,
   from: '2026-12-30T19:00:00Z',
@@ -1604,13 +1604,14 @@ const STEAM = {
   pull: 330,
   dive: 3.6,
   drag: 0.2,
-  smooth: [24, 34],
-  thud: [44, 0.8],
+  smooth: [32, 30, 12, 78],
+  thud: [44, 0.84],
   keep: 0.7,
   help: [0.66, 1.6],
-  wall: [12, 0.85, 72, 215],
+  fade: [2, 4, 0.9],
+  wall: [14, 0.72, 72, 0.4, 160, 10],
   arc: [95, 60],
-  steam: { land: 0.2, whistle: 0.07, thud: 0.2, secs: 4.5, plus: 95 },
+  steam: { land: 0.22, whistle: 0.05, thud: 0.1, secs: 5, plus: 95, kick: 145 },
   clock: 5493,
   train: [
     [3.4, 4],
@@ -1618,6 +1619,7 @@ const STEAM = {
     [10.6, 4],
   ],
   home: 69.3,
+  coal: { secs: 0.4, most: 5 },
 };
 const STEAM_PRIZE = {
   n: 'steam',

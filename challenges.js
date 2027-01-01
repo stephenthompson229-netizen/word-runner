@@ -254,6 +254,7 @@ const CHALLENGE = {
     next: 'Beat the Steam Train',
     master: 'low',
     scores: { steamBest: ['low', 0, 1e6] },
+    counts: { steamWins: ['high', 0, 1e6] },
     tune: 'steam',
     looks: ['steam'],
     pad: 'stPad',

@@ -21,7 +21,8 @@ const midway = () => {
     r = runnerIn(x.save);
   for (const k of ['steam', 'horse', 'cross2', 'cross2s', 'tube', 'swim', 'swim2', 'swim2s', 'bus', 'bus2', 'bus2s'])
     delete r.train[k];
-  for (const k of ['steamBest', 'horseBest', 'horseTop', 'horseTries', 'tubeBest', 'swimBest', 'busBest']) delete r[k];
+  for (const k of ['steamBest', 'horseBest', 'horseTop', 'horseTries', 'tubeBest', 'swimBest', 'busBest', 'steamWins'])
+    delete r[k];
   r.pts = 5000;
   return x;
 };

@@ -917,6 +917,69 @@ test('at the harder level of the School Bus, your little brother comes too, and 
   assert.deepEqual(got.jump, [0, true]);
 });
 
+test('in the steam train race, walls are leapt by letting go, and smooth landings and full steam are worth having', async ({
+  game,
+}) => {
+  const p = await game.open();
+  const got = await p.evaluate(() => {
+    const out = {};
+    /* running up to a wall, and letting go this many seconds before it. Nothing means never holding. */
+    const wall = (before, full = 0) => {
+      const e = WR.makeSteam(() => 0.5);
+      const w = e.walls[0];
+      e.d = w.d - 200;
+      e.y = e.ground(e.d);
+      e.s = 200;
+      e.full = full;
+      for (let i = 0; i < 300 && !w.done; i++) {
+        e.hold = before !== null && w.d - e.d > e.vx * before;
+        e.step(1 / 60);
+      }
+      const now = e.speed();
+      return { leaps: e.count.leaps, hit: e.count.walls, now };
+    };
+    out.good = wall(0.25);
+    out.held = wall(-1);
+    out.never = wall(null);
+    /* the same landing, after none and after three smooth ones in a row */
+    const land = (run, angle, full = 0) => {
+      const e = WR.makeSteam(() => 0.5);
+      const top = e.hills.findIndex(([d, y]) => y > 40 && d > 3000);
+      e.d = (e.hills[top][0] + e.hills[top + 1][0]) / 2;
+      const m = e.slope(e.d);
+      Object.assign(e, { run, full, air: true, airT: 1, y: e.ground(e.d) + 0.5 });
+      const a = Math.atan(m) - (angle * Math.PI) / 180;
+      e.vx = 300 * Math.cos(a);
+      e.vy = 300 * Math.sin(a);
+      for (let i = 0; i < 30 && e.air; i++) e.step(1 / 120);
+      return [e.news[0], e.s];
+    };
+    out.first = land(0, 10);
+    out.fourth = land(3, 10);
+    out.thud = land(0, 60);
+    out.steamThud = land(0, 60, 3);
+    /* filling the boiler is a push */
+    const e = WR.makeSteam(() => 0.5);
+    e.step(0.5);
+    const was = e.speed();
+    Object.assign(e, { full: 5, kick: STEAM.steam.kick });
+    e.step(0.6);
+    out.push = e.speed() - was;
+    /* every win makes the next train a little faster, up to a limit */
+    out.home = [0, 1, 5, 50].map(n => WR.makeSteam(Math.random, n).home);
+    return out;
+  });
+  assert.deepEqual([got.good.leaps, got.good.hit], [1, 0]);
+  assert.deepEqual([got.held.hit, got.never.hit], [1, 1], 'holding on, or doing nothing, is no way over a wall');
+  assert.ok(got.good.now > got.held.now + 30, JSON.stringify(got));
+  assert.deepEqual([got.first[0], got.fourth[0], got.thud[0]], ['smooth', 'smooth', 'thud']);
+  assert.ok(got.fourth[1] > got.first[1] + 20, 'smooth landings in a row are worth more');
+  assert.ok(got.steamThud[1] > got.thud[1], 'nothing slows down full steam');
+  assert.ok(got.push > 100, `full steam is a push: ${got.push}`);
+  const [a, b, c, d] = got.home;
+  assert.ok(a > b && b > c && c === d, got.home.join());
+});
+
 test('in the School Bus, a label says jump or duck until somebody has the idea', async ({ game }) => {
   const p = await game.open({ live: true });
   await p.runner(24);

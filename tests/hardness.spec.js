@@ -8,7 +8,8 @@ const fs = require('fs');
 const path = require('path');
 const { test } = require('./test.js');
 const WANT = {
-  steam: { normal: ['aim', 40, 60], master: ['aim', 15, 45] },
+  /* the first train. Every win makes the next one faster, down to about one win in four. */
+  steam: { normal: ['aim', 30, 50], master: ['aim', 10, 30] },
   /* the owner asked for this one to be a little easier than the others */
   swim: { normal: ['aim', 55, 75], master: ['aim', 10, 45] },
   /* this one is for children going back to school, so a good player should usually catch it */

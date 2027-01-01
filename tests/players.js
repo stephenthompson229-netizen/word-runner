@@ -48,7 +48,8 @@ window.PLAYERS = (() => {
       horse: { lag: 0.282, jit: 0.072, lapse: 0.056, ahead: 1.34, surge: 0.75 },
       swim: { lag: 0.316, jit: 0.079, lapse: 0.056, ahead: 1.9, current: 0.68 },
       bus: { lag: 0.316, jit: 0.085, lapse: 0.05, look: 1, know: 0.91, brush: 0.24, watch: 0.82, taps: 374 },
-      steam: { lag: 0.254, jit: 0.065, lapse: 0.049, hills: 0.6 },
+      /* as quick as the real people who have beaten the train */
+      steam: { lag: 0.215, jit: 0.045, lapse: 0.03, hills: 0.75 },
       tube: { lag: 0.36, jit: 0.082, lapse: 0.039, sprint: 374, away: 0.296 },
     },
     expert: {
@@ -515,10 +516,17 @@ window.PLAYERS = (() => {
           const over = e.slope(e.d + e.vx * (0.22 + ex)) < -0.12;
           const ring = e.aim && e.aim.good;
           if (e.airT < 0.06) w = false;
+          else if (e.aim && e.aim.smooth && q.hills > 0.3) w = e.hold;
           else if (fall && over) w = true;
           else if (e.hold && e.aim && !ring && t - turned > 0.3) w = false;
           else if (!e.hold && !ring && fall && t - turned > 0.3 && e.slope(e.d + e.vx * 0.35) < 0) w = true;
         } else w = e.slope(e.d + e.vx * (0.04 + ex)) < -0.05;
+        /* they can see a wall. On the ground they hold, and let go just before it. In the air they try not to dive into it. */
+        const wall = e.walls.find(x => !x.done && x.d > e.d);
+        const away = wall ? (wall.d - e.d) / Math.max(80, e.vx) : 9;
+        const low = !e.air || e.y - e.ground(e.d) < 12;
+        if (low && away < 0.75) w = away > 0.17 + ex;
+        else if (!low && away < 0.2 + ex) w = false;
         if (w !== want) {
           want = w;
           turned = t;
@@ -658,7 +666,7 @@ window.PLAYERS = (() => {
     oly: { make: () => WR.makeOly(), most: 200, result: e => [e.place() <= (OLY.first ? 1 : 3), e.place()] },
     cross: { make: () => WR.makeCross(), most: 200, result: e => [e.place() <= (CROSS.first ? 1 : 3), e.place()] },
     horse: { make: () => WR.makeHorse(), most: 200, result: e => [e.place() === 1, e.me.done || 200] },
-    steam: { make: () => WR.makeSteam(), most: 200, result: e => [e.t < STEAM.home, e.t] },
+    steam: { make: () => WR.makeSteam(), most: 200, result: e => [e.t < e.home, e.t] },
     bus: { make: () => WR.makeBus(), most: 120, result: e => [e.end === 'done', e.t] },
     swim: { make: () => WR.makeSwim(), most: 90, result: e => [e.end === 'done', e.t] },
     tube: { make: () => WR.makeTube(), most: 90, result: e => [e.end === 'done', e.leap || 99] },

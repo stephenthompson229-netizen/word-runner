@@ -27,7 +27,7 @@ const LOW =
     'twoTop olyTop olyBest crossTop crossBest ultraBest horseTop horseBest tubeBest steamBest swimBest busBest'.split(
       ' ',
     ),
-  HIGH = 'campTop mileTop beach beachTop beachRuns horseTries tens nines prime busStars busLines'.split(' '),
+  HIGH = 'campTop mileTop beach beachTop beachRuns horseTries tens nines prime busStars busLines steamWins'.split(' '),
   LIMITS = {
     olyTop: [1, 10],
     crossTop: [1, 14],
@@ -84,6 +84,7 @@ test('what cannot be true is refused', async () => {
     ['swimBest', -1],
     ['busBest', -1],
     ['busMiss', -1],
+    ['steamWins', -1],
     ['streak', { n: 5, best: 4, last: 1 }],
     ['beach', 2],
   ])
