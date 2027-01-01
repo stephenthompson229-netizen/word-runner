@@ -242,7 +242,7 @@ const drawRoad = (c, x, o, tm, waits) => {
     c.restore();
   }
   /* the lollipop lady */
-  const lx = x - 34,
+  const lx = x - 84,
     ly = KERB + 22,
     up = o.by ? 1 : 0;
   limb(c, [lx - 5, ly - 26], [lx - 6, ly], 7, '#24304f');

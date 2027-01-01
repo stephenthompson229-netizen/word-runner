@@ -18906,7 +18906,7 @@
       box(c, -12, -8, 24, 7, "#fff", 2);
       c.restore();
     }
-    const lx = x - 34, ly = KERB + 22, up = o.by ? 1 : 0;
+    const lx = x - 84, ly = KERB + 22, up = o.by ? 1 : 0;
     limb(c, [lx - 5, ly - 26], [lx - 6, ly], 7, "#24304f");
     limb(c, [lx + 5, ly - 26], [lx + 6, ly], 7, "#24304f");
     poly(
