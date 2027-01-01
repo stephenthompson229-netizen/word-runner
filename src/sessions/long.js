@@ -38,7 +38,7 @@ export const makeLong = () => {
   const rest = k => k * L.beat >= e.shown && (!!e.sign || k * L.beat < e.clear);
   e.resting = () => rest(Math.floor((e.t + L.early) / L.beat));
   /* the score: each press earns full marks close to the light and at least 60% near the edges. Drinks taken on time make up the rest. */
-  /* master level only: some lights are red, and those have to be left alone. They are never the first few, and never two in a row. */
+  /* from the second level of training: some lights are red, and those have to be left alone. They are never the first few, and never two in a row. */
   const reds = new Set();
   if (L.red) for (let k = 4; k < 200; k += L.red[0] + Math.floor(Math.random() * L.red[1])) reds.add(k);
   e.red = k => reds.has(k);

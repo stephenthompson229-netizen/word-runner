@@ -119,7 +119,7 @@ export const SAVE = {
     join: joinStreak,
   },
   hatC: { start: () => EXTRA_COLOURS[2][0] },
-  /* training, with the trophies from the challenges. log: each block, for the chart. old: what a runner from before the training changed is allowed to keep. runs: long runs, which choose the next route. owed, owedLt and owedLong: a session that is paid for. */
+  /* training, with the trophies from the challenges. log: each session, for the chart and the level of the next one (see level.js). old: what a runner from before the training changed is allowed to keep. runs: long runs, which choose the next route. owed, owedLt and owedLong: a session that is paid for. */
   train: { start: () => ({ vo2: 0, lt: 0, long: 0 }) },
   log: { start: () => [] },
   old: { start: () => null },

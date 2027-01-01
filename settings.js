@@ -66,7 +66,7 @@ const LEVELS = [
 /* the VO2 max session the player runs on the track. secs: how long one rep lasts on screen, for a new runner and for a fully trained one. rest: the recovery on screen, shown as jog seconds.
    need: steps a minute to stay with the group in each rep. push: the group's speed in each rep, against the runner's own VO2 max pace.
    rise and fall: seconds for effort to climb and to drop. warn: effort has to come down to this after hitting the maximum.
-   pace: what the group does during a rep: [its speed, its steps a minute, how much harder it feels], against its usual ones. zone: how near the right rhythm earns full marks. grace: seconds after each change that do not count.
+   pace: what the group does during a rep: [its speed, its steps a minute, how much harder it feels], against its usual ones. zone: how near the right rhythm earns full marks. soft: how far outside that still earns some. grace: seconds after each change that do not count.
    even: how close a step has to be to the beat to be smooth. flow: smooth steps in a row to be in flow, ease: how much easier that feels, and slip: how many of those steps an uneven one costs. share: how much of the score comes from rhythm, smooth steps and breathing.
    breath: seconds to the first breath of a recovery, seconds between breaths, and how close a tap has to be. */
 const TRACK = {
@@ -82,6 +82,7 @@ const TRACK = {
   warn: 0.7,
   pace: { steady: [1, 1, 0], float: [0.93, 0.87, -0.3], surge: [1.07, 1.13, 0.13], kick: [1.11, 1.2, 0.12] },
   zone: 0.085,
+  soft: 0.28,
   grace: 1.1,
   even: 0.2,
   flow: 10,
@@ -165,6 +166,17 @@ const MASTER = {
   full: 0.85,
   steep: 2,
   least: 0.25,
+};
+/* THE LEVELS OF TRAINING. Each kind of training has its own level. at: the blocks that each level starts at. The sixth is elite, and the last is master.
+   good and poor: a score of at least, or under, this many out of 100. row of them one after the other make the session one notch stricter or gentler, up to `most` notches each way. notch: how much smaller each notch makes the green zone and the time to press, as a share.
+   The sums are in src/core/level.js, and what changes at each level is in src/sessions/levels.js. */
+const TRAIN_LEVELS = {
+  at: [0, 3, 6, 9, 12, TRAIN_MAX, ELITE.max],
+  good: 90,
+  poor: 70,
+  row: 2,
+  most: 3,
+  notch: { vo2: 0.1, long: 0.13, lt: 0.1 },
 };
 /* the fastest and slowest 5k that is believed, in seconds. A time outside these is left out of a save or a leaderboard, so `fast` has to stay below the best time the game can give, which is about 9:35. */
 const TIMES = { fast: 540, slow: 3600 };

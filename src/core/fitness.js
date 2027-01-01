@@ -1,5 +1,6 @@
 /* HOW FAST THE RUNNER IS */
 import { hash, mmss, secsWord } from './tools.js';
+import { isMaster } from './level.js';
 
 export const sessions = r => r.train.vo2 + r.train.lt + r.train.long;
 /* Jack Daniels' running equations: oxygen used at a speed (metres a minute), and the share of VO2 max that can be held for t minutes */
@@ -90,7 +91,7 @@ export const sessionSaves = (r, k) => {
       ? 'Saves less than a second'
       : `Saves up to ${secsWord(b)}`
     : b > a
-      ? `Saves ${a} ${a === 1 ? 'second' : 'seconds'} for ${masterOpen(r.train) ? `an ${Math.round(MASTER.full * 100)}%` : 'a 75%'} score, up to ${b} for a perfect one`
+      ? `Saves ${a} ${a === 1 ? 'second' : 'seconds'} for ${isMaster(r, k) ? `an ${Math.round(MASTER.full * 100)}%` : 'a 75%'} score, up to ${b} for a perfect one`
       : `Saves about ${a} ${a === 1 ? 'second' : 'seconds'}`;
 };
 export const kitSaves = r => SHOES[r.tier].saves + (r.vest ? KIT_SAVES : 0) + (r.short ? KIT_SAVES : 0);

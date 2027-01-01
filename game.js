@@ -249,7 +249,7 @@
       join: joinStreak
     },
     hatC: { start: () => EXTRA_COLOURS[2][0] },
-    /* training, with the trophies from the challenges. log: each block, for the chart. old: what a runner from before the training changed is allowed to keep. runs: long runs, which choose the next route. owed, owedLt and owedLong: a session that is paid for. */
+    /* training, with the trophies from the challenges. log: each session, for the chart and the level of the next one (see level.js). old: what a runner from before the training changed is allowed to keep. runs: long runs, which choose the next route. owed, owedLt and owedLong: a session that is paid for. */
     train: { start: () => ({ vo2: 0, lt: 0, long: 0 }) },
     log: { start: () => [] },
     old: { start: () => null },
@@ -471,6 +471,34 @@
     ]
   };
 
+  // src/core/level.js
+  var TOP_LEVEL = TRAIN_LEVELS.at.length;
+  var played = (r, k) => (r.log || []).filter((x) => x[0] === k && x[3] >= 1);
+  var levelOfTraining = (r, k) => {
+    const n = r.train[k];
+    const most = Math.max(n > ELITE.max ? TOP_LEVEL : 1, ...played(r, k).map((x) => x[3]));
+    return Math.min(TRAIN_LEVELS.at.filter((x) => n >= x).length, most + 1, TOP_LEVEL);
+  };
+  var isNewLevel = (r, k) => {
+    const l = levelOfTraining(r, k);
+    return l > 1 && !(r.train[k] > ELITE.max) && !played(r, k).some((x) => x[3] >= l);
+  };
+  var notchOf = (r, k) => {
+    let notch = 0;
+    let good = 0;
+    let poor = 0;
+    for (const [, , score] of played(r, k)) {
+      if (!Number.isFinite(score)) continue;
+      good = score >= TRAIN_LEVELS.good ? good + 1 : 0;
+      poor = score < TRAIN_LEVELS.poor ? poor + 1 : 0;
+      const way = good === TRAIN_LEVELS.row ? 1 : poor === TRAIN_LEVELS.row ? -1 : 0;
+      if (way) good = poor = 0;
+      notch = Math.max(-TRAIN_LEVELS.most, Math.min(TRAIN_LEVELS.most, notch + way));
+    }
+    return notch;
+  };
+  var isMaster = (r, k) => levelOfTraining(r, k) === TOP_LEVEL;
+
   // src/core/fitness.js
   var sessions = (r) => r.train.vo2 + r.train.lt + r.train.long;
   var oxygen = (v) => -4.6 + 0.182258 * v + 104e-6 * v * v;
@@ -539,7 +567,7 @@
   var nextSaves = (r, k, n = 1) => fitness(r) - fitness(r, { ...r.train, [k]: grownTo(r.train, k, n) });
   var sessionSaves = (r, k) => {
     const a = Math.round(nextSaves(r, k)), b = Math.round(nextSaves(r, k, BOOST.most));
-    return a < 1 ? b < 1 ? "Saves less than a second" : `Saves up to ${secsWord(b)}` : b > a ? `Saves ${a} ${a === 1 ? "second" : "seconds"} for ${masterOpen(r.train) ? `an ${Math.round(MASTER.full * 100)}%` : "a 75%"} score, up to ${b} for a perfect one` : `Saves about ${a} ${a === 1 ? "second" : "seconds"}`;
+    return a < 1 ? b < 1 ? "Saves less than a second" : `Saves up to ${secsWord(b)}` : b > a ? `Saves ${a} ${a === 1 ? "second" : "seconds"} for ${isMaster(r, k) ? `an ${Math.round(MASTER.full * 100)}%` : "a 75%"} score, up to ${b} for a perfect one` : `Saves about ${a} ${a === 1 ? "second" : "seconds"}`;
   };
   var kitSaves = (r) => SHOES[r.tier].saves + (r.vest ? KIT_SAVES : 0) + (r.short ? KIT_SAVES : 0);
   var profileOf = (r) => {
@@ -19745,45 +19773,6 @@
   // src/challenges/master/rules.js
   var MASTER_RULES = {
     /* training. more: more changes of pace in each rep. red: some lights are red, [fewest lights from one to the next, how many more there may be]. */
-    vo2: [
-      () => TRACK,
-      {
-        more: true,
-        zone: 0.06,
-        grace: 0.95,
-        even: 0.15,
-        flow: 14,
-        pace: { float: [0.9, 0.83, -0.3], surge: [1.08, 1.16, 0.14], kick: [1.13, 1.23, 0.13] },
-        breath: { near: 0.2 }
-      }
-    ],
-    long: [() => LONG, { early: 0.25, late: 0.45, full: 0.28, red: [3, 3], every: 8, stay: 2.6, sip: 0.2, lose: 0.3 }],
-    lt: [
-      () => THRESH,
-      {
-        zone: [44.5, 55.5],
-        soft: 7,
-        tire: 3.4,
-        hills: [
-          [
-            [2.6, 5.6, 22],
-            [7, 9.8, -22],
-            [11.2, 15, 26]
-          ],
-          [
-            [2.6, 5.6, -24],
-            [7, 10, 27],
-            [11.4, 14.4, -22]
-          ],
-          [
-            [2.4, 5, 26],
-            [6.2, 8.6, -26],
-            [9.8, 12, 27],
-            [13, 15, -24]
-          ]
-        ]
-      }
-    ],
     /* challenges. Each has been tried out with simulated players: a beginner hardly ever wins, a good player wins about half the time or less, and an expert usually wins.
        pass: the share of the run that has to be in the green. first: only winning counts, so second place is not enough. need: metres to reach on the beach. The rest are the same settings as in settings.js. */
     camp: [
@@ -19829,36 +19818,18 @@
   var levelOf = "";
   var levelWas = [];
   var plainObj = (v) => v && typeof v === "object" && !Array.isArray(v);
-  var setLevel = (k) => {
-    if (k === levelOf) return;
-    for (const [T2, key, was, had] of levelWas.reverse()) had ? T2[key] = was : delete T2[key];
+  var useRules = (T, rules, k = "") => {
+    for (const [from, key, was, had] of levelWas.reverse()) had ? from[key] = was : delete from[key];
     levelWas = [];
     levelOf = k;
-    if (!k) return;
-    const [from, rules] = MASTER_RULES[k], T = from();
     for (const [key, v] of Object.entries(rules)) {
       levelWas.push([T, key, T[key], key in T]);
       T[key] = plainObj(v) && plainObj(T[key]) ? { ...T[key], ...v } : v;
     }
   };
+  var setLevel = (k) => k ? useRules(MASTER_RULES[k][0](), MASTER_RULES[k][1], k) : useRules(null, {});
   var MASTER_STAR = '<svg class="mStar" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1l2.700 5.800 6.300.8-4.600 4.400 1.200 6.300L10 15.200l-5.600 3.100 1.200-6.300L1 7.600l6.300-.8z"/></svg>';
-  var MASTER_NOTES = {
-    vo2: () => [
-      "The group changes pace much more often.",
-      "The green zone is narrower, and your steps have to be more even.",
-      "Each breath needs better timing."
-    ],
-    long: () => [
-      "Press closer to the light. There is less time each side of it.",
-      "<b>Some lights are red.</b> The lamp turns red early to warn you. Let that one go by without pressing.",
-      "The drink signs come more often, and go away sooner."
-    ],
-    lt: () => [
-      "The green zone is narrower.",
-      "Your legs tire faster, so the marker sinks more quickly.",
-      "There are more hills, and they come one after another."
-    ]
-  };
+  var MASTER_NOTES = {};
   var masterBadges = {};
   var drawMasterBadge = (c, k, x, y, R, won2) => {
     const star2 = (r1, r2, n) => {
@@ -19991,6 +19962,163 @@
     ],
     oly: () => ["A medal is not enough this time. You have to win gold.", "The other runners have a stronger finish."]
   });
+
+  // src/sessions/levels.js
+  var STEPS = {
+    vo2: [
+      { says: "The green zone is narrower, so match the group more closely.", rules: { zone: 0.072 } },
+      {
+        says: "The surges are faster and the easy parts are slower.",
+        rules: { pace: { float: [0.9, 0.83, -0.3], surge: [1.08, 1.16, 0.14], kick: [1.13, 1.23, 0.13] } }
+      },
+      { says: "Your steps have to be more even.", rules: { even: 0.16, flow: 12 } },
+      { says: "Each breath needs better timing.", rules: { breath: { near: 0.2 } } },
+      { says: "The group changes pace much more often.", rules: { more: true } },
+      {
+        says: "The green zone is narrower again, and you have less time to find each new pace.",
+        rules: { zone: 0.06, grace: 0.95, even: 0.15, flow: 14 }
+      }
+    ],
+    long: [
+      {
+        says: "<b>Some lights are red.</b> The lamp turns red early to warn you. Let that one go by without pressing.",
+        rules: { red: [5, 4] }
+      },
+      { says: "Press closer to the light. There is less time each side of it.", rules: { late: 0.55, full: 0.35 } },
+      { says: "The drink signs go away sooner.", rules: { stay: 3 } },
+      { says: "There is less time to press for each light.", rules: { early: 0.28, late: 0.48, full: 0.3 } },
+      { says: "There are more red lights, and more drinks.", rules: { red: [4, 3], every: 10 } },
+      {
+        says: "There are even more red lights and drinks, and less time for both.",
+        rules: { early: 0.25, late: 0.45, full: 0.28, red: [3, 3], every: 8, stay: 2.6, sip: 0.2, lose: 0.3 }
+      }
+    ],
+    lt: [
+      { says: "The green zone is narrower.", rules: { zone: [42, 58], soft: 9 } },
+      { says: "Your legs tire faster, so the marker sinks more quickly.", rules: { tire: 3 } },
+      {
+        says: "There are more hills.",
+        rules: {
+          hills: [
+            [
+              [3.5, 7, 23],
+              [10, 14, -22]
+            ],
+            [
+              [3, 6, -22],
+              [7.8, 10.6, 25],
+              [12, 14.6, -21]
+            ],
+            [
+              [3, 6.5, 26],
+              [9, 13, -24]
+            ]
+          ]
+        }
+      },
+      { says: "The green zone is narrower again.", rules: { zone: [43.5, 56.5], soft: 8 } },
+      {
+        says: "The hills come one after another.",
+        rules: {
+          hills: [
+            [
+              [2.6, 5.6, 22],
+              [7, 9.8, -22],
+              [11.2, 15, 26]
+            ],
+            [
+              [2.6, 5.6, -24],
+              [7, 10, 27],
+              [11.4, 14.4, -22]
+            ],
+            [
+              [2.6, 5.6, 26],
+              [7, 10, -25],
+              [11.4, 14.4, 27]
+            ]
+          ]
+        }
+      },
+      {
+        says: "Your legs tire faster, the green zone is at its narrowest, and the last rep has four hills.",
+        rules: {
+          zone: [44.5, 55.5],
+          soft: 7,
+          tire: 3.4,
+          hills: [
+            [
+              [2.6, 5.6, 22],
+              [7, 9.8, -22],
+              [11.2, 15, 26]
+            ],
+            [
+              [2.6, 5.6, -24],
+              [7, 10, 27],
+              [11.4, 14.4, -22]
+            ],
+            [
+              [2.4, 5, 26],
+              [6.2, 8.6, -26],
+              [9.8, 12, 27],
+              [13, 15, -24]
+            ]
+          ]
+        }
+      }
+    ]
+  };
+  var round = (n) => Math.round(n * 1e3) / 1e3;
+  var TIGHTER = {
+    vo2: (T, by) => ({
+      zone: round(T.zone * by),
+      soft: round(T.soft * by),
+      even: round(T.even * by),
+      breath: { ...T.breath, near: round(T.breath.near * by) }
+    }),
+    long: (T, by) => ({ early: round(T.early * by), late: round(T.late * by), full: round(T.full * by) }),
+    lt: ({ zone: [lo, hi] }, by) => {
+      const mid = (lo + hi) / 2;
+      const half = (hi - lo) / 2 * by;
+      return { zone: [round(mid - half), round(mid + half)] };
+    }
+  };
+  var settingsOf = (k) => ({ vo2: TRACK, long: LONG, lt: THRESH })[k];
+  var useLevel = (k, level, notch = 0) => {
+    const T = settingsOf(k);
+    useRules(null, {});
+    const rules = Object.assign({}, ...STEPS[k].slice(0, level - 1).map((x) => x.rules));
+    for (const key of ["pace", "breath"]) if (rules[key]) rules[key] = { ...T[key], ...rules[key] };
+    useRules(
+      T,
+      { ...rules, ...TIGHTER[k]({ ...T, ...rules }, 1 - TRAIN_LEVELS.notch[k] * notch) },
+      level === TOP_LEVEL ? k : ""
+    );
+  };
+  var newAt = (k, level) => level > 1 ? STEPS[k][level - 2].says : "";
+  var nameOf = (level) => `Level ${level} of ${TOP_LEVEL}${level === TOP_LEVEL ? ", master" : level === TOP_LEVEL - 1 ? ", elite" : ""}`;
+  var levelLine = (r, k) => {
+    if (calm) return "";
+    const l = levelOfTraining(r, k);
+    return `<small class="good"><b>${nameOf(l)}</b></small>${isNewLevel(r, k) ? `<small><b>New:</b> ${newAt(k, l)}</small>` : ""}`;
+  };
+  var levelNote = (g, r) => {
+    if (calm) return "";
+    const { kind: k, level: l, notch } = g;
+    const fresh = isNewLevel(r, k);
+    const what = fresh ? `<p><b>New today:</b> ${newAt(k, l)}</p>` : l === TOP_LEVEL ? `<p>This is the hardest level. ${newAt(k, l)}</p>` : "";
+    const fit2 = !notch ? "" : notch > 0 ? `<p class="small">Your scores are so good that ${SPOT[k]} a little ${SMALLER[k]} for you.</p>` : `<p class="small">We have given you ${ROOM[k]} until you find your rhythm.</p>`;
+    return `<div class="levelNote${fresh ? " new" : ""}"><h2>${l === TOP_LEVEL ? MASTER_STAR : ""}${nameOf(l)}</h2>${what}${fit2}</div>`;
+  };
+  var SPOT = { vo2: "the green zone is", long: "the time to press is", lt: "the green zone is" };
+  var SMALLER = { vo2: "narrower", long: "shorter", lt: "narrower" };
+  var ROOM = { vo2: "a wider green zone", long: "more time to press", lt: "a wider green zone" };
+  var nextLevel = (g, r) => {
+    const { kind: k } = g;
+    if (calm || g.practice || !g.level || r.train[k] >= topOf(r.train)) return "";
+    const l = levelOfTraining(r, k);
+    const by = notchOf(r, k) - g.notch;
+    return `${l > g.level ? `<p class="levelUp"><b>Next time: level ${l} of ${TOP_LEVEL}.</b> ${newAt(k, l)}</p>` : ""}${by > 0 ? `<p class="small">That is ${TRAIN_LEVELS.row} scores of ${TRAIN_LEVELS.good}% or more in a row! Next time will be a little stricter.</p>` : by < 0 ? '<p class="small">Next time will be a little easier, to help you find your rhythm.</p>' : ""}`;
+  };
 
   // src/pages/tabs.js
   var makeTabs = (id, pre, list, panel, render, box2) => {
@@ -24434,7 +24562,7 @@
       train: () => `<div class="shelf"><h2>Training</h2><p class="small">${TRAIN_COST} points a block, and each block stands for about ${BLOCK_WEEKS} weeks of running. This makes the biggest difference. Build your base first: hard blocks only count for half until there is enough easy running behind them.</p>${stageLine(r)}<div class="items" style="grid-template-columns:repeat(auto-fill,minmax(172px,1fr))">${TRAINING.map(
         (t) => {
           const n = r.train[t.id], top = topOf(r.train), full = n >= top, weak = SUPPORT[t.id] && !full && n < TRAIN_MAX && n + 1 > SUPPORT[t.id](r.train);
-          return `<button data-k="train" data-id="${t.id}" ${full || r.pts < TRAIN_COST && !r[OWED[t.id]] ? "disabled" : ""}>${t.name}<small>${t.note}</small><small><b>${t.doing(paces(r))}</b></small>${roadBar(n)}${OWED[t.id] && !full ? `<small class="${r[OWED[t.id]] ? "junk" : ""}"><b>${r[OWED[t.id]] ? "Already paid for. Finish your session" : t.id === "long" ? `You run this one yourself. Next route: ${nextRoute(r).name}` : `You run this one yourself ${t.id === "lt" ? "on the hills" : "on the track"}`}</b></small>` : ""}${top > TRAIN_MAX && !full ? `<small class="good"><b>${top > ELITE.max ? "Master training: harder, and it needs more accuracy" : "Elite training"}</b></small>` : ""}<small>${full ? top === MASTER.max ? `All ${top} blocks done!` : `${top} of ${MASTER.max} blocks done. ${roadWait(r.train, t.id)}` : `${blk(n)} of ${MASTER.max} blocks done. ${sessionSaves(r, t.id)}`}</small>${weak ? `<small class="junk">Needs more ${t.id === "lt" ? "long runs" : "long and threshold runs"} first</small>` : ""}</button>`;
+          return `<button data-k="train" data-id="${t.id}" ${full || r.pts < TRAIN_COST && !r[OWED[t.id]] ? "disabled" : ""}>${t.name}<small>${t.note}</small><small><b>${t.doing(paces(r))}</b></small>${roadBar(n)}${OWED[t.id] && !full ? `<small class="${r[OWED[t.id]] ? "junk" : ""}"><b>${r[OWED[t.id]] ? "Already paid for. Finish your session" : t.id === "long" ? `You run this one yourself. Next route: ${nextRoute(r).name}` : `You run this one yourself ${t.id === "lt" ? "on the hills" : "on the track"}`}</b></small>` : ""}${full ? "" : levelLine(r, t.id)}<small>${full ? top === MASTER.max ? `All ${top} blocks done!` : `${top} of ${MASTER.max} blocks done. ${roadWait(r.train, t.id)}` : `${blk(n)} of ${MASTER.max} blocks done. ${sessionSaves(r, t.id)}`}</small>${weak ? `<small class="junk">Needs more ${t.id === "lt" ? "long runs" : "long and threshold runs"} first</small>` : ""}</button>`;
         }
       ).join("")}</div></div>`,
       goals: () => {
@@ -24810,7 +24938,7 @@
       if (easy) return;
       const off = Math.abs(e.cad / now.need - 1);
       e.time += dt;
-      e.marks += dt * Math.min(1, Math.max(0, 1 - (off - T.zone) / 0.28));
+      e.marks += dt * Math.min(1, Math.max(0, 1 - (off - T.zone) / T.soft));
     };
     e.parts = () => ({
       rhythm: e.time ? e.marks / e.time : 1,
@@ -25849,7 +25977,7 @@
   var openTrack = (practice, kind = "vo2", route) => {
     const r = me();
     if (!r || !practice && (r.train[kind] >= topOf(r.train) || r.pts < TRAIN_COST && !r[OWED[kind]])) return;
-    const g = { practice, kind, id: r.id, master: masterOpen(r.train) };
+    const g = { practice, kind, id: r.id, level: levelOfTraining(r, kind), notch: notchOf(r, kind) };
     if (kind === "vo2") g.night = wasNight = practice ? !wasNight : Math.random() < 0.5;
     else if (kind === "long") g.route = !practice ? nextRoute(r) : route || ROUTES[tryRoute++ % ROUTES.length];
     go("home");
@@ -25875,13 +26003,13 @@
     if (had < top) {
       r.train[g.kind] = grownTo(r.train, g.kind, boostFor(q));
       if (topOf(r.train) > top) g.opened = topOf(r.train);
-      (r.log = r.log || []).push(q == null ? [g.kind, r.rounds] : [g.kind, r.rounds, Math.round(q * 100)]);
+      (r.log = r.log || []).push(q == null ? [g.kind, r.rounds] : [g.kind, r.rounds, Math.round(q * 100), g.level]);
     }
     save(r);
     return blk(r.train[g.kind] - had);
   };
   var scoreLine = (q) => q == null ? "" : `<p>Your score</p><div class="big time">${pct(q)}</div>`;
-  var boostLine = (g, r, q, got) => g.practice ? q == null ? "" : `<p>In the shop, this score would earn <b>${boostFor(q)}</b> training blocks.</p>` : `<div class="big pb">${got} training ${got === 1 ? "block" : "blocks"} earned!</div>${g.opened === MASTER.max ? `<p><b>Master level is now open!</b> There are ${MASTER.max - ELITE.max} more blocks of each kind, in harder sessions, and a second trophy to win in the challenges.</p>` : g.opened === ELITE.max ? `<p><b>Elite training is now open!</b> You can do ${ELITE.max - TRAIN_MAX} more blocks of each kind.</p>` : r.train[g.kind] >= topOf(r.train) ? `<p><b>${topOf(r.train) === MASTER.max ? `That is all ${MASTER.max} blocks done!` : `That is ${topOf(r.train)} of ${MASTER.max} blocks done.</b> ${roadWait(r.train, g.kind)}.<b>`}</b></p>` : q == null ? "" : `<p class="small">${q >= 0.995 || boostFor(q) >= BOOST.most ? "That is the biggest boost there is." : MASTER.sessions.includes(levelOf) ? SCORED() : `A perfect 100% earns ${BOOST.most}.`}</p>`}`;
+  var boostLine = (g, r, q, got) => g.practice ? q == null ? "" : `<p>In the shop, this score would earn <b>${boostFor(q)}</b> training blocks.</p>` : `<div class="big pb">${got} training ${got === 1 ? "block" : "blocks"} earned!</div>${g.opened === MASTER.max ? `<p><b>Master level is now open!</b> There are ${MASTER.max - ELITE.max} more blocks of each kind, in harder sessions, and a second trophy to win in the challenges.</p>` : g.opened === ELITE.max ? `<p><b>Elite training is now open!</b> You can do ${ELITE.max - TRAIN_MAX} more blocks of each kind.</p>` : r.train[g.kind] >= topOf(r.train) ? `<p><b>${topOf(r.train) === MASTER.max ? `That is all ${MASTER.max} blocks done!` : `That is ${topOf(r.train)} of ${MASTER.max} blocks done.</b> ${roadWait(r.train, g.kind)}.<b>`}</b></p>` : q == null ? "" : `<p class="small">${q >= 0.995 || boostFor(q) >= BOOST.most ? "That is the biggest boost there is." : MASTER.sessions.includes(levelOf) ? SCORED() : `A perfect 100% earns ${BOOST.most}.`}</p>`}${nextLevel(g, r)}`;
   var SCORED = () => `The better your score, the bigger the boost: ${MASTER.sessions.includes(levelOf) ? `at master level you need ${pct(MASTER.full)} for one training block, and ${pct(MASTER.full + (BOOST.most - 1) / MASTER.steep)}` : "75% earns one training block, and 100%"} earns ${BOOST.most}.`;
   var showPic = () => {
     const pic = $("track").querySelector(".pic");
@@ -28089,21 +28217,21 @@
   var trackPage = () => {
     const g = session;
     if (g && asMaster) g.master = true;
-    const on = g && g.master && MASTER_RULES[g.kind] ? g.kind : "";
-    setLevel(on);
+    const on = g && g.master ? g.kind : "";
+    if (g && g.level) useLevel(g.kind, g.level, g.notch);
+    else setLevel(on);
     track();
     if (!g || session !== g) return setLevel("");
     const el = $("track");
-    el.classList.toggle("master", !!on);
-    if (!on) return;
-    const T = MASTER_RULES[on][0]();
-    if (T.zone && T.zone.length) {
+    const T = g.level ? settingsOf(g.kind) : on && MASTER_RULES[on][0]();
+    const zoned = !!T && Array.isArray(T.zone);
+    el.classList.toggle("zoned", zoned);
+    if (zoned) {
       el.style.setProperty("--lo", T.zone[0] + "%");
       el.style.setProperty("--hi", T.zone[1] + "%");
     }
-    if (MASTER_CH[on]) return masterBrief(g, me());
-    $("trH").textContent = "Master level: " + $("trH").textContent.replace(/^(Track|Threshold|Long|Lactate)/, (x) => x.toLowerCase());
-    $("trCard").insertAdjacentHTML("afterbegin", masterNote(on, "Master session"));
+    if (on) masterBrief(g, me());
+    else if (g.level) $("trCard").insertAdjacentHTML("afterbegin", levelNote(g, me()));
   };
 
   // src/challenges/master/page.js
@@ -31482,6 +31610,9 @@ ${tame(p.backup.code)}`;
     MASTER_RULES,
     MASTER_NOTES,
     setLevel,
+    useLevel,
+    levelOfTraining,
+    notchOf,
     PARKSONGS,
     PLAY,
     trackPlan,

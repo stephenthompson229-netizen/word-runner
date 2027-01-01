@@ -1,6 +1,6 @@
 # Training that grows with the player
 
-A plan, written in January 2027 about version 69. Nothing in the game has been changed for it.
+A plan, written in January 2027 about version 69. Steps 1 and 2 are done. What they changed is at the end.
 
 ## The short version
 
@@ -104,3 +104,30 @@ Each one is released by itself, with its own tests.
 | Too many buttons on a small phone | Never more than three, and only from level 3 |
 | A player thinks the game is broken when it changes | "New today" before the start, and the level on the shop page |
 | The simulated players are not like real ones | Check against real scores after step 2, before adding more |
+
+## Steps 1 and 2, as they were built
+
+The levels are in `src/core/level.js` (which one a runner is at) and `src/sessions/levels.js` (what each one changes). The numbers are in `TRAIN_LEVELS` in `settings.js`.
+
+| Level | VO2 max | Threshold | Long run |
+|---|---|---|---|
+| 1 | As before | As before | As before |
+| 2 | Narrower green zone | Narrower green zone | Red lights |
+| 3 | Faster surges, slower easy parts | Legs tire faster | Press closer to the light |
+| 4 | Steps have to be more even | More hills | Drink signs go away sooner |
+| 5 | Breaths need better timing | Narrower again | Less time for each light |
+| 6, elite | The pace changes more often | Hills one after another | More red lights and drinks |
+| 7, master | As master level was before | The same | The same |
+
+The average simulated player, at each level:
+
+| | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+|---|---|---|---|---|---|---|---|
+| VO2 max | 97% | 96% | 95% | 95% | 95% | 91% | 89% |
+| Threshold | 97% | 95% | 95% | 92% | 88% | 86% | 74% |
+| Long run | 96% | 96% | 94% | 94% | 93% | 92% | 92% |
+
+- **The threshold run now climbs steadily.** The drop from 97% to 74% in one session is gone.
+- **The track and the long run climb gently, and the aim of 80 to 85% in the middle levels is not met yet.** Tighter timing alone does not do it. The new things in steps 4 and 5 have to.
+- Red lights came early, because the game already had them.
+- Going from no blocks to 24 takes the average player about 23 sessions on the track, 26 on the hills and 21 on the long run.

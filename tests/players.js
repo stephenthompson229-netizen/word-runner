@@ -475,34 +475,52 @@ window.PLAYERS = (() => {
         if ((at && t >= at) || t - last > 1.2) swap(t);
       };
     },
-    /* steps on the beat of the group, and breathes with the ring. look() gives what is on the screen. */
+    /* steps on the beat of the group, and is a little late with a new one, although the sign counts down to it. Breathes with the ring. look() gives what is on the screen. */
     vo2: (e, q, look) => {
       let next = 0;
       let left = true;
+      let pace = 0;
+      let change = 0;
+      let off = 1;
+      let aim = null;
       return t => {
         const now = look();
         if (now.state === 'rest') {
+          pace = 0;
           const b = e.breaths.find(b => b.ok === null);
-          if (b && Math.abs(now.walk - b.t) < 0.02) e.breathe();
-        } else if (now.state === 'run' && t >= next) {
+          if (!b) return;
+          if (!aim || aim.b !== b) aim = { b, t: b.t + nz() * q.jit * 2.2, skip: rnd() < q.lapse };
+          if (!aim.skip && now.walk >= aim.t) e.breathe(now.walk);
+        } else if (now.state === 'run') {
+          const need = now.plan.need;
+          if (!pace) pace = need;
+          if (need === pace) change = 0;
+          else if (!change) change = t + q.lag;
+          else if (t >= change) {
+            pace = need;
+            off = 1 + nz() * q.jit * 0.9;
+          }
+          if (t < next) return;
           e.tap(left ? 'L' : 'R');
           left = !left;
-          next = t + (60 / now.plan.need) * (1 + nz() * q.jit);
+          next = t + (60 / (pace * off)) * (1 + nz() * q.jit) + (rnd() < q.lapse * 0.05 ? 0.3 : 0);
         }
       };
     },
-    /* one press for each green light, and none for a red one */
-    long: e => {
-      let last = -1;
+    /* one press for each green light, in time with the beat, and none for a red one */
+    long: (e, q) => {
+      const time = k => k * LONG.beat + 0.06 + nz() * q.jit * 2.2 + (rnd() < q.lapse ? 0.5 : 0);
+      let k = 1;
+      let at = time(k);
       let drink = 0;
       return t => {
-        const k = Math.floor(e.t / LONG.beat);
-        if (e.lit() && k !== last) {
-          last = k;
-          e.run();
+        if (e.t >= at) {
+          const red = e.red(k) && rnd() > q.lapse * 2;
+          if (!e.sign && !red && rnd() > q.lapse * 0.5) e.run();
+          at = time(++k);
         }
         if (!e.sign) drink = 0;
-        else if (!drink) drink = t + 0.5;
+        else if (!drink) drink = t + q.lag + 0.4 + Math.abs(nz()) * q.jit * 4 + (rnd() < q.lapse ? 1.3 : 0);
         else if (t >= drink) e.drink();
       };
     },
@@ -566,6 +584,94 @@ window.PLAYERS = (() => {
     } finally {
       WR.setLevel('');
     }
+  };
+
+  /* THE TRAINING SESSIONS, the quick way. Each one goes through a whole session and gives its score, from 0 to 1. */
+  const SITTING = {
+    lt: q => {
+      const e = WR.makeThresh();
+      for (let rep = 0; rep < THRESH.reps; rep++) {
+        e.begin();
+        const brain = think.lt(e, q);
+        for (let t = 0; t < THRESH.secs; t += dt) {
+          brain(t);
+          e.step(dt, rep, t);
+        }
+        for (let t = 0; t < THRESH.rest; t += dt) e.rest(dt);
+      }
+      return e.score();
+    },
+    long: q => {
+      const e = WR.makeLong();
+      const brain = think.long(e, q);
+      let behind = 0;
+      for (let done = 0; done < 1;) {
+        const v = e.step(dt, behind, done > 0.94);
+        done += (dt * v) / LONG.secs;
+        behind = Math.min(LONG.wait, Math.max(0, behind + (1 - v) * dt * 24));
+        brain(e.t);
+      }
+      return e.score();
+    },
+    vo2: q => {
+      const T = TRACK;
+      const secs = 20;
+      const e = WR.makeSession();
+      const now = { state: 'run', plan: null, walk: 0 };
+      let clock = 0;
+      const hands = { ...e, tap: f => e.tap(clock, f) };
+      const brain = think.vo2(Object.defineProperty(hands, 'breaths', { get: () => e.breaths }), q, () => now);
+      for (let rep = 0; rep < T.reps; rep++) {
+        const plan = WR.trackPlan(rep, secs);
+        now.state = 'run';
+        for (let mine = 0, group = 0, t = 0; mine < 800 && t < 60; t += dt, clock += dt) {
+          const p = (now.plan = plan.at(Math.min(t, secs - 0.01)));
+          brain(clock);
+          e.run(dt, clock, rep, group - mine, p);
+          e.grade(dt, p);
+          mine += (dt * e.v * p.speed * 800) / secs;
+          group = Math.min(800, group + ((dt * p.speed * 800) / secs) * Math.min(1, 0.4 + t * 0.4));
+        }
+        if (rep === T.reps - 1) break;
+        now.state = 'rest';
+        e.recover(T.rest - 1.6);
+        for (now.walk = 0; now.walk < T.rest - 1.6; now.walk += dt, clock += dt) {
+          brain(clock);
+          e.rest(dt, now.walk);
+        }
+      }
+      return e.score();
+    },
+  };
+  /* n sessions at one level of training. Gives the average score out of 100. */
+  const train = (kind, level, notch, who, n) => {
+    seed(kind + who);
+    WR.useLevel(kind, level, notch);
+    try {
+      let all = 0;
+      for (let i = 0; i < n; i++) all += SITTING[kind](SKILL[who]);
+      return (all / n) * 100;
+    } finally {
+      WR.setLevel('');
+    }
+  };
+  /* one kind of training from the first block to the last, at the levels the game gives. score: the average. low: the lowest average of any five sessions in a row. */
+  const career = (kind, who) => {
+    seed(`career ${kind} ${who}`);
+    const r = { train: { vo2: 0, long: 0, lt: 0 }, log: [] };
+    const all = [];
+    while (r.train[kind] < MASTER.max && all.length < 200) {
+      const level = WR.levelOfTraining(r, kind);
+      WR.useLevel(kind, level, WR.notchOf(r, kind));
+      const q = SITTING[kind](SKILL[who]);
+      r.train[kind] += WR.boostFor(q);
+      r.log.push([kind, 0, Math.round(q * 100), level]);
+      all.push(q * 100);
+    }
+    WR.setLevel('');
+    const mean = l => Math.round(l.reduce((a, b) => a + b) / l.length);
+    const fives = all.slice(4).map((_, i) => mean(all.slice(i, i + 5)));
+    return { n: all.length, score: mean(all), low: Math.min(...fives) };
   };
 
   /* ON THE SCREEN: what each press is, as a button on the page */
@@ -660,5 +766,5 @@ window.PLAYERS = (() => {
     };
     requestAnimationFrame(frame);
   };
-  return { many, sit };
+  return { many, train, career, sit };
 })();

@@ -15,6 +15,7 @@ A running game: answer ten questions, train your runner, then race a 5k against 
 - The files in `supabase` create the database. Run them in order, once, in a new project: `setup.sql`, then `02_runner_page.sql`, `03_parkruns_and_questions.sql`, `04_photos.sql`, `05_topics.sql`, `06_challenges.sql`, `07_topic_scores.sql`, `08_copies.sql`, `09_spare_codes.sql`, `10_ultra.sql`, `11_daily.sql`, `12_admin.sql`, `13_horse.sql`, `14_tube.sql`, `15_steam.sql`, `16_swim.sql`, then `17_old_copies.sql`. Do not run `functions.sql`: it is made from the others, and shows every function as it is now, so that nobody has to work out which file has the last version.
 - `src/core/saves.js` has everything that is kept about a player: what a new one starts with, what is allowed, and what happens when two copies of a player meet.
 - `challenges.js` has one entry for each challenge, and every list of the challenges is made from it. `PLAY` in `src/challenges/play.js` has what each one does, and `src/challenges/master/rules.js` has the rules of its harder level.
+- `src/core/level.js` works out which level of training a runner is at, and `src/sessions/levels.js` has what each level changes.
 - `style.css` is how the game looks, and `admin.css` is how the owner's page looks.
 - `voices` holds the recorded voices. They are fetched after the page has appeared, and phones keep them, and the songs, for good. So when one of them changes, raise its own `?v=` number in `src/sound`.
 - When a script or a style file changes, raise the `?v=` number on every script and style line in `index.html` and `admin.html`, so phones fetch the new version.
@@ -28,7 +29,7 @@ A running game: answer ten questions, train your runner, then race a 5k against 
   - `play.spec.js` uses the game in a browser. `pages.spec.js` does everything there is to do on the quieter pages, and checks that every challenge is in each place that has a list of them.
   - `sound.spec.js` checks that the voices and songs arrive, and that the game goes on without them.
   - `sessions` plays the race, the training and every challenge from start to finish: winning, losing and stopping. The players are in `players.js`.
-  - `hardness.spec.js` says how hard each challenge should be.
+  - `hardness.spec.js` says how hard each challenge and each level of training should be.
   - `coverage.js` counts how many of the game's functions the tests use. GitHub shows it on each push, with a list of the biggest ones that nothing uses, and it is not allowed to fall under the number at the top of the file.
   - After a release that changes what is saved, run `node tests/make-saves.js`, so that players from that version are looked after too. Never make the old saves again.
   - The first lines of `run.js` list the other ways to run it.

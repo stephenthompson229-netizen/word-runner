@@ -183,7 +183,7 @@ export const makeSession = () => {
     if (easy) return;
     const off = Math.abs(e.cad / now.need - 1);
     e.time += dt;
-    e.marks += dt * Math.min(1, Math.max(0, 1 - (off - T.zone) / 0.28));
+    e.marks += dt * Math.min(1, Math.max(0, 1 - (off - T.zone) / T.soft));
   };
   e.parts = () => ({
     rhythm: e.time ? e.marks / e.time : 1,

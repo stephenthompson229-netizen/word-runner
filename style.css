@@ -956,7 +956,7 @@ sup {
 #ulPad .ulCare .meter i {
   border-radius: 7px;
 }
-#track.master .tapper:not(.sprint):not(#tuPad) .zones.thr {
+#track.zoned .tapper:not(.sprint):not(#tuPad) .zones.thr {
   background: linear-gradient(
     90deg,
     #3f74c9 0,
@@ -1513,6 +1513,26 @@ sup {
   padding: 14px;
   margin: 0 0 14px;
   background: #f6f0ff;
+}
+.levelNote {
+  border-left: 6px solid #1f7a46;
+  border-radius: 8px;
+  padding: 10px 14px;
+  margin: 0 0 14px;
+  background: #eef8f1;
+}
+.levelNote.new {
+  border-left-color: #c4381d;
+  background: #fff3e6;
+}
+.levelNote h2 {
+  margin: 0;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.levelNote p {
+  margin: 4px 0 0;
 }
 .masterNote h2 {
   margin: 0 0 6px;

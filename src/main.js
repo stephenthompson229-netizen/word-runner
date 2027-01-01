@@ -51,6 +51,8 @@ import { newRunner, today } from './core/saves.js';
 import './shows/legends.js';
 import { MASTER_CH, MASTER_PRIZES } from './core/master.js';
 import { PARKSONGS } from './sound/tunes.js';
+import { useLevel } from './sessions/levels.js';
+import { levelOfTraining, notchOf } from './core/level.js';
 import { MASTER_NOTES, MASTER_RULES, setLevel } from './challenges/master/rules.js';
 import { openChallenge } from './challenges/steps.js';
 
@@ -140,6 +142,9 @@ window.WR = {
   MASTER_RULES,
   MASTER_NOTES,
   setLevel,
+  useLevel,
+  levelOfTraining,
+  notchOf,
   PARKSONGS,
   PLAY,
   trackPlan,

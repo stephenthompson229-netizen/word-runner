@@ -1,4 +1,5 @@
 /* SHOP */
+import { levelLine } from '../sessions/levels.js';
 import { $, mmss, plural } from '../core/tools.js';
 import { me, save } from '../core/save.js';
 import {
@@ -183,7 +184,7 @@ export const shop = () => {
             top = topOf(r.train),
             full = n >= top,
             weak = SUPPORT[t.id] && !full && n < TRAIN_MAX && n + 1 > SUPPORT[t.id](r.train);
-          return `<button data-k="train" data-id="${t.id}" ${full || (r.pts < TRAIN_COST && !r[OWED[t.id]]) ? 'disabled' : ''}>${t.name}<small>${t.note}</small><small><b>${t.doing(paces(r))}</b></small>${roadBar(n)}${OWED[t.id] && !full ? `<small class="${r[OWED[t.id]] ? 'junk' : ''}"><b>${r[OWED[t.id]] ? 'Already paid for. Finish your session' : t.id === 'long' ? `You run this one yourself. Next route: ${nextRoute(r).name}` : `You run this one yourself ${t.id === 'lt' ? 'on the hills' : 'on the track'}`}</b></small>` : ''}${top > TRAIN_MAX && !full ? `<small class="good"><b>${top > ELITE.max ? 'Master training: harder, and it needs more accuracy' : 'Elite training'}</b></small>` : ''}<small>${full ? (top === MASTER.max ? `All ${top} blocks done!` : `${top} of ${MASTER.max} blocks done. ${roadWait(r.train, t.id)}`) : `${blk(n)} of ${MASTER.max} blocks done. ${sessionSaves(r, t.id)}`}</small>${weak ? `<small class="junk">Needs more ${t.id === 'lt' ? 'long runs' : 'long and threshold runs'} first</small>` : ''}</button>`;
+          return `<button data-k="train" data-id="${t.id}" ${full || (r.pts < TRAIN_COST && !r[OWED[t.id]]) ? 'disabled' : ''}>${t.name}<small>${t.note}</small><small><b>${t.doing(paces(r))}</b></small>${roadBar(n)}${OWED[t.id] && !full ? `<small class="${r[OWED[t.id]] ? 'junk' : ''}"><b>${r[OWED[t.id]] ? 'Already paid for. Finish your session' : t.id === 'long' ? `You run this one yourself. Next route: ${nextRoute(r).name}` : `You run this one yourself ${t.id === 'lt' ? 'on the hills' : 'on the track'}`}</b></small>` : ''}${full ? '' : levelLine(r, t.id)}<small>${full ? (top === MASTER.max ? `All ${top} blocks done!` : `${top} of ${MASTER.max} blocks done. ${roadWait(r.train, t.id)}`) : `${blk(n)} of ${MASTER.max} blocks done. ${sessionSaves(r, t.id)}`}</small>${weak ? `<small class="junk">Needs more ${t.id === 'lt' ? 'long runs' : 'long and threshold runs'} first</small>` : ''}</button>`;
         },
       ).join('')}</div></div>`,
     goals: () => {

@@ -1,5 +1,5 @@
-/* MASTER LEVEL: a second, harder level of every training session and every challenge.
-   Each session and challenge reads its rules from its own settings (TRACK, CAMP, STEAM and so on). At master level, setLevel puts the harder rules below in their place, and puts the first ones back afterwards. So nothing else in the game needs to know which level is being played. */
+/* MASTER LEVEL: a second, harder level of every challenge. The levels of the training sessions are in src/sessions/levels.js.
+   Each challenge reads its rules from its own settings (CAMP, STEAM and so on). At master level, setLevel puts the harder rules below in their place, and puts the first ones back afterwards. So nothing else in the game needs to know which level is being played. */
 import { box, disc, poly } from '../../drawing/art.js';
 import { drawBadge } from '../camp/party.js';
 import { drawTwoBadge } from '../two/show.js';
@@ -15,45 +15,6 @@ import { drawShell } from '../beach/race.js';
 
 export const MASTER_RULES = {
   /* training. more: more changes of pace in each rep. red: some lights are red, [fewest lights from one to the next, how many more there may be]. */
-  vo2: [
-    () => TRACK,
-    {
-      more: true,
-      zone: 0.06,
-      grace: 0.95,
-      even: 0.15,
-      flow: 14,
-      pace: { float: [0.9, 0.83, -0.3], surge: [1.08, 1.16, 0.14], kick: [1.13, 1.23, 0.13] },
-      breath: { near: 0.2 },
-    },
-  ],
-  long: [() => LONG, { early: 0.25, late: 0.45, full: 0.28, red: [3, 3], every: 8, stay: 2.6, sip: 0.2, lose: 0.3 }],
-  lt: [
-    () => THRESH,
-    {
-      zone: [44.5, 55.5],
-      soft: 7,
-      tire: 3.4,
-      hills: [
-        [
-          [2.6, 5.6, 22],
-          [7, 9.8, -22],
-          [11.2, 15, 26],
-        ],
-        [
-          [2.6, 5.6, -24],
-          [7, 10, 27],
-          [11.4, 14.4, -22],
-        ],
-        [
-          [2.4, 5, 26],
-          [6.2, 8.6, -26],
-          [9.8, 12, 27],
-          [13, 15, -24],
-        ],
-      ],
-    },
-  ],
   /* challenges. Each has been tried out with simulated players: a beginner hardly ever wins, a good player wins about half the time or less, and an expert usually wins.
      pass: the share of the run that has to be in the green. first: only winning counts, so second place is not enough. need: metres to reach on the beach. The rest are the same settings as in settings.js. */
   camp: [
@@ -99,40 +60,22 @@ export const MASTER_RULES = {
 export let levelOf = '',
   levelWas = [];
 const plainObj = v => v && typeof v === 'object' && !Array.isArray(v);
-/* k: whose master rules to use, or '' for the ordinary ones */
-export const setLevel = k => {
-  if (k === levelOf) return;
-  for (const [T, key, was, had] of levelWas.reverse()) had ? (T[key] = was) : delete T[key];
+/* puts these settings in place of the ones in T, and takes out any that were there before. k: whose master level it is, if it is one. */
+export const useRules = (T, rules, k = '') => {
+  for (const [from, key, was, had] of levelWas.reverse()) had ? (from[key] = was) : delete from[key];
   levelWas = [];
   levelOf = k;
-  if (!k) return;
-  const [from, rules] = MASTER_RULES[k],
-    T = from();
   for (const [key, v] of Object.entries(rules)) {
     levelWas.push([T, key, T[key], key in T]);
     T[key] = plainObj(v) && plainObj(T[key]) ? { ...T[key], ...v } : v;
   }
 };
+/* k: whose master rules to use, or '' for the ordinary ones */
+export const setLevel = k => (k ? useRules(MASTER_RULES[k][0](), MASTER_RULES[k][1], k) : useRules(null, {}));
 export const MASTER_STAR =
   '<svg class="mStar" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1l2.700 5.800 6.300.8-4.600 4.400 1.200 6.300L10 15.200l-5.600 3.100 1.200-6.300L1 7.600l6.300-.8z"/></svg>';
 /* what is different at master level, for the page before the start */
-export const MASTER_NOTES = {
-  vo2: () => [
-    'The group changes pace much more often.',
-    'The green zone is narrower, and your steps have to be more even.',
-    'Each breath needs better timing.',
-  ],
-  long: () => [
-    'Press closer to the light. There is less time each side of it.',
-    '<b>Some lights are red.</b> The lamp turns red early to warn you. Let that one go by without pressing.',
-    'The drink signs come more often, and go away sooner.',
-  ],
-  lt: () => [
-    'The green zone is narrower.',
-    'Your legs tire faster, so the marker sinks more quickly.',
-    'There are more hills, and they come one after another.',
-  ],
-};
+export const MASTER_NOTES = {};
 /* the master trophy: the badge of the challenge inside a gold star with a purple ribbon */
 const masterBadges = {};
 const drawMasterBadge = (c, k, x, y, R, won) => {

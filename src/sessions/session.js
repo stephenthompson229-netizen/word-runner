@@ -1,7 +1,8 @@
 /* WHAT THE SESSIONS SHARE: opening the page, paying, the score, and the page before the start */
 import { $, esc, mmss } from '../core/tools.js';
 import { me, save } from '../core/save.js';
-import { fitness, grownTo, keepOld, masterOpen, topOf } from '../core/fitness.js';
+import { fitness, grownTo, keepOld, topOf } from '../core/fitness.js';
+import { levelOfTraining, notchOf } from '../core/level.js';
 import { look } from '../core/looks.js';
 import { ROUTES } from '../drawing/routes.js';
 import { drawRunner, drawTrack, fit } from '../drawing/art.js';
@@ -17,6 +18,7 @@ import { ltWords } from '../challenges/camp/page.js';
 import { gainTimes } from '../challenges/needs.js';
 import { PLAY } from '../challenges/play.js';
 import { levelOf } from '../challenges/master/rules.js';
+import { nextLevel } from './levels.js';
 
 /* practice swaps between day and night each time, so both are easy to see. Real sessions are a surprise. */
 let wasNight = Math.random() < 0.5,
@@ -24,7 +26,7 @@ let wasNight = Math.random() < 0.5,
 export const openTrack = (practice, kind = 'vo2', route) => {
   const r = me();
   if (!r || (!practice && (r.train[kind] >= topOf(r.train) || (r.pts < TRAIN_COST && !r[OWED[kind]])))) return;
-  const g = { practice, kind, id: r.id, master: masterOpen(r.train) };
+  const g = { practice, kind, id: r.id, level: levelOfTraining(r, kind), notch: notchOf(r, kind) };
   if (kind === 'vo2') g.night = wasNight = practice ? !wasNight : Math.random() < 0.5;
   else if (kind === 'long') g.route = !practice ? nextRoute(r) : route || ROUTES[tryRoute++ % ROUTES.length];
   go('home');
@@ -53,7 +55,7 @@ export const earned = (g, r, q) => {
   if (had < top) {
     r.train[g.kind] = grownTo(r.train, g.kind, boostFor(q));
     if (topOf(r.train) > top) g.opened = topOf(r.train);
-    (r.log = r.log || []).push(q == null ? [g.kind, r.rounds] : [g.kind, r.rounds, Math.round(q * 100)]);
+    (r.log = r.log || []).push(q == null ? [g.kind, r.rounds] : [g.kind, r.rounds, Math.round(q * 100), g.level]);
   }
   save(r);
   return blk(r.train[g.kind] - had);
@@ -65,7 +67,7 @@ export const boostLine = (g, r, q, got) =>
     ? q == null
       ? ''
       : `<p>In the shop, this score would earn <b>${boostFor(q)}</b> training blocks.</p>`
-    : `<div class="big pb">${got} training ${got === 1 ? 'block' : 'blocks'} earned!</div>${g.opened === MASTER.max ? `<p><b>Master level is now open!</b> There are ${MASTER.max - ELITE.max} more blocks of each kind, in harder sessions, and a second trophy to win in the challenges.</p>` : g.opened === ELITE.max ? `<p><b>Elite training is now open!</b> You can do ${ELITE.max - TRAIN_MAX} more blocks of each kind.</p>` : r.train[g.kind] >= topOf(r.train) ? `<p><b>${topOf(r.train) === MASTER.max ? `That is all ${MASTER.max} blocks done!` : `That is ${topOf(r.train)} of ${MASTER.max} blocks done.</b> ${roadWait(r.train, g.kind)}.<b>`}</b></p>` : q == null ? '' : `<p class="small">${q >= 0.995 || boostFor(q) >= BOOST.most ? 'That is the biggest boost there is.' : MASTER.sessions.includes(levelOf) ? SCORED() : `A perfect 100% earns ${BOOST.most}.`}</p>`}`;
+    : `<div class="big pb">${got} training ${got === 1 ? 'block' : 'blocks'} earned!</div>${g.opened === MASTER.max ? `<p><b>Master level is now open!</b> There are ${MASTER.max - ELITE.max} more blocks of each kind, in harder sessions, and a second trophy to win in the challenges.</p>` : g.opened === ELITE.max ? `<p><b>Elite training is now open!</b> You can do ${ELITE.max - TRAIN_MAX} more blocks of each kind.</p>` : r.train[g.kind] >= topOf(r.train) ? `<p><b>${topOf(r.train) === MASTER.max ? `That is all ${MASTER.max} blocks done!` : `That is ${topOf(r.train)} of ${MASTER.max} blocks done.</b> ${roadWait(r.train, g.kind)}.<b>`}</b></p>` : q == null ? '' : `<p class="small">${q >= 0.995 || boostFor(q) >= BOOST.most ? 'That is the biggest boost there is.' : MASTER.sessions.includes(levelOf) ? SCORED() : `A perfect 100% earns ${BOOST.most}.`}</p>`}${nextLevel(g, r)}`;
 export const SCORED = () =>
   `The better your score, the bigger the boost: ${MASTER.sessions.includes(levelOf) ? `at master level you need ${pct(MASTER.full)} for one training block, and ${pct(MASTER.full + (BOOST.most - 1) / MASTER.steep)}` : '75% earns one training block, and 100%'} earns ${BOOST.most}.`;
 /* the instructions are long, so the page may be scrolled down when a session starts. The picture has to be in view. */
