@@ -48,7 +48,7 @@ export const MASTER_RULES = {
     { horses: HORSE.horses.map(([n, a, b, pace, vet, c]) => [n, a, b, pace + 0.015, vet - 0.3, c]) },
   ],
   tube: [() => TUBE, { train: [4.2, 27.2, 33.82] }],
-  steam: [() => STEAM, { home: 66.5, clock: 5417 }],
+  steam: [() => STEAM, { home: 65.1, clock: 5303 }],
   bus: [() => BUS, { list: { n: 5 }, hide: { swaps: 4 }, run: { speed: 209 }, hold: { secs: 0.7 }, bro: { on: 1 } }],
   swim: [() => SWIM, { shut: 66 }],
   oly: [() => OLY, { first: true, rivals: { power: [0.035, 0.1] } }],
@@ -206,7 +206,7 @@ Object.assign(MASTER_NOTES, {
   ],
   steam: () => [
     'The engine is faster, so you have to get home sooner.',
-    'You will need smooth landings all the way, and full steam as often as you can.',
+    'You will need smooth landings, clean leaps and the slipstream, and full steam as often as you can.',
   ],
   bus: () => [
     `There are ${MASTER_RULES.bus[1].list.n} things on the list, and you see it for no longer than before.`,

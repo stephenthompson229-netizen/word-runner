@@ -980,6 +980,67 @@ test('in the steam train race, walls are leapt by letting go, and smooth landing
   assert.ok(a > b && b > c && c === d, got.home.join());
 });
 
+test('in the steam train race, the driver answers back, the carriages pull, and the gates shut for the train', async ({
+  game,
+}) => {
+  const p = await game.open();
+  const got = await p.evaluate(() => {
+    const out = {};
+    /* a race where the train is this many miles in front of the runner */
+    const racing = (gap, d = 3000) => {
+      const e = WR.makeSteam(() => 0.5);
+      Object.assign(e, { t: 20, d, y: e.ground(d), s: 200 });
+      e.train = () => e.d / STEAM.mile + gap;
+      return e;
+    };
+    const speedAfter = gap => {
+      const e = racing(gap);
+      e.step(0.5);
+      return [e.pull, e.speed(), e.smoke > 0.5];
+    };
+    out.far = speedAfter(1);
+    out.beside = speedAfter(0.2);
+    out.behindEngine = speedAfter(0.05);
+    /* going past makes the driver hurry, but only so many times */
+    const e = racing(0.2);
+    out.hurry = [];
+    for (let i = 0; i < STEAM.driver[2] + 1; i++) {
+      let gap = -0.1;
+      e.train = () => e.d / STEAM.mile + gap;
+      const was = e.tt;
+      e.step(1);
+      out.hurry.push(e.tt - was > 1.1);
+      gap = 0.2;
+      e.step(1.5);
+    }
+    out.news = e.news.filter(n => n === 'pass' || n === 'behind').length;
+    /* the gates: shut when the train is near, and open when it is far off or has gone */
+    const gate = (gap, leap) => {
+      const g = racing(gap);
+      const w = g.walls.find(x => x.gate);
+      g.d = w.d - 200;
+      g.y = g.ground(g.d);
+      g.train = () => w.d / STEAM.mile + gap;
+      const t = g.t;
+      for (let i = 0; i < 400 && g.d < w.d + 20; i++) {
+        g.hold = leap && w.d - g.d > g.vx * 0.25;
+        g.step(1 / 60);
+      }
+      return [g.count.gates, g.count.leaps, g.t - t];
+    };
+    out.gates = [gate(0, false), gate(0, true), gate(-3, false), gate(1, false)];
+    return out;
+  });
+  assert.deepEqual([got.far[0], got.beside[0], got.behindEngine[0]], [false, true, false]);
+  assert.ok(got.beside[1] > got.far[1] + 10, 'the carriages pull the runner along');
+  assert.deepEqual([got.far[2], got.beside[2], got.behindEngine[2]], [false, false, true], 'smoke');
+  assert.deepEqual(got.hurry, [true, true, true, true, false]);
+  assert.equal(got.news, 10);
+  const [stood, leapt, early, late] = got.gates;
+  assert.deepEqual([stood[0], leapt[0], leapt[1], early[0], late[0]], [1, 0, 1, 0, 0]);
+  assert.ok(stood[2] > leapt[2] + 1, 'a runner who does not leap has to wait');
+});
+
 test('in the School Bus, a label says jump or duck until somebody has the idea', async ({ game }) => {
   const p = await game.open({ live: true });
   await p.runner(24);

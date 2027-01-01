@@ -514,15 +514,16 @@ window.PLAYERS = (() => {
         if (e.air) {
           const fall = e.vy < 30;
           const over = e.slope(e.d + e.vx * (0.22 + ex)) < -0.12;
-          const ring = e.aim && e.aim.good;
+          const aim = e.smoke > 0.5 ? null : e.aim; // nobody can see the ring through smoke
+          const ring = aim && aim.good;
           if (e.airT < 0.06) w = false;
-          else if (e.aim && e.aim.smooth && q.hills > 0.3) w = e.hold;
+          else if (aim && aim.smooth && q.hills > 0.3) w = e.hold;
           else if (fall && over) w = true;
-          else if (e.hold && e.aim && !ring && t - turned > 0.3) w = false;
-          else if (!e.hold && !ring && fall && t - turned > 0.3 && e.slope(e.d + e.vx * 0.35) < 0) w = true;
+          else if (e.hold && aim && !ring && t - turned > 0.3) w = false;
+          else if (!e.hold && aim && !ring && fall && t - turned > 0.3 && e.slope(e.d + e.vx * 0.35) < 0) w = true;
         } else w = e.slope(e.d + e.vx * (0.04 + ex)) < -0.05;
         /* they can see a wall. On the ground they hold, and let go just before it. In the air they try not to dive into it. */
-        const wall = e.walls.find(x => !x.done && x.d > e.d);
+        const wall = e.next();
         const away = wall ? (wall.d - e.d) / Math.max(80, e.vx) : 9;
         const low = !e.air || e.y - e.ground(e.d) < 12;
         if (low && away < 0.75) w = away > 0.17 + ex;
@@ -666,7 +667,7 @@ window.PLAYERS = (() => {
     oly: { make: () => WR.makeOly(), most: 200, result: e => [e.place() <= (OLY.first ? 1 : 3), e.place()] },
     cross: { make: () => WR.makeCross(), most: 200, result: e => [e.place() <= (CROSS.first ? 1 : 3), e.place()] },
     horse: { make: () => WR.makeHorse(), most: 200, result: e => [e.place() === 1, e.me.done || 200] },
-    steam: { make: () => WR.makeSteam(), most: 200, result: e => [e.t < e.home, e.t] },
+    steam: { make: () => WR.makeSteam(), most: 200, result: e => [e.tt < e.home, e.t] },
     bus: { make: () => WR.makeBus(), most: 120, result: e => [e.end === 'done', e.t] },
     swim: { make: () => WR.makeSwim(), most: 90, result: e => [e.end === 'done', e.t] },
     tube: { make: () => WR.makeTube(), most: 90, result: e => [e.end === 'done', e.leap || 99] },

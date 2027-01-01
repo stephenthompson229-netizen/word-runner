@@ -13,8 +13,8 @@ const race = async (p, win, practice = false) => {
     if (win) {
       e.back = true;
       e.d = STEAM.miles * STEAM.mile - 30;
-      e.t = 60;
-    } else e.t = e.home - 0.1;
+      e.t = e.tt = 60;
+    } else e.t = e.tt = e.home - 0.1;
     return e.home;
   }, win);
   await p.waitForSelector('#trEnd:not([hidden])', { timeout: 60000 });

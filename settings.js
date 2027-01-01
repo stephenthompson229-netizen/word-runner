@@ -1590,7 +1590,9 @@ const TUBE_PRIZE = {
    How the race works (makeSteam) and the drawing are in steam.js. miles, mile: the length, and drawing units to a mile. turn: the mile where everybody turns round and comes home. base: the speed of plain running, in units a second. pull: gravity. dive: how much stronger it is while the button is held.
    drag: how fast speed above the plain running speed fades away. smooth: the most degrees between the runner and the slope for a smooth landing, the speed that the first one adds, how much more each one after it in a row adds, and the most. thud: degrees for a bad landing, and the share of the speed that is left. keep: the least share of the speed that is left after any landing, even on an uphill. help: how much lighter and heavier the game may make a flight, so that it comes down on a downhill slope. Closer to 1 is harder. fade: that help is all there until the first mile, and by the second only this share of it is left.
    wall: how high the walls are, the share of the speed left after climbing one, how far past the top of a hill they stand, how many seconds before one is soon enough to let go for a leap, how fast a leap goes up, and the speed it adds. arc: where the whistles hang.
-   steam: what a perfect landing and a whistle add to the boiler, what a thud takes away, how many seconds full steam lasts, the extra speed for a slow runner, and the push that everybody gets. clock: race seconds when the train gets home. train: [mile, seconds it stops there]. home: when the train gets home, in seconds. coal: each win gets the next train home this many seconds sooner, up to this many wins. */
+   steam: what a perfect landing and a whistle add to the boiler, what a thud takes away, how many seconds full steam lasts, the extra speed for a slow runner, and the push that everybody gets. clock: race seconds when the train gets home. train: [mile, seconds it stops there]. home: when the train gets home, in seconds. coal: each win gets the next train home this many seconds sooner, up to this many wins.
+   driver: when the runner goes past, the driver goes faster for this many seconds, by this share, and does it this many times in a race. slip: the pull beside the carriages: from how far behind the engine, to how far, in miles, and how much speed it adds in a second. smoke: how far behind the engine, and how far in front of it, the smoke hides the landing ring.
+   gates: the level crossings. at: about where they are, in miles. shut: from how far before one the train shuts the gates, and how far past it the train is when they open. wait: the longest that a runner stands there, in seconds. */
 const STEAM = {
   cost: 300,
   from: '2026-12-30T19:00:00Z',
@@ -1612,14 +1614,18 @@ const STEAM = {
   wall: [14, 0.72, 72, 0.4, 160, 10],
   arc: [95, 60],
   steam: { land: 0.22, whistle: 0.05, thud: 0.1, secs: 5, plus: 95, kick: 145 },
-  clock: 5493,
+  clock: 5382,
   train: [
     [3.4, 4],
     [7, 9],
     [10.6, 4],
   ],
-  home: 69.3,
+  home: 67.9,
   coal: { secs: 0.4, most: 5 },
+  driver: [1.8, 0.4, 4],
+  slip: [0.36, 0.1, 45],
+  smoke: [0.1, 0.05],
+  gates: { at: [4, 8.4, 11.3], shut: [1.1, 0.35], wait: 1.5 },
 };
 const STEAM_PRIZE = {
   n: 'steam',

@@ -16388,6 +16388,67 @@
     ]
   };
 
+  // src/challenges/steam/driver.js
+  var SHOUTS = {
+    pass: ["Oi! More coal!", "Not on my railway!", "Shovel faster, Gwyn!", "Who was THAT?", "Hold my tea!"],
+    behind: ["Toodle-pip!", "Mind the smoke!", "See you in Tywyn!", "Two legs, no wheels!", "Tickets, please!"],
+    gate: ["Trains go first!", "Mind the gates!", "Have a rest!"]
+  };
+  var makeDriver = () => {
+    const at = {}, start = Math.floor(Math.random() * 5);
+    let words2 = "", until = 0;
+    return {
+      shout: (kind, t) => {
+        at[kind] = (at[kind] ?? start) + 1;
+        words2 = SHOUTS[kind][at[kind] % SHOUTS[kind].length];
+        until = t + 2;
+        return words2;
+      },
+      now: (t) => t < until ? words2 : ""
+    };
+  };
+  var drawShout2 = (c, w, x, y, words2) => {
+    c.font = '800 21px "Barlow Condensed","Arial Narrow",sans-serif';
+    const wide = Math.min(w - 20, c.measureText(words2).width + 30), at = Math.max(wide / 2 + 8, Math.min(w - wide / 2 - 8, x));
+    box(c, at - wide / 2, y - 25, wide, 34, "#fff", 14);
+    const tail = Math.max(at - wide / 2 + 14, Math.min(at + wide / 2 - 14, x));
+    limb(c, [tail, y + 6], [tail + (x < 0 ? -8 : x > w ? 8 : 0), y + 15], 7, "#fff");
+    OLY_TEXT(c, words2, at, y, 21, "#24102f", wide - 16);
+  };
+  var drawGate = (c, x, y, s, shut, t) => {
+    for (const d of [-30, 30]) box(c, x + (d - 4) * s, y - 46 * s, 8 * s, 48 * s, "#f4f0e6", 2);
+    const wide = shut ? 30 : 7;
+    for (const h of [-34, -12]) box(c, x - wide * s, y + h * s, 2 * wide * s, 7 * s, "#f4f0e6", 2);
+    if (shut) {
+      limb(c, [x - 28 * s, y - 8 * s], [x + 28 * s, y - 32 * s], 4 * s, "#d9d2c4");
+      disc(c, x, y - 21 * s, 12 * s, "#e2321f");
+      const on = Math.floor(t * 5) % 2;
+      for (const d of [-30, 30]) disc(c, x + d * s, y - 52 * s, 6 * s, d > 0 === !!on ? "#ff3b26" : "#7a1424");
+    }
+  };
+  var drawSmoke = (c, x, y, s, k, t) => {
+    for (let i = 0; i < 16; i++) {
+      const z = (t * 0.5 + i / 16) % 1, a = Math.min(1, z * 4) * (1 - z) * 0.95 * k;
+      c.globalAlpha = a;
+      disc(
+        c,
+        x + (330 - z * 560 + Math.sin(i * 2.3) * 34) * s,
+        y + (Math.sin(i * 1.9) * 74 - 20) * s,
+        (34 + z * 34) * s,
+        ["#ffffff", "#e4e1ea", "#cfcad8"][i % 3]
+      );
+    }
+    c.globalAlpha = 1;
+  };
+  var drawSlip = (c, x, y, s, t) => {
+    for (let i = 0; i < 7; i++) {
+      const z = (t * 2.2 + i * 0.37) % 1, yy = y - (16 + i * 17) * s;
+      c.globalAlpha = Math.sin(z * Math.PI) * 0.9;
+      limb(c, [x + (110 - z * 230) * s, yy], [x + (164 - z * 230) * s, yy], 3.4 * s, i % 2 ? "#bdf3ff" : "#ffffff");
+    }
+    c.globalAlpha = 1;
+  };
+
   // src/challenges/steam/race.js
   var stHills = (dice) => {
     const T = STEAM, L = T.miles * T.mile, list = [
@@ -16437,7 +16498,7 @@
       walls: [],
       whistles: [],
       hills: hills2,
-      count: { smooth: 0, thud: 0, walls: 0, whistle: 0, full: 0, land: 0, leaps: 0 },
+      count: { smooth: 0, thud: 0, walls: 0, whistle: 0, full: 0, land: 0, leaps: 0, gates: 0, slip: 0 },
       run: 0,
       best: 0,
       top: 0,
@@ -16445,6 +16506,14 @@
       stun: 0,
       help: 1,
       aim: null,
+      tt: 0,
+      // the train’s own clock, which runs faster when the driver is in a hurry
+      hurry: 0,
+      passed: 0,
+      front: false,
+      pull: false,
+      smoke: 0,
+      wait: 0,
       look: 0
     };
     let seg = 0;
@@ -16475,7 +16544,42 @@
           }
         }
       });
+      for (const at of T.gates.at) {
+        const [d] = hills2.filter((h) => h[1] >= 40).sort((a, b) => Math.abs(a[0] - at * T.mile) - Math.abs(b[0] - at * T.mile))[0];
+        e.walls = e.walls.filter((w) => Math.abs(w.d - d) > 500);
+        e.walls.push({ d: d + T.wall[2], done: 0, gate: true });
+      }
+      e.walls.sort((a, b) => a.d - b.d);
     }
+    e.train = () => stTrain(e.tt, e.home);
+    e.shut = (w) => {
+      const past = e.train() - w.d / T.mile;
+      return past > -T.gates.shut[0] && past < T.gates.shut[1];
+    };
+    e.next = () => e.walls.find((w) => !w.done && w.d > e.d && (!w.gate || e.shut(w)));
+    const beside = (dt) => {
+      e.hurry = Math.max(0, e.hurry - dt);
+      e.tt += dt * (1 + (e.hurry ? T.driver[1] : 0));
+      const gap = e.train() - e.d / T.mile;
+      if (!e.front && gap < 0 && e.t > 4) {
+        e.front = true;
+        if (e.passed++ < T.driver[2]) e.hurry = T.driver[0];
+        e.news.push("pass");
+      } else if (e.front && gap > 0.03) {
+        e.front = false;
+        e.news.push("behind");
+      }
+      const was = e.pull;
+      e.pull = !e.turning && !e.wait && e.t > 4 && gap < T.slip[0] && gap > T.slip[1];
+      if (e.pull) {
+        e.count.slip += dt;
+        if (!was) e.news.push("slip");
+        if (e.air) e.vx += T.slip[2] * dt;
+        else e.s += T.slip[2] * dt;
+      }
+      const thick = e.t > 4 && gap < T.smoke[0] && gap > -T.smoke[1] ? 1 : 0;
+      e.smoke += (thick - e.smoke) * Math.min(1, dt * 4);
+    };
     const lands = (g) => {
       let x = e.d, y = e.y, v = e.vy;
       for (let i = 0; i < 160; i++) {
@@ -16516,9 +16620,15 @@
         e.news.push("full");
       }
     };
-    const nextWall = () => e.walls.find((w) => !w.done && w.d > e.d);
     const step = (dt) => {
       e.t += dt;
+      beside(dt);
+      if (e.wait > 0) {
+        e.wait = Math.max(0, e.wait - dt);
+        if (!e.shut(e.gate)) e.wait = 0;
+        if (!e.wait) e.s = T.base * 0.9;
+        return;
+      }
       if (e.turning > 0) {
         e.turning = Math.max(0, e.turning - dt);
         if (e.turning < 0.45) e.back = true;
@@ -16539,7 +16649,7 @@
         e.look = 0;
         e.aim = null;
       }
-      const near = nextWall();
+      const near = e.next();
       const low = !e.air || e.y - e.ground(e.d) < T.wall[0];
       if (e.held1 && !e.hold && low && near && !near.leapt && near.d - e.d < e.vx * T.wall[3]) {
         near.leapt = true;
@@ -16552,7 +16662,8 @@
         e.news.push("leap");
       }
       e.held1 = e.hold;
-      e.crouch = e.hold && low && !!near && !near.leapt && near.d - e.d < e.vx * T.wall[3] * 2.5;
+      const away = near ? (near.d - e.d) / Math.max(80, e.vx) : 9;
+      e.crouch = e.hold && low && !!near && !near.leapt && away < (e.slope(e.d) > -0.05 ? 1.6 : T.wall[3] * 2.5);
       const g = T.pull * (e.hold && !e.crouch ? T.dive : 1) * e.help, was = e.d;
       e.full = Math.max(0, e.full - dt);
       const base = T.base + (e.full ? T.steam.plus : 0);
@@ -16625,7 +16736,19 @@
       for (const w of e.walls)
         if (!w.done && w.d > was && w.d <= e.d) {
           w.done = 1;
-          if (!w.leapt && e.y - e.ground(w.d) < T.wall[0]) {
+          if (w.gate && !e.shut(w)) e.news.push("open");
+          else if (w.gate && !w.leapt && e.y - e.ground(w.d) < T.wall[0]) {
+            w.hit = e.t;
+            e.count.gates++;
+            e.gate = w;
+            e.wait = T.gates.wait;
+            e.air = false;
+            e.d = w.d - 12;
+            e.y = e.ground(e.d);
+            e.run = 0;
+            e.news.push("gate");
+            return;
+          } else if (!w.leapt && e.y - e.ground(w.d) < T.wall[0]) {
             w.hit = e.t;
             e.count.walls++;
             e.air = false;
@@ -16661,7 +16784,7 @@
       }
     };
     e.clock = () => Math.round(e.t / T.home * T.clock);
-    e.speed = () => e.turning ? 0 : e.air ? Math.hypot(e.vx, e.vy) : e.s;
+    e.speed = () => e.turning || e.wait ? 0 : e.air ? Math.hypot(e.vx, e.vy) : e.s;
     return e;
   };
   var stTrain = (t, home2 = STEAM.home) => {
@@ -17107,8 +17230,10 @@
       const x = at(v.d);
       if (x <= -50 || x >= w + 50) continue;
       const y = Y(e.ground(v.d)) + 4, away = (v.d - e.d) / Math.max(80, e.vx);
-      drawStWall(c, x, y, Z * 0.88, v.hit);
-      if (q.tips && !v.done && !v.leapt && away > 0 && away < 1.5) {
+      const shut = v.gate && e.shut(v);
+      if (v.gate) drawGate(c, x, y, Z, shut, t);
+      else drawStWall(c, x, y, Z * 0.88, v.hit);
+      if ((v.gate ? shut && !e.wait : q.tips) && !v.done && !v.leapt && away > 0 && away < 1.5) {
         const now = away < T.wall[3];
         box(c, x - 50, y - 176 * Z - 24, 100, 33, now ? "#ffd23d" : "#e9ff6a", 10);
         stText(c, now ? "LET GO" : "HOLD", x, y - 176 * Z + 2, 26, "#24102f", 90, side);
@@ -17157,7 +17282,9 @@
         drawBunting(c, x1 + 92 * Z, x1 + 250 * Z, Y(0) - 190 * Z, 12, t, 2);
       }
     }
-    if (e.air && e.aim && e.airT > 0.1 && e.aim.d - e.d > 30) {
+    if (e.pull) drawSlip(c, X, Y(e.y), Z, t);
+    if (e.smoke > 0.02) drawSmoke(c, X + 90 * Z, Y(e.y) - 30 * Z, Z, e.smoke, t);
+    if (e.air && e.aim && e.airT > 0.1 && e.smoke < 0.5 && e.aim.d - e.d > 30) {
       const l = e.aim, x = at(l.d), y = Y(e.ground(l.d)), f = l.smooth ? "#ffc400" : l.good ? "#19b45a" : "#ff8a1f", b = Math.sin(t * 10) * 3;
       if (x < w + 30) {
         c.save();
@@ -17240,11 +17367,13 @@
             8 * q.dust * Z,
             q.good ? "#ffffffc0" : "#b08a60c0"
           );
-      if (e.stun > 0 || q.bad > 0)
+      if (e.stun > 0 || e.wait > 0 || q.bad > 0)
         for (let i = 0; i < 3; i++)
           star(c, X + Math.cos(t * 9 + i * 2.1) * 22, y - 132 * Z + Math.sin(t * 9 + i * 2.1) * 6, 5, "#ffd23d");
     }
     c.restore();
+    const engine = at(q.train * M) + 40 * Z;
+    return { x: q.flip < 0 ? w - engine : engine, y: Y(ST_TRACK) - 120 * Z };
   };
   var drawSteamMap = (c, x, y, w, e, train, t) => {
     box(c, x, y, w, 56, "#150a1be0", 12);
@@ -22456,7 +22585,7 @@
       { horses: HORSE.horses.map(([n, a, b, pace2, vet, c]) => [n, a, b, pace2 + 0.015, vet - 0.3, c]) }
     ],
     tube: [() => TUBE, { train: [4.2, 27.2, 33.82] }],
-    steam: [() => STEAM, { home: 66.5, clock: 5417 }],
+    steam: [() => STEAM, { home: 65.1, clock: 5303 }],
     bus: [() => BUS, { list: { n: 5 }, hide: { swaps: 4 }, run: { speed: 209 }, hold: { secs: 0.7 }, bro: { on: 1 } }],
     swim: [() => SWIM, { shut: 66 }],
     oly: [() => OLY, { first: true, rivals: { power: [0.035, 0.1] } }],
@@ -22606,7 +22735,7 @@
     ],
     steam: () => [
       "The engine is faster, so you have to get home sooner.",
-      "You will need smooth landings all the way, and full steam as often as you can."
+      "You will need smooth landings, clean leaps and the slipstream, and full steam as often as you can."
     ],
     bus: () => [
       `There are ${MASTER_RULES.bus[1].list.n} things on the list, and you see it for no longer than before.`,
@@ -23971,7 +24100,7 @@
       wants: e.wants(),
       count: { ...e.count }
     });
-    const WORDS = { in: "Steady pace", low: "Too slow. Push!", high: "Too fast. Ease off!" }, SHOUTS = [2.4, 12, 43.6, 75, 98.6];
+    const WORDS = { in: "Steady pace", low: "Too slow. Push!", high: "Too fast. Ease off!" }, SHOUTS2 = [2.4, 12, 43.6, 75, 98.6];
     animate((tm) => {
       if (g.over) return false;
       const dt = Math.min(0.1, tm - was);
@@ -24000,7 +24129,7 @@
             say("Too fast for too long. You have to walk until your legs come back.", 3);
           }
         }
-        if (calls < SHOUTS.length && t >= SHOUTS[calls]) {
+        if (calls < SHOUTS2.length && t >= SHOUTS2[calls]) {
           calls++;
           shout();
         }
@@ -24787,7 +24916,7 @@
   var trainClock = (home2) => Math.round(home2 / STEAM.home * STEAM.clock);
   var coalWords = (r) => {
     const n = steamWins(r), T = STEAM;
-    return n ? ` ${n < T.coal.most ? "Every time you win, the driver puts more coal on the fire." : "The fire is as hot as it will go."} The next train gets home in <b>${hms(trainClock(steamHome(n)))}</b>.` : "";
+    return n ? ` ${n < T.coal.most ? "Every time you win, the driver puts more coal on the fire." : "The fire is as hot as it will go."} The next train is due home in <b>${hms(trainClock(steamHome(n)))}</b>.` : "";
   };
   var steamNeed = (r) => `Finish any ${STEAM.done === 1 ? "other challenge" : `${STEAM.done} other challenges`} first${STEAM.done > 1 ? `. ${steamDone(r)} of ${STEAM.done} done` : ""}`;
   var steamShelf = (r) => {
@@ -24835,7 +24964,7 @@
     <p style="margin-top:10px"><b>2. Land on a downhill slope.</b> In the air, wait until a bright slope is coming up under you, and then hold to drop onto it. A <b>smooth landing</b> makes you faster, and every one in a row is worth more. Land on an uphill slope and you go <b>thud</b>, and lose some speed.</p><p style="margin-top:10px"><b>Watch the ring.</b> It shows where you are going to land. <b>Green</b> is a good downhill landing. <b>Gold</b> is a smooth one. If it is <b>orange</b>, hold to land sooner, or let go to fly further.</p>
     <p style="margin-top:10px"><b>3. Build up steam.</b> Smooth landings and brass whistles fill your boiler. When it is full you get <b>FULL STEAM</b>: a big push, and a few seconds when nothing slows you down. A thud lets steam out.</p>
     <p style="margin-top:10px"><b>4. Leap the stone walls.</b> They stand just past the top of some hills. <b>Hold</b> as you run up to one, and <b>let go just before it</b>. A good leap makes you faster. If you run into it, you have to climb over.</p>
-    <p style="margin-top:10px"><b>5. Watch the train.</b> It is faster than a runner, but it stops for water at Dolgoch, both ways, and for longer at Abergynolwyn. That is your chance. On the way home <b>everything runs the other way</b>, so be ready!</p></div>
+    <p style="margin-top:10px"><b>5. Race the train.</b> Run beside the <b>carriages</b> and the air pulls you along. The <b>smoke</b> behind the engine hides the ring. Go past, and the driver speeds up! Leap the <b>crossing gates</b> if they are shut, or you wait for the train. It stops for water at Dolgoch, both ways, and for longer at Abergynolwyn. On the way home <b>everything runs the other way</b>, so be ready!</p></div>
     <h3 style="margin:16px 0 6px">The real race</h3><p>Every August hundreds of runners race a steam train on the Talyllyn Railway in Wales. The first race was in 1984, with about 48 runners. The course is fields, farm tracks and hills beside the line, and the train takes about an hour and three quarters. Only the best runners beat it. The record is just over 1 hour 18 minutes.</p>
     <p class="small" style="margin:12px 0 0">The hills in the game are much bouncier than the real ones. The course is made up, and the race is not connected with the game or with the railway.</p>
     `,
@@ -24892,7 +25021,8 @@
     if (!e) return;
     const r = me(), T = STEAM;
     const song = PARKSONGS.steam, lk = { ...look(r), track: {} }, v = { zoom: 0.88, cam: 0, flip: 1, dust: 0, bad: 0, legs: 0 };
-    let state = "set", t = -COUNT_SECS, was = 0, stop = 0, last2 = "", seen = 0, ahead = null, told = 0, rate = "", stopAt = -1, before = 0;
+    let state = "set", t = -COUNT_SECS, was = 0, stop = 0, last2 = "", seen = 0, told = 0, rate = "", stopAt = -1, before = 0;
+    const driver = makeDriver();
     $("trWhere").hidden = true;
     const { say, quiet, count: count2 } = lineUp(g, () => t);
     g.tap = () => {
@@ -24915,7 +25045,7 @@
       steam: e.steam,
       full: e.full,
       back: e.back,
-      train: stTrain(e.t, e.home),
+      train: e.train(),
       home: e.home,
       end: e.end,
       count: { ...e.count }
@@ -24934,7 +25064,7 @@
       }
       if (state === "run") {
         e.step(dt);
-        const m = e.d / T.mile, tr2 = stTrain(e.t, e.home);
+        const m = e.d / T.mile, tr2 = e.train();
         for (const n of e.news.splice(0)) {
           if (n === "smooth") {
             v.dust = 1;
@@ -24962,6 +25092,23 @@
             v.dust = 1;
             v.good = true;
             beep([392, 587], "triangle", 0.06);
+          } else if (n === "pass") {
+            steamToot();
+            driver.shout("pass", tm);
+            say(e.hurry ? "You are past the train! The driver speeds up!" : "You are past the train!", 1.6);
+          } else if (n === "behind") {
+            driver.shout("behind", tm);
+            say("The train is going past you! Stay beside it.", 1.6);
+          } else if (n === "slip") {
+            beep([440, 554], "sine", 0.05);
+            if (quiet(0.5)) say("Slipstream! The carriages are pulling you along.", 1.4);
+          } else if (n === "gate") {
+            v.bad = 0.7;
+            beep([200, 160, 120], "triangle", 0.08);
+            driver.shout("gate", tm);
+            say("The gates are shut! Wait for the train.", 1.5);
+          } else if (n === "open") {
+            if (quiet(0.4)) say("The gates are open. Straight through!", 1.1);
           } else if (n === "full") {
             steamToot();
             say("FULL STEAM! Go, go, go!", 2);
@@ -24990,11 +25137,6 @@
           stopAt = k;
         }
         const lead = m > tr2;
-        if (lead !== ahead && t > 4) {
-          if (ahead !== null && quiet(0.5))
-            say(lead ? "You are past the train! The passengers are cheering!" : "The train is going past you!", 1.6);
-          ahead = lead;
-        }
         if (quiet() && t - told > 6) {
           told = t;
           say(
@@ -25002,7 +25144,13 @@
             1.5
           );
         }
-        if (e.end || e.t >= e.home) {
+        const gate = e.next();
+        if (gate?.gate && !gate.rung && gate.d - e.d < 420) {
+          gate.rung = true;
+          beep([880, 660, 880, 660], "sine", 0.09);
+          say("Ding ding! Leap the crossing gates!", 1.5);
+        }
+        if (e.end || e.tt >= e.home) {
           state = e.end ? "done" : "gone";
           e.end = state;
           stop = tm;
@@ -25035,18 +25183,20 @@
       const { c, w } = fit($("trCv"));
       steamView(e, v, state === "set" ? 0 : dt, stop && (state === "gone" || after > 2));
       lk.mood = v.bad > 0 || state === "gone" ? "weary" : null;
-      const tr = stTrain(Math.max(0, e.t + (stop ? after : 0)), e.home), go2 = Math.max(0, Math.min(1, (tr - before) / Math.max(1e-3, dt) / 0.15));
+      if (stop) e.tt += dt;
+      const tr = e.train(), go2 = Math.max(0, Math.min(1, (tr - before) / Math.max(1e-3, dt) / 0.15));
       before = tr;
-      drawValley(c, w, e, {
+      const engine = drawValley(c, w, e, {
         ...v,
         look: lk,
-        pose: state === "set" ? "rest" : state === "done" && after > 1 ? "win" : state === "gone" && after > 0.4 ? "rest" : "run",
+        pose: state === "set" || e.wait > 0 ? "rest" : state === "done" && after > 1 ? "win" : state === "gone" && after > 0.4 ? "rest" : "run",
         tm,
         train: tr,
         go: state === "set" ? 0.12 : go2,
         coal,
         tips: e.count.leaps < 2
       });
+      if (driver.now(tm) && !stop) drawShout2(c, w, engine.x, Math.max(150, engine.y), driver.now(tm));
       drawSteamMap(c, 10, 10, w - 128, e, tr, tm);
       {
         const gap = Math.round((e.d / T.mile - tr) * 1609 / 10) * 10, lead = gap >= 0;
@@ -25065,6 +25215,7 @@
       drawBoiler(c, 42, 104, 27, e.full ? e.full / T.steam.secs : e.steam, e.full > 0, tm);
       if (e.full > 0 && !stop)
         OLY_TEXT(c, "FULL STEAM!", w / 2 + 24, 112, 44 + Math.sin(tm * 14) * 2, "#ffd23d", 260, "#24102f");
+      else if (e.pull && !stop) OLY_TEXT(c, "SLIPSTREAM", w / 2 + 24, 112, 34, "#bdf3ff", 230, "#24102f");
       if (e.air && e.y - e.ground(e.d) > 95 && !stop)
         OLY_TEXT(c, `${Math.round((e.y - e.ground(e.d)) / 11)}m high!`, w - 70, 96, 24, "#fff", 120, "#24102f");
       if (tm < COUNT_SECS + 0.9) drawCount(c, w, tm);
@@ -25072,10 +25223,10 @@
       $("stHold").classList.toggle("due", hint);
       $("stHold").classList.toggle("hot", e.full > 0);
       $("stHoldB").textContent = e.crouch ? "Let go!" : e.hold ? "Let go to fly" : "HOLD";
-      const word = !on ? state === "run" ? "Turn round!" : "Get ready" : e.stun > 0 ? "Climbing the wall" : v.bad > 0 ? "Thud!" : e.full > 0 ? "FULL STEAM!" : e.air ? e.y - e.ground(e.d) > 60 ? "Flying!" : "In the air" : e.crouch ? "Ready to leap" : e.hold ? down ? "Diving!" : "Let go!" : down ? "Hold!" : "Running";
+      const word = !on ? state === "run" ? "Turn round!" : "Get ready" : e.wait > 0 ? "Waiting at the gates" : v.bad > 0 ? "Thud!" : e.full > 0 ? "FULL STEAM!" : e.air ? e.y - e.ground(e.d) > 60 ? "Flying!" : "In the air" : e.crouch ? "Ready to leap" : e.hold ? down ? "Diving!" : "Let go!" : down ? "Hold!" : "Running";
       if (word !== last2) {
         $("stWord").textContent = last2 = word;
-        $("stWord").classList.toggle("warn", ["Thud!", "Let go!", "Climbing the wall"].includes(word));
+        $("stWord").classList.toggle("warn", ["Thud!", "Let go!", "Waiting at the gates"].includes(word));
       }
       const s = `${Math.round(e.speed() / 185 * 8)} mph${e.run > 1 ? `, ${e.run} smooth landings in a row` : ""}`;
       if (s !== rate) $("stRate").textContent = rate = s;
@@ -25123,7 +25274,7 @@
   var steamEnd = (g, still) => {
     const r = raceOver(g, still);
     if (!r) return;
-    const T = STEAM, e = g.e, won2 = still || e.end === "done", home2 = still ? T.clock : trainClock(e.home), time = still ? 0 : Math.min(home2 - 1, e.clock()), p = profileOf(r), old = r.steamBest || 0, n = e.count;
+    const T = STEAM, e = g.e, won2 = still || e.end === "done", home2 = still ? T.clock : trainClock(e.t + Math.max(0, e.home - e.tt)), time = still ? 0 : Math.min(home2 - 1, e.clock()), p = profileOf(r), old = r.steamBest || 0, n = e.count;
     const before = steamWins(r), won1 = won2 && winPrize(g, r);
     if (!g.practice && won2) {
       if (!still) {
@@ -25138,7 +25289,7 @@
     endPage(g, {
       won: won2,
       tried: still ? null : { steamBest: time },
-      html: `${won2 ? `<div class="olyMedal">${steamBadge(true)}</div>` : ""}<h2>${won2 ? "You beat the steam train!" : left < 1 ? "So close! The train got home first" : "The train got home first"}</h2>${still ? "" : `<p>${won2 ? `Home in <b>${hms(time)}</b>, and the train was <b>${mmss(home2 - time)}</b> behind you.` : `The train was home in <b>${hms(home2)}</b>. You had <b>${left.toFixed(1)} ${left.toFixed(1) === "1.0" ? "mile" : "miles"}</b> to go.`}</p><table><tr><td>Smooth landings</td><td class="t">${n.smooth} of ${n.land}</td></tr><tr><td>Best run of smooth landings</td><td class="t">${e.best}</td></tr><tr><td>Thuds</td><td class="t">${n.thud}</td></tr><tr><td>Walls leapt</td><td class="t">${n.leaps}</td></tr><tr><td>Walls climbed</td><td class="t">${n.walls}</td></tr><tr><td>Brass whistles</td><td class="t">${n.whistle}</td></tr><tr><td>Bursts of full steam</td><td class="t">${n.full}</td></tr></table>`}
+      html: `${won2 ? `<div class="olyMedal">${steamBadge(true)}</div>` : ""}<h2>${won2 ? "You beat the steam train!" : left < 1 ? "So close! The train got home first" : "The train got home first"}</h2>${still ? "" : `<p>${won2 ? `Home in <b>${hms(time)}</b>, and the train was <b>${mmss(home2 - time)}</b> behind you.` : `The train was home in <b>${hms(home2)}</b>. You had <b>${left.toFixed(1)} ${left.toFixed(1) === "1.0" ? "mile" : "miles"}</b> to go.`}</p><table><tr><td>Smooth landings</td><td class="t">${n.smooth} of ${n.land}</td></tr><tr><td>Best run of smooth landings</td><td class="t">${e.best}</td></tr><tr><td>Thuds</td><td class="t">${n.thud}</td></tr><tr><td>Walls leapt</td><td class="t">${n.leaps}</td></tr><tr><td>Walls climbed</td><td class="t">${n.walls}</td></tr><tr><td>Times you passed the train</td><td class="t">${e.passed}</td></tr><tr><td>Brass whistles</td><td class="t">${n.whistle}</td></tr><tr><td>Bursts of full steam</td><td class="t">${n.full}</td></tr></table>`}
     ${coal}${g.practice ? `<p><b>That was practice, so nothing has changed.</b>${IS_OPEN.steam ? r.train.steam ? "" : " The real one is in the shop." : ` The real race opens ${opensWhen(T).replace(/^./, (x) => x.toLowerCase())}.`}</p>` : won1 ? `<div class="big pb">You won the brass engine whistle!</div>${chTable(p, r)}<p>You are ${secsWord(p.T - fitness(r))} faster in every race from now on. You also won the <b>engine driver’s outfit</b>. It is under Prizes in the shop.</p>` : won2 && !still ? `<p>${old && time < old ? `A new best time! It was ${hms(old)}.` : `Your best time is ${steamTime(r)}.`}</p>` : ""}${won2 ? "" : `<p><b>What to try next time:</b> ${tip}.</p>`}
     `,
       shout: won2 ? "The driver takes off his cap to you!" : "The passengers wave as you come in. Have another go!",

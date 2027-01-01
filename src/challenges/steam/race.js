@@ -23,6 +23,7 @@ import { MAJOR, PARKSONGS } from '../../sound/tunes.js';
 import { OLY_TEXT } from '../olympic/race.js';
 import { tuPerson } from '../tube/race.js';
 import { drawBunting, drawRock, drawSheep, drawWales, hoFir } from '../horse/race.js';
+import { drawGate, drawSlip, drawSmoke } from './driver.js';
 import { CROSS_LOOKS, crossStrip } from '../cross/race.js';
 
 /* ---------- the race ----------
@@ -87,7 +88,7 @@ export const makeSteam = (dice = Math.random, wins = 0) => {
       walls: [],
       whistles: [],
       hills,
-      count: { smooth: 0, thud: 0, walls: 0, whistle: 0, full: 0, land: 0, leaps: 0 },
+      count: { smooth: 0, thud: 0, walls: 0, whistle: 0, full: 0, land: 0, leaps: 0, gates: 0, slip: 0 },
       run: 0,
       best: 0,
       top: 0,
@@ -95,6 +96,13 @@ export const makeSteam = (dice = Math.random, wins = 0) => {
       stun: 0,
       help: 1,
       aim: null,
+      tt: 0, // the train’s own clock, which runs faster when the driver is in a hurry
+      hurry: 0,
+      passed: 0,
+      front: false,
+      pull: false,
+      smoke: 0,
+      wait: 0,
       look: 0,
     };
   let seg = 0;
@@ -133,7 +141,48 @@ export const makeSteam = (dice = Math.random, wins = 0) => {
         }
       }
     });
+    /* the level crossings are walls that are only there while the train is near */
+    for (const at of T.gates.at) {
+      const [d] = hills
+        .filter(h => h[1] >= 40)
+        .sort((a, b) => Math.abs(a[0] - at * T.mile) - Math.abs(b[0] - at * T.mile))[0];
+      e.walls = e.walls.filter(w => Math.abs(w.d - d) > 500);
+      e.walls.push({ d: d + T.wall[2], done: 0, gate: true });
+    }
+    e.walls.sort((a, b) => a.d - b.d);
   }
+  /* where the train is, in miles */
+  e.train = () => stTrain(e.tt, e.home);
+  e.shut = w => {
+    const past = e.train() - w.d / T.mile;
+    return past > -T.gates.shut[0] && past < T.gates.shut[1];
+  };
+  /* the next thing to leap over */
+  e.next = () => e.walls.find(w => !w.done && w.d > e.d && (!w.gate || e.shut(w)));
+  /* the race between the two of them: who is in front, the pull beside the carriages, and the smoke behind the engine */
+  const beside = dt => {
+    e.hurry = Math.max(0, e.hurry - dt);
+    e.tt += dt * (1 + (e.hurry ? T.driver[1] : 0));
+    const gap = e.train() - e.d / T.mile;
+    if (!e.front && gap < 0 && e.t > 4) {
+      e.front = true;
+      if (e.passed++ < T.driver[2]) e.hurry = T.driver[0];
+      e.news.push('pass');
+    } else if (e.front && gap > 0.03) {
+      e.front = false;
+      e.news.push('behind');
+    }
+    const was = e.pull;
+    e.pull = !e.turning && !e.wait && e.t > 4 && gap < T.slip[0] && gap > T.slip[1];
+    if (e.pull) {
+      e.count.slip += dt;
+      if (!was) e.news.push('slip');
+      if (e.air) e.vx += T.slip[2] * dt;
+      else e.s += T.slip[2] * dt;
+    }
+    const thick = e.t > 4 && gap < T.smoke[0] && gap > -T.smoke[1] ? 1 : 0;
+    e.smoke += (thick - e.smoke) * Math.min(1, dt * 4);
+  };
   /* where this flight comes down if gravity stays at g: how far along, how steep the ground is there, and whether it is a good downhill landing */
   const lands = g => {
     let x = e.d,
@@ -183,9 +232,15 @@ export const makeSteam = (dice = Math.random, wins = 0) => {
       e.news.push('full');
     }
   };
-  const nextWall = () => e.walls.find(w => !w.done && w.d > e.d);
   const step = dt => {
     e.t += dt;
+    beside(dt);
+    if (e.wait > 0) {
+      e.wait = Math.max(0, e.wait - dt);
+      if (!e.shut(e.gate)) e.wait = 0;
+      if (!e.wait) e.s = T.base * 0.9;
+      return;
+    }
     if (e.turning > 0) {
       e.turning = Math.max(0, e.turning - dt);
       if (e.turning < 0.45) e.back = true;
@@ -207,7 +262,7 @@ export const makeSteam = (dice = Math.random, wins = 0) => {
       e.aim = null;
     }
     /* letting go just before a wall is a leap over it */
-    const near = nextWall();
+    const near = e.next();
     const low = !e.air || e.y - e.ground(e.d) < T.wall[0];
     if (e.held1 && !e.hold && low && near && !near.leapt && near.d - e.d < e.vx * T.wall[3]) {
       near.leapt = true;
@@ -221,7 +276,8 @@ export const makeSteam = (dice = Math.random, wins = 0) => {
     }
     e.held1 = e.hold;
     /* holding on the way up to a wall is a crouch before the leap, and does not make the runner heavy */
-    e.crouch = e.hold && low && !!near && !near.leapt && near.d - e.d < e.vx * T.wall[3] * 2.5;
+    const away = near ? (near.d - e.d) / Math.max(80, e.vx) : 9;
+    e.crouch = e.hold && low && !!near && !near.leapt && away < (e.slope(e.d) > -0.05 ? 1.6 : T.wall[3] * 2.5);
     const g = T.pull * (e.hold && !e.crouch ? T.dive : 1) * e.help,
       was = e.d;
     e.full = Math.max(0, e.full - dt);
@@ -302,7 +358,19 @@ export const makeSteam = (dice = Math.random, wins = 0) => {
     for (const w of e.walls)
       if (!w.done && w.d > was && w.d <= e.d) {
         w.done = 1;
-        if (!w.leapt && e.y - e.ground(w.d) < T.wall[0]) {
+        if (w.gate && !e.shut(w)) e.news.push('open');
+        else if (w.gate && !w.leapt && e.y - e.ground(w.d) < T.wall[0]) {
+          w.hit = e.t;
+          e.count.gates++;
+          e.gate = w;
+          e.wait = T.gates.wait;
+          e.air = false;
+          e.d = w.d - 12;
+          e.y = e.ground(e.d);
+          e.run = 0;
+          e.news.push('gate');
+          return;
+        } else if (!w.leapt && e.y - e.ground(w.d) < T.wall[0]) {
           w.hit = e.t;
           e.count.walls++;
           e.air = false;
@@ -338,11 +406,11 @@ export const makeSteam = (dice = Math.random, wins = 0) => {
     }
   };
   e.clock = () => Math.round((e.t / T.home) * T.clock);
-  e.speed = () => (e.turning ? 0 : e.air ? Math.hypot(e.vx, e.vy) : e.s);
+  e.speed = () => (e.turning || e.wait ? 0 : e.air ? Math.hypot(e.vx, e.vy) : e.s);
   return e;
 };
 /* how far the train has gone after t seconds, in miles. It pulls away gently and stops for water. */
-export const stTrain = (t, home = STEAM.home) => {
+const stTrain = (t, home = STEAM.home) => {
   const T = STEAM,
     stops = T.train,
     still = stops.reduce((s, x) => s + x[1], 0),
@@ -843,9 +911,11 @@ export const drawValley = (c, w, e, q) => {
     if (x <= -50 || x >= w + 50) continue;
     const y = Y(e.ground(v.d)) + 4,
       away = (v.d - e.d) / Math.max(80, e.vx);
-    drawStWall(c, x, y, Z * 0.88, v.hit);
+    const shut = v.gate && e.shut(v);
+    if (v.gate) drawGate(c, x, y, Z, shut, t);
+    else drawStWall(c, x, y, Z * 0.88, v.hit);
     /* what to do, over the wall that is coming, until they have the idea */
-    if (q.tips && !v.done && !v.leapt && away > 0 && away < 1.5) {
+    if ((v.gate ? shut && !e.wait : q.tips) && !v.done && !v.leapt && away > 0 && away < 1.5) {
       const now = away < T.wall[3];
       box(c, x - 50, y - 176 * Z - 24, 100, 33, now ? '#ffd23d' : '#e9ff6a', 10);
       stText(c, now ? 'LET GO' : 'HOLD', x, y - 176 * Z + 2, 26, '#24102f', 90, side);
@@ -894,10 +964,13 @@ export const drawValley = (c, w, e, q) => {
       drawBunting(c, x1 + 92 * Z, x1 + 250 * Z, Y(0) - 190 * Z, 12, t, 2);
     }
   }
+  if (e.pull) drawSlip(c, X, Y(e.y), Z, t);
+  if (e.smoke > 0.02) drawSmoke(c, X + 90 * Z, Y(e.y) - 30 * Z, Z, e.smoke, t);
   /* where this flight will land: a green ring on a downhill, and an orange one on an uphill */ if (
     e.air &&
     e.aim &&
     e.airT > 0.1 &&
+    e.smoke < 0.5 &&
     e.aim.d - e.d > 30
   ) {
     const l = e.aim,
@@ -993,11 +1066,13 @@ export const drawValley = (c, w, e, q) => {
           8 * q.dust * Z,
           q.good ? '#ffffffc0' : '#b08a60c0',
         );
-    if (e.stun > 0 || q.bad > 0)
+    if (e.stun > 0 || e.wait > 0 || q.bad > 0)
       for (let i = 0; i < 3; i++)
         star(c, X + Math.cos(t * 9 + i * 2.1) * 22, y - 132 * Z + Math.sin(t * 9 + i * 2.1) * 6, 5, '#ffd23d');
   }
   c.restore();
+  const engine = at(q.train * M) + 40 * Z;
+  return { x: q.flip < 0 ? w - engine : engine, y: Y(ST_TRACK) - 120 * Z };
 };
 /* the line up the valley, with the runner under it and the train on top. Everybody goes up it and then back down. */
 export const drawSteamMap = (c, x, y, w, e, train, t) => {
