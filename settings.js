@@ -1668,6 +1668,27 @@ const SWIM_PRIZE = {
     glass: { id: 'gsw', name: 'Swimming goggles', c: '#23b5d8', style: 'swim' },
   },
 };
+/* THE PRIME QUESTION, on the Run page on New Year's Day 2027 only, from 9am to midnight in London. pts: the points for getting it right. short: the name of the badge among the medals.
+   answers: [what it says, the hint for somebody who chose it]. The right one has no hint. why: the reason, once it is won. The card is in src/pages/prime.js. */
+const PRIME = {
+  from: '2027-01-01T09:00:00Z',
+  till: '2027-01-02T00:00:00Z',
+  pts: 50,
+  number: 2027,
+  name: 'Maths prime champion!',
+  short: 'Prime',
+  ask: 'Happy New Year! Is 2027 a prime number?',
+  answers: [
+    [
+      'No, 3 goes into it',
+      'Add up the digits: 2 + 0 + 2 + 7 = 11. 3 does not go into 11, so it does not go into 2027.',
+    ],
+    ['Yes, because it is odd', 'Lots of odd numbers are not prime. 2025 is odd, and 5 goes into it.'],
+    ['Yes, only 1 and 2027 go into it', ''],
+    ['No, 7 goes into it', '7 × 289 = 2023, so there are 4 left over.'],
+  ],
+  why: 'Only 1 and 2027 go into 2027 exactly, so it is prime. 2029 is prime as well. Two primes that are only 2 apart are called twin primes.',
+};
 /* WHAT EACH CHALLENGE BUILDS. hard: how hard it is, from 1 to 5. The rest is how the gain is shared out between VO2 max, the threshold, and the aerobic base and endurance, and adds up to 1.
    Every step of hard is worth BUILD.step of the runner's fitness, which is about half a percent off their 5k time. So a harder challenge gives more, and the seconds get smaller as the runner gets faster. base: endurance score points for each step that goes to the base.
    The gain comes once, the first time the challenge is finished. The beach run gives a quarter of its gain for each shell. The sums are in src/core/fitness.js (lift). */

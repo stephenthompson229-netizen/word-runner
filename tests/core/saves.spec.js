@@ -26,7 +26,7 @@ const OLD = JSON.parse(fs.readFileSync(path.join(__dirname, '../saves.json'))).f
 const LOW = 'twoTop olyTop olyBest crossTop crossBest ultraBest horseTop horseBest tubeBest steamBest swimBest'.split(
     ' ',
   ),
-  HIGH = 'campTop mileTop beach beachTop beachRuns horseTries tens nines'.split(' '),
+  HIGH = 'campTop mileTop beach beachTop beachRuns horseTries tens nines prime'.split(' '),
   LIMITS = {
     olyTop: [1, 10],
     crossTop: [1, 14],
@@ -34,6 +34,7 @@ const LOW = 'twoTop olyTop olyBest crossTop crossBest ultraBest horseTop horseBe
     twoTop: [7178, 7200],
     mileTop: [0, 300],
     pts: [0, 1e7],
+    prime: [0, 1],
   };
 
 test('every save from the past is accepted, and nothing in it changes', async () => {

@@ -92,6 +92,7 @@ export const SAVE = {
   tens: count,
   nines: count,
   photoPts: { tidy: v => (v === 1 ? 1 : undefined) },
+  prime: { ok: v => v === undefined || whole(0, 1)(v), join: 'high' }, // the badge from the prime question: PRIME in settings.js
   /* what they wear, and what they have bought. body: how they look. */
   vests: { start: () => [] },
   shorts: { start: () => [] },

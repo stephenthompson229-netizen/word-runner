@@ -1155,6 +1155,49 @@ sup {
   -webkit-user-select: none;
   -webkit-touch-callout: none;
 }
+.primeQ {
+  margin-bottom: 16px;
+}
+.primeHead {
+  display: grid;
+  grid-template-columns: 76px 1fr;
+  gap: 14px;
+  align-items: center;
+}
+.primeHead img {
+  width: 76px;
+}
+.primePick {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+}
+@media (min-width: 640px) {
+  .primePick {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.primePick button {
+  min-height: 54px;
+  text-align: left;
+  border: 3px solid transparent;
+}
+.primePick button:hover:enabled {
+  border-color: var(--track);
+  background: var(--soft);
+}
+.primePick .no {
+  border-color: var(--bad);
+  background: #fde4eb;
+  opacity: 1;
+}
+.primeHint {
+  margin-top: 12px;
+  outline: none;
+}
+.primeHead + p {
+  margin-top: 12px;
+}
 #newCards .promo {
   margin-bottom: 16px;
 }

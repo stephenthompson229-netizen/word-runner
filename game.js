@@ -193,6 +193,8 @@
     tens: count,
     nines: count,
     photoPts: { tidy: (v) => v === 1 ? 1 : void 0 },
+    prime: { ok: (v) => v === void 0 || whole(0, 1)(v), join: "high" },
+    // the badge from the prime question: PRIME in settings.js
     /* what they wear, and what they have bought. body: how they look. */
     vests: { start: () => [] },
     shorts: { start: () => [] },
@@ -10262,6 +10264,183 @@
   };
   $("proLook").onclick = () => editLook("profile");
 
+  // src/shows/prime.js
+  var PRIMES = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43];
+  var drawPrimeBadge = (c, x, y, r, won2) => {
+    c.save();
+    c.translate(x, y);
+    disc(c, 0, 0, r, won2 ? "#8f5f00" : "#8f8599");
+    disc(c, 0, 0, r * 0.95, won2 ? "#ffcf4a" : "#cfc6d6");
+    disc(c, 0, 0, r * 0.76, won2 ? "#3a1a6e" : "#aaa0b4");
+    PRIMES.forEach((_, i) => {
+      const a = i / PRIMES.length * TAU - TAU / 4;
+      disc(c, Math.cos(a) * r * 0.855, Math.sin(a) * r * 0.855, r * 0.05, won2 ? "#3a1a6e" : "#8f8599");
+    });
+    star(c, 0, -r * 0.44, r * 0.2, won2 ? "#eaff3d" : "#cfc6d6");
+    OLY_TEXT(c, String(PRIME.number), 0, r * 0.2, r * 0.58, "#fff", r * 1.3);
+    OLY_TEXT(c, "PRIME", 0, r * 0.54, r * 0.3, won2 ? "#ffcf4a" : "#f0ecf3", r);
+    c.restore();
+  };
+  var badges = {};
+  var primeBadge = (won2) => {
+    if (!badges[won2]) {
+      const v = document.createElement("canvas");
+      v.width = v.height = 240;
+      drawPrimeBadge(v.getContext("2d"), 120, 120, 112, won2);
+      const u = v.toDataURL();
+      if (!document.fonts.check('800 20px "Barlow Condensed"')) return `<img src="${u}" alt="">`;
+      badges[won2] = u;
+    }
+    return `<img src="${badges[won2]}" alt="">`;
+  };
+  var drawPrimeShow = (cv, t, name, look2) => {
+    const { c, w, h } = fit(cv), mid = w / 2, big = Math.min(1.9, w / 230, h / 360), floor = h * 0.77, R = Math.min(w * 0.24, h * 0.17), by = h * 0.27;
+    const sky2 = c.createLinearGradient(0, 0, 0, h);
+    sky2.addColorStop(0, "#1b0f4a");
+    sky2.addColorStop(1, "#7a3fc4");
+    c.fillStyle = sky2;
+    c.fillRect(0, 0, w, h);
+    for (let i = 0; i < 26; i++) {
+      const y = h - (rnd(i) * h + t * (22 + rnd(i + 9) * 34)) % (h + 60) + 30;
+      c.globalAlpha = 0.28 + rnd(i + 3) * 0.3;
+      OLY_TEXT(c, String(PRIMES[i % PRIMES.length]), rnd(i + 20) * w, y, 22 + rnd(i + 5) * 26, "#d9c2ff");
+    }
+    c.globalAlpha = 1;
+    for (let i = 0; i < 4 && !calm; i++) {
+      const k = (t * 0.55 + i * 0.25) % 1, n = Math.floor(t * 0.55 + i * 0.25);
+      burst(
+        c,
+        w * (0.12 + rnd(n * 4 + i) * 0.76),
+        h * (0.1 + rnd(n + i * 7) * 0.4),
+        2,
+        k,
+        62,
+        1,
+        "#eaff3d",
+        "#ffcf4a",
+        14,
+        0
+      );
+    }
+    c.globalAlpha = 1;
+    box(c, 0, floor, w, h, "#2b1658");
+    disc(c, mid, floor + 6, 92 * big, "#ffcf4a", 15 * big);
+    disc(c, mid, floor, 88 * big, "#fff3c4", 12 * big);
+    drawRunner(c, mid, floor + 2, big * 0.95, t * 3, look2, "win");
+    const land = Math.min(1, t / 0.7);
+    drawPrimeBadge(c, mid, by - (1 - land) ** 2 * h * 0.6, R * (1 + Math.sin(t * 3) * 0.02), true);
+    OLY_TEXT(c, `${name}, ${PRIME.name}`, mid, Math.max(34, by - R - 16), 40, "#fff", w - 30, "#24102f");
+  };
+
+  // src/pages/stage.js
+  var showing = 0;
+  var backTo = null;
+  var setBackTo = (v) => backTo = v;
+  var stopShow = () => cancelAnimationFrame(showing);
+  var showFinFace = (r) => {
+    const u = faceOf(r.id), el = $("finFace");
+    el.hidden = true;
+    el.classList.remove("off");
+    el.innerHTML = u ? `<i class="rays"></i><i class="ring"></i><img src="${u}" alt="Photo of ${esc(r.name)}">${[0, 1, 2, 3, 4, 5].map((i) => `<b style="--a:${i * 60}deg"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1l2.7 5.8 6.3.8-4.6 4.4 1.2 6.3L10 15.2l-5.6 3.1 1.2-6.3L1 7.6l6.300-.8z"/></svg></b>`).join("")}` : "";
+    void el.offsetWidth;
+    el.hidden = !u;
+  };
+  var prizeLook = (r, a) => {
+    const lk = { ...look(r), vest: a.vest };
+    lk.shorts = lk.shorts || SHORTS[0];
+    if (a.kit)
+      Object.assign(lk, {
+        shorts: a.kit.short,
+        socks: a.kit.sock,
+        hat: { style: a.kit.hat.style, c: a.kit.hat.c },
+        glasses: { style: a.kit.glass.style, c: a.kit.glass.c }
+      });
+    return lk;
+  };
+  var openStage = (label, words2, leave) => {
+    if ($("finale").hidden) backTo = document.activeElement;
+    $("finale").hidden = false;
+    showFinFace(me());
+    $("finale").setAttribute("aria-label", label);
+    stopShow();
+    $("finT").textContent = words2;
+    $("finX").textContent = leave;
+  };
+  var startShow = (draw, still = 9) => {
+    const t0 = performance.now();
+    const tick = (now) => {
+      if ($("finale").hidden) return;
+      draw(calm ? still : Math.max(0, now - t0) / 1e3);
+      if (!calm) showing = requestAnimationFrame(tick);
+    };
+    document.fonts.ready.then(() => {
+      stopShow();
+      showing = requestAnimationFrame(tick);
+    });
+    $("finX").focus();
+  };
+  var startParty = ({ label, words: words2, leave, tune, loud: loud2 = 0.5, secs: secs2 = 90, ready, music: music2, draw, still }) => {
+    const song = PARKSONGS[tune], len = song && songLen(song);
+    openStage(label, words2, leave);
+    stopMusic();
+    hushBand(0.03);
+    if (ready) ready();
+    if (!calm) tapeStart("race-" + tune, true);
+    startShow((t) => {
+      if (!calm) {
+        if (music2) music2(t);
+        else if (t < secs2) keepPlaying("song", t, len, 9e3, loud2, songBar(tune));
+        else hushBand(0.6);
+      }
+      draw(t, len / 4);
+    }, still);
+  };
+
+  // src/pages/prime.js
+  var primeOn = () => Date.now() >= Date.parse(PRIME.from) && Date.now() < Date.parse(PRIME.till);
+  var primeMedal = (r, asked2) => r.prime || asked2 && primeOn() ? `<div>${primeBadge(!!r.prime)}<b>${PRIME.short}</b><small>${r.prime ? "Won" : "Today only"}</small></div>` : "";
+  var tries = { id: "", wrong: [] };
+  var primeShow = (r) => {
+    openStage(PRIME.name, `${PRIME.name} You won the badge and ${PRIME.pts} bonus points.`, "Take a bow");
+    setBackTo($("start"));
+    music(3);
+    startShow((t) => drawPrimeShow($("finCv"), t, r.name, look(r)));
+  };
+  var primeCard = (r) => {
+    const el = $("prime");
+    el.hidden = !primeOn();
+    if (el.hidden) return;
+    if (tries.id !== r.id) tries = { id: r.id, wrong: [] };
+    const { wrong } = tries, hint = wrong.length && PRIME.answers[wrong[wrong.length - 1]][1];
+    el.innerHTML = r.prime ? `<div class="primeHead">${primeBadge(true)}<div><h2>${PRIME.name}</h2><p>You won this badge and ${PRIME.pts} bonus points.</p></div></div><p>${PRIME.why}</p>` : `<div class="primeHead">${primeBadge(false)}<div><p class="small"><b>Today only: win ${PRIME.pts} points and a badge</b></p><h2>${PRIME.ask}</h2></div></div><div class="primePick">${PRIME.answers.map(
+      ([words2], i) => `<button data-i="${i}" ${wrong.includes(i) ? 'disabled class="no"' : ""}>${words2}${wrong.includes(i) ? " <b>(not this one)</b>" : ""}</button>`
+    ).join(
+      ""
+    )}</div><p role="status" tabindex="-1" class="primeHint" ${hint ? "" : "hidden"}>${hint ? `<b>Not quite, ${esc(r.name)}.</b> ${hint} Try again!` : ""}</p>`;
+  };
+  var primeTap = (again) => {
+    $("prime").onclick = (e) => {
+      const b = e.target.closest("button[data-i]"), r = me();
+      if (!b || b.disabled || !r || r.prime || view !== "home") return;
+      if (!primeOn()) return again();
+      const i = +b.dataset.i;
+      if (PRIME.answers[i][1]) {
+        tries.wrong.push(i);
+        beep([220, 180], "sine");
+        primeCard(r);
+        $("prime").querySelector(".primeHint").focus({ preventScroll: true });
+        return;
+      }
+      r.prime = 1;
+      r.pts += PRIME.pts;
+      r.earned += PRIME.pts;
+      save(r);
+      beep([660, 880, 1320]);
+      again();
+      primeShow(r);
+    };
+  };
+
   // src/challenges/two/show.js
   var twoLook = (q, i) => ({
     vest: q.vest || TWO_PACER,
@@ -19758,70 +19937,6 @@
     return q;
   };
 
-  // src/pages/stage.js
-  var showing = 0;
-  var backTo = null;
-  var setBackTo = (v) => backTo = v;
-  var stopShow = () => cancelAnimationFrame(showing);
-  var showFinFace = (r) => {
-    const u = faceOf(r.id), el = $("finFace");
-    el.hidden = true;
-    el.classList.remove("off");
-    el.innerHTML = u ? `<i class="rays"></i><i class="ring"></i><img src="${u}" alt="Photo of ${esc(r.name)}">${[0, 1, 2, 3, 4, 5].map((i) => `<b style="--a:${i * 60}deg"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1l2.7 5.8 6.3.8-4.6 4.4 1.2 6.3L10 15.2l-5.6 3.1 1.2-6.3L1 7.6l6.300-.8z"/></svg></b>`).join("")}` : "";
-    void el.offsetWidth;
-    el.hidden = !u;
-  };
-  var prizeLook = (r, a) => {
-    const lk = { ...look(r), vest: a.vest };
-    lk.shorts = lk.shorts || SHORTS[0];
-    if (a.kit)
-      Object.assign(lk, {
-        shorts: a.kit.short,
-        socks: a.kit.sock,
-        hat: { style: a.kit.hat.style, c: a.kit.hat.c },
-        glasses: { style: a.kit.glass.style, c: a.kit.glass.c }
-      });
-    return lk;
-  };
-  var openStage = (label, words2, leave) => {
-    if ($("finale").hidden) backTo = document.activeElement;
-    $("finale").hidden = false;
-    showFinFace(me());
-    $("finale").setAttribute("aria-label", label);
-    stopShow();
-    $("finT").textContent = words2;
-    $("finX").textContent = leave;
-  };
-  var startShow = (draw, still = 9) => {
-    const t0 = performance.now();
-    const tick = (now) => {
-      if ($("finale").hidden) return;
-      draw(calm ? still : Math.max(0, now - t0) / 1e3);
-      if (!calm) showing = requestAnimationFrame(tick);
-    };
-    document.fonts.ready.then(() => {
-      stopShow();
-      showing = requestAnimationFrame(tick);
-    });
-    $("finX").focus();
-  };
-  var startParty = ({ label, words: words2, leave, tune, loud: loud2 = 0.5, secs: secs2 = 90, ready, music: music2, draw, still }) => {
-    const song = PARKSONGS[tune], len = song && songLen(song);
-    openStage(label, words2, leave);
-    stopMusic();
-    hushBand(0.03);
-    if (ready) ready();
-    if (!calm) tapeStart("race-" + tune, true);
-    startShow((t) => {
-      if (!calm) {
-        if (music2) music2(t);
-        else if (t < secs2) keepPlaying("song", t, len, 9e3, loud2, songBar(tune));
-        else hushBand(0.6);
-      }
-      draw(t, len / 4);
-    }, still);
-  };
-
   // src/challenges/steps.js
   var tapeOf = (k) => "race-" + CHALLENGE[k].tune;
   var partyTape = (k) => k === "camp" ? "race-party" : tapeOf(k) + "party";
@@ -27134,7 +27249,7 @@
   var medalsShow = (r, none = "To win") => `<div class="medals">${AWARDS.map((a) => {
     const on = wonBy(r, a);
     return `<div>${medalSvg(a, on)}<b>${a.n % 1 ? "" : "Sub "}${shortTime(a.n)}</b><small>${on ? "Won" : none}</small></div>`;
-  }).join("")}${inOrder("medals").filter((k) => IS_OPEN[k] || r.train[k]).map((k) => `<div>${PLAY[k].pic(r)}<b>${CHALLENGE[k].short}</b><small>${PLAY[k].medal(r) || none}</small></div>`).join("")}</div>${masterMedals(r, none)}`;
+  }).join("")}${inOrder("medals").filter((k) => IS_OPEN[k] || r.train[k]).map((k) => `<div>${PLAY[k].pic(r)}<b>${CHALLENGE[k].short}</b><small>${PLAY[k].medal(r) || none}</small></div>`).join("")}${primeMedal(r, none === "To win")}</div>${masterMedals(r, none)}`;
   var home = () => {
     $("keepMsg").textContent = "";
     keep();
@@ -27161,6 +27276,7 @@
     dayCard(r);
     readDays();
     soonCard();
+    primeCard(r);
     newCard(r);
     promoCard(r);
     readRules();
@@ -27173,6 +27289,7 @@
     $("who").innerHTML = others.map((x) => `<button data-r="${esc(x.id)}">${facePic(x, "tiny")}Switch to ${esc(x.name)}</button>`).join("") + "<button data-look>Change my look</button><button data-new>Add a runner</button><button data-move>Play on another device</button>";
     jog($("homeCv"), r, c.id, 1.75, won(r).pop());
   };
+  primeTap(() => home());
   $("who").onclick = (e) => {
     const b = e.target.closest("button");
     if (!b) return;

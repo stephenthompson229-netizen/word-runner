@@ -12,6 +12,7 @@ import { keep } from '../online/backup.js';
 import { blk, go, jog } from './moving.js';
 import { editLook } from './design.js';
 import { photoAsk } from './photo.js';
+import { primeCard, primeMedal, primeTap } from './prime.js';
 import { newCard } from './today.js';
 import { newDay, promoCard, soonCard } from './soon.js';
 import { didIn } from './change.js';
@@ -43,7 +44,7 @@ export const medalsShow = (r, none = 'To win') =>
   }).join('')}${inOrder('medals')
     .filter(k => IS_OPEN[k] || r.train[k])
     .map(k => `<div>${PLAY[k].pic(r)}<b>${CHALLENGE[k].short}</b><small>${PLAY[k].medal(r) || none}</small></div>`)
-    .join('')}</div>${masterMedals(r, none)}`;
+    .join('')}${primeMedal(r, none === 'To win')}</div>${masterMedals(r, none)}`;
 export const home = () => {
   $('keepMsg').textContent = '';
   keep();
@@ -90,6 +91,7 @@ export const home = () => {
   dayCard(r);
   readDays();
   soonCard();
+  primeCard(r);
   newCard(r);
   promoCard(r);
   readRules();
@@ -106,6 +108,7 @@ export const home = () => {
     '<button data-look>Change my look</button><button data-new>Add a runner</button><button data-move>Play on another device</button>';
   jog($('homeCv'), r, c.id, 1.75, won(r).pop());
 };
+primeTap(() => home());
 $('who').onclick = e => {
   const b = e.target.closest('button');
   if (!b) return;
