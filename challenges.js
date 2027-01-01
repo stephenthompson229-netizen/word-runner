@@ -2,6 +2,7 @@
    What each one does is in PLAY in src/challenges/play.js, and its harder level is in src/challenges/master.
 
    T: its settings, with the price.    prize: the trophy and the outfit. The beach run has shells instead.
+   rating: how hard it is to win, from 1 (easy) to 5 (very hard), and the same for its master level. It comes from how often simulated players win, and tests/hardness.spec.js checks it. It changes nothing in the game.
    name: in full.    short: under its medal.    the: false when "the" does not go before the name.    about: on its page on the leaderboard.    invite: when it is the challenge of the day.
    how: what to do to win the outfit.    when: what to do to win everything.    wins: what else there is to win, the most exciting first.    practise, preview, watch: its buttons on the Settings and Progress pages.    next: what the coach calls it.
    scores: what is kept about the best try, and shared on the leaderboard, as [low or high, the least it can be, the most]. low: a smaller number is better. high: a bigger one is.    counts: the same, but for this runner only.    master: is a low or a high score better in the master level?    place: the one with the best place in the race, and the last place that wins the trophy.
@@ -14,6 +15,7 @@ const horsePot = r => Math.min(HORSE.pot[2], HORSE.pot[0] + HORSE.pot[1] * (r.ho
 const CHALLENGE = {
   camp: {
     T: CAMP,
+    rating: [1, 4],
     prize: CAMP_PRIZE,
     name: 'Altitude camp in Kenya',
     short: 'Kenya',
@@ -35,6 +37,7 @@ const CHALLENGE = {
   },
   two: {
     T: TWO,
+    rating: [2, 5],
     prize: TWO_PRIZE,
     name: 'Two-hour marathon at Monza',
     short: '1:59',
@@ -57,6 +60,7 @@ const CHALLENGE = {
   },
   mile: {
     T: MILE,
+    rating: [1, 5],
     prize: MILE_PRIZE,
     name: 'World-class 1500m in Oregon',
     short: '1500m',
@@ -78,6 +82,7 @@ const CHALLENGE = {
   },
   oly: {
     T: OLY,
+    rating: [4, 5],
     prize: OLY_PRIZE,
     name: 'Olympic 1500m final',
     short: 'Olympic',
@@ -105,6 +110,7 @@ const CHALLENGE = {
   },
   cross: {
     T: CROSS,
+    rating: [2, 5],
     prize: CROSS_PRIZE,
     name: 'European Cross Country Championships',
     short: 'Cross',
@@ -129,9 +135,10 @@ const CHALLENGE = {
   },
   beach: {
     T: BEACH,
+    rating: [5, 5],
     name: 'Wobbly beach run',
     short: 'Beach',
-    about: `Run as far as you can without falling over. Reach ${BEACH.shells[BEACH.shells.length - 1][0]} metres to finish it.`,
+    about: `Run as far as you can without falling over. The first shell is easy, and the last one is very hard. Reach ${BEACH.shells[BEACH.shells.length - 1][0]} metres to finish it.`,
     invite: 'How far can you run on wobbly legs without falling over?',
     when: 'Collect all four shells and you get',
     wins: () => ['Four seashells to collect', 'A place on the beach leaderboard'],
@@ -145,6 +152,7 @@ const CHALLENGE = {
   },
   ultra: {
     T: ULTRA,
+    rating: [1, 4],
     prize: ULTRA_PRIZE,
     name: 'Ultra marathon with Ran to Japan',
     short: 'Ultra',
@@ -169,6 +177,7 @@ const CHALLENGE = {
   },
   horse: {
     T: HORSE,
+    rating: [4, 5],
     prize: HORSE_PRIZE,
     name: 'Man v Horse',
     short: 'Horses',
@@ -202,6 +211,7 @@ const CHALLENGE = {
   },
   tube: {
     T: TUBE,
+    rating: [4, 5],
     prize: TUBE_PRIZE,
     name: 'Race the Tube',
     short: 'Tube',
@@ -228,6 +238,7 @@ const CHALLENGE = {
   },
   steam: {
     T: STEAM,
+    rating: [4, 5],
     prize: STEAM_PRIZE,
     name: 'Beat the Steam Train',
     short: 'Steam',
@@ -253,6 +264,7 @@ const CHALLENGE = {
   },
   swim: {
     T: SWIM,
+    rating: [3, 5],
     prize: SWIM_PRIZE,
     name: 'New Year’s Swim',
     short: 'Swim',
@@ -302,4 +314,6 @@ const ORDER = {
     'cross',
   ],
 };
+/* what each rating is called */
+const RATINGS = ['Easy', 'Fairly easy', 'Medium', 'Hard', 'Very hard'];
 const inOrder = list => [...Object.keys(CHALLENGE).filter(k => !ORDER[list].includes(k)), ...ORDER[list]];

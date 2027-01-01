@@ -13,7 +13,7 @@ import { finale, offerKit } from '../../pages/finale.js';
 import { nameTap } from '../../pages/person.js';
 import { chalPeople } from '../../pages/challenges.js';
 import { masterNote } from '../../sessions/master.js';
-import { COMPLETE, LOCK, TICK, chGain, chNeeds, chState, chTable, gainTimes } from '../needs.js';
+import { COMPLETE, LOCK, TICK, chGain, chNeeds, chState, chTable, gainTimes, hardLine } from '../needs.js';
 import { PLAY, blocksDone, chalOf } from '../play.js';
 import { MASTER_NOTES, MASTER_STAR, masterBadge } from './rules.js';
 import { tryPrice } from '../../core/tries.js';
@@ -69,7 +69,7 @@ export const masterShelf = (r, k) => {
   if (!masterFirst(r, k))
     return `<div class="shelf masterRow">${badge}<p><b>${LOCK} Master level: ${M.title}</b><small>Finish this challenge first. Then there is a harder level, with a second trophy to win.</small></p></div>`;
   const [secs, t1, t2] = gainTimes(r, chGain(r, k + '2'), q.did);
-  return `<div class="shelf masterBox"><div class="masterHead">${badge}<div><h3>${MASTER_STAR}Master level</h3><h2>${M.title}</h2>${q.did ? COMPLETE : ''}</div></div><p><b>To win:</b> ${M.goal.replace(/^./, x => x.toLowerCase())}.</p><h3>What makes it harder</h3><ul>${MASTER_NOTES[
+  return `<div class="shelf masterBox"><div class="masterHead">${badge}<div><h3>${MASTER_STAR}Master level</h3><h2>${M.title}</h2>${q.did ? COMPLETE : ''}</div></div><p><b>To win:</b> ${M.goal.replace(/^./, x => x.toLowerCase())}.</p>${hardLine(k, 1)}<h3>What makes it harder</h3><ul>${MASTER_NOTES[
     k
   ]()
     .map(x => `<li>${x}</li>`)
@@ -101,7 +101,7 @@ export const masterBrief = (g, r) => {
   $('trH').textContent = M.title;
   g.fun = true;
   $('trCard').innerHTML =
-    `${masterNote(k, 'Master level')}<div class="masterHead" style="margin:14px 0">${masterBadge(k, q.did)}<div><h2>To win</h2><p>${M.goal}.</p></div></div><p>You play it in the same way as before. ${q.did ? `You have already won this. ${masterWord(r, k) ? `Can you beat your best of <b>${masterWord(r, k)}</b>?` : ''}` : 'It is meant to be hard, so expect to need a few goes.'} ${s === 'ready' ? `It costs ${forTries(q.cost)}. After that, ${TRIES.n} more cost ${TRIES.cost} points.` : `${triesLine(r, k + '2')}.`}</p>
+    `${masterNote(k, 'Master level')}<div class="masterHead" style="margin:14px 0">${masterBadge(k, q.did)}<div><h2>To win</h2><p>${M.goal}.</p></div></div>${hardLine(k, 1)}<p>You play it in the same way as before. ${q.did ? `You have already won this. ${masterWord(r, k) ? `Can you beat your best of <b>${masterWord(r, k)}</b>?` : ''}` : 'It is meant to be hard, so expect to need a few goes.'} ${s === 'ready' ? `It costs ${forTries(q.cost)}. After that, ${TRIES.n} more cost ${TRIES.cost} points.` : `${triesLine(r, k + '2')}.`}</p>
     <div class="row" style="margin-top:16px"><button class="go" id="trGo" style="min-height:54px;font-size:19px">Start${price ? ` for ${price} points` : ''}</button><button id="trBack">Back to the shop</button></div>`;
   $('trBack').onclick = () => go('shop');
   $('trGo').onclick = () => g.e || (payMaster(r, k) ? start() : go('shop'));

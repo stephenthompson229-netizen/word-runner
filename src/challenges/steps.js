@@ -15,7 +15,7 @@ import { go, session, setSession } from '../pages/moving.js';
 import { offerKit } from '../pages/finale.js';
 import { showPic } from '../sessions/session.js';
 import { masterEnd } from './master/page.js';
-import { chBuilds, chNeeds, chPic } from './needs.js';
+import { chBuilds, chNeeds, chPic, hardLine } from './needs.js';
 import { choose } from './list.js';
 import { BOARD, PLACE, showBoard } from './board.js';
 import { againButton, forTries, keyOf, payTry, triesLine } from './tries.js';
@@ -32,7 +32,7 @@ export const outWords = g => (g.practice ? 'Back to settings' : 'Back to the sho
 const shelfPage = (r, q, { title, about, place, can, label, how, win, more = '', price }) => {
   const k = q.id,
     needs = chNeeds(r, q);
-  return `<div class="shelf"><h2>${title}</h2><div class="items"><button class="whole chStart" data-k="${k}" data-id="${place}" ${can ? '' : 'disabled'}>${chPic(r, q, PLAY[k].scene())}<span class="chGo">${label}</span>${more}${price}</button></div>${q.open ? '' : needs}<p>${about}</p><p><b>How to do it:</b> ${how}</p>${win ? `<p class="good"><b>${win}</b></p>` : ''}${chBuilds(r, k)}${q.open ? needs : ''}</div>`;
+  return `<div class="shelf"><h2>${title}</h2><div class="items"><button class="whole chStart" data-k="${k}" data-id="${place}" ${can ? '' : 'disabled'}>${chPic(r, q, PLAY[k].scene())}<span class="chGo">${label}</span>${more}${price}</button></div>${q.open ? '' : needs}${hardLine(q.id)}<p>${about}</p><p><b>How to do it:</b> ${how}</p>${win ? `<p class="good"><b>${win}</b></p>` : ''}${chBuilds(r, k)}${q.open ? needs : ''}</div>`;
 };
 /* what goes on it.
    title: if it is not its name. about: what it is. place: where it is. rule: how to unlock it, in a few words. goals: the same as a list, for needs.js. 
@@ -100,7 +100,7 @@ export const briefPage = (
   $('trPad').hidden = $('trStop').hidden = $('trEnd').hidden = true;
   $('trCard').hidden = false;
   $('trCard').innerHTML =
-    `${card}<p style="margin-top:12px">${g.practice ? `This is practice. It is free, and ${kept}.` : `${g.fun ? won() : ''} ${paid ? `${triesLine(r, k)}.` : `It costs ${forTries(cost)}. After that, ${TRIES.n} more cost ${TRIES.cost} points.`}`}</p>
+    `${card.replace('</h2>', `</h2>${hardLine(k)}`)}<p style="margin-top:12px">${g.practice ? `This is practice. It is free, and ${kept}.` : `${g.fun ? won() : ''} ${paid ? `${triesLine(r, k)}.` : `It costs ${forTries(cost)}. After that, ${TRIES.n} more cost ${TRIES.cost} points.`}`}</p>
     <div class="row" style="margin-top:16px"><button class="go" id="trGo" style="min-height:54px;font-size:19px">${start[g.fun || paid ? 0 : 1]}${price ? ` for ${price} points` : ''}</button><button id="trBack">${outWords(g)}</button></div>${foot}`;
   $('trBack').onclick = outOf(g);
   $('trGo').onclick = () => run(g);

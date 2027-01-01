@@ -29,7 +29,7 @@ A running game: answer ten questions, train your runner, then race a 5k against 
   - `play.spec.js` uses the game in a browser. `pages.spec.js` does everything there is to do on the quieter pages, and checks that every challenge is in each place that has a list of them.
   - `sound.spec.js` checks that the voices and songs arrive, and that the game goes on without them.
   - `sessions` plays the race, the training and every challenge from start to finish: winning, losing and stopping. The players are in `players.js`.
-  - `hardness.spec.js` says how hard each challenge and each level of training should be.
+  - `hardness.spec.js` says how hard each challenge and each level of training should be. It also checks the rating that players see, which is `rating` in `challenges.js`.
   - `coverage.js` counts how many of the game's functions the tests use. GitHub shows it on each push, with a list of the biggest ones that nothing uses, and it is not allowed to fall under the number at the top of the file.
   - After a release that changes what is saved, run `node tests/make-saves.js`, so that players from that version are looked after too. Never make the old saves again.
   - The first lines of `run.js` list the other ways to run it.

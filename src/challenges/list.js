@@ -6,7 +6,7 @@ import { offOf } from '../pages/today.js';
 import { MASTER_CH } from '../core/master.js';
 import { masterFirst, masterQ, masterShelf } from './master/page.js';
 import { MASTER_STAR, masterBadge } from './master/rules.js';
-import { COMPLETE, LOCK, chGain, chState } from './needs.js';
+import { COMPLETE, LOCK, chGain, chState, ratingOf } from './needs.js';
 import { PLAY, chalOf } from './play.js';
 import { triesShort } from './tries.js';
 
@@ -28,12 +28,25 @@ const row = (r, k) => {
     did = c.did(r),
     open = c.open(r),
     price = PLAY[k].paid(r) ? triesShort(r, k) : `${T.cost} points${T.cost < T.full ? ` <s>${T.full}</s>` : ''}`;
-  return `<button class="chRow ${open ? '' : 'locked'}" data-k="chal" data-id="${k}"><span class="chThumb">${PLAY[k].scene()}${open ? '' : LOCK}${did ? `<span class="chWon">${c.pic(r)}${r.train[k + '2'] ? masterBadge(k, true) : ''}</span>` : ''}</span><span class="chWords"><b>${name}</b>${did ? COMPLETE : ''}<small class="good">${secsWord(chGain(r, k))} faster over 5k</small>${did ? '' : `<small>${wins(r)[0]}</small>`}<span class="chCost"><b>${open ? '' : 'Locked. '}${price}</b>${offOf(r, k) ? `<b class="sale">${offOf(r, k)}% off</b>` : ''}</span>${masterLine(r, k)}</span></button>`;
+  return `<button class="chRow ${open ? '' : 'locked'}" data-k="chal" data-id="${k}"><span class="chThumb">${PLAY[k].scene()}${open ? '' : LOCK}${did ? `<span class="chWon">${c.pic(r)}${r.train[k + '2'] ? masterBadge(k, true) : ''}</span>` : ''}</span><span class="chWords"><b>${name}</b>${ratingOf(k)}<small class="good">${secsWord(chGain(r, k))} faster over 5k</small>${did ? '' : `<small>${wins(r)[0]}</small>`}<span class="chCost">${did ? COMPLETE : ''}<b>${open ? '' : 'Locked. '}${price}</b>${offOf(r, k) ? `<b class="sale">${offOf(r, k)}% off</b>` : ''}</span>${masterLine(r, k)}</span></button>`;
 };
-export const chalList = (r, keys) => {
+/* the ones that can be played come first, and the easiest of those at the top */
+const easyFirst = (r, keys) => {
+  const at = k => (chalOf(k).open(r) ? 0 : 10) + CHALLENGE[k].rating[0];
+  return [...keys].sort((a, b) => at(a) - at(b));
+};
+/* top: one that is on sale today, which goes above the rest */
+export const chalList = (r, all, top) => {
+  const keys = [
+    ...(top ? [top] : []),
+    ...easyFirst(
+      r,
+      all.filter(k => k !== top),
+    ),
+  ];
   const one = keys.filter(k => masterFirst(r, k)).length,
     two = keys.filter(k => r.train[k + '2']).length;
-  return `<div class="shelf"><h2>Choose a challenge</h2><p class="small">Tap one to see all about it. You have won <b>${one} of ${keys.length}</b> first trophies, and <b>${two} of ${keys.length}</b> master trophies.</p><div class="chList">${keys.map(k => row(r, k)).join('')}</div></div>`;
+  return `<div class="shelf"><h2>Choose a challenge</h2><p class="small">The easiest are first. Tap one to see all about it. You have won <b>${one} of ${keys.length}</b> first trophies, and <b>${two} of ${keys.length}</b> master trophies.</p><div class="chList">${keys.map(k => row(r, k)).join('')}</div></div>`;
 };
 const back = '<button class="chBack" data-k="chalBack"><span aria-hidden="true">←</span> All challenges</button>';
 export const chalDetails = (r, k) =>

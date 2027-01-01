@@ -1706,7 +1706,7 @@ const PRIME = {
   ],
   why: 'Only 1 and 2027 go into 2027 exactly, so it is prime. 2029 is prime as well. Two primes that are only 2 apart are called twin primes.',
 };
-/* WHAT EACH CHALLENGE BUILDS. hard: how hard it is, from 1 to 5. The rest is how the gain is shared out between VO2 max, the threshold, and the aerobic base and endurance, and adds up to 1.
+/* WHAT EACH CHALLENGE BUILDS. hard: how hard the real thing is on the body, from 1 to 5. How hard it is to win in the game is `rating` in challenges.js. The rest is how the gain is shared out between VO2 max, the threshold, and the aerobic base and endurance, and adds up to 1.
    Every step of hard is worth BUILD.step of the runner's fitness, which is about half a percent off their 5k time. So a harder challenge gives more, and the seconds get smaller as the runner gets faster. base: endurance score points for each step that goes to the base.
    The gain comes once, the first time the challenge is finished. The beach run gives a quarter of its gain for each shell. The sums are in src/core/fitness.js (lift). */
 const BUILD = {

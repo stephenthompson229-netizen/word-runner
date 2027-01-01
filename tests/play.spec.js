@@ -257,10 +257,25 @@ test('the challenges are a short list, and each one opens on a page of its own',
   const most = info.project.name.startsWith('safari') ? 2000 : 1800;
   assert.ok(tall < most, `the list is ${tall} tall, and it should not need much scrolling`);
   const row = await p.words('#shelves [data-id=steam]');
-  assert.match(row, /^Beat the Steam Train \d+ seconds faster over 5k The brass engine whistle \d+ points/);
+  assert.match(row, /^Beat the Steam Train Hard \d+ seconds faster over 5k The brass engine whistle \d+ points/);
   assert.match(await p.words('#shelves [data-id=oly]'), /Locked\. \d+ points/);
-  assert.match(await p.words('#shelves [data-id=camp]'), /Complete .*5 tries left/);
+  assert.match(await p.words('#shelves [data-id=camp]'), /Complete ?5 tries left/);
   assert.doesNotMatch(await p.words('#shelves'), /How hard it is|What makes it harder|What you need/);
+
+  /* the easiest are first, and the ones that are still locked come after all that can be played */
+  const order = await p.evaluate(() =>
+    [...document.querySelectorAll('#shelves [data-k=chal]')].map(b => [
+      b.classList.contains('locked') ? 1 : 0,
+      b.querySelectorAll('.rating .on').length,
+      RATINGS.indexOf(b.querySelector('.rating b').textContent) + 1,
+      CHALLENGE[b.dataset.id].rating[0],
+    ]),
+  );
+  assert.equal(order.length, await p.evaluate(() => Object.keys(CHALLENGE).length));
+  for (const [i, [locked, dots, word, rating]] of order.entries()) {
+    assert.deepEqual([dots, word], [rating, rating], 'the dots and the word agree');
+    if (i) assert.ok(locked * 10 + rating >= order[i - 1][0] * 10 + order[i - 1][3], `number ${i + 1} is in its place`);
+  }
 
   /* everything about it is on its page, and the button can be seen without scrolling */
   await p.locator('#shelves [data-id=steam]').scrollIntoViewIfNeeded();

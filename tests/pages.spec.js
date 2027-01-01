@@ -400,6 +400,7 @@ test('nothing is missing from what the game knows about each challenge', async (
       for (const x of ['name', 'short', 'about', 'invite', 'practise']) need(k, x, text(C[x]));
       if (C.prize) for (const x of ['how', 'preview', 'watch', 'next']) need(k, x, text(C[x]));
       need(k, 'price', C.T.cost > 0);
+      need(k, 'rating', C.rating.length === 2 && C.rating.every(n => RATINGS[n - 1]));
       need(k, 'wins', C.wins(r).length > 1 && C.wins(r).every(text));
       need(k, 'scores', Object.keys(C.scores).length);
       for (const h of Object.values({ ...C.scores, ...C.counts }))

@@ -192,7 +192,7 @@ export const shop = () => {
         k = saleNow(),
         top = k && (offOf(r, k) || saleDay().star === k) ? k : '';
       if (all.includes(chosen)) return chalDetails(r, chosen);
-      return saleNews() + chalList(r, [...(top ? [top] : []), ...all.filter(x => x !== top)]);
+      return saleNews() + chalList(r, all, top);
     },
     race: () => `<div class="shelf"><h2>Race pacers</h2><p class="small">Choose one to run your next race with you. A pacer also cuts the time you lose if your race plan does not suit the day, and the stars cut it most. Changed your mind? Tap again to get the points back, or tap another pacer to swap.</p><div class="items pacers">${PACERS.map(
       f => {

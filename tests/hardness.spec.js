@@ -34,6 +34,15 @@ const NAMES = {
   ultra: 'Ultra marathon',
   beach: 'Beach run, steady hands',
 };
+/* the rating that players see: RATINGS in challenges.js. It goes by the average share of wins of the beginner, the average and the good player. Each number is the least for that rating, from 1 (easy) to 5 (very hard). The beach run is not in this: real players found its last shells much harder than the simulated one does. */
+const RATES = [90, 60, 30, 12, 0];
+const ROOM = 4; /* so that a small change does not move one that is near the edge */
+const rated = (k, level, won, rating) => {
+  if (k === 'beach') return [];
+  const n = (won.beginner + won.average + won.good) / 3;
+  const ok = n >= RATES[rating - 1] - ROOM && (rating === 1 || n < RATES[rating - 2] + ROOM);
+  return ok ? [] : [`${level} has a rating of ${rating}, and these players win ${Math.round(n)}% between them`];
+};
 const WHO = ['beginner', 'average', 'good', 'expert'];
 const SLACK = 10; /* points that chance alone can make */
 const playersOf = k => (k === 'beach' ? ['expert'] : WHO);
@@ -79,7 +88,18 @@ for (const k of Object.keys(WANT))
         `     ${NAMES[k]}, ${level}: ${shares.join(', ')}. We want ${lo} to ${hi}% (${why === 'aim' ? 'chosen' : 'as it is today'})`,
       );
     }
-    assert.deepEqual([...judge(k, 'normal', normal), ...judge(k, 'master', master, normal)], []);
+    const p = await game.open();
+    const [first, second] = await p.evaluate(k => CHALLENGE[k].rating, k);
+    assert.ok(second >= first);
+    assert.deepEqual(
+      [
+        ...judge(k, 'normal', normal),
+        ...judge(k, 'master', master, normal),
+        ...rated(k, 'normal', normal, first),
+        ...rated(k, 'master', master, second),
+      ],
+      [],
+    );
   });
 
 /* TRAINING. Nobody loses a session, so this looks at the average score, out of 100, of the AVERAGE player at each level.

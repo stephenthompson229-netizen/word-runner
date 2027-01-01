@@ -20507,7 +20507,7 @@
   var outWords = (g) => g.practice ? "Back to settings" : "Back to the shop";
   var shelfPage = (r, q, { title, about, place, can, label, how, win, more = "", price }) => {
     const k = q.id, needs = chNeeds(r, q);
-    return `<div class="shelf"><h2>${title}</h2><div class="items"><button class="whole chStart" data-k="${k}" data-id="${place}" ${can ? "" : "disabled"}>${chPic(r, q, PLAY[k].scene())}<span class="chGo">${label}</span>${more}${price}</button></div>${q.open ? "" : needs}<p>${about}</p><p><b>How to do it:</b> ${how}</p>${win ? `<p class="good"><b>${win}</b></p>` : ""}${chBuilds(r, k)}${q.open ? needs : ""}</div>`;
+    return `<div class="shelf"><h2>${title}</h2><div class="items"><button class="whole chStart" data-k="${k}" data-id="${place}" ${can ? "" : "disabled"}>${chPic(r, q, PLAY[k].scene())}<span class="chGo">${label}</span>${more}${price}</button></div>${q.open ? "" : needs}${hardLine(q.id)}<p>${about}</p><p><b>How to do it:</b> ${how}</p>${win ? `<p class="good"><b>${win}</b></p>` : ""}${chBuilds(r, k)}${q.open ? needs : ""}</div>`;
   };
   var shelfOf = (r, k, { title, about, place, rule = "", goals = [], start, how, win, more = "" }) => {
     const { T, name } = CHALLENGE[k], open = PLAY[k].open(r), did = PLAY[k].free(r), paid = PLAY[k].paid(r), price = tryPrice(r, k, paid, T.cost), q = { id: k, open, did: PLAY[k].did(r), paid, cost: T.cost, rule, goals };
@@ -20555,7 +20555,7 @@
     $("trShout").textContent = shout;
     $("trPad").hidden = $("trStop").hidden = $("trEnd").hidden = true;
     $("trCard").hidden = false;
-    $("trCard").innerHTML = `${card}<p style="margin-top:12px">${g.practice ? `This is practice. It is free, and ${kept2}.` : `${g.fun ? won2() : ""} ${paid ? `${triesLine(r, k)}.` : `It costs ${forTries(cost)}. After that, ${TRIES.n} more cost ${TRIES.cost} points.`}`}</p>
+    $("trCard").innerHTML = `${card.replace("</h2>", `</h2>${hardLine(k)}`)}<p style="margin-top:12px">${g.practice ? `This is practice. It is free, and ${kept2}.` : `${g.fun ? won2() : ""} ${paid ? `${triesLine(r, k)}.` : `It costs ${forTries(cost)}. After that, ${TRIES.n} more cost ${TRIES.cost} points.`}`}</p>
     <div class="row" style="margin-top:16px"><button class="go" id="trGo" style="min-height:54px;font-size:19px">${start[g.fun || paid ? 0 : 1]}${price ? ` for ${price} points` : ""}</button><button id="trBack">${outWords(g)}</button></div>${foot}`;
     $("trBack").onclick = outOf(g);
     $("trGo").onclick = () => run(g);
@@ -24591,7 +24591,7 @@
       goals: () => {
         const all = promoKeys(), k = saleNow(), top = k && (offOf(r, k) || saleDay().star === k) ? k : "";
         if (all.includes(chosen)) return chalDetails(r, chosen);
-        return saleNews() + chalList(r, [...top ? [top] : [], ...all.filter((x) => x !== top)]);
+        return saleNews() + chalList(r, all, top);
       },
       race: () => `<div class="shelf"><h2>Race pacers</h2><p class="small">Choose one to run your next race with you. A pacer also cuts the time you lose if your race plan does not suit the day, and the stars cut it most. Changed your mind? Tap again to get the points back, or tap another pacer to swap.</p><div class="items pacers">${PACERS.map(
         (f) => {
@@ -27367,6 +27367,11 @@
     const as = (v) => profileOf(k === "beach" ? { ...r, beachTop: v ? 1e6 : 0 } : { ...r, train: { ...r.train, [k]: v } }), n = shellsOf(r), part = k === "beach" && n && n < BEACH.shells.length;
     return [part ? profileOf(r) : as(0), as(1)];
   };
+  var ratingOf = (k, level = 0) => {
+    const n = CHALLENGE[k].rating[level];
+    return `<span class="rating r${n}">${pips(n, 5)}<b>${RATINGS[n - 1]}</b></span>`;
+  };
+  var hardLine = (k, level) => `<p class="hard"><span>How hard it is</span>${ratingOf(k, level)}</p>`;
   var chBuilds = (r, k, practice) => {
     const q = BUILD.of[k], n = shellsOf(r), did = k === "beach" ? n === BEACH.shells.length : !!r.train[k], [a, b] = chPair(r, k), [secs2, t1, t2] = gainTimes(r, a.T - b.T, did);
     const rows = [
@@ -27375,9 +27380,7 @@
       ["Endurance score", a.endurance, b.endurance, "Stay strong to the finish"]
     ].filter((x) => x[1] !== x[2]);
     return `${saleBar(r, k)}<div class="builds"><h3>${did ? "What this challenge is worth to you" : practice ? "What you can win in the real challenge" : CHALLENGE[k].when || "Finish it and you get"}</h3><p class="bigWin"><b>${secs2} faster</b><span>over 5k, for good: ${t1} <i aria-hidden="true">→</i><span class="sr">to</span> <b>${t2}</b></span></p><p class="small" style="margin:4px 0 10px">${FLAT}</p><ul class="ups">${rows.map(([name, x, y, why]) => `<li><span><b>${name}</b><small>${why}</small></span><span class="up">${x} <i aria-hidden="true">→</i><span class="sr">to</span> <b>${y}</b></span></li>`).join("")}</ul>
-  <ul class="wins">${CHALLENGE[k].wins(me()).map((x) => `<li>${TICK}<span>${x}</span></li>`).join(
-      ""
-    )}</ul><p>${q.why}</p><p class="hard"><span>How hard it is</span>${pips(q.hard, 5)}<span class="sr">${q.hard} out of 5</span></p></div>`;
+  <ul class="wins">${CHALLENGE[k].wins(me()).map((x) => `<li>${TICK}<span>${x}</span></li>`).join("")}</ul><p>${q.why}</p></div>`;
   };
   var chChips = (r, k) => {
     const [a, b] = chPair(r, k), big = k.endsWith("2") && MASTER_CH[k.slice(0, -1)];
@@ -27412,11 +27415,22 @@
   };
   var row2 = (r, k) => {
     const { T, name, wins } = CHALLENGE[k], c = chalOf(k), did = c.did(r), open = c.open(r), price = PLAY[k].paid(r) ? triesShort(r, k) : `${T.cost} points${T.cost < T.full ? ` <s>${T.full}</s>` : ""}`;
-    return `<button class="chRow ${open ? "" : "locked"}" data-k="chal" data-id="${k}"><span class="chThumb">${PLAY[k].scene()}${open ? "" : LOCK}${did ? `<span class="chWon">${c.pic(r)}${r.train[k + "2"] ? masterBadge(k, true) : ""}</span>` : ""}</span><span class="chWords"><b>${name}</b>${did ? COMPLETE : ""}<small class="good">${secsWord(chGain(r, k))} faster over 5k</small>${did ? "" : `<small>${wins(r)[0]}</small>`}<span class="chCost"><b>${open ? "" : "Locked. "}${price}</b>${offOf(r, k) ? `<b class="sale">${offOf(r, k)}% off</b>` : ""}</span>${masterLine(r, k)}</span></button>`;
+    return `<button class="chRow ${open ? "" : "locked"}" data-k="chal" data-id="${k}"><span class="chThumb">${PLAY[k].scene()}${open ? "" : LOCK}${did ? `<span class="chWon">${c.pic(r)}${r.train[k + "2"] ? masterBadge(k, true) : ""}</span>` : ""}</span><span class="chWords"><b>${name}</b>${ratingOf(k)}<small class="good">${secsWord(chGain(r, k))} faster over 5k</small>${did ? "" : `<small>${wins(r)[0]}</small>`}<span class="chCost">${did ? COMPLETE : ""}<b>${open ? "" : "Locked. "}${price}</b>${offOf(r, k) ? `<b class="sale">${offOf(r, k)}% off</b>` : ""}</span>${masterLine(r, k)}</span></button>`;
   };
-  var chalList = (r, keys) => {
+  var easyFirst = (r, keys) => {
+    const at = (k) => (chalOf(k).open(r) ? 0 : 10) + CHALLENGE[k].rating[0];
+    return [...keys].sort((a, b) => at(a) - at(b));
+  };
+  var chalList = (r, all, top) => {
+    const keys = [
+      ...top ? [top] : [],
+      ...easyFirst(
+        r,
+        all.filter((k) => k !== top)
+      )
+    ];
     const one = keys.filter((k) => masterFirst(r, k)).length, two = keys.filter((k) => r.train[k + "2"]).length;
-    return `<div class="shelf"><h2>Choose a challenge</h2><p class="small">Tap one to see all about it. You have won <b>${one} of ${keys.length}</b> first trophies, and <b>${two} of ${keys.length}</b> master trophies.</p><div class="chList">${keys.map((k) => row2(r, k)).join("")}</div></div>`;
+    return `<div class="shelf"><h2>Choose a challenge</h2><p class="small">The easiest are first. Tap one to see all about it. You have won <b>${one} of ${keys.length}</b> first trophies, and <b>${two} of ${keys.length}</b> master trophies.</p><div class="chList">${keys.map((k) => row2(r, k)).join("")}</div></div>`;
   };
   var back = '<button class="chBack" data-k="chalBack"><span aria-hidden="true">←</span> All challenges</button>';
   var chalDetails = (r, k) => `<div id="ch-${k}" tabindex="-1">${back}${PLAY[k].shelf(r)}${MASTER_CH[k] && !hiddenYet(k) ? masterShelf(r, k) : ""}${back}</div>`;
@@ -28293,7 +28307,7 @@
     if (!masterFirst(r, k))
       return `<div class="shelf masterRow">${badge}<p><b>${LOCK} Master level: ${M.title}</b><small>Finish this challenge first. Then there is a harder level, with a second trophy to win.</small></p></div>`;
     const [secs2, t1, t2] = gainTimes(r, chGain(r, k + "2"), q.did);
-    return `<div class="shelf masterBox"><div class="masterHead">${badge}<div><h3>${MASTER_STAR}Master level</h3><h2>${M.title}</h2>${q.did ? COMPLETE : ""}</div></div><p><b>To win:</b> ${M.goal.replace(/^./, (x) => x.toLowerCase())}.</p><h3>What makes it harder</h3><ul>${MASTER_NOTES[k]().map((x) => `<li>${x}</li>`).join("")}</ul>
+    return `<div class="shelf masterBox"><div class="masterHead">${badge}<div><h3>${MASTER_STAR}Master level</h3><h2>${M.title}</h2>${q.did ? COMPLETE : ""}</div></div><p><b>To win:</b> ${M.goal.replace(/^./, (x) => x.toLowerCase())}.</p>${hardLine(k, 1)}<h3>What makes it harder</h3><ul>${MASTER_NOTES[k]().map((x) => `<li>${x}</li>`).join("")}</ul>
   <ul class="wins"><li>${TICK}<span>${a.name}, your second trophy for this challenge</span></li><li>${TICK}<span>The ${a.outfit} outfit</span></li><li>${TICK}<span>${secs2} faster over 5k, for good: ${t1} to <b>${t2}</b></span></li></ul>${chNeeds(r, q)}
   <button class="go" data-k="master" data-id="${k}" ${s === "locked" || r.pts < price ? "disabled" : ""}>${{ locked: "Locked", short: `You need ${plural(q.cost - r.pts, "more point")}`, ready: `Try the master level for ${q.cost} points`, paid: "Try again", done: "Play it again" }[s]}${price && (s === "paid" || s === "done") ? ` for ${price} points` : ""}</button>${s === "locked" ? "" : `<p class="small">${s === "paid" || s === "done" ? `<b>${triesLine(r, k + "2")}</b>` : `${forTries(q.cost)}. ${TRIES.n} more cost ${TRIES.cost}`}.</p>`}${q.did && masterWord(r, k) ? `<p class="small">Your best: <b>${masterWord(r, k)}</b></p>` : ""}</div>`;
   };
@@ -28313,7 +28327,7 @@
     const k = g.kind, M = MASTER_CH[k], q = masterQ(r, k), s = chState(r, q), price = tryPrice(r, k + "2", q.did || q.paid, q.cost), start = $("trGo").onclick;
     $("trH").textContent = M.title;
     g.fun = true;
-    $("trCard").innerHTML = `${masterNote(k, "Master level")}<div class="masterHead" style="margin:14px 0">${masterBadge(k, q.did)}<div><h2>To win</h2><p>${M.goal}.</p></div></div><p>You play it in the same way as before. ${q.did ? `You have already won this. ${masterWord(r, k) ? `Can you beat your best of <b>${masterWord(r, k)}</b>?` : ""}` : "It is meant to be hard, so expect to need a few goes."} ${s === "ready" ? `It costs ${forTries(q.cost)}. After that, ${TRIES.n} more cost ${TRIES.cost} points.` : `${triesLine(r, k + "2")}.`}</p>
+    $("trCard").innerHTML = `${masterNote(k, "Master level")}<div class="masterHead" style="margin:14px 0">${masterBadge(k, q.did)}<div><h2>To win</h2><p>${M.goal}.</p></div></div>${hardLine(k, 1)}<p>You play it in the same way as before. ${q.did ? `You have already won this. ${masterWord(r, k) ? `Can you beat your best of <b>${masterWord(r, k)}</b>?` : ""}` : "It is meant to be hard, so expect to need a few goes."} ${s === "ready" ? `It costs ${forTries(q.cost)}. After that, ${TRIES.n} more cost ${TRIES.cost} points.` : `${triesLine(r, k + "2")}.`}</p>
     <div class="row" style="margin-top:16px"><button class="go" id="trGo" style="min-height:54px;font-size:19px">Start${price ? ` for ${price} points` : ""}</button><button id="trBack">Back to the shop</button></div>`;
     $("trBack").onclick = () => go("shop");
     $("trGo").onclick = () => g.e || (payMaster(r, k) ? start() : go("shop"));

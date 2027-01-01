@@ -90,6 +90,12 @@ const chPair = (r, k) => {
     part = k === 'beach' && n && n < BEACH.shells.length;
   return [part ? profileOf(r) : as(0), as(1)];
 };
+/* how hard it is to win: dots and a word. level: 0, or 1 for the master level */
+export const ratingOf = (k, level = 0) => {
+  const n = CHALLENGE[k].rating[level];
+  return `<span class="rating r${n}">${pips(n, 5)}<b>${RATINGS[n - 1]}</b></span>`;
+};
+export const hardLine = (k, level) => `<p class="hard"><span>How hard it is</span>${ratingOf(k, level)}</p>`;
 /* the panel that sells a challenge: in the shop, and at the top of the page before the start */
 export const chBuilds = (r, k, practice) => {
   const q = BUILD.of[k],
@@ -106,9 +112,7 @@ export const chBuilds = (r, k, practice) => {
   <ul class="wins">${CHALLENGE[k]
     .wins(me())
     .map(x => `<li>${TICK}<span>${x}</span></li>`)
-    .join(
-      '',
-    )}</ul><p>${q.why}</p><p class="hard"><span>How hard it is</span>${pips(q.hard, 5)}<span class="sr">${q.hard} out of 5</span></p></div>`;
+    .join('')}</ul><p>${q.why}</p></div>`;
 };
 /* the same in a few words, for the suggestion on the Run page */
 export const chChips = (r, k) => {
