@@ -505,6 +505,7 @@ test('the rules of Catch the School Bus', async ({ game }) => {
     }
     /* brushing too fast makes a mess, and the same side twice does nothing */
     const e = WR.makeBus();
+    e.n = e.jobs.findIndex(q => q.kind === 'teeth'); // some mornings start with a mess
     e.step(1);
     out.brush = [e.press(0), e.press(0), e.press(2), e.press(0)];
     e.step(BUS.teeth.froth + 0.1);
