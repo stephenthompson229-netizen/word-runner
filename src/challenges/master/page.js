@@ -2,7 +2,7 @@
    A runner's master trophies are kept with their training: train.camp2 is 1 when it is won, and train.camp2s is the best score. owed2 holds the ones that are paid for. */
 import { $, esc, plural, secsWord } from '../../core/tools.js';
 import { S, me, save } from '../../core/save.js';
-import { fitness, keepOld, masterOpen, profileOf } from '../../core/fitness.js';
+import { fitness, masterOpen, profileOf } from '../../core/fitness.js';
 import { hiddenYet } from '../../core/opening.js';
 import { calm } from '../../drawing/art.js';
 import { beep } from '../../sound/sound.js';
@@ -13,9 +13,13 @@ import { finale, offerKit } from '../../pages/finale.js';
 import { nameTap } from '../../pages/person.js';
 import { chalPeople } from '../../pages/challenges.js';
 import { masterNote } from '../../sessions/master.js';
-import { LOCK, TICK, chGain, chNeeds, chState, chTable, gainTimes } from '../needs.js';
+import { COMPLETE, LOCK, TICK, chGain, chNeeds, chState, chTable, gainTimes } from '../needs.js';
 import { PLAY, blocksDone, chalOf } from '../play.js';
 import { MASTER_NOTES, MASTER_STAR, masterBadge } from './rules.js';
+import { tryPrice } from '../../core/tries.js';
+import { againButton, forTries, payTry, triesLine } from '../tries.js';
+import { BOARD, showBoard } from '../board.js';
+import { endWords } from '../steps.js';
 import { MASTER_CH, MASTER_PRIZES, masterPrize } from '../../core/master.js';
 import { setBackTo } from '../../pages/stage.js';
 
@@ -60,36 +64,31 @@ export const masterShelf = (r, k) => {
     a = masterPrize(k),
     q = masterQ(r, k),
     s = chState(r, q),
+    price = tryPrice(r, k + '2', q.did || q.paid, q.cost),
     badge = masterBadge(k, q.did);
   if (!masterFirst(r, k))
     return `<div class="shelf masterRow">${badge}<p><b>${LOCK} Master level: ${M.title}</b><small>Finish this challenge first. Then there is a harder level, with a second trophy to win.</small></p></div>`;
   const [secs, t1, t2] = gainTimes(r, chGain(r, k + '2'), q.did);
-  return `<div class="shelf masterBox"><div class="masterHead">${badge}<div><h3>${MASTER_STAR}Master level</h3><h2>${M.title}</h2></div></div><p><b>To win:</b> ${M.goal.replace(/^./, x => x.toLowerCase())}.</p><h3>What makes it harder</h3><ul>${MASTER_NOTES[
+  return `<div class="shelf masterBox"><div class="masterHead">${badge}<div><h3>${MASTER_STAR}Master level</h3><h2>${M.title}</h2>${q.did ? COMPLETE : ''}</div></div><p><b>To win:</b> ${M.goal.replace(/^./, x => x.toLowerCase())}.</p><h3>What makes it harder</h3><ul>${MASTER_NOTES[
     k
   ]()
     .map(x => `<li>${x}</li>`)
     .join('')}</ul>
   <ul class="wins"><li>${TICK}<span>${a.name}, your second trophy for this challenge</span></li><li>${TICK}<span>The ${a.outfit} outfit</span></li><li>${TICK}<span>${secs} faster over 5k, for good: ${t1} to <b>${t2}</b></span></li></ul>${chNeeds(r, q)}
-  <button class="go" data-k="master" data-id="${k}" ${['locked', 'short'].includes(s) ? 'disabled' : ''}>${{ locked: 'Locked', short: `You need ${plural(q.cost - r.pts, 'more point')}`, ready: `Try the master level for ${q.cost} points`, paid: 'Already paid for. Try again', done: 'Play it again for free' }[s]}</button>${q.did && masterWord(r, k) ? `<p class="small">Your best: <b>${masterWord(r, k)}</b></p>` : ''}</div>`;
+  <button class="go" data-k="master" data-id="${k}" ${s === 'locked' || r.pts < price ? 'disabled' : ''}>${{ locked: 'Locked', short: `You need ${plural(q.cost - r.pts, 'more point')}`, ready: `Try the master level for ${q.cost} points`, paid: 'Try again', done: 'Play it again' }[s]}${price && (s === 'paid' || s === 'done') ? ` for ${price} points` : ''}</button>${s === 'locked' ? '' : `<p class="small">${s === 'paid' || s === 'done' ? `<b>${triesLine(r, k + '2')}</b>` : `${forTries(q.cost)}. ${TRIES.n} more cost ${TRIES.cost}`}.</p>`}${q.did && masterWord(r, k) ? `<p class="small">Your best: <b>${masterWord(r, k)}</b></p>` : ''}</div>`;
 };
 export let asMaster = false;
 export const openMaster = k => {
-  const r = me();
-  if (!r || hiddenYet(k) || !['ready', 'paid', 'done'].includes(chState(r, masterQ(r, k)))) return;
+  const r = me(),
+    q = r && masterQ(r, k);
+  if (!r || hiddenYet(k) || !(q.open || q.did) || r.pts < tryPrice(r, k + '2', q.did || q.paid, q.cost)) return;
   asMaster = true;
   PLAY[k].start(false);
   asMaster = false;
 };
-/* the points are taken once, and then every try is free */
 const payMaster = (r, k) => {
-  const s = chState(r, masterQ(r, k));
-  if (s === 'paid' || s === 'done') return true;
-  if (s !== 'ready') return false;
-  keepOld(r);
-  r.pts -= MASTER.cost;
-  r.owed2 = { ...r.owed2, [k]: 1 };
-  save(r);
-  return true;
+  const q = masterQ(r, k);
+  return (q.open || q.did) && payTry(r, k + '2', q.did || q.paid, q.cost, () => (r.owed2 = { ...r.owed2, [k]: 1 }));
 };
 /* the page before the start. The ordinary page has already been drawn, so its picture and its start button are used. */
 export const masterBrief = (g, r) => {
@@ -97,14 +96,15 @@ export const masterBrief = (g, r) => {
     M = MASTER_CH[k],
     q = masterQ(r, k),
     s = chState(r, q),
+    price = tryPrice(r, k + '2', q.did || q.paid, q.cost),
     start = $('trGo').onclick;
   $('trH').textContent = M.title;
   g.fun = true;
   $('trCard').innerHTML =
-    `${masterNote(k, 'Master level')}<div class="masterHead" style="margin:14px 0">${masterBadge(k, q.did)}<div><h2>To win</h2><p>${M.goal}.</p></div></div><p>You play it in the same way as before. ${q.did ? `You have already won this, so it is free. ${masterWord(r, k) ? `Can you beat your best of <b>${masterWord(r, k)}</b>?` : ''}` : s === 'paid' ? 'You have already paid, so every try is free until you win.' : `It costs ${q.cost} points once, and then every try is free. It is meant to be hard, so expect to need a few goes.`}</p>
-    <div class="row" style="margin-top:16px"><button class="go" id="trGo" style="min-height:54px;font-size:19px">${s === 'ready' ? `Start for ${q.cost} points` : 'Start'}</button><button id="trBack">Back to the shop</button></div>`;
+    `${masterNote(k, 'Master level')}<div class="masterHead" style="margin:14px 0">${masterBadge(k, q.did)}<div><h2>To win</h2><p>${M.goal}.</p></div></div><p>You play it in the same way as before. ${q.did ? `You have already won this. ${masterWord(r, k) ? `Can you beat your best of <b>${masterWord(r, k)}</b>?` : ''}` : 'It is meant to be hard, so expect to need a few goes.'} ${s === 'ready' ? `It costs ${forTries(q.cost)}. After that, ${TRIES.n} more cost ${TRIES.cost} points.` : `${triesLine(r, k + '2')}.`}</p>
+    <div class="row" style="margin-top:16px"><button class="go" id="trGo" style="min-height:54px;font-size:19px">Start${price ? ` for ${price} points` : ''}</button><button id="trBack">Back to the shop</button></div>`;
   $('trBack').onclick = () => go('shop');
-  $('trGo').onclick = () => (payMaster(r, k) ? start() : go('shop'));
+  $('trGo').onclick = () => g.e || (payMaster(r, k) ? start() : go('shop'));
 };
 /* the buttons of every session that does not use the first ones, trPad */
 export const PADS = [...new Set(['lrPad', 'ltPad', ...Object.values(CHALLENGE).map(C => C.pad)])],
@@ -136,9 +136,11 @@ export const masterEnd = (g, still, cm) => {
   }
   ['trCard', 'trStop', 'trPad', ...PADS].forEach(id => ($(id).hidden = true));
   $('ltPad').classList.remove('wait', 'sprint');
-  const left = MASTER_PRIZES.filter(q => !hiddenYet(q.master) && !r.train[q.master + '2']).length;
-  el.innerHTML = `<div class="olyMedal">${masterBadge(k, ok)}</div><h2>${ok ? (won1 ? 'You won the master level!' : 'You did it again!') : 'Not this time'}</h2>${ok && n ? `<div class="big time">${M.word(n)}</div>` : ''}${won1 ? `<div class="big pb">${a.name}</div>${chTable(p, r)}<p>You are ${secsWord(p.T - fitness(r))} faster in every race from now on. You also won the <b>${a.outfit} outfit</b>. It is under Prizes in the shop.</p><p>${left ? `${plural(left, 'more master trophy').replace('trophys', 'trophies')} to win.` : '<b>You have won every master trophy in the game!</b>'}</p>` : ok ? `<p>${best && old ? `A new best! It was ${M.word(old)}.` : masterWord(r, k) ? `Your best is ${masterWord(r, k)}.` : ''}</p>` : `<p>${why}.</p><p>${r.train[key] ? 'You can play again for free.' : 'You have already paid, so you can try again for free. This one is meant to be hard, and every try teaches you something.'}</p>`}
-    <div class="row" style="justify-content:center">${ok ? '<button class="go" id="trParty">See the award night</button>' : ''}<button ${ok ? '' : 'class="go" '}id="trAgain">${ok ? 'Play again' : 'Try again'}</button><button id="trOut">Back to the shop</button></div>`;
+  const [words, again] = againButton(g, ok ? 'Play again' : 'Try again', () => openMaster(k)),
+    left = MASTER_PRIZES.filter(q => !hiddenYet(q.master) && !r.train[q.master + '2']).length;
+  el.innerHTML = `<div class="olyMedal">${masterBadge(k, ok)}</div><h2>${ok ? (won1 ? 'You won the master level!' : 'You did it again!') : 'Not this time'}</h2>${ok && n ? `<div class="big time">${M.word(n)}</div>` : ''}${won1 ? `<div class="big pb">${a.name}</div>${chTable(p, r)}<p>You are ${secsWord(p.T - fitness(r))} faster in every race from now on. You also won the <b>${a.outfit} outfit</b>. It is under Prizes in the shop.</p><p>${left ? `${plural(left, 'more master trophy').replace('trophys', 'trophies')} to win.` : '<b>You have won every master trophy in the game!</b>'}</p>` : ok ? `<p>${best && old ? `A new best! It was ${M.word(old)}.` : masterWord(r, k) ? `Your best is ${masterWord(r, k)}.` : ''}</p>` : `<p>${why}.</p>${r.train[key] ? '' : '<p>This one is meant to be hard, and every try teaches you something.</p>'}`}${endWords(g)}
+    <div class="row" style="justify-content:center">${ok ? '<button class="go" id="trParty">See the award night</button>' : ''}<button ${ok ? '' : 'class="go" '}id="trAgain">${words}</button><button id="trOut">Back to the shop</button></div>${BOARD}`;
+  showBoard(g, still ? null : { train: { [key]: ok ? 1 : 0, [key + 's']: n } });
   el.style.pointerEvents = 'none';
   setTimeout(() => (el.style.pointerEvents = ''), 1000);
   el.hidden = false;
@@ -147,7 +149,7 @@ export const masterEnd = (g, still, cm) => {
     : 'So near. Have another go!';
   beep(ok ? [523, 659, 784, 1047, 1319] : [330, 262], 'triangle', 0.14);
   el.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
-  $('trAgain').onclick = () => openMaster(k);
+  $('trAgain').onclick = again;
   $('trOut').onclick = () => go('shop');
   if (ok) {
     $('trParty').onclick = () => finale(a);
@@ -167,15 +169,22 @@ export const masterCups = r =>
       return `<div class="cup">${masterBadge(k, has)}<div><b>${a.name}</b><br><small>${has ? `Won in ${a.title}${masterWord(r, k) ? `. Your best is ${masterWord(r, k)}` : ''}` : `${M.goal}, in the master level of ${chalOf(k).name}. It opens after the challenge itself and ${masterBlocks(k)} blocks of each kind of training`}</small></div>${has ? `<button data-a="m:${k}" aria-label="Watch the award night for the ${a.name}">Watch</button>` : ''}</div>`;
     })
     .join('');
+/* the board of a master level, in the same shape as the challenges in PLAY */
+export const masterBoard = k => ({
+  did: r => !!r.train[k + '2'],
+  part: () => '',
+  extra: () => '',
+  score: r => masterWord(r, k) || 'Won',
+  rank: r => (CHALLENGE[k].master === 'low' ? r.train[k + '2s'] || 1e9 : -(r.train[k + '2s'] || 0)),
+});
 /* on the page of a challenge: who has won the master level */
 export const masterTable = c => {
   const k = c.id,
     M = MASTER_CH[k],
-    low = CHALLENGE[k].master === 'low',
-    none = low ? 1e9 : -1,
+    { did, rank } = masterBoard(k),
     l = chalPeople()
-      .filter(r => r.train[k + '2'])
-      .sort((a, b) => ((a.train[k + '2s'] || none) - (b.train[k + '2s'] || none)) * (low ? 1 : -1));
+      .filter(did)
+      .sort((a, b) => rank(a) - rank(b));
   return `<div class="masterNote"><h2>${MASTER_STAR}Master level</h2><p><b>${M.title}.</b> ${M.goal}. It opens after the challenge itself and ${masterBlocks(k)} blocks of each kind of training.</p>${l.length ? `<table><tr><th>Place</th><th>Runner</th><th>Score</th></tr>${l.map((r, i) => `<tr class="${r.id === S.active ? 'me' : ''}"><td>${i + 1}</td><td>${faceBit(r)}${r.races.length ? nameTap(r) : esc(r.name)}</td><td class="t">${masterWord(r, k) || 'Won'}</td></tr>`).join('')}</table>` : '<p>Nobody has won it yet.</p>'}</div>`;
 };
 /* for the challenge of the day: the master levels of the challenges that this runner has finished */

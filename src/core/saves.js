@@ -3,6 +3,8 @@
 
    start: what a new runner has. When there is one, a save must have it, of the same kind.    ok: is this allowed?    tidy: puts a part of it right, or leaves it out by giving undefined.
    join: which of the two is kept when two copies meet. low: the lower one. high: the higher one. A function works it out. With nothing, it comes from the copy that is kept, which is the one that has got further. */
+import { joinTries, tidyTries } from './tries.js';
+
 const whole = (lo, hi) => v => Number.isInteger(v) && v >= lo && v <= hi;
 const DAY = 864e5;
 export const today = () => {
@@ -126,6 +128,7 @@ export const SAVE = {
   owedLt: {},
   owedLong: {},
   owed2: {}, // master levels that are paid for
+  tries: { tidy: v => tidyTries(v), join: joinTries }, // at each challenge: see tries.js
   /* for the next race: what they bought, and how they want to run it */
   fuel: { start: () => ({}) },
   plan: {},

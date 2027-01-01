@@ -33,7 +33,7 @@ import {
 } from './race.js';
 import { OLY_TEXT, drawOlyParty, olyNth } from '../olympic/race.js';
 import { startParty } from '../../pages/stage.js';
-import { briefPage, endPage, freeAgain, lineUp, pressed, raceOver, shelfOf, startRace, winPrize } from '../steps.js';
+import { briefPage, endPage, lineUp, pressed, raceOver, shelfOf, startRace, winPrize } from '../steps.js';
 
 export const crossOpen = r => TRAINING.every(t => r.train[t.id] >= CROSS.blocks),
   crossPlace = r => (r.train.cross ? r.crossTop : 0);
@@ -72,8 +72,8 @@ export const crossBrief = (g, r) => {
     <h3 style="margin:16px 0 6px">Who you are racing</h3><table><tr><th>Runner</th><th>European medals</th></tr>${CROSS_FIELD.map(q => `<tr><td style="overflow-wrap:normal">${q.name}<br><small>${q.from}</small></td><td>${q.did}</td></tr>`).join('')}</table>
     <p class="small" style="margin:8px 0 12px">The laps are based on the 2026 course in Friendship Park. The real course is flat, so the last hill is an extra for the game. This race is make-believe, and nobody in it is connected with the game.</p>
     `,
-    free: () =>
-      `You have already won ${OLY_MEDALS[r.crossTop].name.toLowerCase()}, so this is free. ${r.crossTop > 1 ? 'Go for a better medal!' : 'Can you win it again?'}`,
+    won: () =>
+      `You have already won ${OLY_MEDALS[r.crossTop].name.toLowerCase()}. ${r.crossTop > 1 ? 'Go for a better medal!' : 'Can you win it again?'}`,
     start: ['Go to the start line', 'Enter the race'],
     run: runCross,
   });
@@ -414,7 +414,8 @@ const crossEnd = (g, still) => {
         : 'You were right there at the last hill! Use both thumbs, and hit Kick even faster, all the way to the line.';
   endPage(g, {
     won,
-    html: `${won ? `<div class="olyMedal">${crossBadge(place)}</div>` : ''}<h2>${won ? (place === 1 ? 'European champion!' : `${m.name} medal!`) : `${olyNth(place)} in Europe`}</h2>${still ? '' : `<p>${e.men.length + 1} runners, and ${esc(r.name)} finished <b>${olyNth(place)}</b> in <b>${mmss(e.me.done * T.clock)}</b>.</p><table><tr><td>Time in the green zone</td><td class="t">${pct(e.green())}</td></tr><tr><td>Obstacles cleared</td><td class="t">${e.good} of ${2 * T.laps}</td></tr></table>`}${g.practice ? `<p><b>That was practice, so nothing has changed.</b>${crossOpen(r) ? '' : ` The real one in the shop unlocks after ${T.blocks} blocks of each kind of training.`}</p>` : won1 ? `${chTable(p, r)}<p>You are ${secsWord(p.T - fitness(r))} faster in every race from now on.</p><p><b>You also won the champion’s tracksuit.</b> It is under Prizes in the shop.</p>` : won ? `<p>${place < old ? `A better medal! It was ${OLY_MEDALS[old].name.toLowerCase()} before.` : r.crossTop === place ? 'That matches your best medal.' : `Your best is still ${OLY_MEDALS[r.crossTop].name.toLowerCase()}.`}</p>` : ''}${won || still ? '' : `<p><b>What to try next time:</b> ${why}</p><p>${freeAgain(g)}</p>`}${table ? `<table class="olyTable"><tr><th>Place</th><th>Runner</th><th>Time</th></tr>${table.map((q, i) => `<tr${q.me ? ' class="mine"' : ''}><td>${i + 1}</td><td>${q.me ? esc(r.name) : CROSS_FIELD[q.who].name}<br><small>${q.me ? 'You' : CROSS_FIELD[q.who].from}</small></td><td class="t">${mmss(q.t)}</td></tr>`).join('')}</table>` : ''}
+    tried: still ? null : { crossTop: place, crossBest: e.me.done ? Math.round(e.me.done * T.clock) : 0 },
+    html: `${won ? `<div class="olyMedal">${crossBadge(place)}</div>` : ''}<h2>${won ? (place === 1 ? 'European champion!' : `${m.name} medal!`) : `${olyNth(place)} in Europe`}</h2>${still ? '' : `<p>${e.men.length + 1} runners, and ${esc(r.name)} finished <b>${olyNth(place)}</b> in <b>${mmss(e.me.done * T.clock)}</b>.</p><table><tr><td>Time in the green zone</td><td class="t">${pct(e.green())}</td></tr><tr><td>Obstacles cleared</td><td class="t">${e.good} of ${2 * T.laps}</td></tr></table>`}${g.practice ? `<p><b>That was practice, so nothing has changed.</b>${crossOpen(r) ? '' : ` The real one in the shop unlocks after ${T.blocks} blocks of each kind of training.`}</p>` : won1 ? `${chTable(p, r)}<p>You are ${secsWord(p.T - fitness(r))} faster in every race from now on.</p><p><b>You also won the champion’s tracksuit.</b> It is under Prizes in the shop.</p>` : won ? `<p>${place < old ? `A better medal! It was ${OLY_MEDALS[old].name.toLowerCase()} before.` : r.crossTop === place ? 'That matches your best medal.' : `Your best is still ${OLY_MEDALS[r.crossTop].name.toLowerCase()}.`}</p>` : ''}${won || still ? '' : `<p><b>What to try next time:</b> ${why}</p>`}${table ? `<table class="olyTable"><tr><th>Place</th><th>Runner</th><th>Time</th></tr>${table.map((q, i) => `<tr${q.me ? ' class="mine"' : ''}><td>${i + 1}</td><td>${q.me ? esc(r.name) : CROSS_FIELD[q.who].name}<br><small>${q.me ? 'You' : CROSS_FIELD[q.who].from}</small></td><td class="t">${mmss(q.t)}</td></tr>`).join('')}</table>` : ''}
     `,
     again: won ? 'Race again' : 'Try again',
     party: () => crossParty(place, men),

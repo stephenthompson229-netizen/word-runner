@@ -1,7 +1,7 @@
-/* CAN EACH CHALLENGE BE LOST, AND STOPPED? Neither costs anything more, and the next go is free. */
+/* CAN EACH CHALLENGE BE LOST, AND STOPPED? Neither costs any points, but each one uses up one of the five tries. */
 const assert = require('assert/strict');
 const { test } = require('../test.js');
-const { CHALLENGES, beach, phone, saved } = require('./kit.js');
+const { CHALLENGES, beach, board, phone, saved } = require('./kit.js');
 
 const losing = async (game, k) => {
   const { paid, fresh } = CHALLENGES[k];
@@ -15,6 +15,7 @@ const losing = async (game, k) => {
   assert.equal(lost.paid, true, 'the next go is still paid for');
   assert.ok(lost.points < before);
   assert.equal(await p.isVisible('#finale'), false, 'and there is no party');
+  await board(p, 4);
   await p.click('#trAgain');
   await p.begin(k, 'good');
   await p.underWay();
@@ -23,6 +24,7 @@ const losing = async (game, k) => {
   await p.begin(k, 'good');
   await p.underWay();
   assert.deepEqual(await saved(p, k, paid), lost, 'stopping half way changes nothing, and it is never paid for twice');
+  assert.deepEqual(await p.me(r => r.tries), { [k]: [3, 0] }, 'three of the five tries have been used');
 };
 
 for (const k of Object.keys(CHALLENGES))

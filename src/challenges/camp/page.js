@@ -15,7 +15,7 @@ import { yuck } from '../../pages/race.js';
 import { PX, scoreLine } from '../../sessions/session.js';
 import { chBuilds, chTable, fastGoal } from '../needs.js';
 import { prizeLook, startParty } from '../../pages/stage.js';
-import { briefPage, endPage, freeAgain, lineUp, pressed, raceOver, shelfOf, startRace, winPrize } from '../steps.js';
+import { briefPage, endPage, lineUp, pressed, raceOver, shelfOf, startRace, winPrize } from '../steps.js';
 import { drawParty } from './party.js';
 
 export const campOpen = r => r.races.some(x => x.t < GOAL),
@@ -95,10 +95,9 @@ export const campShelf = r => {
     win: did
       ? 'Done! Your boost is for good'
       : `Finish it to boost your fitness for good, and win a badge, a Kenya outfit and a party`,
-    after: '',
   });
 };
-/* practice is open to everybody and changes nothing. fun: a free run that earns nothing, for practice or once the camp is done. */
+/* practice is open to everybody and changes nothing. fun: a run that earns nothing, for practice or once the camp is done. */
 export const makeCamp = () => {
   const T = CAMP,
     [lo, hi] = T.zone,
@@ -200,8 +199,7 @@ export const campBrief = (g, r) => {
     <p style="margin-top:10px"><b>Too fast?</b> Altitude strain builds up. If it fills, you are ill and have to stop.</p>
     <p style="margin-top:10px"><b>Too slow?</b> The leaders pull away. If they get ${T.drop} metres ahead, you are dropped.</p></div>
     `,
-    free: () => 'You have already finished this camp, so this run is free and just for fun.',
-    once: '. If you do not make it, you can try again without paying twice.',
+    won: () => 'You have already finished this camp, so this run is just for fun.',
     kept: 'your fitness and points stay the same',
     start: ['Start the run', 'Start the run'],
     run: runCamp,
@@ -512,9 +510,10 @@ const campEnd = (g, still) => {
   if (ok) beep([523, 659, 784, 1047, 1319]);
   endPage(g, {
     won: ok,
+    tried: still ? null : { campTop: Math.round(e.score() * 100) },
     html: ok
       ? `${still ? '' : scoreLine(e.score())}<h2>${still ? 'Altitude camp done!' : 'You stayed with the marathon stars!'}</h2><p>${CAMP.km} km at ${KENYA.name}, 2,400 metres above sea level.${still ? '' : ` Your score is how much of the run you spent in the green zone. You took all ${e.offered} drinks.`}</p>${won1 ? `<div class="big pb">Conditioning boosted!</div>${chTable(p, r)}<p>You are ${secsWord(before - fitness(r))} faster in every race from now on.</p><p><b>You also won the ${CAMP_PRIZE.name} and the ${CAMP_PRIZE.outfit} outfit.</b> The badge is in your awards on the Progress page, and the outfit is under Prizes in the shop.</p>` : `<p><b>${g.practice ? 'That was practice, so nothing has changed.' : 'That one was for fun, so your fitness stays the same.'}</b>${g.practice && !r.train.camp ? ` To get the fitness boost, finish the camp from the shop${campOpen(r) ? '' : `. It unlocks when you break ${GOAL / 60} minutes at a parkrun`}.` : ''}</p>`}`
-      : `<h2>${e.end === 'ill' ? 'Too fast! You were ill' : e.end === 'dry' ? 'Dehydrated! You missed a drink' : 'Dropped by the leaders'}</h2><p>You reached <b>${km} of ${CAMP.km} km</b>. ${e.end === 'ill' ? 'The air at 2,400 metres is thin, so going too hard catches you out quickly. Rest, drink some water and try again.' : e.end === 'dry' ? 'It is hot and dry on this road, so missing a drink means you have to stop. Have a rest and plenty of water, then try again.' : 'The leaders got too far ahead, so the training was not finished.'}</p><p>${g.practice ? '' : '<b>No boost this time.</b> '}${freeAgain(g)}</p><p class="small">${e.end === 'ill' ? 'Tip: when you see an uphill sign, tap Ease off three or four times.' : e.end === 'dry' ? `Tip: listen for the two beeps and look for the blue sign. You have ${CAMP.drink.stay} seconds to press Drink.` : 'Tip: when the leaders speed up or the road goes downhill, tap Push five or six times.'}</p>`,
+      : `<h2>${e.end === 'ill' ? 'Too fast! You were ill' : e.end === 'dry' ? 'Dehydrated! You missed a drink' : 'Dropped by the leaders'}</h2><p>You reached <b>${km} of ${CAMP.km} km</b>. ${e.end === 'ill' ? 'The air at 2,400 metres is thin, so going too hard catches you out quickly. Rest, drink some water and try again.' : e.end === 'dry' ? 'It is hot and dry on this road, so missing a drink means you have to stop. Have a rest and plenty of water, then try again.' : 'The leaders got too far ahead, so the training was not finished.'}</p>${g.practice ? '' : '<p><b>No boost this time.</b></p>'}<p class="small">${e.end === 'ill' ? 'Tip: when you see an uphill sign, tap Ease off three or four times.' : e.end === 'dry' ? `Tip: listen for the two beeps and look for the blue sign. You have ${CAMP.drink.stay} seconds to press Drink.` : 'Tip: when the leaders speed up or the road goes downhill, tap Push five or six times.'}</p>`,
     shout: ok
       ? 'High fives with the marathon stars. Asante sana! That means thank you very much.'
       : 'Even champions have bad days. Tomorrow is a new run.',

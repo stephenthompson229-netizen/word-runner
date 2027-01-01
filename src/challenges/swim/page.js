@@ -13,9 +13,9 @@ import { partySong, playSong, songReady, songWords } from '../../sound/songs.js'
 import { animate } from '../../pages/moving.js';
 import { opensWhen } from '../../pages/soon.js';
 import { prizeLook, startParty } from '../../pages/stage.js';
-import { TICK, chBuilds, chTable } from '../needs.js';
+import { chBuilds, chTable } from '../needs.js';
 import { OLY_TEXT } from '../olympic/race.js';
-import { briefPage, endPage, freeAgain, lineUp, pressed, raceOver, shelfOf, startRace, winPrize } from '../steps.js';
+import { briefPage, endPage, lineUp, pressed, raceOver, shelfOf, startRace, winPrize } from '../steps.js';
 import { drawSwimParty, drawSwimShut, swimDrink } from './party.js';
 import { makeSwim, swimLong, swimWay } from './race.js';
 import { SEA_ART, drawNote, drawSung, drawSwim, drawSwimMap, swimBadge, swimX } from './sea.js';
@@ -34,7 +34,6 @@ export const swimShelf = r => {
   return shelfOf(r, 'swim', {
     about: `Swim ${SWIM.metres / 1000} kilometres along the coast, from Seasalter to Whitstable. The Old Neptune is a famous pub right on the beach, and it shuts at ${shutTime()}. It is a lovely sunny day, but the wind is wild.`,
     place: 'coast',
-    pass: [`${TICK} Open to everybody`, 'You only need the points to enter'],
     start: ['Dive in', 'Swim it again'],
     how: 'Swim round the oyster nets and the boats, dive under the windsurfers and the kites, find the lanes where the current helps you, and watch out for the wind.',
     win: did
@@ -61,8 +60,8 @@ export const swimBrief = (g, r) => {
     <h3 style="margin:16px 0 6px">It is a real place</h3><p>The Old Neptune stands right on the beach at Whitstable, in Kent. The sea has knocked it down before: a great storm wrecked it in 1897, and it was put up again with some of the old wood. The town has been famous for its oysters since Roman times.</p>
     <p class="small" style="margin:12px 0 0"><b>This swim is only for the game.</b> Never swim in the sea alone, in strong wind, or after drinking alcohol. The landlord, the race and the opening times are made up, and it is not connected with the real pub. Song: “iPad Eyes” by Hakim Mendjeli.</p>
     `,
-    free: () =>
-      `You have already made it to the Neptune, so this is free.${r.swimBest ? ` Your best time is ${swimTime(r)}. Can you beat it?` : ''}`,
+    won: () =>
+      `You have already made it to the Neptune.${r.swimBest ? ` Your best time is ${swimTime(r)}. Can you beat it?` : ''}`,
     start: ['Go down to the water', 'Enter the swim'],
     run: runSwim,
   });
@@ -371,8 +370,9 @@ const swimEnd = (g, still) => {
             : 'you were very close! Stay in the lanes with yellow arrows, where the current carries you along';
   endPage(g, {
     won,
+    tried: still ? null : { swimBest: time },
     html: `${won ? `<div class="olyMedal">${swimBadge(true)}</div>` : ''}<h2>${won ? 'You made it to the Neptune!' : short < 200 ? 'So close! The Neptune has just shut' : 'The Neptune has shut'}</h2>${still ? '' : `<p>${won ? `${esc(r.name)} got there in <b>${mmss(time)}</b>, at ${dayTime(time)}, with <b>${plural(spare, 'minute')}</b> to spare.` : `You had <b>${short} metres</b> to go. All you can have is a glass of water on a bench outside.`}</p><table><tr><td>Pearls</td><td class="t">${n.pearl}</td></tr><tr><td>Dives</td><td class="t">${n.dives}</td></tr><tr><td>Times you hit something</td><td class="t">${hits}</td></tr><tr><td>Blown off course</td><td class="t">${n.blown}</td></tr><tr><td>Longest clean swim</td><td class="t">${n.best} in a row</td></tr>${g.moves ? `<tr><td>Moves in time with the music</td><td class="t">${g.notes} of ${g.moves}</td></tr>` : ''}</table>`}
-    ${g.practice ? `<p><b>That was practice, so nothing has changed.</b>${IS_OPEN.swim ? (r.train.swim ? '' : ' The real one is in the shop.') : ` The real swim opens soon: ${opensWhen(T).toLowerCase()}.`}</p>` : won1 ? `<div class="big pb">You won Neptune’s pearl!</div>${chTable(p, r)}<p>You are ${secsWord(p.T - fitness(r))} faster in every race from now on. You also won the <b>stripy seaside outfit</b>, with a swimming cap and goggles. It is under Prizes in the shop.</p>` : won && !still ? `<p>${old && time < old ? `A new best time! It was ${mmss(old)}.` : `Your best time is ${swimTime(r)}.`}</p>` : ''}${won ? '' : `<p><b>What to try next time:</b> ${tip}.</p><p>${freeAgain(g)}</p>`}
+    ${g.practice ? `<p><b>That was practice, so nothing has changed.</b>${IS_OPEN.swim ? (r.train.swim ? '' : ' The real one is in the shop.') : ` The real swim opens soon: ${opensWhen(T).toLowerCase()}.`}</p>` : won1 ? `<div class="big pb">You won Neptune’s pearl!</div>${chTable(p, r)}<p>You are ${secsWord(p.T - fitness(r))} faster in every race from now on. You also won the <b>stripy seaside outfit</b>, with a swimming cap and goggles. It is under Prizes in the shop.</p>` : won && !still ? `<p>${old && time < old ? `A new best time! It was ${mmss(old)}.` : `Your best time is ${swimTime(r)}.`}</p>` : ''}${won ? '' : `<p><b>What to try next time:</b> ${tip}.</p>`}
     `,
     shout: won
       ? 'Dripping wet, you walk up the beach to the door.'

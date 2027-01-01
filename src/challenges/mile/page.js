@@ -16,7 +16,7 @@ import { ltWords } from '../camp/page.js';
 import { blockGoals, chBuilds, chTable } from '../needs.js';
 import { MILERS, MILE_LINES, drawKickSign, drawMileParty, drawWindSign, mileBend, milePack } from './show.js';
 import { prizeLook, startParty } from '../../pages/stage.js';
-import { briefPage, endPage, freeAgain, lineUp, pressed, raceOver, shelfOf, startRace, winPrize } from '../steps.js';
+import { briefPage, endPage, lineUp, pressed, raceOver, shelfOf, startRace, winPrize } from '../steps.js';
 
 export const mileOpen = r => eliteOpen(r.train);
 export const mileShelf = r => {
@@ -33,7 +33,6 @@ export const mileShelf = r => {
     win: did
       ? `Done! Your best is ${r.mileTop || 0} of ${T.points} points, and beating it wins the difference`
       : `Finish it to boost your fitness for good, win up to ${T.points} points for how well you run, and get a badge, an outfit and a party`,
-    after: '',
   });
 };
 
@@ -148,9 +147,8 @@ export const mileBrief = (g, r) => {
     <p style="margin-top:10px"><b>Too slow?</b> If the stars get ${T.drop} metres ahead, you are dropped.</p>
     <p style="margin-top:10px"><b>Your points:</b> up to ${T.points}. Time in the green zone counts for ${pct(1 - T.kick.share)} and your kicks for ${pct(T.kick.share)}.</p></div>
     `,
-    free: () =>
-      `You have already finished this one, so it is free. Your best is ${r.mileTop || 0} of ${T.points} points. Beat it and you win the difference.`,
-    once: '. If you do not make it, you can try again without paying twice.',
+    won: () =>
+      `You have already finished this one. Your best is ${r.mileTop || 0} of ${T.points} points. Beat it and you win the difference.`,
     kept: 'your fitness and points stay the same',
     start: ['Start the run', 'Start the run'],
     run: runMile,
@@ -451,9 +449,10 @@ const mileEnd = (g, still) => {
   if (ok) beep([523, 659, 784, 1047, 1319]);
   endPage(g, {
     won: ok,
+    tried: still ? null : { mileTop: pts },
     html: ok
       ? `${still ? '' : scoreLine(q)}<h2>${still ? '1500m done!' : q >= 0.92 ? 'World class! What a race!' : q >= 0.75 ? 'You ran with the best in the world!' : 'You hung on to the stars!'}</h2>${still ? '' : `<table><tr><th>How you did</th><th>Score</th></tr><tr><td>Time in the green zone</td><td class="t">${pct(e.green())}</td></tr><tr><td>Kicks in time</td><td class="t">${e.hits} of ${e.offered}</td></tr></table>`}${news}${won1 ? `${chTable(p, r)}<p>You are ${secsWord(before - fitness(r))} faster in every race from now on.</p><p><b>You also won the ${MILE_PRIZE.name} and the ${MILE_PRIZE.outfit} outfit.</b> It is under Prizes in the shop.</p>` : ''}`
-      : `<h2>${e.end === 'tied' ? 'Too fast! Your legs tied up' : 'Dropped by the stars'}</h2><p>You reached <b>${Math.round(Math.min(1, e.at / T.secs) * 1500)}m of 1500m</b>, with ${e.hits} good ${e.hits === 1 ? 'kick' : 'kicks'}. ${e.end === 'tied' ? 'Too much lactate built up, and your legs could not go on.' : 'They got too far ahead, so the race was over.'}</p><p>${g.practice ? '' : `<b>No ${g.fun ? '' : 'boost or '}points this time.</b> `}${freeAgain(g)}</p><p class="small">${e.end === 'tied' ? 'Tip: when you see the headwind sign, tap Ease off three or four times.' : 'Tip: when there is a tailwind or the stars speed up, tap Push five times. Every missed kick costs you too.'}</p>`,
+      : `<h2>${e.end === 'tied' ? 'Too fast! Your legs tied up' : 'Dropped by the stars'}</h2><p>You reached <b>${Math.round(Math.min(1, e.at / T.secs) * 1500)}m of 1500m</b>, with ${e.hits} good ${e.hits === 1 ? 'kick' : 'kicks'}. ${e.end === 'tied' ? 'Too much lactate built up, and your legs could not go on.' : 'They got too far ahead, so the race was over.'}</p>${g.practice ? '' : `<p><b>No ${g.fun ? '' : 'boost or '}points this time.</b></p>`}<p class="small">${e.end === 'tied' ? 'Tip: when you see the headwind sign, tap Ease off three or four times.' : 'Tip: when there is a tailwind or the stars speed up, tap Push five times. Every missed kick costs you too.'}</p>`,
     shout: ok ? 'High fives with the 1500m stars!' : 'Even champions have bad days. Tomorrow is a new run.',
     again: ok ? 'Race again' : 'Try again',
     party: mileParty,

@@ -16,10 +16,12 @@ import { animate, frame, go, running, session, setFrame, view } from '../../page
 import { collect } from '../../pages/finale.js';
 import { showPic } from '../../sessions/session.js';
 import { masterEnd } from '../master/page.js';
-import { TICK, chBuilds, chTable } from '../needs.js';
+import { chBuilds, chTable } from '../needs.js';
 import { BEACH_PM, beachShell, drawBeach, drawBeachRun, makeBeach } from './race.js';
 import { OLY_TEXT } from '../olympic/race.js';
-import { briefPage, openChallenge, outOf, outWords, payEntry, showEnd, shelfPage } from '../steps.js';
+import { briefPage, endWords, openChallenge, outOf, outWords, payEntry, shelfOf, showEnd } from '../steps.js';
+import { againButton } from '../tries.js';
+import { BOARD, showBoard } from '../board.js';
 
 export const beachM = cm => `${(Math.floor(cm / 10) / 10).toFixed(1)} metres`,
   beachRow = r =>
@@ -29,43 +31,19 @@ export const beachM = cm => `${(Math.floor(cm / 10) / 10).toFixed(1)} metres`,
         return `<span class="${on ? 'on' : ''}">${beachShell(i, on)}<small>${m}m</small></span>`;
       })
       .join('');
-const beachBoard = (now, id) => {
-  const list = Object.values(S.runners)
-    .filter(q => q.beachTop && !q.friend)
-    .sort((a, b) => b.beachTop - a.beachTop)
-    .slice(0, 8);
-  return list.length > 1
-    ? `<h3 style="margin:16px 0 6px">Furthest on this device</h3><table class="olyTable">${list.map((q, i) => `<tr${q.id === id ? ' class="mine"' : ''}><td>${i + 1}</td><td>${esc(q.name)}</td><td class="t">${(Math.floor(q.beachTop / 10) / 10).toFixed(1)}m</td></tr>`).join('')}</table>`
-    : '';
-};
-export const beachShelf = r => {
-  const T = BEACH,
-    did = !!r.beach,
-    q = {
-      id: 'beach',
-      open: true,
-      did,
-      cost: T.cost,
-      rule: '',
-      goals: [],
-      pass: [`${TICK} Yours`, 'Run as often as you like'],
-    };
-  return shelfPage(r, q, {
-    title: 'Wobbly beach run',
+export const beachShelf = r =>
+  shelfOf(r, 'beach', {
     about:
       'Open to everybody! How far can you run along the beach without falling over? You move each part of the legs yourself, so even one step is harder than it sounds.',
     place: 'beach',
-    can: did || r.pts >= T.cost,
-    label: did ? 'Run on the beach' : 'Try the wobbly beach run',
-    how: `Your score is how far you get. Each shell makes you a little fitter. Win one at ${T.shells
+    start: ['Try the wobbly beach run', 'Run on the beach'],
+    how: `Your score is how far you get. Each shell makes you a little fitter. Win one at ${BEACH.shells
       .map(x => x[0])
       .join(', ')
       .replace(/, (\d+)$/, ' and $1')} metres.`,
     win: r.beachTop ? `Your best: ${beachM(r.beachTop)}` : '',
     more: `<span class="shells">${beachRow(r)}</span>`,
-    price: `<small>${did ? 'Free' : T.cost + ' points once, and then every run is free'}</small>`,
   });
-};
 const BEACH_KEYS = { Q: 'beQ', W: 'beW', O: 'beO', P: 'beP' };
 export const beachBrief = (g, r) => {
   const T = BEACH;
@@ -79,8 +57,6 @@ export const beachBrief = (g, r) => {
     <div class="beHow"><div><kbd>Q</kbd><span><b>Right thigh forward</b><small>and the left one back</small></span></div><div><kbd>W</kbd><span><b>Left thigh forward</b><small>and the right one back</small></span></div><div><kbd>O</kbd><span><b>Bend the right knee</b><small>and straighten the left</small></span></div><div><kbd>P</kbd><span><b>Bend the left knee</b><small>and straighten the right</small></span></div></div>
     <div class="how" style="margin-top:14px"><p><b>The secret of running</b></p><ol style="margin:6px 0 0 20px"><li>Hold <b>W and O together</b>.</li><li>When that foot lands, let go, and hold <b>Q and P together</b>.</li><li>Keep swapping, slowly and steadily. Mashing the buttons makes you fall.</li></ol><p style="margin-top:10px">The music helps: there is one drum beat for each swap.<span class="byKey"> On a keyboard, use the real Q, W, O and P keys.</span></p></div>
     <p style="margin-top:12px"><b>Shells to win:</b> each one gives you a quarter of the boost.</p><div class="shells">${beachRow(r)}</div>`,
-    free: () => 'Every run is free.',
-    once: ' once, and after that every run is free.',
     kept: 'your distance is not saved',
     start: ['On to the sand', 'On to the sand'],
     foot: `<p class="small" style="margin-top:14px">The controls are inspired by QWOP, a famous game made by Bennett Foddy in 2008. This version is our own, and he is not connected with it.</p>`,
@@ -267,6 +243,7 @@ const beachEnd = (g, cm, stopped) => {
     save(r);
   }
   $('bePad').hidden = $('trStop').hidden = true;
+  const [words, again] = againButton(g, 'Run again', () => runBeach(g));
   const tip =
     cm < 300
       ? 'Hold W and O together, and wait. When the foot lands, let go and hold Q and P.'
@@ -275,11 +252,12 @@ const beachEnd = (g, cm, stopped) => {
         : 'You have the rhythm! It gets wobblier the further you go, so keep every swap the same length.';
   if (!g.practice && ((fresh && old) || won.length)) beep([523, 659, 784, 1047]);
   showEnd(
-    `<h2>${stopped ? (fresh && old && !g.practice ? 'A new best!' : { still: 'You came to a stop', back: 'You were going backwards!' }[stopped] || 'Still standing!') : cm < 100 ? 'Oops! That was quick' : fresh && old && !g.practice ? 'A new best!' : cm >= 10000 ? 'Incredible! King of the beach!' : cm >= 5000 ? 'What a run!' : cm >= 2000 ? 'Brilliant running!' : cm >= 500 ? 'You are running!' : 'Down you go!'}</h2><p>${esc(r.name)} ran</p><div class="big time">${beachM(cm)}</div><p>${g.practice ? '<b>That was practice, so nothing has been saved.</b>' : `${fresh ? (old ? `That beats your old best of ${beachM(old)}.` : 'That is your first distance on the board.') : `Your best is ${beachM(r.beachTop)}.`} You have had ${plural(r.beachRuns, 'run')}.`}</p>${won.length ? `<div class="rec"><h3>${won.length > 1 ? 'New shells!' : 'A new shell!'}</h3><div class="shells">${won.map(x => `<span class="on">${beachShell(T.shells.indexOf(x), true)}<small>${x[1]}</small></span>`).join('')}</div>${chTable(p, r)}<p>Running on sand has made you ${secsWord(p.T - fitness(r))} faster in every race.</p></div>` : ''}${next ? `<p>Next: the ${next[1].toLowerCase()} at ${next[0]} metres.</p>` : '<p><b>You have won every shell on the beach!</b></p>'}<p><b>Tip:</b> ${tip}</p><div class="row" style="justify-content:center"><button class="go" id="trAgain" style="min-height:54px;font-size:19px">Run again</button><button id="trHow">How to run</button><button id="trOut">${outWords(g)}</button></div>${beachBoard(cm, r.id)}`,
+    `<h2>${stopped ? (fresh && old && !g.practice ? 'A new best!' : { still: 'You came to a stop', back: 'You were going backwards!' }[stopped] || 'Still standing!') : cm < 100 ? 'Oops! That was quick' : fresh && old && !g.practice ? 'A new best!' : cm >= 10000 ? 'Incredible! King of the beach!' : cm >= 5000 ? 'What a run!' : cm >= 2000 ? 'Brilliant running!' : cm >= 500 ? 'You are running!' : 'Down you go!'}</h2><p>${esc(r.name)} ran</p><div class="big time">${beachM(cm)}</div><p>${g.practice ? '<b>That was practice, so nothing has been saved.</b>' : `${fresh ? (old ? `That beats your old best of ${beachM(old)}.` : 'That is your first distance on the board.') : `Your best is ${beachM(r.beachTop)}.`} You have had ${plural(r.beachRuns, 'run')}.`}</p>${won.length ? `<div class="rec"><h3>${won.length > 1 ? 'New shells!' : 'A new shell!'}</h3><div class="shells">${won.map(x => `<span class="on">${beachShell(T.shells.indexOf(x), true)}<small>${x[1]}</small></span>`).join('')}</div>${chTable(p, r)}<p>Running on sand has made you ${secsWord(p.T - fitness(r))} faster in every race.</p></div>` : ''}${next ? `<p>Next: the ${next[1].toLowerCase()} at ${next[0]} metres.</p>` : '<p><b>You have won every shell on the beach!</b></p>'}<p><b>Tip:</b> ${tip}</p>${endWords(g)}<div class="row" style="justify-content:center"><button class="go" id="trAgain" style="min-height:54px;font-size:19px">${words}</button><button id="trHow">How to run</button><button id="trOut">${outWords(g)}</button></div>${BOARD}`,
     600,
   );
   if (r.beachTop) $('trWhere').textContent = `Best: ${beachM(r.beachTop)}`;
-  $('trAgain').onclick = () => runBeach(g);
+  showBoard(g, { train: {}, beachTop: cm });
+  $('trAgain').onclick = again;
   $('trHow').onclick = () => openChallenge('beach', g.practice);
   $('trOut').onclick = outOf(g);
 };

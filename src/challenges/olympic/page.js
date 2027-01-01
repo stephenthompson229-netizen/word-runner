@@ -27,7 +27,7 @@ import {
   olyRow,
 } from './race.js';
 import { startParty } from '../../pages/stage.js';
-import { briefPage, endPage, freeAgain, lineUp, pressed, raceOver, shelfOf, startRace, winPrize } from '../steps.js';
+import { briefPage, endPage, lineUp, pressed, raceOver, shelfOf, startRace, winPrize } from '../steps.js';
 
 export const olyOpen = r => !!r.train.mile,
   olyPlace = r => (r.train.oly ? r.olyTop : 0);
@@ -62,7 +62,6 @@ export const olyShelf = r => {
       ? `You have won ${OLY_MEDALS[r.olyTop].name.toLowerCase()}.${r.olyTop > 1 ? ' A better medal wins you more points' : ' You are the Olympic champion'}`
       : `Win a medal to boost your fitness for good, and get an outfit, a medal ceremony and the national anthem. Gold wins ${T.medals[2]} points, silver ${T.medals[1]} and bronze ${T.medals[0]}`,
     more: !did && r.olyTop ? `<small>Your best so far: ${olyNth(r.olyTop)}</small>` : '',
-    after: '',
   });
 };
 export const olyTime = t => {
@@ -84,9 +83,8 @@ export const olyBrief = (g, r) => {
     <h3 style="margin:16px 0 6px">The other finalists</h3><table><tr><th>Runner</th><th>What he did</th></tr>${OLY_FIELD.map(q => `<tr><td style="overflow-wrap:normal">${q.name}<br><small>${q.from}</small></td><td>${q.did}</td></tr>`).join('')}</table>
     <p class="small" style="margin:8px 0 12px">This race is make-believe. None of these runners is connected with the game, and neither are the Olympic Games.</p>
     `,
-    free: () =>
-      `You have already won ${OLY_MEDALS[r.olyTop].name.toLowerCase()}, so this is free. ${r.olyTop > 1 ? 'Win a better medal and you get the difference in points.' : 'Can you win it again?'}`,
-    once: '. If you do not win a medal, you can try again without paying twice.',
+    won: () =>
+      `You have already won ${OLY_MEDALS[r.olyTop].name.toLowerCase()}. ${r.olyTop > 1 ? 'Win a better medal and you get the difference in points.' : 'Can you win it again?'}`,
     kept: 'your fitness and points stay the same',
     start: ['Go to the start line', 'Enter the final'],
     run: runOly,
@@ -416,7 +414,8 @@ const olyEnd = (g, still) => {
         : '';
   endPage(g, {
     won,
-    html: `${won ? `<div class="olyMedal">${olyBadge(place)}</div>` : ''}<h2>${won ? (place === 1 ? 'Olympic champion!' : `${m.name} medal!`) : `${olyNth(place)} in the Olympic final`}</h2>${still ? '' : `<p>${e.men.length + 1} runners, and ${esc(r.name)} finished <b>${olyNth(place)}</b> in <b>${olyTime(e.me.done * T.clock)}</b>.</p>`}${news}${won1 ? `${chTable(p, r)}<p>You are ${secsWord(before - fitness(r))} faster in every race from now on.</p><p><b>You also won the ${OLY_PRIZE.outfit} outfit.</b> It is under Prizes in the shop.</p>` : ''}${won || still ? '' : `<p><b>What to try next time:</b> ${why}</p><p>${freeAgain(g)}</p>`}${table ? `<table class="olyTable"><tr><th>Place</th><th>Runner</th><th>Time</th></tr>${table.map((q, i) => `<tr${q.me ? ' class="mine"' : ''}><td>${i + 1}</td><td>${q.me ? esc(r.name) : OLY_FIELD[q.who].name}<br><small>${q.me ? 'You' : OLY_FIELD[q.who].from}</small></td><td class="t">${olyTime(q.t)}</td></tr>`).join('')}</table>` : ''}
+    tried: still ? null : { olyTop: place, olyBest: e.me.done ? Math.round(e.me.done * T.clock * 100) : 0 },
+    html: `${won ? `<div class="olyMedal">${olyBadge(place)}</div>` : ''}<h2>${won ? (place === 1 ? 'Olympic champion!' : `${m.name} medal!`) : `${olyNth(place)} in the Olympic final`}</h2>${still ? '' : `<p>${e.men.length + 1} runners, and ${esc(r.name)} finished <b>${olyNth(place)}</b> in <b>${olyTime(e.me.done * T.clock)}</b>.</p>`}${news}${won1 ? `${chTable(p, r)}<p>You are ${secsWord(before - fitness(r))} faster in every race from now on.</p><p><b>You also won the ${OLY_PRIZE.outfit} outfit.</b> It is under Prizes in the shop.</p>` : ''}${won || still ? '' : `<p><b>What to try next time:</b> ${why}</p>`}${table ? `<table class="olyTable"><tr><th>Place</th><th>Runner</th><th>Time</th></tr>${table.map((q, i) => `<tr${q.me ? ' class="mine"' : ''}><td>${i + 1}</td><td>${q.me ? esc(r.name) : OLY_FIELD[q.who].name}<br><small>${q.me ? 'You' : OLY_FIELD[q.who].from}</small></td><td class="t">${olyTime(q.t)}</td></tr>`).join('')}</table>` : ''}
     `,
     again: won ? 'Race again' : 'Try again',
     party: () => olyParty(place, men),

@@ -151,8 +151,10 @@ const TRAIN_MAX = 14,
   BLOCK_WEEKS = 3;
 /* elite blocks: once all three kinds of training reach TRAIN_MAX, each can go on to this many. Every elite block takes the same number of seconds off a 5k. */
 const ELITE = { max: 18, saves: 5 };
+/* tries at a challenge. Paying to enter gives n of them, and the same again for its master level. After that, won or not, each n more cost this many points. Practice is always free. */
+const TRIES = { n: 5, cost: 50 };
 /* master level: for runners who have finished everything else. Once all three kinds of training reach ELITE.max, each can go on to `max` blocks, in sessions that need much more accuracy. saves: the seconds each of those blocks takes off a 5k.
-   cost: the points to enter the master level of a challenge, paid once. gain: what a master trophy adds to the runner, as a share of what the first trophy was worth (see BUILD). The rules of each master level are in master.js.
+   cost: the points to enter the master level of a challenge, paid once (see TRIES). gain: what a master trophy adds to the runner, as a share of what the first trophy was worth (see BUILD). The rules of each master level are in master.js.
    sessions: the kinds of training. full: the score that earns one whole block, steep: how much more or less each step of the score is worth, and least: what finishing always earns. */
 const MASTER = {
   max: 24,

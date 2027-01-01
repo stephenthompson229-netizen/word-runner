@@ -38,7 +38,7 @@ const fastNeed = r => {
 /* what each challenge does. The facts about it are in challenges.js.
    pic: its medal, won if there is no runner. scene: its picture. medal: the word under its medal when it is won. did: finished it. score: what to show. extra: what to show next to that. rank: lower is better. part: a try that did not finish it.
    open: may start it now. need: what is still to do before that. near: how close that is, from 0 to 1.
-   free: it never costs anything again. paid: may start without paying. pay: marks it as paid for.
+   free: there is nothing more to win, or it is the beach run and paid for. paid: the price to enter has been paid. pay: marks it as paid for. How many tries that gives is in src/core/tries.js.
    shelf: its part of the shop. start: goes to the page before the start, and true is for practice. brief: draws that page. party: the celebration. cup: under its trophy on the Progress page, [when it is won, how to win it].
    says: how the master level went, as [won, the score to keep, what to say after losing]. */
 export const PLAY = Object.fromEntries(
@@ -215,7 +215,7 @@ export const PLAY = Object.fromEntries(
       pic: r => horseBadge(!r || !!r.train.horse),
       medal: r => (r.train.horse ? 'Beaten' : ''),
       score: r => (r.horseBest ? hms(r.horseBest) : 'Finished'),
-      rank: r => r.horseBest || 1e6,
+      rank: r => r.horseBest || 1e6 + (r.horseTop || 4),
       part: r => (r.horseTop ? horseSoFar(r) : ''),
       scene: () => horsePic(),
       shelf: r => horseShelf(r),

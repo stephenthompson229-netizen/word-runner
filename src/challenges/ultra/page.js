@@ -30,7 +30,7 @@ import {
   ultraBadge,
 } from './race.js';
 import { prizeLook, startParty } from '../../pages/stage.js';
-import { briefPage, endPage, freeAgain, lineUp, pressed, raceOver, shelfOf, startRace, winPrize } from '../steps.js';
+import { briefPage, endPage, lineUp, pressed, raceOver, shelfOf, startRace, winPrize } from '../steps.js';
 
 export const ultraOpen = r => r.train.long >= ULTRA.blocks;
 export const ultraTime = r => (r.ultraBest ? hms(r.ultraBest) : '');
@@ -70,7 +70,6 @@ export const ultraShelf = r => {
     win: did
       ? `Done!${r.ultraBest ? ` Your best time is ${ultraTime(r)}` : ''}`
       : `Finish it to boost your fitness for good, and win a medal, a samurai outfit with two swords, and a “Scran to Japan” feast`,
-    after: '',
   });
 };
 const ultraPack = (c, w, look, o) => {
@@ -98,9 +97,8 @@ export const ultraBrief = (g, r) => {
     <p style="margin-top:10px"><b>Too fast?</b> You burn more energy and get tired. If the tiredness bar fills, you have to walk for a while.</p></div>
     <p class="small" style="margin:12px 0 0">The race and the route are made up, and Jake Barraclough is not connected with the game. Real ultra runners are adults who train for years. Children should not run this far.</p>
     `,
-    free: () =>
-      `You have already finished this ultra, so it is free.${r.ultraBest ? ` Your best time is ${ultraTime(r)}. Can you beat it?` : ''}`,
-    once: '. If you do not make it, you can try again without paying twice.',
+    won: () =>
+      `You have already finished this ultra.${r.ultraBest ? ` Your best time is ${ultraTime(r)}. Can you beat it?` : ''}`,
     kept: 'your fitness and points stay the same',
     start: ['Start the ultra', 'Start the ultra'],
     run: runUltra,
@@ -483,9 +481,10 @@ const ultraEnd = (g, still) => {
     : `<table><tr><th>How you did</th><th></th></tr><tr><td>Time at a steady pace</td><td class="t">${pct(e.score())}</td></tr><tr><td>Drinks</td><td class="t">${n.water}</td></tr><tr><td>Food from Jake’s bag</td><td class="t">${n.food}</td></tr><tr><td>Salt tablets</td><td class="t">${n.salt}</td></tr><tr><td>Toilet stops</td><td class="t">${n.loo}</td></tr></table>`;
   endPage(g, {
     won: ok,
+    tried: still ? null : { ultraBest: time },
     html: ok
       ? `<div class="olyMedal">${ultraBadge(true)}</div>${still ? '' : `<p>Your time</p><div class="big time">${hms(time)}</div>`}<h2>You ran ${T.km} km to Mount Fuji!</h2>${how}${won1 ? `<div class="big pb">You won the medal!</div>${chTable(p, r)}<p>Your aerobic base is stronger, and you are ${secsWord(before - fitness(r))} faster in every race from now on. You also won the <b>${ULTRA_PRIZE.name}</b> and the <b>${ULTRA_PRIZE.outfit} outfit</b>, with two swords on your back. It is under Prizes in the shop.</p>` : g.practice ? `<p><b>That was practice, so nothing has changed.</b>${r.train.ultra ? '' : ultraOpen(r) ? ' To win the medal, run it from the shop.' : ` The real one in the shop unlocks after ${T.blocks} long run blocks.`}</p>` : still ? '' : `<p>${old && time < old ? `A new best time! It was ${hms(old)}.` : `Your best time is ${ultraTime(r)}.`}</p>`}`
-      : `<h2>You flat-lined at ${Math.floor(e.km)}\u00a0km</h2><p>You were ${ULTRA_EMPTY[e.why]} for too long. Jake got you a blanket and some hot soup, and you will be fine.</p>${how}<p><b>${g.practice ? 'This was only practice.' : 'No prize this time.'}</b> ${freeAgain(g)}</p><p class="small">Tip: ${tip[e.why]}.</p>`,
+      : `<h2>You flat-lined at ${Math.floor(e.km)}\u00a0km</h2><p>You were ${ULTRA_EMPTY[e.why]} for too long. Jake got you a blanket and some hot soup, and you will be fine.</p>${how}<p><b>${g.practice ? 'This was only practice.' : 'No prize this time.'}</b> </p><p class="small">Tip: ${tip[e.why]}.</p>`,
     shout: ok ? 'High five with Jake. What a day!' : 'Rest up. You will get there next time.',
     again: ok ? 'Run it again' : 'Try again',
     party: ultraParty,

@@ -13,7 +13,7 @@ import { viaTape } from '../../sound/voices.js';
 import { COUNT_SECS, drawCount } from '../../sound/countdown.js';
 import { animate, pct } from '../../pages/moving.js';
 import { hms } from '../../pages/profile.js';
-import { TICK, chBuilds, chTable } from '../needs.js';
+import { chBuilds, chTable } from '../needs.js';
 import {
   HO_ART,
   HO_FONT,
@@ -31,7 +31,7 @@ import {
 } from './race.js';
 import { OLY_TEXT, olyNth } from '../olympic/race.js';
 import { prizeLook, startParty } from '../../pages/stage.js';
-import { briefPage, endPage, freeAgain, lineUp, pressed, raceOver, shelfOf, startRace, winPrize } from '../steps.js';
+import { briefPage, endPage, lineUp, pressed, raceOver, shelfOf, startRace, winPrize } from '../steps.js';
 
 export const horseTime = r => (r.horseBest ? hms(r.horseBest) : '');
 export const horseShelf = r => {
@@ -40,7 +40,6 @@ export const horseShelf = r => {
   return shelfOf(r, 'horse', {
     about: `Can a runner beat a horse? You get a 15 minute start in a ${T.miles} mile race over the Welsh hills. Then three horses come after you. It is based on a real race that has been held in Wales since 1980.`,
     place: 'wales',
-    pass: [`${TICK} Open to everybody`, 'You only need the points to enter'],
     start: ['Race the horses', 'Race the horses again'],
     how: 'Find the best line through bogs, rivers and rocks, get out of the way when you hear hooves, and save your surges for the right moment.',
     win: did
@@ -71,8 +70,8 @@ export const horseBrief = (g, r) => {
     <p class="small" style="margin:12px 0 0">In the real race, each time counts from when that runner or horse sets off. Here it is simpler: the first one home wins. The horses, the riders and the exact course are made up, and the race is not connected with the game. </p>
     <p style="margin:12px 0 0"><b>Song:</b> “Feed the Beasts” by <b>Hakim Mendjeli</b>, made with Suno.</p>
     `,
-    free: () =>
-      `You have already beaten the horses, so this is free.${r.horseBest ? ` Your best time is ${horseTime(r)}. Can you beat it?` : ''}`,
+    won: () =>
+      `You have already beaten the horses.${r.horseBest ? ` Your best time is ${horseTime(r)}. Can you beat it?` : ''}`,
     start: ['Go to the start line', 'Enter the race'],
     run: runHorse,
     later: true,
@@ -420,8 +419,9 @@ const horseEnd = (g, still) => {
   if (viaTape() && !S.mute) makeTape('race-horseparty');
   endPage(g, {
     won,
+    tried: still ? null : { horseTop: place, horseBest: won ? time : 0 },
     html: `${won ? `<div class="olyMedal">${horseBadge(true)}</div>` : ''}<h2>${won ? 'You beat the horses!' : place === 4 ? 'The horses won this time' : `You beat ${place === 2 ? 'two horses' : 'one horse'}!`}</h2>${still ? '' : `<p>${won ? `${esc(r.name)} got home <b>${mmss(gapS)}</b> before ${HO_LOOKS[first.who].name}, in <b>${hms(time)}</b>.` : `${HO_LOOKS[first.who].name} got home <b>${mmss(gapS)}</b> before you. You need to beat all three to win.`}</p><table class="olyTable"><tr><th>Place</th><th></th><th>Time</th></tr>${table.map((q, i) => `<tr${q.me ? ' class="mine"' : ''}><td>${i + 1}</td><td>${q.me ? esc(r.name) : HO_LOOKS[q.who].name}<br><small>${q.me ? 'Runner' : 'Horse and rider'}</small></td><td class="t">${hms(Math.round(q.t))}</td></tr>`).join('')}</table><table><tr><td>Clean running</td><td class="t">${pct(e.clean())}</td></tr><tr><td>Best clean run</td><td class="t">${e.best} in a row</td></tr><tr><td>Trips and bumps</td><td class="t">${n.trips + n.bumps}</td></tr><tr><td>Surges</td><td class="t">${n.surges}</td></tr><tr><td>Black buckets</td><td class="t">${n.black}</td></tr></table>`}
-    ${g.practice ? `<p><b>That was practice, so nothing has changed.</b>${IS_OPEN.horse ? (r.train.horse ? '' : ' The real one is in the shop.') : ` The real race opens on ${new Date(T.from + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}.`}</p>` : won1 ? `<div class="big pb">You won the ${pot} point jackpot!</div>${chTable(p, r)}<p>You are ${secsWord(p.T - fitness(r))} faster in every race from now on. You also won the <b>golden horseshoe</b> and a <b>racing outfit with horse ears</b>. It is under Prizes in the shop.</p>` : won ? `<p>${old && time < old ? `A new best time! It was ${hms(old)}.` : `Your best time is ${horseTime(r)}.`}</p>` : r.train.horse ? '' : `<p><b>The jackpot has grown to ${horsePot(r)} points.</b></p>`}${won || still ? '' : `<p><b>What to try next time:</b> ${tip}.</p><p>${freeAgain(g)}</p>`}
+    ${g.practice ? `<p><b>That was practice, so nothing has changed.</b>${IS_OPEN.horse ? (r.train.horse ? '' : ' The real one is in the shop.') : ` The real race opens on ${new Date(T.from + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}.`}</p>` : won1 ? `<div class="big pb">You won the ${pot} point jackpot!</div>${chTable(p, r)}<p>You are ${secsWord(p.T - fitness(r))} faster in every race from now on. You also won the <b>golden horseshoe</b> and a <b>racing outfit with horse ears</b>. It is under Prizes in the shop.</p>` : won ? `<p>${old && time < old ? `A new best time! It was ${hms(old)}.` : `Your best time is ${horseTime(r)}.`}</p>` : r.train.horse ? '' : `<p><b>The jackpot has grown to ${horsePot(r)} points.</b></p>`}${won || still ? '' : `<p><b>What to try next time:</b> ${tip}.</p>`}
     `,
     shout: won
       ? 'What a race! The whole town is cheering.'

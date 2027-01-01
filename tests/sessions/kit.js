@@ -69,4 +69,15 @@ const beach = async (game, blocks, open) => {
   await p.evaluate(open);
   return p;
 };
-module.exports = { CHALLENGES, GOES, LONGEST, beach, phone, saved };
+/* the leaderboard at the end has this try on it when it scored, and says how many tries are left */
+const board = async (p, left) => {
+  const all = `${await p.words('#trPlace')} ${await p.words('#trBoard')}`;
+  assert.match(all, /on the leaderboard|top of the leaderboard/);
+  assert.doesNotMatch(all, /undefined|NaN|null/);
+  assert.match(
+    await p.words('#trLeft'),
+    left ? new RegExp(`You have ${left} tr(y|ies) left`) : /You have no tries left/,
+  );
+  return all;
+};
+module.exports = { CHALLENGES, GOES, LONGEST, beach, board, phone, saved };

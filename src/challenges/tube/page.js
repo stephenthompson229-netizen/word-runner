@@ -11,12 +11,12 @@ import { hushBand, keepPlaying, songBar, songLen } from '../../sound/bands.js';
 import { COUNT_SECS, drawCount } from '../../sound/countdown.js';
 import { PARKSONGS } from '../../sound/tunes.js';
 import { animate } from '../../pages/moving.js';
-import { TICK, chBuilds, chTable } from '../needs.js';
+import { chBuilds, chTable } from '../needs.js';
 import { jakeCalls } from '../ultra/page.js';
 import { TU_ART, drawTubeMap, drawTubeParty, drawTubeWorld, makeTube, tuTrain, tuWay, tuX, tubeBadge } from './race.js';
 import { OLY_TEXT } from '../olympic/race.js';
 import { prizeLook, startParty } from '../../pages/stage.js';
-import { briefPage, endPage, freeAgain, lineUp, pressed, raceOver, shelfOf, startRace, winPrize } from '../steps.js';
+import { briefPage, endPage, lineUp, pressed, raceOver, shelfOf, startRace, winPrize } from '../steps.js';
 
 export const tubeSecs = n => `${(n / 10).toFixed(1)} seconds`,
   tubeOpens = () => {
@@ -29,7 +29,6 @@ export const tubeShelf = r => {
   return shelfOf(r, 'tube', {
     about: `Jump off a train at Mansion House, sprint ${T.metres} metres to Cannon Street, and get back on the same train before the doors shut. You have ${T.clock} seconds. It is based on a real race in London.`,
     place: 'london',
-    pass: [`${TICK} Open to everybody`, 'You only need the points to enter'],
     start: ['Race the tube', 'Race the tube again'],
     how: 'Tap as fast as you can, shout at the tourists, dodge the suitcases, and run down an escalator that is going the wrong way.',
     win: did
@@ -57,8 +56,8 @@ export const tubeBrief = (g, r) => {
     <h3 style="margin:16px 0 6px">Somebody really did it</h3><p>In 2014 James Heptonstall got off a Circle line train at Mansion House, while his friend Noel Carroll stayed on board and filmed. He ran ${T.metres} metres, with 75 steps and two sets of ticket gates, and jumped back on at Cannon Street about 80 seconds later. The passengers clapped, and millions of people have watched the film.</p>
     <p class="small" style="margin:12px 0 0"><b>This one is only for the game.</b> Please do not run in stations or on escalators, because you could hurt yourself or somebody else. The stations are simplified, the escalators and the people are made up, and the race is not connected with the real one or with London’s trains.</p>
     `,
-    free: () =>
-      `You have already beaten the tube, so this is free.${r.tubeBest ? ` Your best time is ${tubeSecs(r.tubeBest)}. Can you beat it?` : ''}`,
+    won: () =>
+      `You have already beaten the tube.${r.tubeBest ? ` Your best time is ${tubeSecs(r.tubeBest)}. Can you beat it?` : ''}`,
     start: ['Get ready at the doors', 'Enter the race'],
     run: runTube,
   });
@@ -374,8 +373,9 @@ const tubeEnd = (g, still) => {
           : 'you were so close! Shout as soon as the sign shows, so that your thumbs are straight back on the Run buttons';
   endPage(g, {
     won,
+    tried: still ? null : { tubeBest: time },
     html: `${won ? `<div class="olyMedal">${tubeBadge(true)}</div>` : ''}<h2>${won ? 'You beat the tube!' : e.d > 8940 ? 'So close! The doors shut in your face' : 'The train left without you'}</h2>${still ? '' : `<p>${won ? `Back on the same train in <b>${tubeSecs(time)}</b>, with <b>${((T.clock * 10 - time) / 10).toFixed(1)} seconds</b> to spare.` : `You were <b>${short} ${short === 1 ? 'metre' : 'metres'}</b> from the doors.`}</p><table><tr><td>Tapping speed</td><td class="t">${beat} a minute</td></tr><tr><td>Tourists who jumped</td><td class="t">${n.shout}</td></tr><tr><td>Dodges</td><td class="t">${n.dodge}</td></tr><tr><td>Crashes</td><td class="t">${n.bumps}</td></tr><tr><td>Best clean run</td><td class="t">${e.best} in a row</td></tr></table>`}
-    ${g.practice ? `<p><b>That was practice, so nothing has changed.</b>${IS_OPEN.tube ? (r.train.tube ? '' : ' The real one is in the shop.') : ` The real race opens at ${tubeOpens()}.`}</p>` : won1 ? `<div class="big pb">You won the golden train ticket!</div>${chTable(p, r)}<p>You are ${secsWord(p.T - fitness(r))} faster in every race from now on. You also won the <b>rush hour outfit</b>, with a head camera. It is under Prizes in the shop.</p>` : won && !still ? `<p>${old && time < old ? `A new best time! It was ${tubeSecs(old)}.` : `Your best time is ${tubeSecs(r.tubeBest)}.`}</p>` : ''}${won ? '' : `<p><b>What to try next time:</b> ${tip}.</p><p>${freeAgain(g)}</p>`}
+    ${g.practice ? `<p><b>That was practice, so nothing has changed.</b>${IS_OPEN.tube ? (r.train.tube ? '' : ' The real one is in the shop.') : ` The real race opens at ${tubeOpens()}.`}</p>` : won1 ? `<div class="big pb">You won the golden train ticket!</div>${chTable(p, r)}<p>You are ${secsWord(p.T - fitness(r))} faster in every race from now on. You also won the <b>rush hour outfit</b>, with a head camera. It is under Prizes in the shop.</p>` : won && !still ? `<p>${old && time < old ? `A new best time! It was ${tubeSecs(old)}.` : `Your best time is ${tubeSecs(r.tubeBest)}.`}</p>` : ''}${won ? '' : `<p><b>What to try next time:</b> ${tip}.</p>`}
     `,
     shout: won
       ? 'You collapse on the floor, and the whole carriage claps.'

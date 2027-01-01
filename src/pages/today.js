@@ -4,12 +4,14 @@ import { $, esc, plural } from '../core/tools.js';
 import { me } from '../core/save.js';
 import { LAUNCHES, hiddenYet } from '../core/opening.js';
 import { owedOf, today } from '../core/saves.js';
+import { triesLeft } from '../core/tries.js';
 import { RULES, dateNow, roundSize, tidyPlan } from '../online/rules.js';
 import { listed } from '../online/backup.js';
 import { go, session, view } from './moving.js';
 import { openMaster, promoMaster } from '../challenges/master/page.js';
 import { chChips } from '../challenges/needs.js';
 import { CHALLENGES, PLAY } from '../challenges/play.js';
+import { triesLine } from '../challenges/tries.js';
 
 /* sale days (SALES in settings.js). Every price in the game reads T.cost, so the discount is taken off here once. A price that is on the screen before the start stays the same past midnight. */
 export const saleDay = () => {
@@ -118,14 +120,20 @@ export const toQuiz = r =>
   };
 export const promoWords = (r, x) => {
   const { k, T, state } = x,
+    key = k + (x.master ? '2' : ''),
     half =
       !x.master && offOf(r, k)
         ? `${oneDay() ? 'Today only: ' : 'Special price: '}${T.cost} points instead of ${T.full}. `
         : '';
+  /* somebody who has used every try needs the points for more */
+  if ((state === 'done' || state === 'paid') && !triesLeft(r, key))
+    return r.pts < TRIES.cost
+      ? [`${triesLine(r, key)}. Every question you get right earns points!`, toQuiz(r), true]
+      : [`${triesLine(r, key)}.`, `Try it for ${TRIES.cost} points`, false];
   return state === 'done'
     ? [`You have already done this one. Can you beat your best? ${x.c.score(r)}.`, 'Beat my best', false]
     : state === 'paid'
-      ? [k === 'beach' ? 'Every run is free.' : 'You have already paid, so this try is free.', 'Try it now', false]
+      ? [`You have already paid. ${triesLine(r, key)}.`, 'Try it now', false]
       : state === 'ready'
         ? [half ? `${half}You have enough points.` : `You have enough points: it costs ${T.cost}.`, 'Try it now', false]
         : state === 'short'

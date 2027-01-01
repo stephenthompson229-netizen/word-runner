@@ -1739,6 +1739,49 @@ sup {
 .chBack {
   margin-bottom: 14px;
 }
+/* the label for a challenge that has been won */
+.complete {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  padding: 2px 9px 2px 7px;
+  border-radius: 99px;
+  background: var(--good);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+.complete svg {
+  width: 13px;
+  height: 13px;
+  flex: none;
+}
+.chalRow .complete,
+.chWords > .complete {
+  margin: 3px 0;
+}
+.mDone .complete {
+  margin: 3px 0 0 7px;
+}
+/* the leaderboard at the end of a challenge */
+#trPlace {
+  font-size: 19px;
+}
+#trPlace small {
+  display: block;
+  font-size: 15px;
+}
+#trBoard {
+  margin-top: 20px;
+}
+.olyTable .thisTry td {
+  background: var(--soft);
+  font-style: italic;
+  border: dashed #8d7599;
+  border-width: 2px 0;
+}
 .shelf .items:has(> .chStart) {
   margin: 10px 0 14px;
 }

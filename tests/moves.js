@@ -105,9 +105,19 @@ const choosePhoto = async (p, colour) => {
     buffer: Buffer.from(url.split(',')[1], 'base64'),
   });
 };
+/* gives the runner a name, on the Profile page, and waits until that is saved online */
+const saveAs = async (p, name) => {
+  await p.evaluate(() => WR.go('profile'));
+  await p.click('#proName');
+  await p.fill('#proNameIn', name);
+  await p.press('#proNameIn', 'Enter');
+  await p.synced();
+};
+
 module.exports = {
   choosePhoto,
   challengesWith,
+  saveAs,
   mine,
   shows,
   calm,

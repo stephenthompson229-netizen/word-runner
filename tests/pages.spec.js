@@ -4,7 +4,7 @@
 const assert = require('assert/strict');
 const { test } = require('./test.js');
 const { noTracks } = require('./lib.js');
-const { challengesWith, choosePhoto, mine, calm } = require('./moves.js');
+const { challengesWith, choosePhoto, mine, calm, saveAs } = require('./moves.js');
 
 const go = (p, view) => p.evaluate(v => WR.go(v), view);
 /* what the page copies, kept where a test can read it */
@@ -15,15 +15,6 @@ const catchCopies = p =>
       value: { writeText: async t => void (window.copied = t), readText: async () => window.copied },
     });
   });
-/* gives the runner a name, which also saves them online */
-const saveAs = async (p, name) => {
-  await go(p, 'profile');
-  await p.click('#proName');
-  await p.fill('#proNameIn', name);
-  await p.press('#proNameIn', 'Enter');
-  await p.synced();
-};
-
 test('every page has one main heading, for people who listen to it', async ({ game }) => {
   const p = await game.open();
   const headings = () =>

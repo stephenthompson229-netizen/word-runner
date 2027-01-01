@@ -134,7 +134,7 @@ const CHALLENGE = {
     about: `Run as far as you can without falling over. Reach ${BEACH.shells[BEACH.shells.length - 1][0]} metres to finish it.`,
     invite: 'How far can you run on wobbly legs without falling over?',
     when: 'Collect all four shells and you get',
-    wins: () => ['Four seashells to collect', 'Free runs for ever, to beat your best'],
+    wins: () => ['Four seashells to collect', 'A place on the beach leaderboard'],
     practise: 'the wobbly beach run',
     master: 'high',
     scores: { beachTop: ['high', 0, 1e6] },

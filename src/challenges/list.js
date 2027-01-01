@@ -6,8 +6,9 @@ import { offOf } from '../pages/today.js';
 import { MASTER_CH } from '../core/master.js';
 import { masterFirst, masterQ, masterShelf } from './master/page.js';
 import { MASTER_STAR, masterBadge } from './master/rules.js';
-import { LOCK, chGain, chState } from './needs.js';
+import { COMPLETE, LOCK, chGain, chState } from './needs.js';
 import { PLAY, chalOf } from './play.js';
+import { triesShort } from './tries.js';
 
 /* the challenge whose own page is open, or '' for the list */
 export let chosen = '';
@@ -18,21 +19,16 @@ const masterLine = (r, k) => {
   const q = masterQ(r, k),
     s = chState(r, q);
   if (s === 'locked') return '';
-  const now = { done: 'won', paid: 'already paid for' }[s] || `${q.cost} points`;
-  return `<small class="mDone">${MASTER_STAR}Master level: ${now}</small>`;
+  const now = s === 'done' || s === 'paid' ? triesShort(r, k + '2') : `${q.cost} points`;
+  return `<small class="mDone">${MASTER_STAR}Master level: ${now}${s === 'done' ? COMPLETE : ''}</small>`;
 };
 const row = (r, k) => {
   const { T, name, wins } = CHALLENGE[k],
     c = chalOf(k),
     did = c.did(r),
     open = c.open(r),
-    free = did || PLAY[k].paid(r),
-    price = free
-      ? did || k === 'beach'
-        ? 'Free'
-        : 'Already paid for'
-      : `${T.cost} points${T.cost < T.full ? ` <s>${T.full}</s>` : ''}`;
-  return `<button class="chRow ${open ? '' : 'locked'}" data-k="chal" data-id="${k}"><span class="chThumb">${PLAY[k].scene()}${open ? '' : LOCK}${did ? `<span class="chWon">${c.pic(r)}${r.train[k + '2'] ? masterBadge(k, true) : ''}</span>` : ''}</span><span class="chWords"><b>${name}</b><small class="good">${secsWord(chGain(r, k))} faster over 5k</small><small>${wins(r)[0]}</small><span class="chCost"><b>${open ? '' : 'Locked. '}${price}</b>${offOf(r, k) ? `<b class="sale">${offOf(r, k)}% off</b>` : ''}</span>${masterLine(r, k)}</span></button>`;
+    price = PLAY[k].paid(r) ? triesShort(r, k) : `${T.cost} points${T.cost < T.full ? ` <s>${T.full}</s>` : ''}`;
+  return `<button class="chRow ${open ? '' : 'locked'}" data-k="chal" data-id="${k}"><span class="chThumb">${PLAY[k].scene()}${open ? '' : LOCK}${did ? `<span class="chWon">${c.pic(r)}${r.train[k + '2'] ? masterBadge(k, true) : ''}</span>` : ''}</span><span class="chWords"><b>${name}</b>${did ? COMPLETE : ''}<small class="good">${secsWord(chGain(r, k))} faster over 5k</small><small>${wins(r)[0]}</small><span class="chCost"><b>${open ? '' : 'Locked. '}${price}</b>${offOf(r, k) ? `<b class="sale">${offOf(r, k)}% off</b>` : ''}</span>${masterLine(r, k)}</span></button>`;
 };
 export const chalList = (r, keys) => {
   const one = keys.filter(k => masterFirst(r, k)).length,

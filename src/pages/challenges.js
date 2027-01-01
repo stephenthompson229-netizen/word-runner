@@ -1,6 +1,6 @@
 /* A PAGE FOR EACH BIG CHALLENGE: how everybody did, and what this runner has done. */
 import { $, esc } from '../core/tools.js';
-import { S } from '../core/save.js';
+import { S, me } from '../core/save.js';
 import { TROPHIES } from '../core/saves.js';
 import { cloudOn, rpc, worth } from '../online/saving.js';
 import { FID, boardAll } from '../online/shared.js';
@@ -10,6 +10,7 @@ import { CHEV, chalId, nameTap, setChalId } from './person.js';
 import { masterTable, masterWord } from '../challenges/master/page.js';
 import { CHALLENGES, chalOf } from '../challenges/play.js';
 import { MASTER_STAR } from '../challenges/master/rules.js';
+import { COMPLETE } from '../challenges/needs.js';
 import { MASTER_CH } from '../core/master.js';
 
 let chalGot = [],
@@ -64,22 +65,28 @@ export const chalDraw = () => {
       did = list.filter(x => !x.s),
       top = did[0] || list.find(x => x.s === 1),
       open = list.filter(x => x.s === 2).length;
-    return `<button class="chalRow" data-h="${c.id}">${c.pic()}<span><b>${c.name}</b><small>${did.length ? `Finished by ${did.length}` : 'Nobody has finished it yet'}${top ? `. Best: ${esc(top.r.name)}${did.length && c.score(top.r) === 'Finished' ? '' : `, ${top.s ? c.part(top.r).replace('Best so far: ', '') : c.score(top.r)}`}` : open && c.id !== 'beach' ? `. ${open} ready to try` : ''}</small></span>${CHEV}</button>`;
+    return `<button class="chalRow" data-h="${c.id}">${c.pic()}<span><b>${c.name}</b>${me() && c.did(me()) ? COMPLETE : ''}<small>${did.length ? `Finished by ${did.length}` : 'Nobody has finished it yet'}${top ? `. Best: ${esc(top.r.name)}${did.length && c.score(top.r) === 'Finished' ? '' : `, ${top.s ? c.part(top.r).replace('Best so far: ', '') : c.score(top.r)}`}` : open && c.id !== 'beach' ? `. ${open} ready to try` : ''}</small></span>${CHEV}</button>`;
   }).join('');
 };
-export const readChal = async () => {
+/* whether the scores have been fetched at all */
+let known = false;
+export const chalKnown = () => known;
+const fetchChal = async () => {
   if (!cloudOn || Date.now() - chalAt < 8000) return false;
   chalAt = Date.now();
   try {
     const got = await rpc('wr_challenges');
     if (!Array.isArray(got)) return false;
     chalGot = got.map(chalRow).filter(Boolean);
-    return true;
+    return (known = true);
   } catch {
     chalAt = 0;
     return null;
   }
 };
+/* somebody who asks while they are on their way waits for the same ones */
+let asking = null;
+export const readChal = () => (asking ||= fetchChal().finally(() => (asking = null)));
 const chalTable = () => {
   const c = chalOf(chalId),
     list = chalSort(c, chalPeople()),
@@ -129,5 +136,5 @@ $('chalPick').onchange = () => {
 export const chalMine = r =>
   CHALLENGES.map(c => {
     const s = chalState(c, r);
-    return `<button class="chalRow${s ? ' off' : ''}" data-h="${c.id}">${c.pic(r)}<span><b>${c.name}</b><small>${s === 0 ? `Finished${c.score(r) === 'Finished' ? '' : `: ${c.score(r)}`}${c.extra(r) ? `, ${c.extra(r)}` : ''}` : s === 1 ? (c.id === 'beach' ? `Best so far: ${c.part(r)}` : c.part(r)) : s === 2 ? (c.id === 'beach' ? 'Not tried yet' : 'Unlocked and ready to try') : c.need(r)}</small>${r.train[c.id + '2'] ? `<small class="mDone">${MASTER_STAR}Master level won${masterWord(r, c.id) ? `: ${masterWord(r, c.id)}` : ''}</small>` : ''}</span>${CHEV}</button>`;
+    return `<button class="chalRow${s ? ' off' : ''}" data-h="${c.id}">${c.pic(r)}<span><b>${c.name}</b>${s ? '' : COMPLETE}<small>${s === 0 ? `Finished${c.score(r) === 'Finished' ? '' : `: ${c.score(r)}`}${c.extra(r) ? `, ${c.extra(r)}` : ''}` : s === 1 ? (c.id === 'beach' ? `Best so far: ${c.part(r)}` : c.part(r)) : s === 2 ? (c.id === 'beach' ? 'Not tried yet' : 'Unlocked and ready to try') : c.need(r)}</small>${r.train[c.id + '2'] ? `<small class="mDone">${MASTER_STAR}Master level won${masterWord(r, c.id) ? `: ${masterWord(r, c.id)}` : ''}</small>` : ''}</span>${CHEV}</button>`;
   }).join('');

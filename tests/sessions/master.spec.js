@@ -1,7 +1,7 @@
 /* CAN EACH MASTER LEVEL BE PLAYED TO THE END? */
 const assert = require('assert/strict');
 const { test } = require('../test.js');
-const { CHALLENGES, phone } = require('./kit.js');
+const { CHALLENGES, board, phone } = require('./kit.js');
 
 /* the master levels are meant to be hard, so this does not ask for a win. It asks that the page and the save agree. */
 const mastering = async (game, k) => {
@@ -18,6 +18,7 @@ const mastering = async (game, k) => {
   const won = /You won the master level!/.test(page);
   assert.ok(won || /Not this time/.test(page), page.slice(0, 200));
   assert.deepEqual(await read(), [won, !won, before - 300]);
+  await board(p, 4);
 };
 
 for (const k of Object.keys(CHALLENGES))

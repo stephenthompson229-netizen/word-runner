@@ -8,6 +8,7 @@ import { blk } from '../pages/moving.js';
 import { offOf, oneDay, saleBar, saleTag } from '../pages/today.js';
 import { campOpen } from './camp/page.js';
 import { MASTER_CH } from '../core/master.js';
+import { forTries, triesLine } from './tries.js';
 
 export const fastGoal = r => {
   const b = best(r.races),
@@ -38,14 +39,17 @@ export const LOCK =
 /* state: what stands between this runner and the start line */
 export const chState = (r, q) =>
   q.did ? 'done' : !q.open ? 'locked' : q.paid ? 'paid' : r.pts < q.cost ? 'short' : 'ready';
+/* the label for a challenge that has been won */
+export const COMPLETE = `<span class="complete">${TICK}Complete</span>`;
 export const chPic = (r, q, pic) => {
   const k = chState(r, q),
+    tries = triesLine(r, q.id + (q.flat ? '2' : '')),
     [head, line] = {
       locked: [`${LOCK} Locked`, q.rule],
       short: [`${TICK} Unlocked`, `You need ${q.cost - r.pts} more points`],
-      ready: [`${TICK} Unlocked`, `Ready to start for ${q.cost} points`],
-      paid: [`${TICK} Unlocked`, 'Already paid for. Try again'],
-      done: q.pass || [`${TICK} Done`, 'Run it again for free'],
+      ready: [`${TICK} Unlocked`, `Ready to start: ${forTries(q.cost)}`],
+      paid: [`${TICK} Unlocked`, tries],
+      done: [`${TICK} Complete`, tries],
     }[k];
   return `<span class="chPic ${k}">${pic}${q.flat ? '' : saleTag(r, q.id)}<span class="chTag"><b>${head}</b><span>${line}</span></span></span>`;
 };
