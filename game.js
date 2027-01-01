@@ -17618,6 +17618,7 @@
       const shut = rest.slice(0, many + (dice() < 0.35 ? 1 : 0));
       for (const lane2 of shut) {
         const kind = any(kinds);
+        if (kind === "net" && dice() >= T.nets) continue;
         if (kind === "net") things.push({ kind, lane: lane2, x: x - 20, len: 70 + dice() * 60, v: 0 });
         else if (kind === "boat") things.push({ kind, lane: lane2, x: x + 60, len: 84, v: -T.move.boat });
         else if (kind === "surf") things.push({ kind, lane: lane2, x, len: 30, v: -T.move.surf });

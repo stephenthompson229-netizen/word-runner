@@ -8,7 +8,8 @@ const path = require('path');
 const { test } = require('./test.js');
 const WANT = {
   steam: { normal: ['aim', 40, 60], master: ['now', 10, 40] },
-  swim: { normal: ['aim', 40, 60], master: ['now', 5, 30] },
+  /* the owner asked for this one to be a little easier than the others */
+  swim: { normal: ['aim', 55, 75], master: ['now', 10, 35] },
   tube: { normal: ['aim', 40, 60], master: ['now', 5, 30] },
   horse: { normal: ['aim', 40, 60], master: ['now', 5, 30] },
   oly: { normal: ['now', 35, 75], master: ['now', 3, 30] },

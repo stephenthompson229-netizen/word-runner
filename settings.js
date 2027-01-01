@@ -1620,7 +1620,7 @@ const STEAM_PRIZE = {
 /* The New Year’s Swim: along the coast from Seasalter to the Old Neptune, a pub on the beach in Whitstable, before it shuts. It opens at `from`, which is 9am on 1 January 2027 in London, and costs less for the first `intro` hours. Before that, only the practice in Settings shows it. fresh: how many days it has a card of its own on the Run page.
    How the race works (makeSwim) is in src/challenges/swim/race.js. metres, metre: the length, and drawing units to a metre. speed: a plain swimmer, in units a second. clock: race seconds for each second on the screen. bar: seconds in one bar of the song, which has four beats. The song is 29 bars long, and so is the time until the pub shuts. start: the time of day when the swim begins, in minutes after midnight. shut: how many seconds on the screen until the pub shuts, which is one hour of the race.
    way: the course, as [from metre, kind, name on the screen, units from one row of trouble to the next, how many of the four lanes are shut, what is in the water].
-   stretch: how long each piece of current is. current: how much faster it is with it, and how much slower against it. flow: how much faster each clean row makes the swimmer, and the most it can add up to. move: how fast things go. swerve: how far ahead a kite surfer changes lane. see: how far ahead things are put in the water. body: half the length of a swimmer. swap: seconds to change lanes.
+   nets: the share of the oyster nets that are put in. Fewer makes it easier. stretch: how long each piece of current is. current: how much faster it is with it, and how much slower against it. flow: how much faster each clean row makes the swimmer, and the most it can add up to. move: how fast things go. swerve: how far ahead a kite surfer changes lane. see: how far ahead things are put in the water. body: half the length of a swimmer. swap: seconds to change lanes.
    dive: the breath that one takes, and how long it lasts. rest: how fast breath comes back. pearl: the extra speed, for how long, and the breath it gives back. gust: seconds until the first, between them, of warning, and how long one blows. It always blows on the first beat of a bar, so these are only nearly right. foil: the same for a wing foiler, and how far behind it starts. slow, hit: the speed after touching something, and for how many seconds. */
 const SWIM = {
   cost: 250,
@@ -1642,6 +1642,7 @@ const SWIM = {
     [2100, 'kites', 'Kite corner', 215, 2, ['kite', 'kite', 'surf', 'net']],
     [2560, 'town', 'Whitstable', 205, 2, ['net', 'boat', 'surf', 'kite']],
   ],
+  nets: 0.85,
   stretch: 520,
   current: [0.24, 0.24],
   flow: [0.008, 0.08],

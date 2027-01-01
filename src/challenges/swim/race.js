@@ -45,6 +45,8 @@ const makeSea = dice => {
     const shut = rest.slice(0, many + (dice() < 0.35 ? 1 : 0));
     for (const lane of shut) {
       const kind = any(kinds);
+      /* some of the nets are left out, and that lane is open water */
+      if (kind === 'net' && dice() >= T.nets) continue;
       if (kind === 'net') things.push({ kind, lane, x: x - 20, len: 70 + dice() * 60, v: 0 });
       else if (kind === 'boat') things.push({ kind, lane, x: x + 60, len: 84, v: -T.move.boat });
       else if (kind === 'surf') things.push({ kind, lane, x, len: 30, v: -T.move.surf });
