@@ -1799,7 +1799,7 @@ const BUILD = {
       why: 'A long swim against the wind builds a huge engine, without a single step on hard ground.',
     },
     bus: {
-      hard: 2,
+      hard: 1,
       vo2: 0.6,
       lt: 0.3,
       base: 0.1,
