@@ -222,7 +222,7 @@ const CHALLENGE = {
     pad: 'tuPad',
     keys: { ...FEET, arrowup: 'S', s: 'S', ' ': 'S', arrowdown: 'D', d: 'D' },
     launch: {
-      soon: 'Jump off a train, sprint through the streets of London, and catch the same train at the next station. You have 80 seconds!',
+      soon: 'Jump off a train, sprint through the streets of London, and catch the same train at the next station. You have 83 seconds!',
       outfit: 'catching the train in Race the Tube',
     },
   },

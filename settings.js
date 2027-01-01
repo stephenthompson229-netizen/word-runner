@@ -1538,7 +1538,7 @@ const HORSE_PRIZE = {
 /* Race the Tube: from Mansion House to Cannon Street on foot, to get back on the same train. It opens at `from`, which is midday on 31 December 2026 in London, and costs less for the first `intro` hours. Before that, only the practice in Settings shows it. fresh: how many days it has a card of its own on the Run page.
    How the race works (makeTube) and the drawing are in tube.js. speed: units a second at a full sprint. need: taps a minute for a full sprint. slow: the least a runner can do without tapping, as a share of the full speed.
    way: the course, as [from, kind, name, height at the start, how fast it is]. kind: plat (a platform), up and down (escalators), hall, steps, street, stairs (down), wrong (an escalator going the wrong way, which carries the runner back at `drag` of the full speed). door: where the train door is.
-   train: the seconds when it sets off, when it stops at Cannon Street, and when the doors shut. On the race clock the doors always shut after 80 seconds. shout, card, jump: how far ahead each one works, in units. puff: seconds between shouts. duck: how long a dodge lasts. bump: how slow a crash is, and for how long. flow: how much faster each clean pass makes the runner, and the most it can add up to. keep: how much of that is left after a crash. */
+   train: the seconds when it sets off, when it stops at Cannon Street, and when the doors shut. clock: what the race clock says when they shut. If that time changes, change both together, so that old best times stay fair. shout, card, jump: how far ahead each one works, in units. puff: seconds between shouts. duck: how long a dodge lasts. bump: how slow a crash is, and for how long. flow: how much faster each clean pass makes the runner, and the most it can add up to. keep: how much of that is left after a crash. */
 const TUBE = {
   cost: 250,
   from: '2026-12-31T12:00:00Z',
@@ -1548,7 +1548,7 @@ const TUBE = {
   speed: 268,
   need: 385,
   slow: 0.45,
-  clock: 80,
+  clock: 83,
   way: [
     [0, 'plat', 'Mansion House', 0, 1],
     [760, 'up', 'Up the escalator', 0, 0.86],
@@ -1564,7 +1564,7 @@ const TUBE = {
   drag: 0.42,
   door: 9760,
   end: 10100,
-  train: [4.5, 28.8, 35.3],
+  train: [4.5, 28.8, 35.275],
   shout: [46, 350],
   card: [-8, 170],
   jump: [-8, 190],
