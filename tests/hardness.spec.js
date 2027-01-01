@@ -1,5 +1,6 @@
 /* HOW HARD IS IT? Simulated players try every challenge, on both levels, and the share they win is checked against what we want.
    aim: we chose this on purpose. now: only where it stands today, so that a change somewhere else cannot move it without anybody noticing.
+   At master level a good player should win about one go in four, so that it is hard but can be done with practice.
    If you change a challenge on purpose, change its line here too. The numbers are the lowest and highest share of wins, out of 100, for a GOOD player.
    The beach run is played by one player with very steady hands, because the others fall over far sooner than real people do. A win there is 50 metres, or 75 at master level. */
 const assert = require('assert/strict');
@@ -7,17 +8,17 @@ const fs = require('fs');
 const path = require('path');
 const { test } = require('./test.js');
 const WANT = {
-  steam: { normal: ['aim', 40, 60], master: ['now', 10, 40] },
+  steam: { normal: ['aim', 40, 60], master: ['aim', 15, 45] },
   /* the owner asked for this one to be a little easier than the others */
-  swim: { normal: ['aim', 55, 75], master: ['now', 10, 35] },
-  tube: { normal: ['aim', 40, 60], master: ['now', 5, 30] },
-  horse: { normal: ['aim', 40, 60], master: ['now', 5, 30] },
-  oly: { normal: ['now', 35, 75], master: ['now', 3, 30] },
-  cross: { normal: ['now', 85, 100], master: ['now', 20, 55] },
-  two: { normal: ['now', 85, 100], master: ['now', 35, 75] },
-  mile: { normal: ['now', 85, 100], master: ['now', 85, 100] },
-  camp: { normal: ['now', 85, 100], master: ['now', 85, 100] },
-  ultra: { normal: ['now', 85, 100], master: ['now', 85, 100] },
+  swim: { normal: ['aim', 55, 75], master: ['aim', 10, 45] },
+  tube: { normal: ['aim', 40, 60], master: ['aim', 10, 45] },
+  horse: { normal: ['aim', 40, 60], master: ['aim', 5, 45] },
+  oly: { normal: ['now', 30, 75], master: ['aim', 8, 45] },
+  cross: { normal: ['now', 85, 100], master: ['aim', 15, 50] },
+  two: { normal: ['now', 85, 100], master: ['aim', 10, 45] },
+  mile: { normal: ['now', 85, 100], master: ['aim', 15, 50] },
+  camp: { normal: ['now', 85, 100], master: ['aim', 20, 60] },
+  ultra: { normal: ['now', 85, 100], master: ['aim', 20, 60] },
   beach: { normal: ['now', 50, 85], master: ['now', 45, 80] },
 };
 const NAMES = {

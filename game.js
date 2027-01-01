@@ -652,7 +652,7 @@
     ultra: {
       title: "Ultra marathon in the heat",
       gate: 0,
-      goal: "Reach Mount Fuji, with at least 80% of the way at a steady pace",
+      goal: "Reach Mount Fuji, with at least 89% of the way at a steady pace",
       word: (n) => `${n}% steady`,
       trophy: "Mount Fuji trophy",
       out: [
@@ -717,7 +717,7 @@
     mile: {
       title: "Oregon 1500m: record pace",
       gate: 2,
-      goal: "Stay with the stars, and score at least 210 points",
+      goal: "Stay with the stars, and score at least 240 points",
       word: (n) => `${n} points`,
       trophy: "Record pace trophy",
       out: [
@@ -19772,8 +19772,7 @@
 
   // src/challenges/master/rules.js
   var MASTER_RULES = {
-    /* training. more: more changes of pace in each rep. red: some lights are red, [fewest lights from one to the next, how many more there may be]. */
-    /* challenges. Each has been tried out with simulated players: a beginner hardly ever wins, a good player wins about half the time or less, and an expert usually wins.
+    /* challenges. Each has been tried out with simulated players: a beginner hardly ever wins, a good player wins about one go in four, and an expert usually wins. How good those players are was checked against real ones: see tests/players.js.
        pass: the share of the run that has to be in the green. first: only winning counts, so second place is not enough. need: metres to reach on the beach. The rest are the same settings as in settings.js. */
     camp: [
       () => CAMP,
@@ -19795,21 +19794,21 @@
         drink: { first: [5, 9], gap: [5, 9], stay: 2.5 }
       }
     ],
-    mile: [() => MILE, { pass: 0.7, zone: [45, 55], tire: 7.2, drop: 10, kick: { gap: [5, 8], stay: 1.8 } }],
-    two: [() => TWO, { goal: 7180, gain: 61, lose: 12, zone: [45, 55], tire: 6, swap: { stay: 1.9, miss: 4 } }],
+    mile: [() => MILE, { pass: 0.8, zone: [45, 55], tire: 7.2, drop: 10, kick: { gap: [5, 8], stay: 1.8 } }],
+    two: [() => TWO, { goal: 7180, gain: 61, lose: 12, zone: [44, 56], tire: 6, swap: { stay: 1.9, miss: 4 } }],
     ultra: [
       () => ULTRA,
-      { pass: 0.8, zone: [44.5, 55.5], tire: 4.2, flat: 2.6, last: { energy: 22, water: 18, salt: 30, loo: 44 } }
+      { pass: 0.89, zone: [44.5, 55.5], tire: 4.2, flat: 2.6, last: { energy: 22, water: 18, salt: 30, loo: 44 } }
     ],
     horse: [
       () => HORSE,
       { horses: HORSE.horses.map(([n, a, b, pace2, vet, c]) => [n, a, b, pace2 + 0.015, vet - 0.3, c]) }
     ],
-    tube: [() => TUBE, { train: [4.2, 26, 32.6] }],
-    steam: [() => STEAM, { home: 64, clock: 5213 }],
+    tube: [() => TUBE, { train: [4.2, 27.5, 34.1] }],
+    steam: [() => STEAM, { home: 66.5, clock: 5417 }],
     swim: [() => SWIM, { shut: 66 }],
-    oly: [() => OLY, { first: true, rivals: { power: [0.055, 0.12] } }],
-    cross: [() => CROSS, { first: true, gain: 0.32, kick: { rivals: [0.105, 0.2] } }],
+    oly: [() => OLY, { first: true, rivals: { power: [0.035, 0.1] } }],
+    cross: [() => CROSS, { first: true, gain: 0.32, kick: { rivals: [0.103, 0.19] } }],
     beach: [
       () => BEACH,
       { need: 75, shells: [[75, "Master trophy", "#ffd75a", "#a8730a"]], body: { help: 300, gravity: 6.9, fade: 180 } }

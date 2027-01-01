@@ -1,5 +1,6 @@
 /* SIMULATED PLAYERS, one for each session and challenge. This file runs inside the page.
    Each one sees what a person sees, a little late, and presses the same buttons. They are a guide and not a real person: check them against real players, and make them better when they are wrong.
+   That was done in January 2027. Most real players do about as well as `average`, and the best of them are a little over half way from there to where `good` used to be. So that is where `good` is now.
 
    They are used in two ways, and think in the same way in both:
      many()  plays the race engine alone, without drawing it. It is quick, so it can have hundreds of goes. See hardness.spec.js.
@@ -36,15 +37,15 @@ window.PLAYERS = (() => {
       tube: { lag: 0.42, jit: 0.1, lapse: 0.06, sprint: 350, away: 0.35 },
     },
     good: {
-      lag: 0.17,
-      jit: 0.045,
-      lapse: 0.03,
-      taps: 435,
+      lag: 0.198,
+      jit: 0.055,
+      lapse: 0.042,
+      taps: 417,
       vo2: { lag: 0.45, jit: 0.12, lapse: 0.15 },
-      horse: { lag: 0.25, jit: 0.06, lapse: 0.04, ahead: 1.5, surge: 0.85 },
-      swim: { lag: 0.28, jit: 0.065, lapse: 0.04, ahead: 2.1, current: 0.8 },
-      steam: { lag: 0.23, jit: 0.055, lapse: 0.035, hills: 0.7 },
-      tube: { lag: 0.32, jit: 0.07, lapse: 0.025, sprint: 390, away: 0.26 },
+      horse: { lag: 0.282, jit: 0.072, lapse: 0.056, ahead: 1.34, surge: 0.75 },
+      swim: { lag: 0.316, jit: 0.079, lapse: 0.056, ahead: 1.9, current: 0.68 },
+      steam: { lag: 0.254, jit: 0.065, lapse: 0.049, hills: 0.6 },
+      tube: { lag: 0.36, jit: 0.082, lapse: 0.039, sprint: 374, away: 0.296 },
     },
     expert: {
       lag: 0.1,

@@ -26,7 +26,7 @@ export const MASTER_CH = {
   ultra: {
     title: 'Ultra marathon in the heat',
     gate: 0,
-    goal: 'Reach Mount Fuji, with at least 80% of the way at a steady pace',
+    goal: 'Reach Mount Fuji, with at least 89% of the way at a steady pace',
     word: n => `${n}% steady`,
     trophy: 'Mount Fuji trophy',
     out: [
@@ -91,7 +91,7 @@ export const MASTER_CH = {
   mile: {
     title: 'Oregon 1500m: record pace',
     gate: 2,
-    goal: 'Stay with the stars, and score at least 210 points',
+    goal: 'Stay with the stars, and score at least 240 points',
     word: n => `${n} points`,
     trophy: 'Record pace trophy',
     out: [

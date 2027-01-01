@@ -1510,9 +1510,9 @@ const HORSE = {
   slow: { bog: 0.5, water: 0.45, trip: [0.38, 0.8], bump: [0.2, 1.1] },
   swap: 0.2,
   horses: [
-    ['Taran', '#5a3420', '#1d1210', 1.048, 7, '#c8202f'],
-    ['Seren', '#d9d3cc', '#8f8a86', 1.01, 7.4, '#2f6fd8'],
-    ['Mellten', '#b5662c', '#f1dfb8', 0.974, 7.8, '#12924a'],
+    ['Taran', '#5a3420', '#1d1210', 1.03, 7, '#c8202f'],
+    ['Seren', '#d9d3cc', '#8f8a86', 0.992, 7.4, '#2f6fd8'],
+    ['Mellten', '#b5662c', '#f1dfb8', 0.956, 7.8, '#12924a'],
   ],
   pot: [100, 10, 250],
 };
@@ -1564,7 +1564,7 @@ const TUBE = {
   drag: 0.42,
   door: 9760,
   end: 10100,
-  train: [4.5, 27.5, 34],
+  train: [4.5, 28.8, 35.3],
   shout: [46, 350],
   card: [-8, 170],
   jump: [-8, 190],
@@ -1611,13 +1611,13 @@ const STEAM = {
   wall: [12, 0.85, 72, 215],
   arc: [95, 60],
   steam: { land: 0.2, whistle: 0.07, thud: 0.2, secs: 4.5, plus: 95 },
-  clock: 5350,
+  clock: 5493,
   train: [
     [3.4, 4],
     [7, 9],
     [10.6, 4],
   ],
-  home: 67.5,
+  home: 69.3,
 };
 const STEAM_PRIZE = {
   n: 'steam',
@@ -1656,7 +1656,7 @@ const SWIM = {
     [2100, 'kites', 'Kite corner', 215, 2, ['kite', 'kite', 'surf', 'net']],
     [2560, 'town', 'Whitstable', 205, 2, ['net', 'boat', 'surf', 'kite']],
   ],
-  nets: 0.85,
+  nets: 0.65,
   stretch: 520,
   current: [0.24, 0.24],
   flow: [0.008, 0.08],
