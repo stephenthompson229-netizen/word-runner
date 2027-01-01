@@ -17808,60 +17808,114 @@
     }
     c.drawImage(kept[key], x - w / 2 * s, y - (h - 4) * s, w * s, h * s);
   };
-  var window2 = (c, x, y, w, h, light) => {
-    box(c, x - 2, y - 2, w + 4, h + 4, "#1c2430", 1);
+  var window2 = (c, x, y, w, h, light, ink = "#1c2430") => {
+    box(c, x - 2, y - 2, w + 4, h + 4, ink, 1);
     box(c, x, y, w, h, light, 1);
-    limb(c, [x + w / 2, y], [x + w / 2, y + h], 1.4, "#1c2430");
-    limb(c, [x, y + h / 2], [x + w, y + h / 2], 1.6, "#1c2430");
+    limb(c, [x + w / 2, y], [x + w / 2, y + h], 1.4, ink);
+    limb(c, [x, y + h / 2], [x + w, y + h / 2], 1.6, ink);
   };
+  var NAVY = "#1d3474";
+  var VALLEY = -11;
+  var EAVES = -94;
+  var PUB_DOOR = 73;
   var pubWalls = (c, shut) => {
-    const pane = shut ? "#54606e" : "#ffe08a", roof = "#5d4a48";
-    box(c, 74, -50, 62, 50, "#f3f0e6");
-    for (let i = 1; i < 9; i++) limb(c, [74, -50 + i * 5.6], [136, -50 + i * 5.6], 0.7, "#cfc9ba");
-    box(c, 71, -55, 68, 7, "#1c2430", 1);
-    window2(c, 82, -38, 18, 17, pane);
-    window2(c, 110, -38, 18, 17, pane);
-    [-46, 44].forEach((x) => {
-      box(c, x - 7, -146, 14, 34, "#a4553c");
-      for (let i = 0; i < 5; i++) limb(c, [x - 7, -142 + i * 6], [x + 7, -142 + i * 6], 0.8, "#d28a6c");
-      box(c, x - 9, -149, 18, 5, "#7c3d2b");
-      box(c, x - 5, -156, 4, 8, "#c8704e");
-      box(c, x + 1, -156, 4, 8, "#c8704e");
-    });
+    const pane = shut ? "#54606e" : "#ffe08a", chimney = (x, y, w, h) => {
+      box(c, x, y, w, h, "#7d5440");
+      for (let i = 1; i * 5 < h; i++) limb(c, [x, y + i * 5], [x + w, y + i * 5], 0.7, "#a67a60");
+      box(c, x - 2, y - 3, w + 4, 5, "#67432f");
+    }, pot = (x, y) => box(c, x, y, 5, 9, "#b8442f", 1);
+    [-146, -118, -92].forEach((x) => box(c, x, -42, 3.4, 42, "#f3f0e6"));
+    box(c, -148, -40, 64, 4, "#3b4354");
+    box(c, -150, -45, 66, 5.4, "#fbf9f1", 1);
+    pot(-5, -157);
+    pot(1, -157);
+    pot(7, -157);
+    chimney(-6, -147, 19, 50);
+    pot(69, -115);
+    chimney(67, -106, 9, 26);
+    const far = (y) => y * 0.83;
     poly(
       c,
       [
-        [-84, -96],
-        [-62, -134],
-        [62, -134],
-        [84, -96]
+        [62, EAVES],
+        [98, far(EAVES)],
+        [98, 0],
+        [62, 0]
       ],
-      roof
+      "#dde1ea"
     );
-    for (let i = 1; i < 6; i++)
-      limb(c, [-84 + i * 3.7, -96 - i * 6.3], [84 - i * 3.7, -96 - i * 6.3], 0.8, "rgba(255,255,255,.16)");
-    box(c, -76, -98, 152, 98, "#fbf9f1");
-    for (let i = 1; i < 18; i++) limb(c, [-76, -98 + i * 5.5], [76, -98 + i * 5.5], 0.8, "#d5d0c2");
-    box(c, 66, -98, 10, 98, "rgba(40,40,70,.1)");
-    box(c, -80, -99, 160, 5, "#1c2430", 1);
-    [-66, -13, 40].forEach((x) => window2(c, x, -89, 26, 22, pane));
-    OLY_TEXT(c, "THE OLD NEPTUNE", 0, -48.5, 18.5, "#17202c", 144);
-    box(c, -76, -14, 152, 14, "#1c2430");
-    window2(c, -66, -40, 32, 25, pane);
-    window2(c, 34, -40, 32, 25, pane);
-    box(c, -17, -43, 34, 43, "#1c2430", 2);
-    box(c, -13, -39, 26, 39, shut ? "#17386b" : "#ffd98a");
-    if (shut) {
-      limb(c, [0, -39], [0, 0], 1.4, "#0e2446");
-      disc(c, 4, -18, 1.6, "#ffcf4a");
-      box(c, -15, -34, 30, 13, "#d3202f", 2);
-      OLY_TEXT(c, "SHUT", 0, -24, 11.5, "#fff", 26);
-    }
-    [-25, 25].forEach((x) => {
-      limb(c, [x, -44], [x, -38], 1, "#1c2430");
-      disc(c, x, -34, 6, "#2f8f5b", 4);
-      [-4, 0, 4].forEach((k, i) => disc(c, x + k, -36 + i % 2 * 3, 2.1, ["#ff6fae", "#ffd23d", "#e2321f"][i]));
+    for (let i = 1; i < 17; i++) limb(c, [62, EAVES + i * 5.5], [98, far(EAVES + i * 5.5)], 0.7, "#bcc2cf");
+    limb(c, [61, EAVES - 1], [100, far(EAVES) - 1], 4, "#2a2f3d");
+    window2(c, 69, -76, 7, 21, pane, NAVY);
+    window2(c, 85, -71, 6, 19, pane, NAVY);
+    box(c, 64, -43, 18, 43, NAVY, 1);
+    box(c, 66.5, -39, 13, 39, shut ? "#152654" : "#ffd98a");
+    if (shut) disc(c, 77, -18, 1.3, "#ffcf4a");
+    box(c, 84, -40, 13, 3, NAVY);
+    window2(c, 87, -34, 7, 20, pane, NAVY);
+    poly(
+      c,
+      [
+        [-47.5, -137],
+        [-33, -134],
+        [0, -98],
+        [VALLEY, EAVES]
+      ],
+      "#4b4a52"
+    );
+    poly(
+      c,
+      [
+        [-84, 0],
+        [-84, EAVES],
+        [-47.5, -136],
+        [VALLEY, EAVES],
+        [25.5, -136],
+        [62, EAVES],
+        [62, 0]
+      ],
+      "#fbf9f1"
+    );
+    for (let i = 1; i < 17; i++) limb(c, [-84, EAVES + i * 5.5], [62, EAVES + i * 5.5], 0.8, "#d5d0c2");
+    [-47.5, 25.5].forEach((x) => {
+      for (let i = 0; i < 7; i++) {
+        const half = 36.5 * (1 - i * 5.5 / 42);
+        limb(c, [x - half, EAVES - i * 5.5], [x + half, EAVES - i * 5.5], 0.8, "#d5d0c2");
+      }
+      limb(c, [x - 38, EAVES + 2], [x, -137], 4.6, NAVY);
+      limb(c, [x, -137], [x + 38, EAVES + 2], 4.6, NAVY);
+      limb(c, [x, -126], [x, -144], 2, NAVY);
+      poly(
+        c,
+        [
+          [x - 2, -143],
+          [x, -153],
+          [x + 2, -143]
+        ],
+        NAVY
+      );
     });
+    limb(c, [VALLEY, EAVES + 3], [VALLEY, 0], 1.6, "#e6e2d6");
+    window2(c, -61, -77, 18, 26, pane, NAVY);
+    window2(c, 17, -77, 18, 26, pane, NAVY);
+    box(c, -37, -76, 50, 27, "#122352", 1);
+    box(c, -36, -75, 48, 25, NAVY, 1);
+    c.textAlign = "center";
+    c.fillStyle = "#f6e6b4";
+    c.font = '700 11.5px Georgia, "Times New Roman", serif';
+    c.fillText("OLD", -12, -64.5, 44);
+    c.fillText("NEPTUNE", -12, -53.5, 44);
+    [-47.5, 25.5].forEach((x) => {
+      box(c, x - 24, -44, 48, 4, NAVY, 1);
+      box(c, x - 21, -40, 42, 36, NAVY);
+      window2(c, x - 18, -36, 21, 25, pane, NAVY);
+      box(c, x + 7, -36, 10, 25, pane, 1);
+      limb(c, [x + 7, -23.5], [x + 17, -23.5], 1.6, NAVY);
+    });
+    if (shut) {
+      box(c, -25, -35, 28, 14, "#d3202f", 2);
+      OLY_TEXT(c, "SHUT", VALLEY, -24, 11.5, "#fff", 24);
+    }
   };
   var pubSign = (c, x, y, t) => {
     limb(c, [x, y + 62], [x, y - 22], 3.4, "#1c2430");
@@ -17884,13 +17938,13 @@
     if (!shut)
       for (let i = 0; i < 6; i++) {
         const k = (t * 0.28 + i / 6) % 1;
-        disc(c, x + (-46 + k * 34) * s, y - (156 + k * 26) * s, (3 + k * 8) * s, `rgba(255,255,255,${0.55 * (1 - k)})`);
+        disc(c, x + (4 + k * 34) * s, y - (158 + k * 26) * s, (3 + k * 8) * s, `rgba(255,255,255,${0.55 * (1 - k)})`);
       }
     c.save();
     c.translate(x, y);
     c.scale(s, s);
-    pubSign(c, -100, -62, t);
-    if (!shut) drawBunting(c, -96, 78, -104, 7, t);
+    pubSign(c, 112, -62, t);
+    if (!shut) drawBunting(c, -84, 62, EAVES, 2, t);
     c.restore();
   };
   var drawBench = (c, x, y, s) => stamp(
@@ -22365,7 +22419,7 @@
         );
     }
     drawShingle(c, w, sea + 70, h - sea);
-    const s = Math.min(1.85, w / 262), pubX = w > 620 ? mid - 60 : mid - 14 * s, pubY = fl - 84;
+    const pubY = fl - 84, s = Math.max(1, Math.min(1.85, w / 262, (pubY - by - 104) / 158)), pubX = w > 620 ? mid - 125 : mid - 14 * s;
     drawNeptune(c, pubX, pubY, s, t);
     {
       const n = Math.max(1, Math.ceil(w / 420));
@@ -22384,10 +22438,10 @@
     const swimHat = (f) => ({ style: "swim", c: f });
     dance(mid - wide * 1.14, fl + 2, big * 0.95, 1, { ...tuPerson(5), hat: swimHat("#ff6fae") });
     dance(mid + wide * 1.16, fl + 4, big * 0.95, 2, { ...tuPerson(10), hat: swimHat("#7be0c8") });
-    const LX = mid + wide * 0.42, RX = mid - wide * 0.26, k = Math.min(1, t / 1.4), given = t > 2.6, lx = pubX + (LX - pubX) * k;
+    const LX = mid + wide * 0.42, RX = mid - wide * 0.26, k = Math.min(1, t / 1.4), given = t > 2.6, door = pubX + PUB_DOOR * s, lx = door + (LX - door) * k;
     c.save();
     c.translate(lx, fl + 6);
-    if (k === 1) c.scale(-1, 1);
+    if (k === 1 || LX < door) c.scale(-1, 1);
     drawRunner(
       c,
       0,

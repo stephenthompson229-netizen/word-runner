@@ -1,5 +1,5 @@
 /* THE NEW YEAR'S SWIM: the beach from Seasalter to Whitstable, and the Old Neptune at the end of it.
-   The pub is drawn by hand for the game. The real one is a white wooden building right on the shingle, put up again after a storm in 1897. */
+   The pub is drawn by hand for the game, and looks like the real one in old-neptune.jpg: white boards, two pointed roofs and dark blue windows. */
 import { TAU, along, box, cloud, disc, limb, people, poly, rnd } from '../../drawing/art.js';
 import { drawBunting } from '../horse/race.js';
 import { OLY_TEXT } from '../olympic/race.js';
@@ -24,68 +24,125 @@ const stamp = (c, key, w, h, draw, x, y, s = 1) => {
   }
   c.drawImage(kept[key], x - (w / 2) * s, y - (h - 4) * s, w * s, h * s);
 };
-const window2 = (c, x, y, w, h, light) => {
-  box(c, x - 2, y - 2, w + 4, h + 4, '#1c2430', 1);
+const window2 = (c, x, y, w, h, light, ink = '#1c2430') => {
+  box(c, x - 2, y - 2, w + 4, h + 4, ink, 1);
   box(c, x, y, w, h, light, 1);
-  limb(c, [x + w / 2, y], [x + w / 2, y + h], 1.4, '#1c2430');
-  limb(c, [x, y + h / 2], [x + w, y + h / 2], 1.6, '#1c2430');
+  limb(c, [x + w / 2, y], [x + w / 2, y + h], 1.4, ink);
+  limb(c, [x, y + h / 2], [x + w, y + h / 2], 1.6, ink);
 };
-/* THE OLD NEPTUNE. x is the middle of the main building and y is the shingle. shut: the lights are out, and the sign says so. */
+/* THE OLD NEPTUNE. x is near the middle of the front and y is the shingle. shut: the lights are out, and a notice says so.
+   The front has two pointed roofs that meet at VALLEY. The side goes away from us, and has the door in it: PUB_DOOR is its middle. */
+const NAVY = '#1d3474',
+  VALLEY = -11,
+  EAVES = -94;
+export const PUB_DOOR = 73;
 const pubWalls = (c, shut) => {
   const pane = shut ? '#54606e' : '#ffe08a',
-    roof = '#5d4a48';
-  /* the low part at the side, and its flat roof */
-  box(c, 74, -50, 62, 50, '#f3f0e6');
-  for (let i = 1; i < 9; i++) limb(c, [74, -50 + i * 5.6], [136, -50 + i * 5.6], 0.7, '#cfc9ba');
-  box(c, 71, -55, 68, 7, '#1c2430', 1);
-  window2(c, 82, -38, 18, 17, pane);
-  window2(c, 110, -38, 18, 17, pane);
-  /* the chimneys go behind the roof */
-  [-46, 44].forEach(x => {
-    box(c, x - 7, -146, 14, 34, '#a4553c');
-    for (let i = 0; i < 5; i++) limb(c, [x - 7, -142 + i * 6], [x + 7, -142 + i * 6], 0.8, '#d28a6c');
-    box(c, x - 9, -149, 18, 5, '#7c3d2b');
-    box(c, x - 5, -156, 4, 8, '#c8704e');
-    box(c, x + 1, -156, 4, 8, '#c8704e');
-  });
-  /* the main building: white boards, two floors and a big roof */
+    chimney = (x, y, w, h) => {
+      box(c, x, y, w, h, '#7d5440');
+      for (let i = 1; i * 5 < h; i++) limb(c, [x, y + i * 5], [x + w, y + i * 5], 0.7, '#a67a60');
+      box(c, x - 2, y - 3, w + 4, 5, '#67432f');
+    },
+    pot = (x, y) => box(c, x, y, 5, 9, '#b8442f', 1);
+  /* the white shelter over the tables */
+  [-146, -118, -92].forEach(x => box(c, x, -42, 3.4, 42, '#f3f0e6'));
+  box(c, -148, -40, 64, 4, '#3b4354');
+  box(c, -150, -45, 66, 5.4, '#fbf9f1', 1);
+  /* the chimneys go behind the roofs */
+  pot(-5, -157);
+  pot(1, -157);
+  pot(7, -157);
+  chimney(-6, -147, 19, 50);
+  pot(69, -115);
+  chimney(67, -106, 9, 26);
+  /* the side: each board gets lower as it goes away */
+  const far = y => y * 0.83;
   poly(
     c,
     [
-      [-84, -96],
-      [-62, -134],
-      [62, -134],
-      [84, -96],
+      [62, EAVES],
+      [98, far(EAVES)],
+      [98, 0],
+      [62, 0],
     ],
-    roof,
+    '#dde1ea',
   );
-  for (let i = 1; i < 6; i++)
-    limb(c, [-84 + i * 3.7, -96 - i * 6.3], [84 - i * 3.7, -96 - i * 6.3], 0.8, 'rgba(255,255,255,.16)');
-  box(c, -76, -98, 152, 98, '#fbf9f1');
-  for (let i = 1; i < 18; i++) limb(c, [-76, -98 + i * 5.5], [76, -98 + i * 5.5], 0.8, '#d5d0c2');
-  box(c, 66, -98, 10, 98, 'rgba(40,40,70,.1)');
-  box(c, -80, -99, 160, 5, '#1c2430', 1);
-  [-66, -13, 40].forEach(x => window2(c, x, -89, 26, 22, pane));
-  /* the name, in big black letters between the two floors */
-  OLY_TEXT(c, 'THE OLD NEPTUNE', 0, -48.5, 18.5, '#17202c', 144);
-  /* the ground floor: a black wall to lean on, two wide windows and the door */
-  box(c, -76, -14, 152, 14, '#1c2430');
-  window2(c, -66, -40, 32, 25, pane);
-  window2(c, 34, -40, 32, 25, pane);
-  box(c, -17, -43, 34, 43, '#1c2430', 2);
-  box(c, -13, -39, 26, 39, shut ? '#17386b' : '#ffd98a');
-  if (shut) {
-    limb(c, [0, -39], [0, 0], 1.4, '#0e2446');
-    disc(c, 4, -18, 1.6, '#ffcf4a');
-    box(c, -15, -34, 30, 13, '#d3202f', 2);
-    OLY_TEXT(c, 'SHUT', 0, -24, 11.5, '#fff', 26);
-  }
-  /* flower baskets */
-  [-25, 25].forEach(x => {
-    limb(c, [x, -44], [x, -38], 1, '#1c2430');
-    disc(c, x, -34, 6, '#2f8f5b', 4);
-    [-4, 0, 4].forEach((k, i) => disc(c, x + k, -36 + (i % 2) * 3, 2.1, ['#ff6fae', '#ffd23d', '#e2321f'][i]));
+  for (let i = 1; i < 17; i++) limb(c, [62, EAVES + i * 5.5], [98, far(EAVES + i * 5.5)], 0.7, '#bcc2cf');
+  limb(c, [61, EAVES - 1], [100, far(EAVES) - 1], 4, '#2a2f3d');
+  window2(c, 69, -76, 7, 21, pane, NAVY);
+  window2(c, 85, -71, 6, 19, pane, NAVY);
+  box(c, 64, -43, 18, 43, NAVY, 1);
+  box(c, 66.5, -39, 13, 39, shut ? '#152654' : '#ffd98a');
+  if (shut) disc(c, 77, -18, 1.3, '#ffcf4a');
+  box(c, 84, -40, 13, 3, NAVY);
+  window2(c, 87, -34, 7, 20, pane, NAVY);
+  /* the front: white boards up to the two points, and the dark roof behind the first of them */
+  poly(
+    c,
+    [
+      [-47.5, -137],
+      [-33, -134],
+      [0, -98],
+      [VALLEY, EAVES],
+    ],
+    '#4b4a52',
+  );
+  poly(
+    c,
+    [
+      [-84, 0],
+      [-84, EAVES],
+      [-47.5, -136],
+      [VALLEY, EAVES],
+      [25.5, -136],
+      [62, EAVES],
+      [62, 0],
+    ],
+    '#fbf9f1',
+  );
+  for (let i = 1; i < 17; i++) limb(c, [-84, EAVES + i * 5.5], [62, EAVES + i * 5.5], 0.8, '#d5d0c2');
+  [-47.5, 25.5].forEach(x => {
+    for (let i = 0; i < 7; i++) {
+      const half = 36.5 * (1 - (i * 5.5) / 42);
+      limb(c, [x - half, EAVES - i * 5.5], [x + half, EAVES - i * 5.5], 0.8, '#d5d0c2');
+    }
+    /* blue boards along the edge of the roof, and a spike on the top */
+    limb(c, [x - 38, EAVES + 2], [x, -137], 4.6, NAVY);
+    limb(c, [x, -137], [x + 38, EAVES + 2], 4.6, NAVY);
+    limb(c, [x, -126], [x, -144], 2, NAVY);
+    poly(
+      c,
+      [
+        [x - 2, -143],
+        [x, -153],
+        [x + 2, -143],
+      ],
+      NAVY,
+    );
   });
+  limb(c, [VALLEY, EAVES + 3], [VALLEY, 0], 1.6, '#e6e2d6');
+  window2(c, -61, -77, 18, 26, pane, NAVY);
+  window2(c, 17, -77, 18, 26, pane, NAVY);
+  /* the name, in cream letters on a blue board */
+  box(c, -37, -76, 50, 27, '#122352', 1);
+  box(c, -36, -75, 48, 25, NAVY, 1);
+  c.textAlign = 'center';
+  c.fillStyle = '#f6e6b4';
+  c.font = '700 11.5px Georgia, "Times New Roman", serif';
+  c.fillText('OLD', -12, -64.5, 44);
+  c.fillText('NEPTUNE', -12, -53.5, 44);
+  /* the two bay windows */
+  [-47.5, 25.5].forEach(x => {
+    box(c, x - 24, -44, 48, 4, NAVY, 1);
+    box(c, x - 21, -40, 42, 36, NAVY);
+    window2(c, x - 18, -36, 21, 25, pane, NAVY);
+    box(c, x + 7, -36, 10, 25, pane, 1);
+    limb(c, [x + 7, -23.5], [x + 17, -23.5], 1.6, NAVY);
+  });
+  if (shut) {
+    box(c, -25, -35, 28, 14, '#d3202f', 2);
+    OLY_TEXT(c, 'SHUT', VALLEY, -24, 11.5, '#fff', 24);
+  }
 };
 /* Neptune himself, with his trident, on the sign that swings outside */
 const pubSign = (c, x, y, t) => {
@@ -109,13 +166,13 @@ export const drawNeptune = (c, x, y, s, t, shut) => {
   if (!shut)
     for (let i = 0; i < 6; i++) {
       const k = (t * 0.28 + i / 6) % 1;
-      disc(c, x + (-46 + k * 34) * s, y - (156 + k * 26) * s, (3 + k * 8) * s, `rgba(255,255,255,${0.55 * (1 - k)})`);
+      disc(c, x + (4 + k * 34) * s, y - (158 + k * 26) * s, (3 + k * 8) * s, `rgba(255,255,255,${0.55 * (1 - k)})`);
     }
   c.save();
   c.translate(x, y);
   c.scale(s, s);
-  pubSign(c, -100, -62, t);
-  if (!shut) drawBunting(c, -96, 78, -104, 7, t);
+  pubSign(c, 112, -62, t);
+  if (!shut) drawBunting(c, -84, 62, EAVES, 2, t);
   c.restore();
 };
 /* a wooden table with a bench on each side, as there are on the shingle outside */

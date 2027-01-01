@@ -4,7 +4,7 @@ import { FOLK, MAJOR, PARKSONGS } from '../../sound/tunes.js';
 import { drawBunting } from '../horse/race.js';
 import { OLY_TEXT } from '../olympic/race.js';
 import { tuPerson } from '../tube/race.js';
-import { drawBench, drawDrink, drawGull, drawNeptune } from './beach.js';
+import { PUB_DOOR, drawBench, drawDrink, drawGull, drawNeptune } from './beach.js';
 import { drawSung, drawSwimMedal } from './sea.js';
 
 /* a pint of ale is for grown-ups. Runners who are children or teenagers get ginger beer. */
@@ -127,9 +127,9 @@ export const drawSwimParty = (cv, t, name, look, b, won, words) => {
   }
   drawShingle(c, w, sea + 70, h - sea);
   /* the pub, as big as there is room for, with the landlord at the door */
-  const s = Math.min(1.85, w / 262),
-    pubX = w > 620 ? mid - 60 : mid - 14 * s,
-    pubY = fl - 84;
+  const pubY = fl - 84,
+    s = Math.max(1, Math.min(1.85, w / 262, (pubY - by - 104) / 158)), // the roofs stay below the big words
+    pubX = w > 620 ? mid - 125 : mid - 14 * s; // with room, the runner does not hide the name
   drawNeptune(c, pubX, pubY, s, t);
   {
     const n = Math.max(1, Math.ceil(w / 420));
@@ -156,10 +156,11 @@ export const drawSwimParty = (cv, t, name, look, b, won, words) => {
     RX = mid - wide * 0.26,
     k = Math.min(1, t / 1.4),
     given = t > 2.6,
-    lx = pubX + (LX - pubX) * k;
+    door = pubX + PUB_DOOR * s,
+    lx = door + (LX - door) * k;
   c.save();
   c.translate(lx, fl + 6);
-  if (k === 1) c.scale(-1, 1); // he turns round to face the runner
+  if (k === 1 || LX < door) c.scale(-1, 1); // he looks where he is going, and then at the runner
   drawRunner(
     c,
     0,
