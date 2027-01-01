@@ -27415,7 +27415,7 @@
   };
   var row2 = (r, k) => {
     const { T, name, wins } = CHALLENGE[k], c = chalOf(k), did = c.did(r), open = c.open(r), price = PLAY[k].paid(r) ? triesShort(r, k) : `${T.cost} points${T.cost < T.full ? ` <s>${T.full}</s>` : ""}`;
-    return `<button class="chRow ${open ? "" : "locked"}" data-k="chal" data-id="${k}"><span class="chThumb">${PLAY[k].scene()}${open ? "" : LOCK}${did ? `<span class="chWon">${c.pic(r)}${r.train[k + "2"] ? masterBadge(k, true) : ""}</span>` : ""}</span><span class="chWords"><b>${name}</b>${ratingOf(k)}<small class="good">${secsWord(chGain(r, k))} faster over 5k</small>${did ? "" : `<small>${wins(r)[0]}</small>`}<span class="chCost">${did ? COMPLETE : ""}<b>${open ? "" : "Locked. "}${price}</b>${offOf(r, k) ? `<b class="sale">${offOf(r, k)}% off</b>` : ""}</span>${masterLine(r, k)}</span></button>`;
+    return `<button class="chRow ${open ? "" : "locked"}" data-k="chal" data-id="${k}"><span class="chThumb">${PLAY[k].scene()}${open ? "" : LOCK}${did ? `<span class="chWon">${c.pic(r)}${r.train[k + "2"] ? masterBadge(k, true) : ""}</span>` : ""}</span><span class="chWords"><b>${name}</b><small class="good">${secsWord(chGain(r, k))} faster over 5k</small>${did ? "" : `<small>${wins(r)[0]}</small>`}<span class="chCost">${did ? COMPLETE : ""}<b>${open ? "" : "Locked. "}${price}</b>${offOf(r, k) ? `<b class="sale">${offOf(r, k)}% off</b>` : ""}</span>${masterLine(r, k)}</span><span class="chHard"><span class="sr">How hard it is: </span>${ratingOf(k)}</span></button>`;
   };
   var easyFirst = (r, keys) => {
     const at = (k) => (chalOf(k).open(r) ? 0 : 10) + CHALLENGE[k].rating[0];

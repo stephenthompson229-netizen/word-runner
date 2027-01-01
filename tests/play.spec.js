@@ -257,10 +257,13 @@ test('the challenges are a short list, and each one opens on a page of its own',
   const most = info.project.name.startsWith('safari') ? 2000 : 1800;
   assert.ok(tall < most, `the list is ${tall} tall, and it should not need much scrolling`);
   const row = await p.words('#shelves [data-id=steam]');
-  assert.match(row, /^Beat the Steam Train Hard \d+ seconds faster over 5k The brass engine whistle \d+ points/);
+  assert.match(
+    row,
+    /^Beat the Steam Train \d+ seconds faster over 5k The brass engine whistle \d+ points ?How hard it is: Hard$/,
+  );
   assert.match(await p.words('#shelves [data-id=oly]'), /Locked\. \d+ points/);
   assert.match(await p.words('#shelves [data-id=camp]'), /Complete ?5 tries left/);
-  assert.doesNotMatch(await p.words('#shelves'), /How hard it is|What makes it harder|What you need/);
+  assert.doesNotMatch(await p.words('#shelves'), /What makes it harder|What you need/);
 
   /* the easiest are first, and the ones that are still locked come after all that can be played */
   const order = await p.evaluate(() =>
