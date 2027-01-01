@@ -6,6 +6,16 @@ import { OLY_TEXT } from '../olympic/race.js';
 const SHOUTS = {
   pass: ['Oi! More coal!', 'Not on my railway!', 'Shovel faster, Gwyn!', 'Who was THAT?', 'Hold my tea!'],
   behind: ['Toodle-pip!', 'Mind the smoke!', 'See you in Tywyn!', 'Two legs, no wheels!', 'Tickets, please!'],
+  /* the passengers, when the runner is beside the carriages */
+  people: [
+    'Want a sandwich?',
+    'My nan runs faster!',
+    'Is this the slow train?',
+    'Have you got a ticket?',
+    'Look! A runner bean!',
+    'Race you to the cake!',
+    'You need more wheels!',
+  ],
   gate: ['Trains go first!', 'Mind the gates!', 'Have a rest!'],
 };
 /* makes a driver, who goes through each list in turn and does not say the same thing twice until the end of it */
@@ -13,22 +23,28 @@ export const makeDriver = () => {
   const at = {},
     start = Math.floor(Math.random() * 5);
   let words = '',
+    who = '',
     until = 0;
   return {
     shout: (kind, t) => {
       at[kind] = (at[kind] ?? start) + 1;
       words = SHOUTS[kind][at[kind] % SHOUTS[kind].length];
+      who = kind;
       until = t + 2;
       return words;
     },
-    now: t => (t < until ? words : ''),
+    now: t => (t < until ? [words, who === 'people'] : null),
   };
 };
-/* what the driver is shouting, in a bubble over the engine. x: the middle of the engine, which may be off the edge of the picture */
-export const drawShout = (c, w, x, y, words) => {
+/* what the driver is shouting, in a bubble over the engine. x: who is shouting. side: 1 when the runner is on the left of the picture, and -1 on the right, so that the words stay off them. */
+export const drawShout = (c, w, x, y, words, side) => {
+  if (x < -60 || x > w + 60) return;
   c.font = '800 21px "Barlow Condensed","Arial Narrow",sans-serif';
   const wide = Math.min(w - 20, c.measureText(words).width + 30),
-    at = Math.max(wide / 2 + 8, Math.min(w - wide / 2 - 8, x));
+    edge = w * 0.38 + wide / 2,
+    lo = side > 0 ? Math.min(edge, w - wide / 2 - 8) : wide / 2 + 8,
+    hi = side > 0 ? w - wide / 2 - 8 : Math.max(w - edge, wide / 2 + 8),
+    at = Math.max(lo, Math.min(hi, x));
   box(c, at - wide / 2, y - 25, wide, 34, '#fff', 14);
   const tail = Math.max(at - wide / 2 + 14, Math.min(at + wide / 2 - 14, x));
   limb(c, [tail, y + 6], [tail + (x < 0 ? -8 : x > w ? 8 : 0), y + 15], 7, '#fff');

@@ -24,7 +24,7 @@ window.PLAYERS = (() => {
       horse: { lag: 0.45, jit: 0.14, lapse: 0.16, ahead: 0.8, surge: 0.35 },
       swim: { lag: 0.5, jit: 0.15, lapse: 0.15, ahead: 1.1, current: 0.2 },
       bus: { lag: 0.5, jit: 0.16, lapse: 0.13, look: 1.6, know: 0.72, brush: 0.33, watch: 0.5, taps: 300 },
-      steam: { lag: 0.36, jit: 0.12, lapse: 0.14, hills: 0.2 },
+      steam: { lag: 0.36, jit: 0.12, lapse: 0.14, hills: 0.2, taps: 300 },
       tube: { lag: 0.55, jit: 0.16, lapse: 0.12, sprint: 300, away: 0.45 },
     },
     average: {
@@ -36,7 +36,7 @@ window.PLAYERS = (() => {
       horse: { lag: 0.33, jit: 0.09, lapse: 0.08, ahead: 1.1, surge: 0.6 },
       swim: { lag: 0.37, jit: 0.1, lapse: 0.08, ahead: 1.6, current: 0.5 },
       bus: { lag: 0.37, jit: 0.11, lapse: 0.07, look: 1.2, know: 0.84, brush: 0.27, watch: 0.7, taps: 350 },
-      steam: { lag: 0.29, jit: 0.08, lapse: 0.07, hills: 0.45 },
+      steam: { lag: 0.29, jit: 0.08, lapse: 0.07, hills: 0.45, taps: 350 },
       tube: { lag: 0.42, jit: 0.1, lapse: 0.06, sprint: 350, away: 0.35 },
     },
     good: {
@@ -49,7 +49,7 @@ window.PLAYERS = (() => {
       swim: { lag: 0.316, jit: 0.079, lapse: 0.056, ahead: 1.9, current: 0.68 },
       bus: { lag: 0.316, jit: 0.085, lapse: 0.05, look: 1, know: 0.91, brush: 0.24, watch: 0.82, taps: 374 },
       /* as quick as the real people who have beaten the train */
-      steam: { lag: 0.215, jit: 0.045, lapse: 0.03, hills: 0.75 },
+      steam: { lag: 0.215, jit: 0.045, lapse: 0.03, hills: 0.75, taps: 374 },
       tube: { lag: 0.36, jit: 0.082, lapse: 0.039, sprint: 374, away: 0.296 },
     },
     expert: {
@@ -61,7 +61,7 @@ window.PLAYERS = (() => {
       horse: { lag: 0.2, jit: 0.035, lapse: 0.012, ahead: 2, surge: 1 },
       swim: { lag: 0.2, jit: 0.04, lapse: 0.012, ahead: 2.6, current: 1 },
       bus: { lag: 0.2, jit: 0.045, lapse: 0.012, look: 0.7, know: 0.985, brush: 0.19, watch: 0.97, taps: 460 },
-      steam: { lag: 0.18, jit: 0.03, lapse: 0.01, hills: 0.9 },
+      steam: { lag: 0.18, jit: 0.03, lapse: 0.01, hills: 0.9, taps: 460 },
       tube: { lag: 0.25, jit: 0.045, lapse: 0.008, sprint: 460, away: 0.18 },
     },
   };
@@ -510,6 +510,11 @@ window.PLAYERS = (() => {
       let miss = 0;
       let turned = 0;
       return t => {
+        /* along the platform they tap as fast as they can */
+        if (e.sprint()) {
+          e.hold = Math.floor((t * q.taps) / 30) % 2 === 0;
+          return;
+        }
         let w = want;
         if (e.air) {
           const fall = e.vy < 30;
@@ -526,7 +531,9 @@ window.PLAYERS = (() => {
         const wall = e.next();
         const away = wall ? (wall.d - e.d) / Math.max(80, e.vx) : 9;
         const low = !e.air || e.y - e.ground(e.d) < 12;
-        if (low && away < 0.75) w = away > 0.17 + ex;
+        if (wall && wall.kind === 'bog') {
+          if (away < 0.17 + ex) w = false;
+        } else if (low && away < 0.75) w = away > 0.17 + ex;
         else if (!low && away < 0.2 + ex) w = false;
         if (w !== want) {
           want = w;

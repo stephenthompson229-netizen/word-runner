@@ -22,8 +22,9 @@ import {
 import { MAJOR, PARKSONGS } from '../../sound/tunes.js';
 import { OLY_TEXT } from '../olympic/race.js';
 import { tuPerson } from '../tube/race.js';
-import { drawBunting, drawRock, drawSheep, drawWales, hoFir } from '../horse/race.js';
+import { drawBunting, drawRock, drawWales, hoFir } from '../horse/race.js';
 import { drawGate, drawSlip, drawSmoke } from './driver.js';
+import { drawPlatform, drawThing, drawWeather } from './things.js';
 import { CROSS_LOOKS, crossStrip } from '../cross/race.js';
 
 /* ---------- the race ----------
@@ -40,7 +41,8 @@ const stHills = dice => {
   let d = 260,
     up = true;
   const turn = T.turn * T.mile;
-  while (d < L - 420) {
+  /* the last stretch is flat, for the platform */
+  while (d < L - T.sprint[0] - 560) {
     const m = d / T.mile,
       far = m < T.turn ? m : m - T.turn,
       hard = m < 1 ? 0 : m < T.turn ? 0.3 + (0.4 * far) / 7 : 0.55 + 0.45 * Math.min(1, far / 5),
@@ -63,9 +65,13 @@ const stHills = dice => {
   list.push([L - 60, 0], [L + 2600, 0]);
   return list;
 };
-/* wins: how often this runner has beaten the train before. Each one puts more coal on the fire, and gets the train home a little sooner. */
-export const steamHome = wins => STEAM.home - Math.min(STEAM.coal.most, wins) * STEAM.coal.secs;
-export const makeSteam = (dice = Math.random, wins = 0) => {
+/* wins: how often this runner has beaten the train before. Each one puts more coal on the fire, and gets the train home a little sooner. lost: how many races they lost before the first win, which gives the driver time for tea. */
+export const steamHome = (wins, lost = 0) => {
+  const { home, coal, tea } = STEAM;
+  if (wins) return home - Math.min(coal.most, wins) * coal.secs;
+  return home + Math.min(tea.most, Math.max(0, lost - tea.from + 1) * tea.secs);
+};
+export const makeSteam = (dice = Math.random, wins = 0, lost = 0) => {
   const T = STEAM,
     L = T.miles * T.mile,
     hills = stHills(dice),
@@ -76,7 +82,7 @@ export const makeSteam = (dice = Math.random, wins = 0) => {
       vy: 0,
       s: 0,
       t: 0,
-      home: steamHome(wins),
+      home: steamHome(wins, lost),
       air: false,
       hold: false,
       steam: 0,
@@ -88,7 +94,21 @@ export const makeSteam = (dice = Math.random, wins = 0) => {
       walls: [],
       whistles: [],
       hills,
-      count: { smooth: 0, thud: 0, walls: 0, whistle: 0, full: 0, land: 0, leaps: 0, gates: 0, slip: 0 },
+      count: {
+        smooth: 0,
+        thud: 0,
+        walls: 0,
+        whistle: 0,
+        full: 0,
+        land: 0,
+        leaps: 0,
+        gates: 0,
+        slip: 0,
+        bogs: 0,
+        sheep: 0,
+        gold: 0,
+        taps: 0,
+      },
       run: 0,
       best: 0,
       top: 0,
@@ -132,7 +152,10 @@ export const makeSteam = (dice = Math.random, wins = 0) => {
     hills.forEach(([d, y], i) => {
       if (y < 40 || d < T.mile) return;
       n++;
-      if (n % 5 === 0) e.walls.push({ d: d + STEAM.wall[2], done: 0 });
+      if (n % 5 === 0) e.walls.push({ d: d + STEAM.wall[2], done: 0, kind: 'wall' });
+      if (n % 7 === 3 && n % 5 && d > T.sheep[0] * T.mile)
+        e.walls.push({ d: d + STEAM.wall[2], at: d + STEAM.wall[2], done: 0, kind: 'sheep', n });
+      if (n % 4 === 2 && d > 2 * T.mile) e.whistles.push({ d: d + 140, y: y + T.gold[0], got: 0, gold: true });
       if (n % 3 === 1) {
         const v = 315;
         for (let k = 1; k < 4; k++) {
@@ -147,10 +170,29 @@ export const makeSteam = (dice = Math.random, wins = 0) => {
         .filter(h => h[1] >= 40)
         .sort((a, b) => Math.abs(a[0] - at * T.mile) - Math.abs(b[0] - at * T.mile))[0];
       e.walls = e.walls.filter(w => Math.abs(w.d - d) > 500);
-      e.walls.push({ d: d + T.wall[2], done: 0, gate: true });
+      e.walls.push({ d: d + T.wall[2], done: 0, kind: 'gate', gate: true });
     }
+    /* bogs, in every fourth dip that has room for one */
+    let dips = 0;
+    hills.forEach(([d, y], i) => {
+      const m = d / T.mile,
+        flat = Math.abs(m - T.turn) < 0.6;
+      if (y > 20 || m < T.bog[0] || m > T.bog[1] || flat || !hills[i + 1] || hills[i + 1][1] < 40) return;
+      if (dips++ % 4 === 0 && !e.walls.some(w => Math.abs(w.d - d) < 170))
+        e.walls.push({ d: d - T.bog[2] / 2, len: T.bog[2], done: 0, kind: 'bog' });
+    });
     e.walls.sort((a, b) => a.d - b.d);
   }
+  /* the weather on the way home. wind: 1 from behind, -1 in the face, 0 for none */
+  const gust = dice() < 0.5 ? 1 : -1,
+    within = ([a, b], m) => m > a && m < b;
+  e.rain = () => within(T.rain, e.d / T.mile);
+  e.wind = () => {
+    const i = T.wind.at.findIndex(x => within(x, e.d / T.mile));
+    return i < 0 ? 0 : i ? -gust : gust;
+  };
+  const even = () => T.smooth[0] - (e.rain() ? T.rain[2] : 0);
+  e.sprint = () => e.d > L - T.sprint[0];
   /* where the train is, in miles */
   e.train = () => stTrain(e.tt, e.home);
   e.shut = w => {
@@ -196,7 +238,7 @@ export const makeSteam = (dice = Math.random, wins = 0) => {
     }
     const m = e.slope(x),
       into = ((Math.atan2(v, e.vx) - Math.atan(m)) * -180) / Math.PI;
-    return { d: x, m, good: m < -0.1 && into < T.thud[0] - 6, smooth: m < -0.1 && into < T.smooth[0] - 2 };
+    return { d: x, m, good: m < -0.1 && into < T.thud[0] - 6, smooth: m < -0.1 && into < even() - 2 };
   };
   /* a helping hand: a flight that would come down on an uphill slope is made a little longer or shorter, up to the limits in T.help, so that it reaches the nearest downhill. aim is what the picture shows: the landing place, and whether it is a good one. */
   /* It is there to teach, so it fades away as the miles go by: T.fade. */
@@ -262,7 +304,14 @@ export const makeSteam = (dice = Math.random, wins = 0) => {
       e.aim = null;
     }
     /* letting go just before a wall is a leap over it */
+    for (const w of e.walls) if (w.kind === 'sheep' && !w.done) w.d = w.at + T.sheep[1] * Math.sin(e.t * 1.4 + w.n);
     const near = e.next();
+    /* tapping makes a runner faster along the platform */
+    if (e.sprint() && (e.tapped || (e.hold && !e.held1))) {
+      e.s = Math.max(e.s, Math.min(T.sprint[2], e.s + T.sprint[1]));
+      e.count.taps++;
+    }
+    e.tapped = false;
     const low = !e.air || e.y - e.ground(e.d) < T.wall[0];
     if (e.held1 && !e.hold && low && near && !near.leapt && near.d - e.d < e.vx * T.wall[3]) {
       near.leapt = true;
@@ -270,6 +319,8 @@ export const makeSteam = (dice = Math.random, wins = 0) => {
       e.airT = 0;
       e.y += 0.5;
       e.vx += T.wall[5];
+      /* the far side of a bog is uphill, so a leap over one never ends with a thud */
+      e.sure = near.kind === 'bog';
       e.vy = Math.max(0, e.vy) + T.wall[4];
       e.count.leaps++;
       e.news.push('leap');
@@ -277,7 +328,13 @@ export const makeSteam = (dice = Math.random, wins = 0) => {
     e.held1 = e.hold;
     /* holding on the way up to a wall is a crouch before the leap, and does not make the runner heavy */
     const away = near ? (near.d - e.d) / Math.max(80, e.vx) : 9;
-    e.crouch = e.hold && low && !!near && !near.leapt && away < (e.slope(e.d) > -0.05 ? 1.6 : T.wall[3] * 2.5);
+    e.crouch =
+      e.hold &&
+      low &&
+      near?.kind !== 'bog' &&
+      !!near &&
+      !near.leapt &&
+      away < (e.slope(e.d) > -0.05 ? 1.6 : T.wall[3] * 2.5);
     const g = T.pull * (e.hold && !e.crouch ? T.dive : 1) * e.help,
       was = e.d;
     e.full = Math.max(0, e.full - dt);
@@ -315,6 +372,7 @@ export const makeSteam = (dice = Math.random, wins = 0) => {
     } else {
       e.airT += dt;
       e.vy -= g * dt;
+      e.vx = Math.max(90, e.vx + e.wind() * T.wind.push * dt);
       if (!e.full) e.vx -= (e.vx - T.base) * 0.05 * dt;
       else if (e.vx < base) e.vx += (base - e.vx) * dt;
       e.d += e.vx * dt;
@@ -328,17 +386,19 @@ export const makeSteam = (dice = Math.random, wins = 0) => {
           v = (e.vx + e.vy * m) * c;
         e.y = gy;
         e.air = false;
+        const sure = e.sure;
+        e.sure = false;
         e.s = Math.max(70, v, Math.hypot(e.vx, e.vy) * T.keep);
         if (e.airT > 0.28) {
           e.count.land++;
-          if (into < T.smooth[0] && m < -0.08) {
+          if (into < even() && m < -0.08) {
             e.count.smooth++;
             e.run++;
             e.s += Math.min(T.smooth[3], T.smooth[1] + T.smooth[2] * (e.run - 1));
             e.best = Math.max(e.best, e.run);
             boil(T.steam.land);
             e.news.push('smooth');
-          } else if (into > T.thud[0]) {
+          } else if (into > T.thud[0] && !sure) {
             /* nothing can slow down a runner with full steam */
             if (!e.full) {
               e.s = Math.max(80, e.s * T.thud[1]);
@@ -356,7 +416,7 @@ export const makeSteam = (dice = Math.random, wins = 0) => {
       }
     }
     for (const w of e.walls)
-      if (!w.done && w.d > was && w.d <= e.d) {
+      if (!w.done && w.d > was - 2 && w.d <= e.d) {
         w.done = 1;
         if (w.gate && !e.shut(w)) e.news.push('open');
         else if (w.gate && !w.leapt && e.y - e.ground(w.d) < T.wall[0]) {
@@ -370,6 +430,16 @@ export const makeSteam = (dice = Math.random, wins = 0) => {
           e.run = 0;
           e.news.push('gate');
           return;
+        } else if (w.kind === 'bog' || w.kind === 'sheep') {
+          if (w.leapt || e.y - e.ground(w.d) >= (w.kind === 'bog' ? 5 : T.wall[0])) e.news.push('over');
+          else {
+            w.hit = e.t;
+            e.count[w.kind === 'bog' ? 'bogs' : 'sheep']++;
+            if (!e.full) e.s *= w.kind === 'bog' ? T.bog[3] : T.sheep[2];
+            if (e.air && !e.full) e.vx *= w.kind === 'bog' ? T.bog[3] : T.sheep[2];
+            e.run = 0;
+            e.news.push(w.kind);
+          }
         } else if (!w.leapt && e.y - e.ground(w.d) < T.wall[0]) {
           w.hit = e.t;
           e.count.walls++;
@@ -384,9 +454,9 @@ export const makeSteam = (dice = Math.random, wins = 0) => {
     for (const w of e.whistles)
       if (!w.got && Math.abs(w.d - e.d) < 24 && Math.abs(w.y - (e.y + 50)) < 44) {
         w.got = e.t;
-        e.count.whistle++;
-        boil(T.steam.whistle);
-        e.news.push('whistle');
+        e.count[w.gold ? 'gold' : 'whistle']++;
+        boil(w.gold ? T.gold[1] : T.steam.whistle);
+        e.news.push(w.gold ? 'gold' : 'whistle');
       }
     e.top = Math.max(e.top, e.air ? e.vx : e.s);
     if (!e.back && !e.turning && e.d >= T.turn * T.mile) {
@@ -828,8 +898,7 @@ export const drawValley = (c, w, e, q) => {
     } else if (k === 'high') {
       if (r > 0.6) drawRock(c, 0, 0, 0.8 + rnd(i + 2) * 0.6, Math.abs(i));
       else if (r > 0.3) disc(c, 0, -5, 22, '#9a5fa0', 10);
-    } else if (r > 0.66) drawSheep(c, 0, 0, 0.8, t, i);
-    else if (r > 0.3) {
+    } else if (r > 0.3) {
       limb(c, [0, 0], [0, -30], 7, '#5b4030');
       disc(c, 0, -46, 23, '#5d9a48');
       disc(c, -16, -36, 16, '#4f8a3e');
@@ -906,16 +975,19 @@ export const drawValley = (c, w, e, q) => {
       stText(c, dn ? 'HOLD' : 'LET GO', x, y + 2, 26, dn ? '#24102f' : '#fff', 86, side);
     }
   });
+  drawPlatform(c, at(T.miles * M - T.sprint[0] - 40), at(T.miles * M + 420), Y(0), Z, w, t);
   /* walls and whistles */ for (const v of e.walls) {
     const x = at(v.d);
     if (x <= -50 || x >= w + 50) continue;
     const y = Y(e.ground(v.d)) + 4,
       away = (v.d - e.d) / Math.max(80, e.vx);
     const shut = v.gate && e.shut(v);
-    if (v.gate) drawGate(c, x, y, Z, shut, t);
+    if (v.kind === 'bog' || v.kind === 'sheep') drawThing(c, v, e, at, Y, Z, t);
+    else if (v.gate) drawGate(c, x, y, Z, shut, t);
     else drawStWall(c, x, y, Z * 0.88, v.hit);
     /* what to do, over the wall that is coming, until they have the idea */
-    if ((v.gate ? shut && !e.wait : q.tips) && !v.done && !v.leapt && away > 0 && away < 1.5) {
+    const met = e.walls.filter(a => a.done && a.kind === v.kind).length;
+    if (v === e.next() && (v.gate ? !e.wait : met < 2) && !v.done && !v.leapt && away > 0 && away < 1.5) {
       const now = away < T.wall[3];
       box(c, x - 50, y - 176 * Z - 24, 100, 33, now ? '#ffd23d' : '#e9ff6a', 10);
       stText(c, now ? 'LET GO' : 'HOLD', x, y - 176 * Z + 2, 26, '#24102f', 90, side);
@@ -929,6 +1001,13 @@ export const drawValley = (c, w, e, q) => {
       if (k < 1)
         for (let i = 0; i < 6; i++)
           star(c, x + Math.cos(i) * 40 * k, Y(v.y) + Math.sin(i * 1.7) * 40 * k, 7 * (1 - k), '#ffd23d');
+      continue;
+    }
+    if (v.gold) {
+      disc(c, x, Y(v.y), (31 + Math.sin(t * 6) * 3) * Z, '#ffd23d70');
+      for (let i = 0; i < 4; i++)
+        star(c, x + Math.cos(t * 2 + i * 1.57) * 34 * Z, Y(v.y) + Math.sin(t * 2 + i * 1.57) * 34 * Z, 6 * Z, '#fff');
+      drawBrass(c, x, Y(v.y) + Math.sin(t * 4 + v.d) * 3, 25 * Z);
       continue;
     }
     disc(c, x, Y(v.y), 23 * Z, '#fff6cf60');
@@ -1071,6 +1150,7 @@ export const drawValley = (c, w, e, q) => {
         star(c, X + Math.cos(t * 9 + i * 2.1) * 22, y - 132 * Z + Math.sin(t * 9 + i * 2.1) * 6, 5, '#ffd23d');
   }
   c.restore();
+  drawWeather(c, w, t, q.rain || 0, e.wind() * (q.flip < 0 ? -1 : 1));
   const engine = at(q.train * M) + 40 * Z;
   return { x: q.flip < 0 ? w - engine : engine, y: Y(ST_TRACK) - 120 * Z };
 };

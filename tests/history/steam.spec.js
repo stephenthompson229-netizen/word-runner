@@ -66,3 +66,19 @@ test('somebody who won before wins were counted keeps everything, and meets a tr
   const after = await mine(p);
   assert.deepEqual([after.steamBest, after.steamWins], [4700, 2], 'the old best time is safe');
 });
+
+test('until the first win, each race lost gives a little more time, and a win puts that away for good', async ({
+  game,
+}) => {
+  const p = await game.open({ fast: true, save: JSON.stringify(midway().save) });
+  const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-6, `${a}, and not ${b}`);
+  const [first, tea, coal] = await p.evaluate(() => [STEAM.home, STEAM.tea.secs, STEAM.coal.secs]);
+  for (const more of [0, 0, 1]) near(await race(p, false), first + more * tea);
+  assert.equal((await mine(p)).steamMiss, 3);
+  assert.match(await p.words('#trEnd'), /longer cup of tea/);
+  near(await race(p, false, true), first); // practice is always the same, and is not counted
+  near(await race(p, true), first + 2 * tea);
+  near(await race(p, false), first - coal);
+  const r = await mine(p);
+  assert.deepEqual([r.steamMiss, r.steamWins], [3, 1], 'a race lost after that is not counted');
+});

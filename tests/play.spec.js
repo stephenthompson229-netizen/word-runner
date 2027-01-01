@@ -1041,6 +1041,77 @@ test('in the steam train race, the driver answers back, the carriages pull, and 
   assert.ok(stood[2] > leapt[2] + 1, 'a runner who does not leap has to wait');
 });
 
+test('in the steam train race, bogs and sheep can be leapt, the wind helps or hinders, and tapping wins the sprint', async ({
+  game,
+}) => {
+  const p = await game.open();
+  const got = await p.evaluate(() => {
+    const out = {};
+    const meet = (kind, leap) => {
+      const e = WR.makeSteam(() => 0.5);
+      const w = e.walls.find(x => x.kind === kind);
+      e.d = w.d - 150;
+      e.y = e.ground(e.d);
+      e.s = 260;
+      for (let i = 0; i < 300 && !w.done; i++) {
+        e.hold = leap && w.d - e.d > e.vx * 0.25;
+        e.step(1 / 60);
+      }
+      return [e.count.leaps, e.count.bogs + e.count.sheep];
+    };
+    for (const k of ['bog', 'sheep']) out[k] = [meet(k, true), meet(k, false)];
+    /* in the air with the wind behind, against, and none */
+    const fly = n => {
+      const e = WR.makeSteam(() => 0.5);
+      Object.assign(e, { d: 9 * STEAM.mile, back: true, air: true, y: 400, vx: 300, vy: 0 });
+      e.wind = () => n;
+      e.step(0.4);
+      return e.vx;
+    };
+    out.wind = [1, 0, -1].map(fly);
+    /* a golden whistle fills more of the boiler */
+    const g = WR.makeSteam(() => 0.5);
+    const gold = g.whistles.find(x => x.gold);
+    Object.assign(g, { d: gold.d - 2, y: gold.y - 50, air: true, vx: 300, vy: 0 });
+    g.step(1 / 60);
+    out.gold = [g.count.gold, g.steam];
+    /* the platform: not touching the button, holding it down, and tapping it */
+    const sprint = how => {
+      const e = WR.makeSteam(() => 0.5);
+      Object.assign(e, { back: true, t: 40, tt: 40, d: STEAM.miles * STEAM.mile - STEAM.sprint[0] + 1, s: 250 });
+      let n = 0;
+      while (!e.end && n++ < 900) {
+        e.hold = how === 'hold' || (how === 'tap' && n % 10 < 5);
+        e.step(1 / 60);
+      }
+      return e.t;
+    };
+    out.sprint = ['none', 'hold', 'tap'].map(sprint);
+    /* there is always room between the things in the way, and the last stretch is clear */
+    out.room = Array.from({ length: 200 }, () => {
+      const e = WR.makeSteam();
+      const at = e.walls.map(x => x.at || x.d);
+      return [Math.min(...at.slice(1).map((d, i) => d - at[i])), STEAM.miles * STEAM.mile - at.at(-1)];
+    });
+    return out;
+  });
+  assert.deepEqual(got.bog, [
+    [1, 0],
+    [0, 1],
+  ]);
+  assert.deepEqual(got.sheep, [
+    [1, 0],
+    [0, 1],
+  ]);
+  assert.ok(got.wind[0] > got.wind[1] + 10 && got.wind[1] > got.wind[2] + 10, got.wind.join());
+  assert.equal(got.gold[0], 1);
+  assert.ok(got.gold[1] > 0.3, `${got.gold[1]}`);
+  const [none, hold, tap] = got.sprint;
+  assert.ok(tap < none - 0.3 && tap < hold - 0.25, got.sprint.join());
+  assert.ok(Math.min(...got.room.map(x => x[0])) > 120, `${Math.min(...got.room.map(x => x[0]))}`);
+  assert.ok(Math.min(...got.room.map(x => x[1])) > 700);
+});
+
 test('in the School Bus, a label says jump or duck until somebody has the idea', async ({ game }) => {
   const p = await game.open({ live: true });
   await p.runner(24);

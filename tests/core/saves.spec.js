@@ -85,6 +85,7 @@ test('what cannot be true is refused', async () => {
     ['busBest', -1],
     ['busMiss', -1],
     ['steamWins', -1],
+    ['steamMiss', -1],
     ['streak', { n: 5, best: 4, last: 1 }],
     ['beach', 2],
   ])

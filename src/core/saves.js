@@ -151,6 +151,7 @@ export const SAVE = {
   shown: {},
   cur: { start: () => null, tidy: (v, { Q }) => goodRound(v, Q) },
   body: { start: () => firstLook() },
+  steamMiss: { ok: v => v === undefined || whole(0, 1e6)(v) }, // races lost to the steam train before the first win
   busMiss: { ok: v => v === undefined || whole(0, 1e6)(v) }, // school buses missed in a row
   ...SCORE_FIELDS,
 };
