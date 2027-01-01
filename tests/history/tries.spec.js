@@ -86,7 +86,8 @@ test('the shop and the lists say which challenges are complete', async ({ game }
   const p = await game.open();
   await p.runner(24, { train: { tube2: 1, tube2s: 400, steam: 0 }, owedSteam: 1, beachTop: 900 });
   await challenges(p);
-  assert.match(await rowOf(p, 'tube'), /Race the Tube Complete .*Master level: 5 tries left Complete/);
+  /* Safari leaves the space out when it copies the words next to a label */
+  assert.match(await rowOf(p, 'tube'), /Race the Tube Complete .*Master level: 5 tries left ?Complete/);
   assert.match(await rowOf(p, 'mile'), /Complete .*Master level: 300 points$/);
   for (const k of ['steam', 'beach']) assert.doesNotMatch(await rowOf(p, k), /Complete/, k);
   await p.click('#shelves [data-k=chal][data-id=tube]');
