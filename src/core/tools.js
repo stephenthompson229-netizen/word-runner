@@ -5,6 +5,11 @@ export const mmss = t => {
   t = Math.floor(t);
   return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
 };
+/* the time on the clock, so many seconds after `start`, which is in minutes after midnight: 2:41 */
+export const dayTime = (start, secs) => {
+  const m = Math.floor(start + secs / 60 + 1e-6);
+  return `${Math.floor(m / 60) % 12 || 12}:${String(m % 60).padStart(2, '0')}`;
+};
 export const shuffle = a => {
   for (let i = a.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));

@@ -1685,6 +1685,51 @@ const SWIM_PRIZE = {
     glass: { id: 'gsw', name: 'Swimming goggles', c: '#23b5d8', style: 'swim' },
   },
 };
+/* Catch the School Bus: get up, get ready and run to the bus stop before the bus goes. It opens at `from`, which is 9am on 2 January 2027 in London. Before that, only the practice in Settings shows it.
+   How it works (makeBus) is in src/challenges/bus/race.js. start: the time of day when it begins, in minutes after midnight. clock: seconds of the morning for each second on the screen. If it changes, old best times are no longer fair. leave: how many seconds on the screen until the bus goes, so 64 is 20 minutes.
+   gap: seconds between one job and the next. wrong: seconds lost by choosing the wrong thing. forgot: seconds to go back for each thing that is not in the bag.
+   teeth: how many strokes, the fewest seconds between two of them, and how long the froth stops you when it is too fast. list: how many things are on it, how long it is shown, and how soon it can be put away. hide: how many times a little brother swaps the boxes that your shoe is in, or 0 for no brother, how long he shows it, and the seconds for each swap.
+   run: how far it is, in drawing units, how many roads there are, the units between one thing and the next, and units a second. air and low: how long a jump and a duck last. body: half the width of a runner. slow and stuck: the speed after touching something, and for how long. flow: how much faster each clean pass makes the runner, and the most it can add up to.
+   look: how far from a road it is time to stop, how long it takes to look both ways, and how long the lollipop lady holds you back if you forget. */
+const BUS = {
+  cost: 200,
+  from: '2027-01-02T09:00:00Z',
+  fresh: 3,
+  start: 8 * 60 + 10,
+  clock: 18.75,
+  leave: 64,
+  gap: 0.35,
+  wrong: 1.5,
+  forgot: 3.6,
+  teeth: { strokes: 16, least: 0.13, froth: 0.9 },
+  list: { n: 4, secs: 4.5, least: 0.8 },
+  hide: { swaps: 0, show: 1.1, secs: 0.45 },
+  run: {
+    long: 6800,
+    roads: 2,
+    gap: [250, 380],
+    speed: 205,
+    air: 0.8,
+    low: 0.8,
+    body: 12,
+    slow: 0.2,
+    stuck: 0.9,
+    flow: [0.015, 0.18],
+  },
+  look: { far: 230, secs: 0.9, late: 2.6 },
+};
+const BUS_PRIZE = {
+  n: 'bus',
+  name: 'Golden bus pass',
+  outfit: 'School star',
+  vest: { id: 'abu', name: 'School jumper and tie', c: '#1f3a6e', d: '#ffcf33', e: '#c8202f', style: 'school' },
+  kit: {
+    short: { id: 'kbu', name: 'School shorts', c: '#6a7080', d: '#4a5060', e: '#8d93a3', style: 'school' },
+    sock: { id: 'xbu', name: 'School socks', c: '#7b8191', d: '#ffcf33', e: '#1f3a6e', style: 'school' },
+    hat: { id: 'hbu', name: 'School cap', c: '#1f3a6e', style: 'school' },
+    glass: { id: 'gbu', name: 'Round glasses', c: '#3a2a20', style: 'round' },
+  },
+};
 /* THE PRIME QUESTION, on the Run page on New Year's Day 2027 only, from 9am to midnight in London. pts: the points for getting it right. short: the name of the badge among the medals.
    answers: [what it says, the hint for somebody who chose it]. The right one has no hint. why: the reason, once it is won. The card is in src/pages/prime.js. */
 const PRIME = {
@@ -1752,6 +1797,13 @@ const BUILD = {
       lt: 0.2,
       base: 0.7,
       why: 'A long swim against the wind builds a huge engine, without a single step on hard ground.',
+    },
+    bus: {
+      hard: 2,
+      vo2: 0.6,
+      lt: 0.3,
+      base: 0.1,
+      why: 'A mad dash with a heavy bag is a proper sprint session before breakfast has gone down.',
     },
     oly: { hard: 5, vo2: 0.7, lt: 0.2, base: 0.1, why: 'The toughest race of all sharpens everything, VO2 max most.' },
   },

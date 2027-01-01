@@ -11,6 +11,8 @@ const WANT = {
   steam: { normal: ['aim', 40, 60], master: ['aim', 15, 45] },
   /* the owner asked for this one to be a little easier than the others */
   swim: { normal: ['aim', 55, 75], master: ['aim', 10, 45] },
+  /* this one is for children going back to school, so a good player should usually catch it */
+  bus: { normal: ['aim', 65, 90], master: ['aim', 10, 45] },
   tube: { normal: ['aim', 40, 60], master: ['aim', 10, 45] },
   horse: { normal: ['aim', 40, 60], master: ['aim', 5, 45] },
   oly: { normal: ['now', 30, 75], master: ['aim', 8, 45] },
@@ -24,6 +26,7 @@ const WANT = {
 const NAMES = {
   steam: 'Beat the Steam Train',
   swim: 'New Year’s Swim',
+  bus: 'Catch the School Bus',
   tube: 'Race the Tube',
   horse: 'Man v Horse',
   oly: 'Olympic final',

@@ -17,6 +17,7 @@ const CHALLENGES = {
   horse: { paid: 'owedHorse', fresh: { horseTop: undefined } },
   tube: { paid: 'owedTube' },
   steam: { paid: 'owedSteam' },
+  bus: { paid: 'owedBus' },
   swim: { paid: 'owedSwim' },
   mile: { paid: 'owedMile', fresh: { mileTop: undefined } },
   oly: { paid: 'owedOly', fresh: { olyTop: undefined } },

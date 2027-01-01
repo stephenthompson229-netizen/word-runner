@@ -10,6 +10,7 @@ import { ultraBrief, ultraNeed, ultraOpen, ultraParty, ultraPic, ultraShelf, ult
 import { horseBrief, horseParty, horseShelf, horseSoFar, horseTime } from './horse/page.js';
 import { tubeBrief, tubeParty, tubeSecs, tubeShelf } from './tube/page.js';
 import { steamBrief, steamNeed, steamOpen, steamParty, steamShelf, steamTime } from './steam/page.js';
+import { busBrief, busParty, busShelf, busTime } from './bus/page.js';
 import { swimBrief, swimParty, swimShelf, swimTime } from './swim/page.js';
 import { mileBrief, mileOpen, mileParty, mileShelf } from './mile/page.js';
 import { olyBrief, olyOpen, olyParty, olyPlace, olyShelf, olyTime } from './olympic/page.js';
@@ -25,6 +26,7 @@ import { ultraBadge } from './ultra/race.js';
 import { horseBadge, horsePic } from './horse/race.js';
 import { tubeBadge, tubePic } from './tube/race.js';
 import { steamBadge, steamPic } from './steam/race.js';
+import { busBadge, busPic } from './bus/street.js';
 import { swimBadge, swimPic } from './swim/sea.js';
 import { owedOf } from '../core/saves.js';
 import { openChallenge } from './steps.js';
@@ -270,6 +272,26 @@ export const PLAY = Object.fromEntries(
         e.end === 'done',
         Math.max(1, Math.min(STEAM.clock - 1, e.clock())),
         `The express got home first. You had ${Math.max(0.1, STEAM.miles - e.d / STEAM.mile).toFixed(1)} miles to go. Smooth landings fill the boiler, and full steam wins races`,
+      ],
+    },
+    bus: {
+      pic: r => busBadge(!r || !!r.train.bus),
+      score: r => busTime(r) || 'Finished',
+      rank: r => r.busBest || 1e6,
+      scene: () => busPic(),
+      shelf: r => busShelf(r),
+      brief: (g, r) => busBrief(g, r),
+      party: () => busParty(),
+      cup: r => [
+        `Won by being on the school bus before it went.${r.busBest ? ` Your quickest morning is ${busTime(r)}` : ''}`,
+        `Catch the School Bus to win this and the ${BUS_PRIZE.outfit} outfit. It is open to everybody in the shop`,
+      ],
+      says: e => [
+        e.end === 'done',
+        e.clock(),
+        e.forgot.length
+          ? 'The bus went without you. You had to run back for something you forgot. Say the list out loud while you can see it'
+          : 'The bus went without you. Keep your eyes on the right-hand side, and jump or duck just before you get there',
       ],
     },
     swim: {

@@ -7,6 +7,10 @@
     t = Math.floor(t);
     return Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0");
   };
+  var dayTime = (start, secs2) => {
+    const m = Math.floor(start + secs2 / 60 + 1e-6);
+    return `${Math.floor(m / 60) % 12 || 12}:${String(m % 60).padStart(2, "0")}`;
+  };
   var shuffle = (a) => {
     for (let i = a.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
@@ -561,7 +565,7 @@
     return trained({ ...doneOf(r), ...t }) - (o ? o[0] * Math.max(0, 1 - (n - o[1]) / 20) : 0);
   };
   var grownTo = (t, k, n) => {
-    const top = topOf(t), to = Math.round((t[k] + n) * 100) / 100, next = to >= top ? topOf({ ...t, [k]: top }) : top;
+    const top2 = topOf(t), to = Math.round((t[k] + n) * 100) / 100, next = to >= top2 ? topOf({ ...t, [k]: top2 }) : top2;
     return Math.min(next, to);
   };
   var nextSaves = (r, k, n = 1) => fitness(r) - fitness(r, { ...r.train, [k]: grownTo(r.train, k, n) });
@@ -776,6 +780,22 @@
         "#ffcf4a",
         ["Express driver’s cap", "steam", "#0f5c3a"],
         ["Brass goggles", "round", "#ffcf4a"]
+      ]
+    },
+    bus: {
+      title: "Catch the School Bus: little brother",
+      gate: 4,
+      goal: "Catch the bus with a longer list, and a little brother who hides your shoe",
+      word: clockWord,
+      trophy: "Head of the school trophy",
+      out: [
+        "Head of the school",
+        "school",
+        "#6a1f2e",
+        "#ffcf4a",
+        "#1f3a6e",
+        ["Head’s cap", "school", "#6a1f2e"],
+        ["Gold round glasses", "round", "#ffcf4a"]
       ]
     },
     swim: {
@@ -1127,8 +1147,8 @@
         const k = i / n;
         f(mid - px + 2 * px * k, y + 4 * sag2 * k * (1 - k), i);
       }
-    }, top = h * 0.33;
-    [-1, 1].forEach((d) => box(c, mid + d * px - 4, top - 14, 8, back2 + 40 - top, "#4a2c1a", 3));
+    }, top2 = h * 0.33;
+    [-1, 1].forEach((d) => box(c, mid + d * px - 4, top2 - 14, 8, back2 + 40 - top2, "#4a2c1a", 3));
     const text = (s, x, y, z2, f, max) => {
       c.textAlign = "center";
       c.font = `800 ${z2}px "Barlow Condensed","Arial Narrow",sans-serif`;
@@ -1161,7 +1181,7 @@
     c.restore();
     text("That means congratulations in Swahili", mid, by + 122, 24, "#fff", w - 30);
     hang(
-      top,
+      top2,
       26,
       (x, y, i) => {
         const on = (i + Math.floor(b)) % 3;
@@ -1171,7 +1191,7 @@
       17
     );
     hang(
-      top + 30,
+      top2 + 30,
       24,
       (x, y, i) => poly(
         c,
@@ -1411,10 +1431,10 @@
     }
   };
   var drawEars = (c, q, hat) => {
-    const top = hat ? -22 : -16.5;
+    const top2 = hat ? -22 : -16.5;
     c.beginPath();
     c.moveTo(-3, 1);
-    c.quadraticCurveTo(-6, top + 3, -1.6, top);
+    c.quadraticCurveTo(-6, top2 + 3, -1.6, top2);
     c.lineWidth = 3;
     c.strokeStyle = q.c;
     c.stroke();
@@ -2101,11 +2121,11 @@
     limb(c, [5.2, -1.6], [7, -2.4], 0.9, col === "#ffffff" ? "#b9c4d6" : "rgba(255,255,255,.75)");
   };
   var drawHat = (c, style, col) => {
-    const d = tint(col, 0.74), dome = (top, low) => {
+    const d = tint(col, 0.74), dome = (top2, low) => {
       c.beginPath();
       c.moveTo(-13, low);
-      c.bezierCurveTo(-15, top + 2, -8, top, -1, top);
-      c.bezierCurveTo(8, top, 12, top + 5, 11.6, low - 1.6);
+      c.bezierCurveTo(-15, top2 + 2, -8, top2, -1, top2);
+      c.bezierCurveTo(8, top2, 12, top2 + 5, 11.6, low - 1.6);
       c.quadraticCurveTo(0, low - 5, -13, low);
       c.closePath();
       c.fillStyle = col;
@@ -2893,11 +2913,11 @@
     const drawArm = (p, back2) => {
       const holds = look2.flag && !back2, sips = look2.sip && !back2, u = rag ? rag.arm[back2 ? 1 : 0] : sips ? 1.36 : holds ? 1.1 + 0.05 * Math.sin(p * 2) : win ? back2 ? 2.5 : 2.75 : rest ? -0.35 * Math.sin(p) - 0.05 : -(0.35 + 0.55 * A) * Math.sin(p) * 1.35 - 0.15, e = rag ? u + rag.elbow : sips ? 3.37 : holds ? 2.6 : u + (win ? 0.25 : rest ? 0.35 : 1.55), sk = back2 ? dark : skin;
       const el = [sh[0] + 17 * Math.sin(u), sh[1] + 3 + 17 * Math.cos(u)], hd = [el[0] + 16 * Math.sin(e), el[1] + 16 * Math.cos(e)];
-      const top2 = [sh[0], sh[1] + 3], k = (7 + bulk * 0.7) / 7, tone2 = back2 ? [skin, dark, deep] : [lit, skin, dark];
+      const top3 = [sh[0], sh[1] + 3], k = (7 + bulk * 0.7) / 7, tone2 = back2 ? [skin, dark, deep] : [lit, skin, dark];
       disc(c, ...el, 2.9 * k, sk);
       const up = flesh(
         c,
-        top2,
+        top3,
         el,
         [
           [-0.2, 3.4, 3.4],
@@ -2959,7 +2979,7 @@
         disc(c, ...el, 4 * k, q);
         const u2 = flesh(
           c,
-          top2,
+          top3,
           el,
           [
             [-0.36, 4, 4],
@@ -2991,8 +3011,8 @@
       if (!look2.vest) {
         const q = back2 ? "#7f8590" : "#a7adb8", at = flesh(
           c,
-          top2,
-          mix(top2, el, 0.62),
+          top3,
+          mix(top3, el, 0.62),
           [
             [-0.36, 4, 4],
             [0, 5.3, 5.2],
@@ -3354,7 +3374,7 @@
     const big = { child: 1.18, teen: 1 }[age] || 0.92;
     c.translate(0, 12 * (1 - big));
     c.scale(big, big);
-    const flop = win ? 0 : Math.sin(ph * 2) * 1.6, top = !["buzz", "bald", "afro", "mohawk", "fade"].includes(style);
+    const flop = win ? 0 : Math.sin(ph * 2) * 1.6, top2 = !["buzz", "bald", "afro", "mohawk", "fade"].includes(style);
     c.fillStyle = hair;
     if (style === "afro") disc(c, -4, -6, 17, hair, 16);
     if (style === "bun") disc(c, -13, -10, 6, hair);
@@ -3549,7 +3569,7 @@
       c.fillStyle = hair;
       c.fill();
     }
-    if (top) {
+    if (top2) {
       c.beginPath();
       c.moveTo(9, -5);
       c.quadraticCurveTo(11, -14, 1, -14 - flop * 0.4);
@@ -3705,7 +3725,7 @@
           c.strokeStyle = i % 2 ? LT : DK;
           c.stroke();
         }
-      } else if (open && top)
+      } else if (open && top2)
         for (let i = 0; i < 13; i++) {
           const q = (i + 0.5) / 13;
           curve(
@@ -3900,14 +3920,14 @@
     }
     c.restore();
     if (look2.flag) {
-      const px = sh[0] + 17 * Math.sin(1.1) + 16 * Math.sin(2.6), py = sh[1] - 3, W = 74, H = 25, top2 = py - 82, wave = (k) => Math.sin(ph * 1.3 - k * 4) * 2.6 * k;
-      limb(c, [px, py + 16], [px, top2 - 3], 2.6, "#f4f1f7");
-      disc(c, px, top2 - 5, 2.8, "#ffd23d");
+      const px = sh[0] + 17 * Math.sin(1.1) + 16 * Math.sin(2.6), py = sh[1] - 3, W = 74, H = 25, top3 = py - 82, wave = (k) => Math.sin(ph * 1.3 - k * 4) * 2.6 * k;
+      limb(c, [px, py + 16], [px, top3 - 3], 2.6, "#f4f1f7");
+      disc(c, px, top3 - 5, 2.8, "#ffd23d");
       c.beginPath();
-      c.moveTo(px, top2);
-      for (let k = 1; k <= 10; k++) c.lineTo(px - W * k / 10, top2 + wave(k / 10));
-      c.lineTo(px - W + 7, top2 + H / 2 + wave(1));
-      for (let k = 10; k >= 0; k--) c.lineTo(px - W * k / 10, top2 + H + wave(k / 10));
+      c.moveTo(px, top3);
+      for (let k = 1; k <= 10; k++) c.lineTo(px - W * k / 10, top3 + wave(k / 10));
+      c.lineTo(px - W + 7, top3 + H / 2 + wave(1));
+      for (let k = 10; k >= 0; k--) c.lineTo(px - W * k / 10, top3 + H + wave(k / 10));
       c.closePath();
       c.fillStyle = "#eaff3d";
       c.fill();
@@ -3915,7 +3935,7 @@
       c.strokeStyle = "#24102f";
       c.stroke();
       c.save();
-      c.translate(px - W / 2 + 3, top2 + H / 2 + wave(0.5) + 1);
+      c.translate(px - W / 2 + 3, top3 + H / 2 + wave(0.5) + 1);
       c.rotate(-wave(1) / W);
       c.fillStyle = "#24102f";
       c.font = '800 20px "Barlow Condensed","Arial Narrow",sans-serif';
@@ -4613,7 +4633,7 @@
   };
   var LANES = [320, 338, 357, 379, 404];
   var sag = (x, X, bend) => -bend * 30 * (1 - Math.exp(-(((x - X) / 420) ** 2)));
-  var drawTrack = (c, w, off, t, night, bend, X, lines, board2 = "CAMBRIDGE HARRIERS") => {
+  var drawTrack = (c, w, off, t, night, bend, X, lines2, board2 = "CAMBRIDGE HARRIERS") => {
     const g = c.createLinearGradient(0, 0, 0, 250);
     (night ? ["#060a22", "#1c2a58"] : ["#4fa9e6", "#dff2fb"]).forEach((q, i) => g.addColorStop(i, q));
     c.fillStyle = g;
@@ -4737,7 +4757,7 @@
       c.lineWidth = 1.6 + i * 0.5;
       c.stroke();
     });
-    lines.forEach((q) => {
+    lines2.forEach((q) => {
       const x = X + q - off;
       if (x > -40 && x < w + 40) {
         const u = sag(x, X, bend);
@@ -5611,13 +5631,13 @@
     },
     cutty: (c, x) => {
       [-66, 0, 62].forEach((k, i) => {
-        const top = [98, 78, 104][i];
-        limb(c, [x + k, 262], [x + k, top], 5, "#8a5a34");
+        const top2 = [98, 78, 104][i];
+        limb(c, [x + k, 262], [x + k, top2], 5, "#8a5a34");
         [0, 1, 2, 3].forEach((q) => {
-          const y = top + 18 + q * 30, w = 20 + q * 8;
+          const y = top2 + 18 + q * 30, w = 20 + q * 8;
           limb(c, [x + k - w, y], [x + k + w, y], 3.2, "#e8d9b4");
-          limb(c, [x + k, top], [x + k - w, y], 0.9, "#55463a");
-          limb(c, [x + k, top], [x + k + w, y], 0.9, "#55463a");
+          limb(c, [x + k, top2], [x + k - w, y], 0.9, "#55463a");
+          limb(c, [x + k, top2], [x + k + w, y], 0.9, "#55463a");
         });
       });
       limb(c, [x + 62, 106], [x + 168, 238], 1.2, "#55463a");
@@ -6844,9 +6864,9 @@
   var tape = { el: null, hiss: null, kind: "", made: {}, jobs: {}, fixed: -9, lag: 0, piece: "", want: false };
   var wavOf = (data, rate) => {
     const n = data.length, v = new DataView(new ArrayBuffer(44 + n * 2)), put = (at, x) => [...x].forEach((q, i) => v.setUint8(at + i, q.charCodeAt(0)));
-    let top = 0.01;
-    for (let i = 0; i < n; i++) top = Math.max(top, Math.abs(data[i]));
-    const k = 29e3 / top;
+    let top2 = 0.01;
+    for (let i = 0; i < n; i++) top2 = Math.max(top2, Math.abs(data[i]));
+    const k = 29e3 / top2;
     put(0, "RIFF");
     v.setUint32(4, 36 + n * 2, true);
     put(8, "WAVEfmt ");
@@ -7618,8 +7638,8 @@
     }
     return olyCrowds[k];
   };
-  var drawOlyStands = (c, w, off, t, top, low, loud2 = 1) => {
-    const roof = top + 30, k = Math.floor(t * 3 * loud2) & 1;
+  var drawOlyStands = (c, w, off, t, top2, low, loud2 = 1) => {
+    const roof = top2 + 30, k = Math.floor(t * 3 * loud2) & 1;
     along(w, off * 0.1, 500, 500, (x) => {
       c.drawImage(olyCrowd(k), x, roof + 6, 500, 62);
     });
@@ -7631,39 +7651,39 @@
       c.fillRect(0, roof, w, 70);
     }
     along(w, off * 0.07, 84, 84, (x) => {
-      limb(c, [x, roof + 2], [x + 42, top], 3, "#dfe5f2");
-      limb(c, [x + 42, top], [x + 84, roof + 2], 3, "#dfe5f2");
+      limb(c, [x, roof + 2], [x + 42, top2], 3, "#dfe5f2");
+      limb(c, [x + 42, top2], [x + 84, roof + 2], 3, "#dfe5f2");
     });
     box(c, 0, roof, w, 6, "#f4f6fb");
-    box(c, 0, top - 2, w, 3, "#c3cbdd");
+    box(c, 0, top2 - 2, w, 3, "#c3cbdd");
     along(w, off * 0.07, 336, 100, (x) => {
       poly(
         c,
         [
-          [x, top - 2],
-          [x + 92, top - 2],
-          [x + 46, top - 46]
+          [x, top2 - 2],
+          [x + 92, top2 - 2],
+          [x + 46, top2 - 46]
         ],
         "#e9edf6"
       );
       poly(
         c,
         [
-          [x + 9, top - 6],
-          [x + 83, top - 6],
-          [x + 46, top - 40]
+          [x + 9, top2 - 6],
+          [x + 83, top2 - 6],
+          [x + 46, top2 - 40]
         ],
         "#59658c"
       );
       for (let r = 0; r < 3; r++)
         for (let q = 0; q <= 5 - r * 2; q++)
-          disc(c, x + 46 + (q - (5 - r * 2) / 2) * 12, top - 11 - r * 10, 3.8, "#fffbe2");
-      const z = c.createRadialGradient(x + 46, top - 18, 6, x + 46, top - 18, 110);
+          disc(c, x + 46 + (q - (5 - r * 2) / 2) * 12, top2 - 11 - r * 10, 3.8, "#fffbe2");
+      const z = c.createRadialGradient(x + 46, top2 - 18, 6, x + 46, top2 - 18, 110);
       z.addColorStop(0, "#fffbe28c");
       z.addColorStop(0.3, "#fff4c030");
       z.addColorStop(1, "#fff4c000");
       c.fillStyle = z;
-      c.fillRect(x - 64, top - 130, 220, 230);
+      c.fillRect(x - 64, top2 - 130, 220, 230);
     });
     box(c, 0, roof + 66, w, 13, "#2a1a6e");
     along(
@@ -8132,8 +8152,8 @@
   var OLY_ANTHEM = 4;
   var OLY_PARTY = 32;
   var drawOlyParty = (cv, t, name, place, podium, scene = {}) => {
-    const q = cv.getBoundingClientRect(), { c, w, h } = fit(cv, 640 * Math.max(1, q.height / Math.max(320, q.width) / 1.25)), foot = cv.nextElementSibling ? cv.nextElementSibling.offsetHeight : 0, fl = h - Math.max(110, (foot + 30) * h / Math.max(1, q.height)), mid = w / 2, wild2 = t >= OLY_PARTY, b = t * 2, hop = (z) => Math.abs(Math.sin(z * Math.PI)), CO = ["#ffd23d", "#ff4f9a", "#5fe0ff", "#ffffff", "#e0313f"], low = fl - 150, tall = h > w, top = low - (tall ? 200 : 190);
-    if (scene.back) scene.back(c, w, h, top, low, t, wild2);
+    const q = cv.getBoundingClientRect(), { c, w, h } = fit(cv, 640 * Math.max(1, q.height / Math.max(320, q.width) / 1.25)), foot = cv.nextElementSibling ? cv.nextElementSibling.offsetHeight : 0, fl = h - Math.max(110, (foot + 30) * h / Math.max(1, q.height)), mid = w / 2, wild2 = t >= OLY_PARTY, b = t * 2, hop = (z) => Math.abs(Math.sin(z * Math.PI)), CO = ["#ffd23d", "#ff4f9a", "#5fe0ff", "#ffffff", "#e0313f"], low = fl - 150, tall = h > w, top2 = low - (tall ? 200 : 190);
+    if (scene.back) scene.back(c, w, h, top2, low, t, wild2);
     else {
       const g = c.createLinearGradient(0, 0, 0, low);
       g.addColorStop(0, "#080a28");
@@ -8141,7 +8161,7 @@
       c.fillStyle = g;
       c.fillRect(0, 0, w, h);
       for (let i = 0; i < 50; i++)
-        disc(c, rnd(i) * w, rnd(i + 99) * top, 1 + rnd(i + 7), `rgba(255,255,255,${0.4 + 0.35 * Math.sin(t * 2 + i)})`);
+        disc(c, rnd(i) * w, rnd(i + 99) * top2, 1 + rnd(i + 7), `rgba(255,255,255,${0.4 + 0.35 * Math.sin(t * 2 + i)})`);
     }
     if (wild2)
       for (let j = 0; j < 7; j++) {
@@ -8160,17 +8180,17 @@
             ""
           );
       }
-    if (scene.front) scene.front(c, w, h, top, low, t, wild2);
+    if (scene.front) scene.front(c, w, h, top2, low, t, wild2);
     else {
-      drawOlyStands(c, w, 0, t, top, low, wild2 ? 2 : 0.6);
+      drawOlyStands(c, w, 0, t, top2, low, wild2 ? 2 : 0.6);
       if (!wild2 && t > OLY_ANTHEM) {
         c.fillStyle = "#07092480";
-        c.fillRect(0, top - 50, w, low - top + 50);
+        c.fillRect(0, top2 - 50, w, low - top2 + 50);
         for (let i = 0; i < 90; i++)
           disc(
             c,
             rnd(i) * w,
-            top + 40 + rnd(i + 200) * (low - top - 60) + Math.sin(t * 1.6 + i) * 2,
+            top2 + 40 + rnd(i + 200) * (low - top2 - 60) + Math.sin(t * 1.6 + i) * 2,
             1.8,
             `rgba(255,246,207,${0.5 + 0.5 * Math.sin(t * 3 + i * 2)})`
           );
@@ -8864,8 +8884,8 @@
     champ: "European champion",
     line: "European Cross Country Championships, Belgrade",
     words: CROSS_WORDS,
-    back: (c, w, h, top, low, t) => drawBelgrade(c, w, 60, t, low - 8, 1),
-    front: (c, w, h, top, low, t, wild2) => {
+    back: (c, w, h, top2, low, t) => drawBelgrade(c, w, 60, t, low - 8, 1),
+    front: (c, w, h, top2, low, t, wild2) => {
       for (let x = -30, i = 0; x < w; x += 92, i++) if (i % 2) c.drawImage(crossTree(i % 3), x, low - 121, 110, 121);
       box(c, 0, low - 6, w, h, "#6f8f48");
       for (let x = 0; x < w; x += 500) c.drawImage(crossFan(Math.floor(t * (wild2 ? 5 : 2)) & 1), x, low - 50, 500, 65);
@@ -9004,9 +9024,9 @@
           }
         }
       }
-    let top = 0.01;
-    for (let i = 0; i < n; i++) top = Math.max(top, Math.abs(out[i]));
-    for (let i = 0; i < n; i++) out[i] = Math.tanh(out[i] / top * 1.8) / 0.95;
+    let top2 = 0.01;
+    for (let i = 0; i < n; i++) top2 = Math.max(top2, Math.abs(out[i]));
+    for (let i = 0; i < n; i++) out[i] = Math.tanh(out[i] / top2 * 1.8) / 0.95;
     return out;
   };
   var crowdMade = [];
@@ -9039,11 +9059,11 @@
     ];
   };
   var addCrowd = (all, rate, from) => {
-    let top = 0;
-    for (let i = 0; i < all.length; i++) top = Math.max(top, Math.abs(all[i]));
+    let top2 = 0;
+    for (let i = 0; i < all.length; i++) top2 = Math.max(top2, Math.abs(all[i]));
     for (const [t, x, v] of crowdPlan(rate)) {
       const at = Math.round((from + t) * rate);
-      for (let i = 0; i < x.length && at + i < all.length; i++) all[at + i] += x[i] * v * top * 0.8;
+      for (let i = 0; i < x.length && at + i < all.length; i++) all[at + i] += x[i] * v * top2 * 0.8;
     }
   };
 
@@ -9454,9 +9474,9 @@
     return v ? tape.words = tape.words || COUNT.map((_, k) => voiceSound(v, k)) : [];
   };
   var addVoice = (all, rate, from) => {
-    let top = 0;
-    for (let i = 0; i < all.length; i++) top = Math.max(top, Math.abs(all[i]));
-    top = top || 0.5;
+    let top2 = 0;
+    for (let i = 0; i < all.length; i++) top2 = Math.max(top2, Math.abs(all[i]));
+    top2 = top2 || 0.5;
     const fade = Math.round(rate * 0.15);
     voiceClips().forEach((y, k) => {
       const by = voices.countdown.rate / rate, x = by === 1 ? y : Float32Array.from({ length: Math.floor(y.length / by) }, (_, i) => {
@@ -9464,8 +9484,8 @@
         return y[j] + ((y[j + 1] || 0) - y[j]) * (p - j);
       }), at = Math.round((from + COUNT[k][0]) * rate);
       for (let i = Math.max(-fade, -at); i < x.length + fade && at + i < all.length; i++) {
-        const near = i < 0 ? -i / fade : i > x.length ? (i - x.length) / fade : 0, v = all[at + i] * (0.3 + 0.7 * near) + (i >= 0 && i < x.length ? x[i] * top * 0.9 : 0);
-        all[at + i] = Math.max(-top, Math.min(top, v));
+        const near = i < 0 ? -i / fade : i > x.length ? (i - x.length) / fade : 0, v = all[at + i] * (0.3 + 0.7 * near) + (i >= 0 && i < x.length ? x[i] * top2 * 0.9 : 0);
+        all[at + i] = Math.max(-top2, Math.min(top2, v));
       }
     });
     return all;
@@ -10244,7 +10264,7 @@
     if (i === 6 || last2) noise(out, t, 1.4, 0.06, 5e3, "highpass");
   };
   var songBar = (id, plain) => PARKSONGS[id].anthem && !plain ? anthemBar(id) : (out, n, t) => {
-    const q = PARKSONGS[id], b = n % 8, again = n > 7, H = 30 / q.steps, at = (i) => t + (i + (i % 2 ? q.swing || 0 : 0)) * H, note2 = (d) => q.key + q.scale[(d % 7 + 7) % 7] + 12 * Math.floor(d / 7), root = +q.chords[b] - 1, triad = [0, 2, 4].map((k) => note2(root + k)).map((m) => m > q.key + 11 ? m - 12 : m);
+    const song = PARKSONGS[id], q = song.late && n >= song.late.from ? { ...song, ...song.late } : song, b = n % 8, again = n > 7, H = 30 / q.steps, at = (i) => t + (i + (i % 2 ? q.swing || 0 : 0)) * H, note2 = (d) => q.key + q.scale[(d % 7 + 7) % 7] + 12 * Math.floor(d / 7), root = +q.chords[b] - 1, triad = [0, 2, 4].map((k) => note2(root + k)).map((m) => m > q.key + 11 ? m - 12 : m);
     for (let i = 0; i < 16; i++) {
       if (q.kick[i] === "x") tone(out, 43, at(i), 0.15, 0.36, "sine", 42);
       if (q.snare[i] === "x") noise(out, at(i), 0.12, 0.12, 1500, "highpass");
@@ -10354,7 +10374,7 @@
     return `<img src="${badges[won2]}" alt="">`;
   };
   var drawPrimeShow = (cv, t, name, look2) => {
-    const { c, w, h } = fit(cv), mid = w / 2, big = Math.min(1.9, w / 230, h / 360), floor = h * 0.77, R = Math.min(w * 0.24, h * 0.17), by = h * 0.27;
+    const { c, w, h } = fit(cv), mid = w / 2, big = Math.min(1.9, w / 230, h / 360), floor2 = h * 0.77, R = Math.min(w * 0.24, h * 0.17), by = h * 0.27;
     const sky2 = c.createLinearGradient(0, 0, 0, h);
     sky2.addColorStop(0, "#1b0f4a");
     sky2.addColorStop(1, "#7a3fc4");
@@ -10383,10 +10403,10 @@
       );
     }
     c.globalAlpha = 1;
-    box(c, 0, floor, w, h, "#2b1658");
-    disc(c, mid, floor + 6, 92 * big, "#ffcf4a", 15 * big);
-    disc(c, mid, floor, 88 * big, "#fff3c4", 12 * big);
-    drawRunner(c, mid, floor + 2, big * 0.95, t * 3, look2, "win");
+    box(c, 0, floor2, w, h, "#2b1658");
+    disc(c, mid, floor2 + 6, 92 * big, "#ffcf4a", 15 * big);
+    disc(c, mid, floor2, 88 * big, "#fff3c4", 12 * big);
+    drawRunner(c, mid, floor2 + 2, big * 0.95, t * 3, look2, "win");
     const land = Math.min(1, t / 0.7);
     drawPrimeBadge(c, mid, by - (1 - land) ** 2 * h * 0.6, R * (1 + Math.sin(t * 3) * 0.02), true);
     OLY_TEXT(c, `${name}, ${PRIME.name}`, mid, Math.max(34, by - R - 16), 40, "#fff", w - 30, "#24102f");
@@ -12425,10 +12445,10 @@
     const k = Math.min(1, age * 6), s = k * (1 + 0.04 * Math.sin(age * 16));
     c.save();
     c.font = '800 25px "Barlow Condensed","Arial Narrow",sans-serif';
-    const lines = words2, wide = Math.max(...lines.map((q) => c.measureText(q).width)) + 30, cx = Math.min(w - wide / 2 - 8, Math.max(wide / 2 + 8, x + 10));
+    const lines2 = words2, wide = Math.max(...lines2.map((q) => c.measureText(q).width)) + 30, cx = Math.min(w - wide / 2 - 8, Math.max(wide / 2 + 8, x + 10));
     c.translate(cx, y);
     c.scale(s, s);
-    const h = lines.length * 26 + 16;
+    const h = lines2.length * 26 + 16;
     poly(
       c,
       [
@@ -12442,7 +12462,7 @@
     box(c, -wide / 2 + 4, 4, wide - 8, h - 8, "#eaff3d", 11);
     c.fillStyle = "#24102f";
     c.textAlign = "center";
-    lines.forEach((q, i) => c.fillText(q, 0, 30 + i * 26));
+    lines2.forEach((q, i) => c.fillText(q, 0, 30 + i * 26));
     c.restore();
   };
   var drawPulse = (c, x, y, w, t, flat) => {
@@ -12957,13 +12977,13 @@
       );
     }
     {
-      const top = fl + 44, n = Math.max(5, Math.round(w / 82));
-      box(c, 0, top, w, 9, "#5b2a1c");
-      box(c, 0, top + 9, w, 62, "#b3122f");
-      for (let i = 0; i * 30 < w + 30; i++) disc(c, i * 30, top + 9, 15, "#ffcf4a", 9);
-      box(c, 0, top, w, 6, "#8a4630");
-      text("SCRAN TO JAPAN!", mid, top + 59, 40, "#ffffff", w - 40, "#24102f");
-      for (let i = 0; i < n; i++) UL_MENU[i % 4](c, w * (i + 0.5) / n, top + 2 - hop(b + i * 0.25) * 6, 1, t + i);
+      const top2 = fl + 44, n = Math.max(5, Math.round(w / 82));
+      box(c, 0, top2, w, 9, "#5b2a1c");
+      box(c, 0, top2 + 9, w, 62, "#b3122f");
+      for (let i = 0; i * 30 < w + 30; i++) disc(c, i * 30, top2 + 9, 15, "#ffcf4a", 9);
+      box(c, 0, top2, w, 6, "#8a4630");
+      text("SCRAN TO JAPAN!", mid, top2 + 59, 40, "#ffffff", w - 40, "#24102f");
+      for (let i = 0; i < n; i++) UL_MENU[i % 4](c, w * (i + 0.5) / n, top2 + 2 - hop(b + i * 0.25) * 6, 1, t + i);
     }
     if (part === 3) {
       const into = b % 8, k = Math.min(1, into * 2, (8 - into) * 2);
@@ -13076,10 +13096,10 @@
     e.ground = G.list;
     e.cols = G.cols;
     let at = 0, col = 0, spoilt = false, soak = 0;
-    e.horses = T.horses.map(([name, coat, mane, pace2, vet, silks], i) => ({
+    e.horses = T.horses.map(([name, coat2, mane, pace2, vet, silks], i) => ({
       who: i,
       name,
-      coat,
+      coat: coat2,
       mane,
       pace: pace2,
       vet,
@@ -13507,9 +13527,9 @@
     }
     c.restore();
   };
-  var HO_LOOKS = HORSE.horses.map(([name, coat, mane, , , silks], i) => ({
+  var HO_LOOKS = HORSE.horses.map(([name, coat2, mane, , , silks], i) => ({
     name,
-    coat,
+    coat: coat2,
     mane,
     silks,
     tag: String(i + 1),
@@ -14514,8 +14534,8 @@
     ["#f0c8a4", "#c9a07e", "#b98a4a", "short", "#2f6fd8", "short", "slim"],
     ["#e8b48c", "#bf906c", "#4a2f20", "curly", "#c8202f", "tall", "strong"],
     ["#d9a47c", "#b07f5a", "#2b1a14", "fade", "#12924a", "mid", "mid"]
-  ].map(([skin, skinD, hair, style, top, h, shape], i) => ({
-    vest: { id: "hob" + i, c: top, d: "#ffffff", style: i === 1 ? "chevron" : "band" },
+  ].map(([skin, skinD, hair, style, top2, h, shape], i) => ({
+    vest: { id: "hob" + i, c: top2, d: "#ffffff", style: i === 1 ? "chevron" : "band" },
     shorts: { id: "hop" + i, c: "#24304f", d: "#fff", style: "side" },
     tier: 2,
     shoe: "#ffffff",
@@ -14651,23 +14671,23 @@
       );
     }
     {
-      const top = fl + 44, n = Math.max(5, Math.round(w / 88));
-      box(c, 0, top, w, 9, "#5b2a1c");
-      box(c, 0, top + 9, w, 62, "#12704a");
+      const top2 = fl + 44, n = Math.max(5, Math.round(w / 88));
+      box(c, 0, top2, w, 9, "#5b2a1c");
+      box(c, 0, top2 + 9, w, 62, "#12704a");
       for (let i = 0; i * 34 < w + 30; i++)
         poly(
           c,
           [
-            [i * 34 - 17, top + 9],
-            [i * 34 + 17, top + 9],
-            [i * 34, top + 28]
+            [i * 34 - 17, top2 + 9],
+            [i * 34 + 17, top2 + 9],
+            [i * 34, top2 + 28]
           ],
           i % 2 ? "#fff" : "#c8202f"
         );
-      box(c, 0, top, w, 6, "#8a4630");
-      OLY_TEXT(c, "FEED THE BEASTS!", mid, top + 62, 36, "#fff", w - 40, "#24102f");
+      box(c, 0, top2, w, 6, "#8a4630");
+      OLY_TEXT(c, "FEED THE BEASTS!", mid, top2 + 62, 36, "#fff", w - 40, "#24102f");
       for (let i = 0; i < n; i++)
-        HO_FOODS[i % 4](c, w * (i + 0.5) / n, top + 2 - still * hop(b + i * 0.25) * 6, 1, t + i);
+        HO_FOODS[i % 4](c, w * (i + 0.5) / n, top2 + 2 - still * hop(b + i * 0.25) * 6, 1, t + i);
     }
     if (words2) {
       c.font = `800 25px ${HO_FONT}`;
@@ -14909,11 +14929,11 @@
   var tuFolk = [];
   var tuPerson = (i) => {
     if (!tuFolk[i]) {
-      const s = ["#e8b48c", "#f6d3b8", "#a8714a", "#55362a", "#c98f66"][i % 5], g = i % 2 ? "f" : "m", top = ["#e2412c", "#2f8dff", "#12924a", "#ff8a1f", "#8a5fd0", "#ff6fae", "#f4f0e6", "#23b5a8"][i * 3 % 8];
+      const s = ["#e8b48c", "#f6d3b8", "#a8714a", "#55362a", "#c98f66"][i % 5], g = i % 2 ? "f" : "m", top2 = ["#e2412c", "#2f8dff", "#12924a", "#ff8a1f", "#8a5fd0", "#ff6fae", "#f4f0e6", "#23b5a8"][i * 3 % 8];
       tuFolk[i] = {
         vest: {
           id: "tuf" + i,
-          c: top,
+          c: top2,
           d: ["#ffffff", "#ffd23d", "#17131f"][i % 3],
           style: ["band", "chevron", "side", "plain"][i % 4],
           long: i % 3 === 0
@@ -14939,7 +14959,7 @@
         hair: ["#1d1614", "#94592b", "#d9a441", "#b5481d", "#6b6470"][i * 2 % 5],
         skin: s,
         skinD: shadeOf(s),
-        ...i % 5 === 1 ? { hat: { style: "bucket", c: "#f1dfb8" } } : i % 5 === 3 ? { hat: { style: "cap", c: top } } : {},
+        ...i % 5 === 1 ? { hat: { style: "bucket", c: "#f1dfb8" } } : i % 5 === 3 ? { hat: { style: "cap", c: top2 } } : {},
         ...i % 4 === 1 ? { glasses: { style: "round", c: "#17131f" } } : {}
       };
     }
@@ -15854,7 +15874,7 @@
         [-92, 84].forEach((k) => box(c, a + k, yy - 140, 9, 140, "#5d5668"));
       }
     }
-    const floor = (x0, x1, f, edge) => {
+    const floor2 = (x0, x1, f, edge) => {
       const a = Math.max(-20, at(x0)), b = Math.min(w + 20, at(x1));
       if (b > a) {
         const yy = y((x0 + x1) / 2);
@@ -15862,8 +15882,8 @@
         box(c, a, yy - 6, b - a, 4, edge);
       }
     };
-    floor(1240, 1960, "#8d93a0", "#c9ced6");
-    floor(7720, 8420, "#8d93a0", "#c9ced6");
+    floor2(1240, 1960, "#8d93a0", "#c9ced6");
+    floor2(7720, 8420, "#8d93a0", "#c9ced6");
     {
       const a = Math.max(-20, at(2320)), b = Math.min(w + 20, at(7400));
       if (b > a) {
@@ -16172,7 +16192,7 @@
     }
   });
   var drawTubeParty = (cv, t, name, look2, beat, won2) => {
-    const q = cv.getBoundingClientRect(), { c, w, h } = fit(cv, 640 * Math.max(1, q.height / Math.max(320, q.width) / 1.25)), foot = cv.nextElementSibling ? cv.nextElementSibling.offsetHeight : 0, fl = h - Math.max(110, (foot + 40) * h / Math.max(1, q.height)) - 34, mid = w / 2, b = t / beat, hop = (z) => Math.abs(Math.sin(z * Math.PI)), big = Math.min(1.35, Math.max(1.05, w / 440)), sway = Math.sin(t * 1.7) * 4, by = h * 0.1, top = fl - 330 * Math.max(1, big * 0.95);
+    const q = cv.getBoundingClientRect(), { c, w, h } = fit(cv, 640 * Math.max(1, q.height / Math.max(320, q.width) / 1.25)), foot = cv.nextElementSibling ? cv.nextElementSibling.offsetHeight : 0, fl = h - Math.max(110, (foot + 40) * h / Math.max(1, q.height)) - 34, mid = w / 2, b = t / beat, hop = (z) => Math.abs(Math.sin(z * Math.PI)), big = Math.min(1.35, Math.max(1.05, w / 440)), sway = Math.sin(t * 1.7) * 4, by = h * 0.1, top2 = fl - 330 * Math.max(1, big * 0.95);
     c.fillStyle = "#17131f";
     c.fillRect(0, 0, w, h);
     c.save();
@@ -16196,24 +16216,24 @@
     );
     along(w, 0, 236, 240, (x, i) => {
       const X = x + 14;
-      box(c, X, top + 24, 208, 104, "#3a3f4c", 16);
+      box(c, X, top2 + 24, 208, 104, "#3a3f4c", 16);
       c.save();
       c.beginPath();
-      c.roundRect(X + 6, top + 30, 196, 92, 12);
+      c.roundRect(X + 6, top2 + 30, 196, 92, 12);
       c.clip();
-      box(c, X, top + 24, 208, 104, "#1d1a22");
+      box(c, X, top2 + 24, 208, 104, "#1d1a22");
       for (let k = 0; k < 5; k++) {
         const p = ((k * 150 - t * 560 + i * 60) % 520 + 520) % 520 - 90;
-        limb(c, [X + p, top + 56], [X + p + 76, top + 56], 5, "#ffe9b0");
-        limb(c, [X + p * 1.1, top + 98], [X + p * 1.1 + 40, top + 98], 3, "#6b7a98");
+        limb(c, [X + p, top2 + 56], [X + p + 76, top2 + 56], 5, "#ffe9b0");
+        limb(c, [X + p * 1.1, top2 + 98], [X + p * 1.1 + 40, top2 + 98], 3, "#6b7a98");
       }
       c.restore();
     });
     along(w, 0, 118, 90, (x, i) => {
-      const s = Math.min(1.5, Math.max(1, (top - by - 90) / 130));
+      const s = Math.min(1.5, Math.max(1, (top2 - by - 90) / 130));
       if (Math.abs(x + 40 - mid) > 74) {
         c.save();
-        c.translate(x + 40, top + 6);
+        c.translate(x + 40, top2 + 6);
         c.scale(s, s);
         drawTuAd(c, 0, 0, i);
         c.restore();
@@ -17514,12 +17534,12 @@
       );
     }
     {
-      const top = fl + 48, n = Math.max(5, Math.round(w / 88));
-      box(c, 0, top, w, 9, "#5b2a1c");
-      box(c, 0, top + 9, w, 40, "#f4f0e6");
-      for (let i = 0; i * 22 < w + 30; i++) box(c, i * 44, top + 9, 22, 40, "#c8202f30");
+      const top2 = fl + 48, n = Math.max(5, Math.round(w / 88));
+      box(c, 0, top2, w, 9, "#5b2a1c");
+      box(c, 0, top2 + 9, w, 40, "#f4f0e6");
+      for (let i = 0; i * 22 < w + 30; i++) box(c, i * 44, top2 + 9, 22, 40, "#c8202f30");
       for (let i = 0; i < n; i++) {
-        const x = w * (i + 0.5) / n, y = top + 2 - hop(b + i * 0.25) * 5;
+        const x = w * (i + 0.5) / n, y = top2 + 2 - hop(b + i * 0.25) * 5;
         if (i % 2) {
           poly(
             c,
@@ -17612,6 +17632,1582 @@
       "a.5.a.b.a---...."
     ]
   };
+
+  // src/challenges/bus/race.js
+  var BUS_WORDS = {
+    jumper: "School jumper",
+    pyjama: "Pyjama top",
+    cape: "Hero cape",
+    football: "Football top",
+    trousers: "Grey trousers",
+    pyjamaLegs: "Pyjama legs",
+    tutu: "Tutu",
+    swim: "Swim shorts",
+    socks: "Grey socks",
+    flippers: "Flippers",
+    slippers: "Slippers",
+    skates: "Roller skates",
+    kit: "PE kit",
+    book: "Reading book",
+    water: "Water bottle",
+    lunch: "Lunch box",
+    recorder: "Recorder",
+    homework: "Homework",
+    pencils: "Pencil case",
+    apron: "Art apron",
+    boots: "Football boots",
+    letter: "Trip letter",
+    ruler: "Ruler",
+    teddy: "Teddy",
+    rain: "Raincoat",
+    cold: "Woolly coat",
+    sun: "Sun hat"
+  };
+  var CLOTHES = [
+    ["jumper", "pyjama", "cape", "football"],
+    ["trousers", "pyjamaLegs", "tutu", "swim"],
+    ["socks", "flippers", "slippers", "skates"]
+  ];
+  var SCHOOL = [
+    "kit",
+    "book",
+    "water",
+    "lunch",
+    "recorder",
+    "homework",
+    "pencils",
+    "apron",
+    "boots",
+    "letter",
+    "ruler",
+    "teddy"
+  ];
+  var COATS = ["rain", "cold", "sun"];
+  var BUS_MOVE = { puddle: 0, bin: 0, dog: 0, branch: 2, ladder: 2, road: 1 };
+  var LENGTH = { puddle: 62, bin: 40, dog: 46, branch: 44, ladder: 40, road: 150 };
+  var mixer = (dice) => {
+    const any = (l) => l[Math.floor(dice() * l.length)];
+    const mixed = (l) => {
+      const a = [...l];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(dice() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    };
+    return { any, mixed };
+  };
+  var makeJobs = (dice) => {
+    const T = BUS, { any, mixed } = mixer(dice), pick = (what, right, wrong, more) => {
+      const of2 = mixed([right, ...wrong]);
+      return { kind: "pick", what, of: of2, right: of2.indexOf(right), ...more };
+    }, today2 = mixed(SCHOOL).slice(0, T.list.n), others = mixed(SCHOOL.filter((k) => !today2.includes(k))), sky2 = any(COATS), jobs = [{ kind: "teeth", done: 0 }];
+    for (const [right, ...wrong] of CLOTHES) jobs.push(pick("dress", right, mixed(wrong).slice(0, 2)));
+    jobs.push({ kind: "list", of: today2, day: any(["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]) });
+    mixed(today2).forEach((k, i) => {
+      const n = others.length;
+      jobs.push(pick("bag", k, [others[i * 2 % n], others[(i * 2 + 1) % n]]));
+    });
+    jobs.push(
+      pick(
+        "coat",
+        sky2,
+        COATS.filter((k) => k !== sky2),
+        { sky: sky2 }
+      )
+    );
+    if (T.hide.swaps) {
+      const at = Math.floor(dice() * 3), swaps = Array.from(
+        { length: T.hide.swaps },
+        () => any([
+          [0, 1],
+          [1, 2],
+          [0, 2]
+        ])
+      );
+      jobs.push({ kind: "box", at, swaps, right: swaps.reduce((n, [a, b]) => n === a ? b : n === b ? a : n, at) });
+    }
+    jobs.push({ kind: "feet", right: dice() < 0.5 ? 0 : 2 }, { kind: "door" }, { kind: "run" });
+    return { jobs, sky: sky2, today: today2 };
+  };
+  var makeWay = (dice) => {
+    const { long, gap, roads } = BUS.run, { mixed } = mixer(dice), way = [], at = Array.from({ length: roads }, (_, i) => (i + 1) * long / (roads + 1));
+    let kinds = [], was = "";
+    for (let x = 430; x < long - 260; ) {
+      const road = at[0] && x + gap[0] > at[0];
+      if (road) at.shift();
+      if (!kinds.length) kinds = mixed(["puddle", "branch", "bin", "ladder", "dog", "branch"]);
+      if (kinds[0] === was && !road) kinds.push(kinds.shift());
+      const kind = road ? "road" : kinds.shift();
+      was = kind;
+      way.push({ kind, x, len: LENGTH[kind], id: way.length });
+      x += LENGTH[kind] + gap[0] + dice() * (gap[1] - gap[0]);
+    }
+    return way;
+  };
+  var makeBus = (dice = Math.random) => {
+    const T = BUS, { jobs, sky: sky2, today: today2 } = makeJobs(dice), e = {
+      jobs,
+      sky: sky2,
+      // the weather: rain, cold or sun
+      today: today2,
+      // what should be in the bag
+      bag: [],
+      // what is in it
+      forgot: [],
+      n: 0,
+      // the job that is being done
+      at: 0,
+      // seconds since it began
+      t: 0,
+      lock: 0,
+      // seconds until the buttons work again
+      why: "",
+      // why they do not
+      last: null,
+      // the last thing that was chosen: [button, was it right]
+      no: [],
+      // the wrong ones that have been tried in this job
+      way: makeWay(dice),
+      me: { d: 0, v: 0, air: 0, low: 0, stuck: 0, wait: 0 },
+      run: 0,
+      // things passed in a row without touching one
+      end: "",
+      news: [],
+      count: { teeth: 0, froth: 0, wrong: 0, hits: 0, clean: 0, looked: 0, best: 0 }
+    };
+    let stroke = -1, struck = -9, going = false;
+    e.job = () => jobs[e.n];
+    const next = () => {
+      e.n++;
+      e.at = 0;
+      e.no = [];
+      e.last = null;
+      e.lock = T.gap;
+      e.why = "";
+      going = false;
+      const q = e.job();
+      e.news.push(q.kind);
+      if (q.kind === "door") {
+        e.forgot = today2.filter((k) => !e.bag.includes(k));
+        e.lock = 0.5 + e.forgot.length * T.forgot;
+        e.why = e.forgot.length ? "forgot" : "";
+        if (e.forgot.length) e.news.push("forgot");
+      }
+      if (q.kind === "box") e.lock = T.hide.show + q.swaps.length * T.hide.secs;
+    };
+    const done = () => {
+      going = true;
+      e.lock = T.gap;
+      e.why = "";
+    };
+    const wrong = (why) => {
+      e.lock = T.wrong;
+      e.why = why;
+      e.count.wrong++;
+      e.news.push("wrong");
+    };
+    const brush = (i) => {
+      if (i === 1 || i === stroke) return "";
+      const quick = e.t - struck < T.teeth.least;
+      stroke = i;
+      struck = e.t;
+      const q = e.job();
+      if (quick) {
+        e.count.froth++;
+        e.lock = T.teeth.froth;
+        e.why = "froth";
+        e.news.push("froth");
+        return "froth";
+      }
+      q.done++;
+      e.count.teeth++;
+      if (q.done >= T.teeth.strokes) done();
+      return "brush";
+    };
+    const choose2 = (q, i) => {
+      if (q.kind === "feet" && i === 1) return "";
+      if (e.no.includes(i)) return "";
+      const ok = i === q.right;
+      e.last = [i, ok];
+      if (q.what === "bag") {
+        e.bag.push(q.of[i]);
+        if (!ok) e.count.wrong++;
+        e.news.push("packed");
+        done();
+      } else if (ok) {
+        e.news.push("right");
+        done();
+      } else {
+        e.no.push(i);
+        wrong(q.kind);
+      }
+      return ok ? "right" : "wrong";
+    };
+    const move = (i) => {
+      const m = e.me;
+      if (m.stuck > 0 || m.wait > 0 || m.air > 0 || m.low > 0) return "";
+      if (i === 0) return m.air = T.run.air, "jump";
+      if (i === 2) return m.low = T.run.low, "duck";
+      const road = e.way.find((o) => o.kind === "road" && !o.by && o.x > m.d && o.x - m.d < T.look.far);
+      if (!road) return "no";
+      road.by = "looked";
+      m.wait = T.look.secs;
+      m.kerb = road.x;
+      e.count.looked++;
+      e.news.push("look");
+      return "look";
+    };
+    e.press = (i) => {
+      const q = e.job();
+      if (e.end || going || e.lock > 0) return "";
+      if (q.kind === "teeth") return brush(i);
+      if (q.kind === "pick" || q.kind === "box" || q.kind === "feet") return choose2(q, i);
+      if (q.kind === "list" && e.at > T.list.least) return done(), "ready";
+      return q.kind === "run" ? move(i) : "";
+    };
+    const dash = (dt) => {
+      const m = e.me, R = T.run, was = m.d;
+      for (const k of ["air", "low", "stuck"]) m[k] = Math.max(0, m[k] - dt);
+      let v = 1 + Math.min(R.flow[1], e.run * R.flow[0]);
+      if (m.stuck > 0) v = R.slow;
+      if (m.wait > 0) {
+        const near = m.kerb - 16 - m.d;
+        v = Math.min(1, Math.max(0, near / 40));
+        if (near < 4) {
+          v = 0;
+          m.wait = Math.max(0, m.wait - dt);
+        }
+      }
+      m.v += (v - m.v) * Math.min(1, dt * 9);
+      m.d += (m.wait > 0 ? v : m.v) * R.speed * dt;
+      for (const o of e.way) {
+        if (o.by && o.by !== "looked") continue;
+        if (o.kind === "road") {
+          if (!o.by && m.d > o.x - 18) {
+            o.by = "looked";
+            o.late = true;
+            m.d = o.x - 18;
+            m.kerb = o.x;
+            m.wait = T.look.late;
+            e.run = 0;
+            e.count.hits++;
+            e.news.push("road");
+          } else if (o.by && m.d > o.x + o.len) {
+            o.by = "past";
+            if (!o.late) passed();
+          }
+          continue;
+        }
+        if (m.d < o.x - R.body) break;
+        if (m.d > o.x + o.len + R.body) {
+          o.by = "past";
+          passed();
+        } else if (!m.stuck && !(BUS_MOVE[o.kind] ? m.low : m.air)) {
+          o.by = "hit";
+          m.stuck = R.stuck;
+          e.run = 0;
+          e.count.hits++;
+          e.news.push(o.kind);
+        }
+      }
+      if (m.d >= R.long) {
+        e.done = e.t - dt + dt * (R.long - was) / (m.d - was);
+        if (e.done < T.leave) e.end = "done";
+      }
+    };
+    const passed = () => {
+      e.run++;
+      e.count.clean++;
+      e.count.best = Math.max(e.count.best, e.run);
+      if (e.run % 5 === 0) e.news.push("flow");
+    };
+    const step = (dt) => {
+      e.t += dt;
+      e.at += dt;
+      e.lock = Math.max(0, e.lock - dt);
+      if (!e.lock) e.why = "";
+      const q = e.job();
+      if (q.kind === "run") dash(dt);
+      else if (going || q.kind === "door") {
+        if (!e.lock) next();
+      } else if (q.kind === "list" && e.at > T.list.secs) next();
+      if (!e.end && e.t >= T.leave) e.end = "gone";
+    };
+    e.step = (dt) => {
+      while (dt > 1e-6 && !e.end) {
+        const k = Math.min(dt, 1 / 60);
+        step(k);
+        dt -= k;
+      }
+    };
+    e.swapping = () => {
+      const k = (e.at - T.hide.show) / T.hide.secs;
+      return k < 0 ? [0, 0] : [Math.min(T.hide.swaps, Math.floor(k)), k >= T.hide.swaps ? 0 : k % 1];
+    };
+    e.clock = () => Math.max(1, Math.round((e.done || e.t) * T.clock));
+    e.left = () => Math.max(0, (T.leave - e.t) * T.clock);
+    return e;
+  };
+
+  // src/challenges/bus/house.js
+  var top = (c, f, edge, extra) => {
+    const shape = [
+      [-14, -32],
+      [14, -32],
+      [38, -16],
+      [30, 4],
+      [20, -3],
+      [20, 34],
+      [-20, 34],
+      [-20, -3],
+      [-30, 4],
+      [-38, -16]
+    ];
+    poly(c, shape, f);
+    c.save();
+    c.clip();
+    if (extra) extra();
+    c.restore();
+    c.beginPath();
+    shape.forEach((p) => c.lineTo(...p));
+    c.closePath();
+    c.lineWidth = 2.5;
+    c.strokeStyle = edge;
+    c.stroke();
+  };
+  var legs = (c, f, edge, y, extra) => {
+    const shape = [
+      [-20, -34],
+      [20, -34],
+      [26, y],
+      [5, y],
+      [0, -10],
+      [-5, y],
+      [-26, y]
+    ];
+    poly(c, shape, f);
+    c.save();
+    c.clip();
+    if (extra) extra();
+    c.restore();
+    c.beginPath();
+    shape.forEach((p) => c.lineTo(...p));
+    c.closePath();
+    c.lineWidth = 2.5;
+    c.strokeStyle = edge;
+    c.stroke();
+    limb(c, [-19, -30], [19, -30], 4, edge);
+  };
+  var pair = (c, f) => [-18, 18].forEach((x) => {
+    c.save();
+    c.translate(x, 0);
+    f(x > 0 ? 1 : -1);
+    c.restore();
+  });
+  var moons = (c, f) => [
+    [-24, -14],
+    [-8, -20],
+    [10, -8],
+    [26, -14],
+    [-10, 6],
+    [12, 14],
+    [-12, 26],
+    [8, 32]
+  ].forEach(
+    ([x, y], i) => i % 2 ? star(c, x, y, 5, "#ffe27a") : (disc(c, x, y, 5, "#fff"), disc(c, x + 2.5, y - 1, 4, f))
+  );
+  var page = (c, f = "#fff") => {
+    box(c, -24, -34, 48, 68, "#c9c2d4", 4);
+    box(c, -26, -36, 48, 68, f, 4);
+  };
+  var lines = (c, x, y, w, n, f = "#9aa7c4") => {
+    for (let i = 0; i < n; i++) limb(c, [x, y + i * 9], [x + w - i % 2 * 8, y + i * 9], 2.4, f);
+  };
+  var coat = (c, f, edge, extra) => top(c, f, edge, () => {
+    limb(c, [0, -32], [0, 34], 2.5, edge);
+    extra();
+  });
+  var BUS_ART = {
+    jumper: (c) => top(c, "#1f3a6e", "#142649", () => {
+      poly(
+        c,
+        [
+          [-11, -33],
+          [11, -33],
+          [0, -8]
+        ],
+        "#fff"
+      );
+      poly(
+        c,
+        [
+          [-4, -30],
+          [4, -30],
+          [2.6, -22],
+          [5, -10],
+          [0, -5],
+          [-5, -10],
+          [-2.6, -22]
+        ],
+        "#c8202f"
+      );
+      [-25, -18, -11].forEach((y) => limb(c, [-5, y + 2], [5, y - 2], 2, "#ffcf33"));
+      star(c, 11, 4, 6, "#ffcf33");
+      limb(c, [-22, 31], [22, 31], 4, "#ffcf33");
+    }),
+    pyjama: (c) => top(c, "#8a6fd0", "#5a3fa0", () => moons(c, "#8a6fd0")),
+    cape: (c) => {
+      poly(
+        c,
+        [
+          [-12, -32],
+          [12, -32],
+          [34, 32],
+          [12, 26],
+          [0, 34],
+          [-12, 26],
+          [-34, 32]
+        ],
+        "#e2321f"
+      );
+      poly(
+        c,
+        [
+          [-12, -32],
+          [0, -32],
+          [0, 34],
+          [-12, 26],
+          [-34, 32]
+        ],
+        "#b81f10"
+      );
+      limb(c, [-12, -32], [12, -32], 6, "#ffcf33");
+      star(c, 0, 2, 14, "#ffcf33");
+    },
+    football: (c) => top(c, "#ffffff", "#a02030", () => {
+      [-32, -12, 8, 28].forEach((x) => box(c, x, -36, 10, 74, "#e0313f"));
+      OLY_TEXT(c, "9", 0, 22, 36, "#17131f", 40, "#fff");
+    }),
+    trousers: (c) => legs(c, "#6a7080", "#454b5a", 36, () => [-13, 13].forEach((x) => limb(c, [x, -26], [x * 1.1, 36], 1.6, "#8d93a3"))),
+    pyjamaLegs: (c) => legs(c, "#8a6fd0", "#5a3fa0", 36, () => moons(c, "#8a6fd0")),
+    tutu: (c) => {
+      for (let k = 0; k < 3; k++)
+        for (let i = -4; i <= 4; i++)
+          disc(c, i * 9, 12 + k * 7 - Math.abs(i) * 2, 10, ["#ffc4e2", "#ff9acb", "#ffdcee"][k], 8);
+      box(c, -15, -26, 30, 30, "#ff6fae", 6);
+      star(c, 0, -12, 8, "#fff");
+    },
+    swim: (c) => legs(c, "#23b5d8", "#0f6f8f", 12, () => {
+      [-18, -2, 14].forEach((x, i) => {
+        disc(c, x, -12 + i * 7, 7, "#ffcf33", 4);
+        poly(
+          c,
+          [
+            [x + 6, -12 + i * 7],
+            [x + 12, -17 + i * 7],
+            [x + 12, -7 + i * 7]
+          ],
+          "#ffcf33"
+        );
+      });
+    }),
+    socks: (c) => pair(c, () => {
+      limb(c, [-5, -28], [-5, 14], 17, "#7b8191");
+      limb(c, [-5, 16], [9, 21], 17, "#7b8191");
+      limb(c, [-12, -27], [2, -27], 4, "#ffcf33");
+      limb(c, [-12, -19], [2, -19], 4, "#1f3a6e");
+    }),
+    flippers: (c) => pair(c, () => {
+      poly(
+        c,
+        [
+          [-7, -12],
+          [7, -12],
+          [17, 34],
+          [6, 29],
+          [0, 35],
+          [-6, 29],
+          [-17, 34]
+        ],
+        "#1fa95f"
+      );
+      [-7, 0, 7].forEach((x) => limb(c, [x * 0.5, 0], [x * 1.3, 27], 2, "#0f6f3c"));
+      disc(c, 0, -20, 10, "#0f6f3c", 13);
+      disc(c, 0, -24, 6, "#17131f", 7);
+    }),
+    slippers: (c) => pair(c, () => {
+      disc(c, 0, 8, 15, "#ff9acb", 22);
+      disc(c, 0, -10, 10, "#c9568f", 9);
+      [-8, 8].forEach((x) => {
+        disc(c, x, 2, 4, "#ffc4e2", 11);
+        disc(c, x * 0.7, 16, 2, "#17131f");
+      });
+      disc(c, 0, 21, 2.6, "#c9568f");
+    }),
+    skates: (c) => pair(c, () => {
+      limb(c, [-5, -24], [-5, 4], 17, "#ffffff");
+      limb(c, [-5, 6], [9, 8], 15, "#ffffff");
+      [-18, -10, -2].forEach((y) => limb(c, [-9, y], [1, y + 2], 2, "#e0313f"));
+      box(c, -14, 14, 30, 5, "#8d93a3", 2);
+      [-8, 10].forEach((x) => disc(c, x, 24, 7, "#ff8a1f"));
+      [-8, 10].forEach((x) => disc(c, x, 24, 2.6, "#fff"));
+    }),
+    kit: (c) => {
+      poly(
+        c,
+        [
+          [-24, -18],
+          [24, -18],
+          [30, 30],
+          [-30, 30]
+        ],
+        "#1f8a4c"
+      );
+      c.beginPath();
+      c.moveTo(-20, -18);
+      c.quadraticCurveTo(0, -46, 20, -18);
+      c.lineWidth = 4;
+      c.strokeStyle = "#f4f0e6";
+      c.stroke();
+      limb(c, [-24, -18], [24, -18], 6, "#146236");
+      OLY_TEXT(c, "PE", 0, 20, 34, "#fff", 44);
+    },
+    book: (c) => {
+      poly(
+        c,
+        [
+          [-38, -20],
+          [0, -12],
+          [38, -20],
+          [38, 24],
+          [0, 32],
+          [-38, 24]
+        ],
+        "#c8202f"
+      );
+      poly(
+        c,
+        [
+          [-34, -26],
+          [0, -16],
+          [0, 27],
+          [-34, 18]
+        ],
+        "#fffdf4"
+      );
+      poly(
+        c,
+        [
+          [34, -26],
+          [0, -16],
+          [0, 27],
+          [34, 18]
+        ],
+        "#efe9da"
+      );
+      [-10, 0, 10].forEach((y) => {
+        limb(c, [-28, y - 5], [-6, y + 1], 2, "#a9a2b6");
+        limb(c, [28, y - 5], [6, y + 1], 2, "#a9a2b6");
+      });
+    },
+    water: (c) => {
+      box(c, -14, -18, 28, 54, "#2f8dff", 8);
+      box(c, -14, 2, 28, 16, "#ffffff", 0);
+      box(c, -9, -30, 18, 13, "#17386b", 3);
+      limb(c, [0, -30], [0, -38], 6, "#eaff3d");
+      limb(c, [-8, -10], [-8, 28], 3, "rgba(255,255,255,.5)");
+    },
+    lunch: (c) => {
+      c.beginPath();
+      c.arc(0, -16, 13, Math.PI, TAU);
+      c.lineWidth = 5;
+      c.strokeStyle = "#8a3f08";
+      c.stroke();
+      box(c, -34, -16, 68, 46, "#ff8a1f", 9);
+      box(c, -34, 3, 68, 5, "#c65f08");
+      box(c, -6, -1, 12, 13, "#ffcf33", 3);
+      disc(c, 20, -6, 6, "#fff3d8");
+    },
+    recorder: (c) => {
+      c.save();
+      c.rotate(0.7);
+      box(c, -6, -42, 12, 80, "#f2e3bd", 5);
+      box(c, -8, -18, 16, 6, "#8a5a34", 2);
+      box(c, -8, 22, 16, 6, "#8a5a34", 2);
+      poly(
+        c,
+        [
+          [-5, -42],
+          [5, -42],
+          [3, -52],
+          [-3, -52]
+        ],
+        "#8a5a34"
+      );
+      [-6, 1, 8, 15].forEach((y) => disc(c, 0, y, 2.4, "#17131f"));
+      c.restore();
+    },
+    homework: (c) => {
+      page(c);
+      OLY_TEXT(c, "2 + 2", -2, -14, 17, "#2f55c9", 40);
+      OLY_TEXT(c, "= 4", -2, 2, 17, "#2f55c9", 40);
+      lines(c, -18, 12, 32, 2);
+      limb(c, [4, 24], [10, 30], 4, "#1fa95f");
+      limb(c, [10, 30], [24, 10], 4, "#1fa95f");
+    },
+    pencils: (c) => {
+      [
+        [-12, "#ffcf33", -5],
+        [0, "#e0313f", 2],
+        [12, "#2f8dff", 7]
+      ].forEach(([x, f, a]) => {
+        limb(c, [x, 0], [x + a, -24], 7, f);
+        limb(c, [x + a, -25], [x + a * 1.15, -31], 4, "#f2d3a8");
+      });
+      box(c, -36, -4, 72, 34, "#7a3fb0", 10);
+      limb(c, [-28, 4], [26, 4], 3, "#eaff3d");
+      disc(c, 28, 7, 4, "#eaff3d");
+    },
+    apron: (c) => {
+      limb(c, [-11, -24], [0, -40], 3, "#17386b");
+      limb(c, [11, -24], [0, -40], 3, "#17386b");
+      poly(
+        c,
+        [
+          [-13, -28],
+          [13, -28],
+          [16, -8],
+          [30, -2],
+          [26, 36],
+          [-26, 36],
+          [-30, -2],
+          [-16, -8]
+        ],
+        "#3f7fd0"
+      );
+      [
+        [-12, 8, "#ffcf33", 7],
+        [10, -4, "#e0313f", 6],
+        [14, 20, "#1fa95f", 8],
+        [-8, 26, "#ff6fae", 6]
+      ].forEach(([x, y, f, r]) => {
+        disc(c, x, y, r, f);
+        disc(c, x + r, y + r * 0.6, r * 0.4, f);
+      });
+    },
+    boots: (c) => pair(c, () => {
+      limb(c, [-7, -14], [-7, 2], 17, "#17131f");
+      limb(c, [-6, 6], [9, 9], 15, "#17131f");
+      [-6, 0, 6].forEach((x) => limb(c, [x - 4, 0 + x * 0.4], [x, 8], 2.2, "#eaff3d"));
+      limb(c, [-13, 17], [15, 18], 4, "#f4f0e6");
+      [-10, 0, 10].forEach((x) => limb(c, [x, 20], [x, 25], 4, "#c9c2d4"));
+    }),
+    letter: (c) => {
+      box(c, -36, -22, 72, 48, "#fff3c9", 4);
+      limb(c, [-35, -21], [0, 8], 3, "#c9a94f");
+      limb(c, [35, -21], [0, 8], 3, "#c9a94f");
+      box(c, 14, 6, 16, 14, "#1fa95f", 2);
+      OLY_TEXT(c, "TRIP", -14, 20, 15, "#7a4b00", 32);
+    },
+    ruler: (c) => {
+      c.save();
+      c.rotate(-0.6);
+      box(c, -42, -9, 84, 18, "#ffcf33", 3);
+      for (let i = 0; i < 11; i++) limb(c, [-36 + i * 7.2, -8], [-36 + i * 7.2, i % 5 ? -2 : 3], 1.8, "#7a4b00");
+      c.restore();
+    },
+    teddy: (c) => {
+      const f = "#b9773f", l = "#e3b27c";
+      [-13, 13].forEach((x) => {
+        disc(c, x, -30, 7, f);
+        disc(c, x, -30, 3.4, l);
+        disc(c, x * 1.6, 4, 7, f, 11);
+        disc(c, x * 1.1, 28, 9, f);
+        disc(c, x * 1.1, 28, 4.4, l);
+      });
+      disc(c, 0, 10, 17, f, 20);
+      disc(c, 0, 12, 10, l, 13);
+      disc(c, 0, -19, 16, f);
+      disc(c, 0, -14, 7, l, 5);
+      [-6, 6].forEach((x) => disc(c, x, -22, 2.3, "#17131f"));
+      disc(c, 0, -16, 2.6, "#17131f", 2);
+    },
+    rain: (c) => coat(c, "#ffcf33", "#b98a08", () => {
+      [-20, -4, 12].forEach((y) => disc(c, 6, y, 2.8, "#7a4b00"));
+      [-13, 13].forEach((x) => box(c, x - 6, 14, 12, 12, "#f2b90c", 2));
+      poly(
+        c,
+        [
+          [-14, -34],
+          [14, -34],
+          [0, -18]
+        ],
+        "#f2b90c"
+      );
+    }),
+    cold: (c) => {
+      coat(c, "#c8202f", "#7c0f19", () => {
+        for (let y = -24; y < 34; y += 11) limb(c, [-40, y], [40, y], 2, "#9c1522");
+        [-15, 0, 15].forEach((y) => box(c, 3, y - 3, 9, 6, "#f2e3bd", 2));
+      });
+      limb(c, [-13, -31], [13, -31], 11, "#f4f0e6");
+    },
+    sun: (c) => {
+      disc(c, 0, 10, 40, "#f2d38a", 13);
+      disc(c, 0, 8, 40, "#ffe6a8", 12);
+      c.beginPath();
+      c.ellipse(0, 6, 21, 27, 0, Math.PI, TAU);
+      c.fillStyle = "#ffe6a8";
+      c.fill();
+      c.beginPath();
+      c.ellipse(0, 2, 22, 9, 0, 0, Math.PI);
+      c.lineWidth = 7;
+      c.strokeStyle = "#ff6fae";
+      c.stroke();
+    }
+  };
+  var drawThing = (c, k, x, y, s = 1) => {
+    c.save();
+    c.translate(x, y);
+    c.scale(s, s);
+    BUS_ART[k](c);
+    c.restore();
+  };
+  var floor = (c, w, y, f, line) => {
+    box(c, 0, y, w, 420 - y, f);
+    box(c, 0, y, w, 7, line);
+  };
+  var ROOMS = {
+    bathroom: (c, w) => {
+      box(c, 0, 0, w, 420, "#bfe8ee");
+      for (let x = 0; x < w; x += 42) limb(c, [x, 0], [x, 330], 1.6, "#a3d5dd");
+      for (let y = 6; y < 330; y += 42) limb(c, [0, y], [w, y], 1.6, "#a3d5dd");
+      floor(c, w, 330, "#7fb6c6", "#5f97a8");
+    },
+    bedroom: (c, w) => {
+      box(c, 0, 0, w, 420, "#f6e3b8");
+      for (let x2 = 10; x2 < w; x2 += 46) limb(c, [x2, 0], [x2, 330], 9, "#f1d9a3");
+      floor(c, w, 330, "#c48b5a", "#9a6538");
+      const x = w - 150;
+      box(c, x, 290, 190, 52, "#8a5a34", 6);
+      box(c, x + 6, 268, 180, 40, "#fff", 12);
+      box(c, x + 50, 262, 150, 50, "#3f7fd0", 16);
+      [0, 1, 2].forEach((i) => star(c, x + 78 + i * 34, 286 + i % 2 * 10, 8, "#ffcf33"));
+    },
+    kitchen: (c, w) => {
+      box(c, 0, 0, w, 420, "#d9ecc9");
+      floor(c, w, 330, "#e9dcc4", "#b9a98a");
+      for (let x = -30; x < w; x += 60) limb(c, [x, 337], [x - 50, 420], 2, "#d2c3a6");
+      box(c, 0, 262, w, 20, "#8a5a34");
+      for (let x = 6; x < w; x += 96) {
+        box(c, x, 284, 88, 46, "#f7f3e8", 4);
+        disc(c, x + 76, 306, 4, "#8a5a34");
+      }
+    },
+    hall: (c, w) => {
+      box(c, 0, 0, w, 420, "#cfd9f2");
+      for (let x = 0; x < w; x += 64) {
+        disc(c, x + 16, 120, 5, "#b7c5e8");
+        disc(c, x + 48, 220, 5, "#b7c5e8");
+      }
+      floor(c, w, 330, "#a9794d", "#7c5230");
+      box(c, w * 0.5 - 150, 360, 300, 40, "#c8202f", 20);
+      box(c, w * 0.5 - 138, 367, 276, 26, "#e0565f", 13);
+    }
+  };
+  var drawWindow = (c, x, y, w, h, sky2, t) => {
+    box(c, x - 9, y - 9, w + 18, h + 18, "#fff", 6);
+    c.save();
+    c.beginPath();
+    c.rect(x, y, w, h);
+    c.clip();
+    box(c, x, y, w, h, { rain: "#7d8ea8", cold: "#c3d5e8", sun: "#6cc5f5" }[sky2]);
+    if (sky2 === "sun") {
+      disc(c, x + w * 0.72, y + h * 0.3, h * 0.17, "#ffe27a");
+      for (let i = 0; i < 10; i++) {
+        const a = i / 10 * TAU + t * 0.4;
+        limb(
+          c,
+          [x + w * 0.72 + Math.cos(a) * h * 0.22, y + h * 0.3 + Math.sin(a) * h * 0.22],
+          [x + w * 0.72 + Math.cos(a) * h * 0.3, y + h * 0.3 + Math.sin(a) * h * 0.3],
+          4,
+          "#ffe27a"
+        );
+      }
+    } else disc(c, x + w * 0.4, y + 6, w * 0.34, sky2 === "rain" ? "#5c6b85" : "#eef4fa", h * 0.2);
+    disc(c, x + w * 0.3, y + h * 1.1, w * 0.6, sky2 === "cold" ? "#fff" : "#4f9a52", h * 0.42);
+    for (let i = 0; i < 34 && sky2 !== "sun"; i++) {
+      const px = x + i * 47 % w, fall = (i * 31 + t * (sky2 === "rain" ? 330 : 46)) % (h + 20);
+      if (sky2 === "rain") limb(c, [px, y + fall - 14], [px - 4, y + fall], 2.4, "#dbe9ff");
+      else disc(c, px + Math.sin(t * 2 + i) * 6, y + fall - 8, 3.2, "#fff");
+    }
+    c.restore();
+    limb(c, [x + w / 2, y], [x + w / 2, y + h], 6, "#fff");
+    limb(c, [x, y + h / 2], [x + w, y + h / 2], 6, "#fff");
+  };
+  var cardAt = (w, i) => {
+    const gap = 10, wide = Math.min(190, (w - gap * 4) / 3);
+    return [w / 2 + (i - 1) * (wide + gap), wide];
+  };
+  var TOP = 82;
+  var TALL = 172;
+  var drawCards = (c, w, job, e, t) => {
+    job.of.forEach((k, i) => {
+      const [x, wide] = cardAt(w, i), no = e.no.includes(i), hit = e.last && e.last[0] === i, good = hit && (e.last[1] || job.what === "bag"), y = TOP + (good ? -6 : 0) + (hit && no && e.lock > 1.1 ? Math.sin(t * 50) * 4 : 0);
+      box(c, x - wide / 2, y + 5, wide, TALL, "rgba(36,16,47,.25)", 16);
+      box(c, x - wide / 2, y, wide, TALL, good ? "#d8f7c9" : no ? "#e3dae6" : "#fff", 16);
+      c.save();
+      c.globalAlpha = no ? 0.35 : 1;
+      drawThing(c, k, x, y + 70, Math.min(1.45, wide / 92));
+      OLY_TEXT(c, BUS_WORDS[k], x, y + TALL - 14, 25, "#24102f", wide - 12);
+      c.restore();
+      if (no) {
+        limb(c, [x - 26, y + 44], [x + 26, y + 96], 9, "#d3202f");
+        limb(c, [x + 26, y + 44], [x - 26, y + 96], 9, "#d3202f");
+      }
+    });
+  };
+  var drawList = (c, w, job, e) => {
+    const many = job.of.length > 4, wide = Math.min(w - 24, many ? 430 : 360), x = (w - wide) / 2, rows = many ? Math.ceil(job.of.length / 2) : job.of.length, h = 62 + rows * 46;
+    box(c, x + 5, 79, wide, h, "rgba(36,16,47,.25)", 8);
+    box(c, x, 74, wide, h, "#fffbe6", 8);
+    disc(c, w / 2, 78, 9, "#e0313f");
+    OLY_TEXT(c, `${job.day}: in your bag`, w / 2, 116, 31, "#c8202f", wide - 24);
+    job.of.forEach((k2, i) => {
+      const col = many ? i % 2 : 0, row3 = many ? i >> 1 : i, px = x + 34 + col * wide / 2, y = 148 + row3 * 46;
+      drawThing(c, k2, px, y - 4, 0.45);
+      c.textAlign = "left";
+      c.font = `800 ${many ? 23 : 29}px "Barlow Condensed","Arial Narrow",sans-serif`;
+      c.fillStyle = "#24102f";
+      c.fillText(BUS_WORDS[k2], px + 27, y + 6);
+    });
+    const k = Math.max(0, 1 - e.at / BUS.list.secs);
+    box(c, x + 12, 74 + h - 12, wide - 24, 5, "#e9dfc0", 2);
+    box(c, x + 12, 74 + h - 12, (wide - 24) * k, 5, "#e0313f", 2);
+  };
+  var drawTeeth = (c, w, job, e, t, side) => {
+    const x = w / 2 + Math.min(40, w * 0.06), y = 172, k = Math.min(1, job.done / BUS.teeth.strokes);
+    box(c, x - 148, y - 98, 296, 200, "#8a5a34", 22);
+    box(c, x - 138, y - 88, 276, 180, "#e6f7fb", 16);
+    poly(
+      c,
+      [
+        [x - 110, y - 88],
+        [x - 70, y - 88],
+        [x - 120, y + 92],
+        [x - 138, y + 92],
+        [x - 138, y + 10]
+      ],
+      "#f6fdff"
+    );
+    disc(c, x, y, 112, "#c8404f", 62);
+    disc(c, x, y, 98, "#5c1220", 48);
+    c.save();
+    c.beginPath();
+    c.ellipse(x, y, 98, 48, 0, 0, TAU);
+    c.clip();
+    for (const [row3, h] of [
+      [y - 46, 44],
+      [y + 4, 42]
+    ])
+      for (let i = -4; i < 4; i++) {
+        box(c, x + i * 25 + 1, row3, 23, h, "#fffef6", 6);
+        const n = (i + 4) * 2 + (row3 > y ? 1 : 0);
+        if (n / 16 >= k) disc(c, x + i * 25 + 12, row3 + h * 0.55, 7.5, n % 3 ? "#e2c04f" : "#9ac04a", 6);
+      }
+    c.restore();
+    const froth = e.why === "froth";
+    for (let i = 0; i < 6 + k * 16 + (froth ? 26 : 0); i++)
+      disc(
+        c,
+        x + Math.sin(i * 2.4 + t * 0.7) * (froth ? 132 : 92),
+        y + Math.cos(i * 1.7) * (froth ? 84 : 42),
+        5 + i % 4 * (froth ? 4 : 2),
+        "rgba(255,255,255,.88)"
+      );
+    if (k >= 1)
+      [
+        [-60, -34],
+        [44, -20],
+        [6, 30]
+      ].forEach(([a, b], i) => star(c, x + a, y + b, 15 + Math.sin(t * 9 + i) * 5, "#ffe27a"));
+    const bx = x + side * 52;
+    limb(c, [bx + 20, y + 4], [bx + 132, y + 72], 15, "#2f8dff");
+    box(c, bx - 32, y - 12, 60, 17, "#2f8dff", 7);
+    for (let i = 0; i < 8; i++)
+      limb(c, [bx - 27 + i * 7, y - 12], [bx - 27 + i * 7, y - 27], 5, i % 2 ? "#fff" : "#bfe8ee");
+  };
+  var drawBoxes = (c, w, job, e, t) => {
+    const order = [0, 1, 2], [n, k] = e.swapping();
+    job.swaps.slice(0, n).forEach(([a, b]) => [order[a], order[b]] = [order[b], order[a]]);
+    const now = job.swaps[n], found = e.last && e.last[1];
+    order.forEach((id, slot) => {
+      let [x] = cardAt(w, slot), y = 232;
+      const [, wide] = cardAt(w, slot), z = Math.min(1, wide / 120);
+      if (now && k && now.includes(slot)) {
+        const to = now[0] === slot ? now[1] : now[0], u = k * k * (3 - 2 * k);
+        x += (cardAt(w, to)[0] - x) * u;
+        y += Math.sin(u * Math.PI) * (slot < to ? 30 : -30);
+      }
+      const has = id === job.at, open = has && (e.at < BUS.hide.show || found) || e.no.includes(slot);
+      if (has && open) drawShoe2(c, x, y - 78 - (found ? Math.abs(Math.sin(t * 8)) * 12 : 0), 0.62, 1);
+      box(c, x - 46 * z, y - 52, 92 * z, 62, ["#ff8a1f", "#2f8dff", "#1fa95f"][id], 6);
+      box(c, x - 46 * z, y - 52, 92 * z, 12, "rgba(0,0,0,.18)", 4);
+      OLY_TEXT(c, ["TOYS", "BRICKS", "HATS"][id], x, y - 8, 24, "#fff", 80 * z);
+      if (!open) box(c, x - 51 * z, y - 64, 102 * z, 16, ["#c65f08", "#17386b", "#0f6f3c"][id], 5);
+    });
+  };
+  var drawShoe2 = (c, x, y, s, side) => {
+    c.save();
+    c.translate(x, y);
+    c.scale(s * side, s);
+    const sole = (k, f) => {
+      c.beginPath();
+      c.moveTo(-20 * k, -44 * k);
+      c.bezierCurveTo(-4 * k, -66 * k, 26 * k, -44 * k, 26 * k, -14 * k);
+      c.bezierCurveTo(26 * k, 8 * k, 20 * k, 16 * k, 20 * k, 36 * k);
+      c.bezierCurveTo(20 * k, 60 * k, -20 * k, 60 * k, -20 * k, 36 * k);
+      c.bezierCurveTo(-20 * k, 10 * k, -25 * k, -18 * k, -20 * k, -44 * k);
+      c.closePath();
+      c.fillStyle = f;
+      c.fill();
+    };
+    sole(1.1, "#17131f");
+    sole(1, "#2b2733");
+    c.save();
+    c.beginPath();
+    c.ellipse(0, 26, 14, 22, 0, 0, TAU);
+    c.fillStyle = "#f2e3bd";
+    c.fill();
+    c.clip();
+    disc(c, -14, 26, 11, "#ffb52e");
+    for (let i = -3; i <= 3; i++)
+      limb(
+        c,
+        [-14 + Math.cos(i * 0.45) * 13, 26 + Math.sin(i * 0.45) * 13],
+        [-14 + Math.cos(i * 0.45) * 19, 26 + Math.sin(i * 0.45) * 19],
+        2.6,
+        "#ffb52e"
+      );
+    c.restore();
+    limb(c, [-18, -14], [22, -10], 11, "#c8202f");
+    box(c, 12, -18, 15, 15, "#ffcf33", 3);
+    c.restore();
+  };
+  var drawFeet = (c, w, job, e, t) => {
+    const mid = w / 2, side = job.right ? 1 : -1, ok = e.last && e.last[1], off = e.last && !e.last[1] && e.lock > 0;
+    box(c, mid - 165, 76, 330, 190, "#7a4b2a", 14);
+    box(c, mid - 155, 86, 310, 170, "#a9794d", 10);
+    for (const s of [-1, 1]) {
+      const x = mid + s * 82;
+      c.save();
+      c.translate(x, 166);
+      c.scale(s * 1.15, 1.15);
+      disc(c, 0, 24, 15, "#7b8191", 26);
+      disc(c, 1, -14, 20, "#7b8191", 28);
+      [
+        [-12, -40, 9],
+        [1, -41, 6.5],
+        [11, -36, 6],
+        [18, -29, 5]
+      ].forEach(([a, b, r]) => disc(c, a, b, r, "#8d93a3"));
+      c.restore();
+      OLY_TEXT(c, s < 0 ? "LEFT" : "RIGHT", x, 250, 24, "#fff", 90, "#5c3a1c");
+      if (ok && s === side) drawShoe2(c, x, 164, 1.2, side);
+      if (ok && s !== side && e.lock < BUS.gap * 0.6) drawShoe2(c, x, 164, 1.2, -side);
+    }
+    if (!ok)
+      drawShoe2(c, mid + (off ? (e.last[0] - 1) * 82 + Math.sin(t * 45) * 5 : 0), 160 + Math.sin(t * 4) * 5, 1, side);
+  };
+  var drawDoor = (c, w, e, t) => {
+    const x = w / 2 - 62;
+    box(c, x - 10, 72, 144, 268, "#fff", 6);
+    box(c, x, 82, 124, 258, "#1fa95f", 4);
+    box(c, x + 14, 98, 96, 70, "#bfe8ee", 30);
+    box(c, x + 14, 190, 96, 120, "#178a4c", 6);
+    disc(c, x + 110, 216, 7, "#ffcf33");
+    if (!e.forgot.length) return;
+    box(c, w / 2 - 190, 92, 380, 118, "#fff", 18);
+    OLY_TEXT(c, "Wait! You forgot:", w / 2, 128, 32, "#c8202f", 340);
+    e.forgot.slice(0, 5).forEach((k, i, l) => drawThing(c, k, w / 2 + (i - (l.length - 1) / 2) * 68, 170 + Math.sin(t * 8 + i) * 4, 0.68));
+  };
+  var drawBag = (c, x, y, s, n = 0) => {
+    const fat = Math.min(10, n * 2);
+    c.save();
+    c.translate(x, y);
+    c.scale(s, s);
+    c.beginPath();
+    c.arc(0, -44, 10, Math.PI, TAU);
+    c.lineWidth = 5;
+    c.strokeStyle = "#7c0f19";
+    c.stroke();
+    box(c, -24 - fat / 2, -44, 48 + fat, 46, "#e0313f", 13);
+    box(c, -17 - fat / 2, -22, 34 + fat, 21, "#b81f2c", 7);
+    limb(c, [-12, -16], [12, -16], 2.5, "#ffcf33");
+    star(c, 0, -32, 6, "#ffcf33");
+    c.restore();
+  };
+  var roomOf = (q) => q.kind === "teeth" ? "bathroom" : q.what === "dress" ? "bedroom" : q.kind === "list" || q.what === "bag" ? "kitchen" : "hall";
+  var drawHouse = (c, w, e, { look: look2, tm, side }) => {
+    const job = e.job(), sad = e.lock > 0 && ["froth", "pick", "feet", "box", "forgot"].includes(e.why), glad = e.last && (e.last[1] || job.what === "bag"), ready = job.kind === "door" && !sad, back2 = job.kind === "door" && sad;
+    ROOMS[roomOf(job)](c, w);
+    if (job.what === "coat") drawWindow(c, w - 148, 284, 124, 76, job.sky, tm);
+    const px = job.kind === "teeth" ? Math.max(54, w / 2 - 190) : job.kind === "box" || job.kind === "feet" ? w * 0.14 : back2 ? w / 2 + Math.sin(e.at * 2.4) * w * 0.34 : w * 0.3;
+    if (job.kind === "teeth") drawTeeth(c, w, job, e, tm, side);
+    else if (job.kind === "list") drawList(c, w, job, e);
+    else if (job.kind === "pick") drawCards(c, w, job, e, tm);
+    else if (job.kind === "box") drawBoxes(c, w, job, e, tm);
+    else if (job.kind === "feet") drawFeet(c, w, job, e, tm);
+    else drawDoor(c, w, e, tm);
+    if (job.kind === "list") return;
+    const hop = glad ? Math.abs(Math.sin(tm * 12)) * 9 : 0;
+    c.save();
+    c.translate(px, 408 - hop);
+    if (back2 && Math.cos(e.at * 2.4) < 0) c.scale(-1, 1);
+    drawRunner(
+      c,
+      0,
+      0,
+      1.24,
+      tm * (back2 ? 15 : 2.6),
+      { ...look2, mood: sad ? "weary" : look2.mood },
+      back2 ? "run" : glad || ready ? "win" : "rest"
+    );
+    c.restore();
+    if (job.what === "bag") drawBag(c, w * 0.62, 404, 1.9, e.bag.length);
+    if (job.kind === "box") {
+      drawRunner(c, w * 0.8, 404 - Math.abs(Math.sin(tm * 7)) * 8, 1, tm * 5, BROTHER, "win");
+    }
+  };
+  var BROTHER = {
+    vest: { id: "bub", c: "#1fa95f", d: "#ffcf33", style: "band", long: true },
+    shorts: { id: "buc", c: "#3f7fd0", d: "#ffffff", style: "plain" },
+    tier: 0,
+    shoe: "#ffffff",
+    fit: 0,
+    g: "m",
+    age: "child",
+    h: "short",
+    style: "curly",
+    hair: "#5a3420",
+    skin: "#e8b48c",
+    skinD: "#c98f68"
+  };
+
+  // src/challenges/bus/street.js
+  var PATH = 392;
+  var KERB = 330;
+  var busX = (w) => Math.max(92, Math.min(250, w * 0.24));
+  var SKY = { rain: ["#6f819c", "#b9c6d6"], cold: ["#a9c4de", "#eef4fa"], sun: ["#54b4ee", "#e4f6ff"] };
+  var GRASS = { rain: "#4f8a4c", cold: "#f4f8fc", sun: "#62b455" };
+  var drawBus2 = (c, x, y, s, t, { go: go2 = 0, open = 1, faces: faces2 = 1 } = {}) => {
+    c.save();
+    c.translate(x, y - (go2 ? Math.abs(Math.sin(t * 16)) * 1.5 : Math.sin(t * 24) * 0.6));
+    c.scale(s, s);
+    disc(c, 0, 2, 138, "rgba(20,8,28,.25)", 7);
+    box(c, -130, -116, 226, 102, "#ffc21a", 14);
+    box(c, 70, -76, 62, 62, "#ffc21a", 12);
+    box(c, -130, -116, 226, 16, "#ffe07a", 10);
+    box(c, -130, -46, 262, 6, "#17131f");
+    box(c, -130, -32, 262, 4, "#17131f");
+    for (let i = 0; i < 5; i++) {
+      const wx = -122 + i * 35;
+      box(c, wx, -94, 30, 34, "#17131f", 5);
+      box(c, wx + 2, -92, 26, 30, "#bfe8f7", 4);
+      if (faces2) {
+        const b = Math.abs(Math.sin(t * 5 + i * 1.3)) * 3;
+        disc(c, wx + 15, -70 - b, 9, ["#e8b48c", "#8a5a3c", "#f6d3b8", "#5c3a28", "#c98f68"][i]);
+        disc(c, wx + 15, -77 - b, 9, ["#5a3420", "#17131f", "#d98b2b", "#17131f", "#7a2f10"][i], 5);
+        disc(c, wx + 18, -70 - b, 1.5, "#17131f");
+        c.beginPath();
+        c.arc(wx + 17, -68 - b, 3.4, 0.2, 2.6);
+        c.lineWidth = 1.4;
+        c.strokeStyle = "#7c0f19";
+        c.stroke();
+      }
+    }
+    box(c, 56, -98, 36, 84, "#17131f", 5);
+    if (open) {
+      box(c, 60, -94, 28, 78, "#5d4a69", 3);
+      box(c, 60, -30, 28, 7, "#c9c2d4");
+      box(c, 60, -42, 28, 6, "#a9a2b6");
+    } else {
+      box(c, 59, -95, 14, 78, "#bfe8f7", 3);
+      box(c, 75, -95, 14, 78, "#bfe8f7", 3);
+    }
+    box(c, 97, -98, 20, 28, "#bfe8f7", 4);
+    box(c, -98, -116, 128, 15, "#17131f", 4);
+    OLY_TEXT(c, "SCHOOL BUS", -34, -104, 15, "#ffc21a", 120);
+    disc(c, 127, -42, 6, "#fff6c8");
+    disc(c, -127, -42, 5, "#e0313f");
+    [-82, 84].forEach((wx) => {
+      disc(c, wx, -12, 20, "#17131f");
+      disc(c, wx, -12, 9, "#c9c2d4");
+      for (let i = 0; i < 4; i++) {
+        const a = i / 4 * TAU + t * go2 * 14;
+        disc(c, wx + Math.cos(a) * 5, -12 + Math.sin(a) * 5, 1.6, "#5d4a69");
+      }
+    });
+    c.restore();
+  };
+  var WAY = {
+    puddle: (c, x, o, tm, sky2) => {
+      const m = x + o.len / 2;
+      disc(c, m, PATH + 1, o.len / 2 + 7, sky2 === "cold" ? "#d9ecf7" : "#3f79b8", 10);
+      disc(c, m - 4, PATH - 1, o.len / 2 - 5, sky2 === "cold" ? "#f2faff" : "#8fc4ef", 6);
+      if (sky2 === "rain")
+        for (let i = 0; i < 3; i++) {
+          const k = (tm * 1.6 + i / 3) % 1;
+          c.beginPath();
+          c.ellipse(m - 16 + i * 16, PATH, k * 11, k * 4, 0, 0, TAU);
+          c.lineWidth = 1.5;
+          c.strokeStyle = `rgba(255,255,255,${1 - k})`;
+          c.stroke();
+        }
+    },
+    /* a wheelie bin that has blown over */
+    bin: (c, x) => {
+      poly(
+        c,
+        [
+          [x - 4, PATH - 30],
+          [x + 42, PATH - 26],
+          [x + 42, PATH + 3],
+          [x - 4, PATH + 4]
+        ],
+        "#1f8a4c"
+      );
+      poly(
+        c,
+        [
+          [x - 4, PATH - 30],
+          [x - 12, PATH - 34],
+          [x - 12, PATH + 6],
+          [x - 4, PATH + 4]
+        ],
+        "#146236"
+      );
+      [PATH - 16, PATH - 6].forEach((y) => limb(c, [x + 4, y], [x + 38, y + 1], 2, "#146236"));
+      disc(c, x + 42, PATH - 2, 7, "#17131f");
+      disc(c, x - 20, PATH + 1, 6, "#ffcf33", 4);
+      poly(
+        c,
+        [
+          [x - 36, PATH + 4],
+          [x - 28, PATH - 8],
+          [x - 22, PATH + 4]
+        ],
+        "#f4f0e6"
+      );
+    },
+    /* a friendly dog, who wants to play */
+    dog: (c, x, o, tm) => {
+      const w = Math.sin(tm * 16) * 5, b = Math.abs(Math.sin(tm * 8)) * 2, y = PATH - b;
+      limb(c, [x + 2, y - 16], [x - 5, y - 27 + w], 5, "#b9773f");
+      disc(c, x + 20, y - 17, 19, "#b9773f", 11);
+      [6, 14, 26, 33].forEach((a, i) => limb(c, [x + a, y - 10], [x + a + (i % 2 ? 2 : -2), PATH + 2], 5, "#a3652f"));
+      disc(c, x + 41, y - 27, 11, "#b9773f", 10);
+      disc(c, x + 50, y - 24, 6, "#e3b27c", 5);
+      disc(c, x + 55, y - 26, 2.6, "#17131f");
+      disc(c, x + 43, y - 30, 1.9, "#17131f");
+      disc(c, x + 35, y - 25, 5, "#7a4b2a", 9);
+      limb(c, [x + 50, y - 18], [x + 51, y - 13], 4, "#ff6f8f");
+      limb(c, [x + 33, y - 20], [x + 45, y - 17], 4, "#e0313f");
+    },
+    branch: (c, x, o, tm, sky2) => {
+      const sway = Math.sin(tm * 2 + o.id) * 3, y = 292;
+      limb(c, [x + 56, KERB + 6], [x + 52, 130], 22, "#7a4b2a");
+      limb(c, [x + 52, 214], [x - 26, y - 8 + sway], 12, "#7a4b2a");
+      [
+        [-34, -4, 22],
+        [-10, 4, 24],
+        [14, -12, 24],
+        [30, -38, 26],
+        [-22, -24, 20]
+      ].forEach(
+        ([a, b, r], i) => disc(
+          c,
+          x + a,
+          y + b + sway,
+          r,
+          sky2 === "cold" ? ["#f4f8fc", "#d9e6f2"][i % 2] : ["#2f8a45", "#3fa355"][i % 2],
+          r * 0.8
+        )
+      );
+      [
+        [50, 110, 52],
+        [90, 130, 40],
+        [14, 130, 38]
+      ].forEach(
+        ([a, b, r], i) => disc(c, x + a, b, r, sky2 === "cold" ? "#eef4fa" : ["#3fa355", "#2f8a45"][i % 2], r * 0.72)
+      );
+    },
+    /* two window cleaners are carrying a ladder */
+    ladder: (c, x) => {
+      const y = 288;
+      for (const [dx, f] of [
+        [-58, "#2f8dff"],
+        [98, "#ff8a1f"]
+      ]) {
+        limb(c, [x + dx, PATH - 30], [x + dx - 5, PATH - 2], 8, "#24304f");
+        limb(c, [x + dx, PATH - 30], [x + dx + 6, PATH - 2], 8, "#3a4a78");
+        limb(c, [x + dx, PATH - 34], [x + dx, PATH - 74], 17, f);
+        limb(c, [x + dx + 4, PATH - 74], [x + dx + 8, y + 6], 6, f);
+        disc(c, x + dx, PATH - 91, 11, "#c98f68");
+        box(c, x + dx - 12, PATH - 104, 24, 8, f, 4);
+      }
+      [y, y + 15].forEach((k) => limb(c, [x - 78, k], [x + 118, k], 6, "#c9ced6"));
+      for (let i = 0; i < 12; i++) limb(c, [x - 70 + i * 16.5, y], [x - 70 + i * 16.5, y + 15], 4, "#a3abb8");
+      [20].forEach((a) => box(c, x + a - 14, y + 16, 28, 12, "#e0313f", 2));
+    }
+  };
+  var drawRoad = (c, x, o, tm, waits) => {
+    const l = o.len;
+    poly(
+      c,
+      [
+        [x + 26, KERB - 62],
+        [x + l - 4, KERB - 62],
+        [x + l, 420],
+        [x, 420]
+      ],
+      "#5b5f6b"
+    );
+    for (let i = 0; i < 5; i++) {
+      const a = x + 8 + i * ((l - 16) / 5);
+      poly(
+        c,
+        [
+          [a + 6, KERB + 24],
+          [a + 20, KERB + 24],
+          [a + 20, 412],
+          [a + 2, 412]
+        ],
+        "#f4f4f8"
+      );
+    }
+    [x - 2, x + l].forEach((a) => box(c, a - 4, KERB - 4, 8, 94, "#c9ced6", 2));
+    const passing = o.by ? Math.min(1, o.gone || 0) : 0;
+    const k = o.by ? passing : 0.12 + Math.sin(tm * 3 + o.id) * 0.02;
+    if (k < 1) {
+      const s = 0.36 + k * 1.3, cy = KERB - 56 + k * k * 250, cx = x + l / 2;
+      c.save();
+      c.translate(cx, cy);
+      c.scale(s, s);
+      const f = ["#2f8dff", "#e0313f", "#8a5fd0"][o.id % 3];
+      box(c, -34, -46, 68, 30, tint(f, 0.8), 12);
+      box(c, -27, -42, 54, 20, "#bfe8f7", 6);
+      box(c, -42, -24, 84, 26, f, 9);
+      [-30, 30].forEach((a) => {
+        disc(c, a, -12, 6, "#fff6c8");
+        box(c, a - 8, 0, 16, 10, "#17131f", 3);
+      });
+      box(c, -12, -8, 24, 7, "#fff", 2);
+      c.restore();
+    }
+    const lx = x - 34, ly = KERB + 22, up = o.by ? 1 : 0;
+    limb(c, [lx - 5, ly - 26], [lx - 6, ly], 7, "#24304f");
+    limb(c, [lx + 5, ly - 26], [lx + 6, ly], 7, "#24304f");
+    poly(
+      c,
+      [
+        [lx - 13, ly - 66],
+        [lx + 13, ly - 66],
+        [lx + 18, ly - 18],
+        [lx - 18, ly - 18]
+      ],
+      "#eaff3d"
+    );
+    limb(c, [lx - 15, ly - 36], [lx + 15, ly - 36], 5, "#e9edf7");
+    disc(c, lx, ly - 78, 11, "#f0c4a4");
+    box(c, lx - 13, ly - 92, 26, 9, "#24304f", 4);
+    disc(c, lx + 4, ly - 79, 1.6, "#17131f");
+    const sx = lx + 22, sy = ly - 104 - up * 8;
+    limb(c, [sx, ly], [sx, sy], 4, "#ffcf33");
+    limb(c, [lx + 9, ly - 58], [sx, ly - 50 - up * 8], 6, "#eaff3d");
+    disc(c, sx, sy, 20, "#ffcf33");
+    disc(c, sx, sy, 15, "#e0313f");
+    OLY_TEXT(c, "STOP", sx, sy + 5, 13, "#fff", 26);
+    if (waits) {
+      const left = Math.sin(tm * 7) < 0;
+      OLY_TEXT(c, left ? "← LOOK" : "LOOK →", x - 16, 204, 36, "#fff", 200, "#17386b");
+    }
+  };
+  var drawHouses = (c, d, w, sky2) => {
+    along(w, d * 0.5, 150, 180, (x, i) => {
+      const f = ["#c9705a", "#e8c48a", "#b9c9d9", "#d99a7a", "#e2dcc8"][(i % 5 + 5) % 5], roof = sky2 === "cold" ? "#f4f8fc" : ["#6b4a42", "#54586b"][i & 1];
+      box(c, x, 160, 142, 150, f);
+      poly(
+        c,
+        [
+          [x - 8, 162],
+          [x + 71, 104],
+          [x + 150, 162]
+        ],
+        roof
+      );
+      box(c, x + 104, 92, 20, 46, "#a3563f");
+      for (const [a, b] of [
+        [16, 180],
+        [88, 180],
+        [88, 242]
+      ]) {
+        box(c, x + a, b, 38, 40, "#fff", 3);
+        box(c, x + a + 4, b + 4, 30, 32, rnd(i * 3 + a) > 0.5 ? "#ffe9a8" : "#9fc4dc");
+        limb(c, [x + a + 19, b + 4], [x + a + 19, b + 36], 2.4, "#fff");
+      }
+      box(c, x + 18, 240, 34, 70, ["#1f3a6e", "#c8202f", "#1f8a4c", "#7a3fb0"][(i % 4 + 4) % 4], 3);
+      disc(c, x + 45, 278, 3, "#ffcf33");
+    });
+  };
+  var drawStop = (c, x, tm) => {
+    limb(c, [x - 64, PATH - 8], [x - 64, 196], 6, "#8d93a3");
+    box(c, x - 92, 166, 56, 44, "#e0313f", 6);
+    OLY_TEXT(c, "BUS", x - 64, 187, 21, "#fff", 50);
+    OLY_TEXT(c, "STOP", x - 64, 205, 18, "#fff", 50);
+    drawBus2(c, x + 78, PATH + 4, 1.42, tm, {});
+  };
+  var drawStreet = (c, w, X, e, { look: look2, legs: legs2, tm, still }) => {
+    const m = e.me, d = m.d, at = (x) => X + x - d, { sky: sky2 } = e, g = c.createLinearGradient(0, 0, 0, 250);
+    g.addColorStop(0, SKY[sky2][0]);
+    g.addColorStop(1, SKY[sky2][1]);
+    c.fillStyle = g;
+    c.fillRect(0, 0, w, 420);
+    if (sky2 === "sun") {
+      disc(c, w * 0.84, 116, 44, "rgba(255,244,190,.5)");
+      disc(c, w * 0.84, 116, 30, "#ffe27a");
+    }
+    along(w, d * 0.08 + tm * 5, 210, 90, (x, i) => cloud(c, x, 98 + (i & 1) * 26, 0.7));
+    along(
+      w,
+      d * 0.28,
+      120,
+      90,
+      (x, i) => tree(
+        c,
+        x,
+        300,
+        1.2 + (i & 1) * 0.3,
+        sky2 === "cold" ? "#e6eef6" : "#5aa35c",
+        sky2 === "cold" ? "#cbd9e6" : "#438a49"
+      )
+    );
+    drawHouses(c, d, w, sky2);
+    box(c, 0, 300, w, 40, GRASS[sky2]);
+    along(w, d * 0.8, 74, 80, (x, i) => i % 4 && disc(c, x + 30, 306, 42, sky2 === "cold" ? "#e3ecf4" : "#3a8547", 20));
+    box(c, 0, KERB, w, 74, sky2 === "cold" ? "#e6ebf2" : "#c3c0c8");
+    along(w, d, 68, 60, (x) => limb(c, [x, KERB + 2], [x - 20, KERB + 72], 1.6, "rgba(70,60,84,.28)"));
+    box(c, 0, KERB + 70, w, 6, "#8d93a3");
+    box(c, 0, KERB + 76, w, 20, "#5b5f6b");
+    const stop = at(BUS.run.long);
+    if (stop < w + 260 && !e.away) drawStop(c, stop + 40, tm);
+    for (const o of e.way) {
+      const x = at(o.x);
+      if (x > w + 140 || x + o.len < -160) continue;
+      if (o.kind === "road") drawRoad(c, x, o, tm, m.wait > 0 && o.x === m.kerb);
+      else if (o.kind !== "branch" && o.kind !== "ladder") WAY[o.kind](c, x, o, tm, sky2);
+    }
+    const up = m.air > 0 ? 4 * (m.air / BUS.run.air) * (1 - m.air / BUS.run.air) * 62 : 0, low = m.low > 0 ? Math.min(1, m.low * 9, (BUS.run.low - m.low) * 12) * 0.42 : 0, halt = m.wait > 0 && m.v < 0.3;
+    c.save();
+    c.translate(X, PATH - up);
+    if (m.stuck > 0) c.rotate(Math.sin(tm * 26) * 0.09);
+    c.scale(1 + low * 0.2, 1 - low);
+    drawRunner(c, 0, 0, 1.3, legs2, { ...look2, mood: m.stuck > 0 ? "weary" : look2.mood }, still || halt ? "rest" : "run");
+    drawBag(c, -16, -70, 0.9, 3);
+    c.restore();
+    for (const o of e.way) {
+      const x = at(o.x);
+      if (x < w + 140 && x > -200 && (o.kind === "branch" || o.kind === "ladder")) WAY[o.kind](c, x, o, tm, sky2);
+    }
+    if (m.stuck > 0)
+      for (let i = 0; i < 3; i++)
+        star(c, X + Math.cos(tm * 7 + i * 2.1) * 26, PATH - 148 + Math.sin(tm * 7 + i * 2.1) * 8, 7, "#ffe27a");
+    for (let i = 0; i < 60 && sky2 !== "sun"; i++) {
+      const px = ((rnd(i) * w - d * 0.4) % w + w) % w, y = (rnd(i + 70) * 420 + tm * (sky2 === "rain" ? 520 : 70)) % 420;
+      if (sky2 === "rain") limb(c, [px, y], [px - 5, y + 15], 1.8, "rgba(225,238,255,.7)");
+      else disc(c, px + Math.sin(tm + i) * 9, y, 2.6, "rgba(255,255,255,.95)");
+    }
+  };
+  var drawBusMap = (c, x, y, w, e) => {
+    const L = BUS.run.long, k = Math.min(1, e.me.d / L);
+    box(c, x, y, w, 56, "#0b2440d8", 12);
+    limb(c, [x + 24, y + 36], [x + w - 42, y + 36], 8, "#ffffff40");
+    limb(c, [x + 24, y + 36], [x + 24 + (w - 66) * k, y + 36], 8, "#ffcf33");
+    for (const o of e.way) if (o.kind === "road") box(c, x + 21 + (w - 66) * o.x / L, y + 28, 6, 16, "#fff", 2);
+    disc(c, x + 24 + (w - 66) * k, y + 36, 9, "#e0313f");
+    disc(c, x + 24 + (w - 66) * k, y + 36, 4, "#fff");
+    drawBus2(c, x + w - 30, y + 42, 0.2, 0, { faces: 0 });
+  };
+  var drawJobs = (c, x, y, w, list) => {
+    box(c, x, y, w, 56, "#0b2440d8", 12);
+    const wide = (w - 12) / list.length;
+    list.forEach(([name, s], i) => {
+      const m = x + 6 + wide * (i + 0.5);
+      disc(c, m, y + 20, 11, ["#ffffff30", "#ffcf33", "#1fa95f"][s]);
+      if (s > 1) {
+        limb(c, [m - 5, y + 20], [m - 1, y + 25], 3.4, "#fff");
+        limb(c, [m - 1, y + 25], [m + 6, y + 15], 3.4, "#fff");
+      } else OLY_TEXT(c, i + 1, m, y + 26, 17, s ? "#24102f" : "#fff", 20);
+      OLY_TEXT(c, name, m, y + 48, 16, s === 1 ? "#ffcf33" : "#fff", wide - 4);
+    });
+  };
+  var drawBusGone = (c, w, t, look2, sky2) => {
+    const e = { sky: sky2, away: true, me: { d: 300 + Math.min(t, 1) * 20, v: 0, air: 0, low: 0, stuck: 0, wait: 0 }, way: [] }, X = busX(w);
+    drawStreet(c, w, X, e, { look: { ...look2, mood: "weary" }, legs: t * 3, tm: t, still: true });
+    limb(c, [X + 74, PATH - 8], [X + 74, 196], 6, "#8d93a3");
+    box(c, X + 46, 166, 56, 44, "#e0313f", 6);
+    OLY_TEXT(c, "BUS", X + 74, 187, 21, "#fff", 50);
+    OLY_TEXT(c, "STOP", X + 74, 205, 18, "#fff", 50);
+    const x = X + 170 + t * t * 190;
+    drawBus2(c, x, PATH + 4, 1.2, t, { go: 1, open: 0 });
+    for (let i = 0; i < 6; i++) {
+      const k = (t * 1.4 + i / 6) % 1;
+      disc(c, x - 170 - k * 70, PATH - 16 - k * 30, 8 + k * 18, `rgba(150,145,160,${0.5 * (1 - k)})`);
+    }
+  };
+  var drawBusPass = (c, x, y, r, turn, won2) => {
+    c.save();
+    c.translate(x, y);
+    c.scale(turn, 1);
+    c.rotate(-0.08);
+    const ink = won2 ? "#7a4b00" : "#6b6375";
+    box(c, -r, -r * 0.72, r * 2, r * 1.44, won2 ? "#8f5f00" : "#8f8599", r * 0.16);
+    box(c, -r * 0.95, -r * 0.67, r * 1.9, r * 1.34, won2 ? "#ffcf4a" : "#cfc6d6", r * 0.13);
+    box(c, -r * 0.95, -r * 0.5, r * 1.9, r * 0.32, won2 ? "#c8202f" : "#9d93a8");
+    OLY_TEXT(c, "BUS PASS", 0, -r * 0.25, r * 0.28, "#fff", r * 1.7);
+    c.save();
+    c.translate(-r * 0.1, r * 0.46);
+    if (!won2) c.filter = "grayscale(1)";
+    drawBus2(c, 0, 0, r / 168, 0, {});
+    c.restore();
+    star(c, r * 0.72, r * 0.1, r * 0.17, won2 ? "#fff6b0" : "#eae5ee");
+    OLY_TEXT(c, "GOLD", r * 0.71, r * 0.5, r * 0.2, ink, r * 0.4);
+    c.restore();
+  };
+  var passes = {};
+  var busBadge = (won2) => {
+    won2 = !!won2;
+    if (!passes[won2]) {
+      const v = document.createElement("canvas");
+      v.width = v.height = 240;
+      const c = v.getContext("2d");
+      c.lineCap = c.lineJoin = "round";
+      drawBusPass(c, 120, 120, 108, 1, won2);
+      const u = v.toDataURL();
+      if (!document.fonts.check('800 20px "Barlow Condensed"')) return `<img src="${u}" alt="">`;
+      passes[won2] = u;
+    }
+    return `<img src="${passes[won2]}" alt="">`;
+  };
+  var KIDS = [
+    ["f", "pony", "#5a3420", "#e8b48c", "#c98f68"],
+    ["m", "curly", "#17131f", "#8a5a3c", "#6b4229"],
+    ["f", "bun", "#17131f", "#5c3a28", "#45291b"],
+    ["m", "short", "#d98b2b", "#f6d3b8", "#dba98a"],
+    ["f", "long", "#7a2f10", "#f0c4a4", "#cf9c7c"],
+    ["m", "fade", "#17131f", "#c98f68", "#a56f4b"]
+  ];
+  var schoolKid = (i) => {
+    const [g, style, hair, skin, skinD] = KIDS[i % KIDS.length];
+    return {
+      vest: BUS_PRIZE.vest,
+      shorts: BUS_PRIZE.kit.short,
+      socks: BUS_PRIZE.kit.sock,
+      tier: 0,
+      shoe: "#17131f",
+      fit: 0.1,
+      g,
+      age: "child",
+      h: ["mid", "short", "tall"][i % 3],
+      style,
+      hair,
+      skin,
+      skinD
+    };
+  };
+  var busArt = "";
+  var busPic = () => {
+    if (busArt) return `<img src="${busArt}" alt="">`;
+    const v = document.createElement("canvas");
+    v.width = 840;
+    v.height = 420;
+    const c = v.getContext("2d"), L = BUS.run.long;
+    c.lineCap = c.lineJoin = "round";
+    drawStreet(
+      c,
+      840,
+      250,
+      {
+        sky: "sun",
+        me: { d: L - 250, v: 1, air: BUS.run.air * 0.5, low: 0, stuck: 0, wait: 0 },
+        way: [{ kind: "puddle", x: L - 275, len: 62, id: 1 }]
+      },
+      { look: { ...schoolKid(0), hat: { style: "school", c: "#1f3a6e" } }, legs: 2.1, tm: 2.2 }
+    );
+    const u = v.toDataURL("image/jpeg", 0.86);
+    if (document.fonts.check('800 20px "Barlow Condensed"')) busArt = u;
+    return `<img src="${u}" alt="">`;
+  };
+  Object.assign(PRIZE_VESTS, {
+    /* a V-neck jumper over a white shirt and a striped tie */
+    school: (c, v) => {
+      poly(
+        c,
+        [
+          [-4, -48],
+          [16, -48],
+          [9, -20]
+        ],
+        "#ffffff"
+      );
+      poly(
+        c,
+        [
+          [6, -43],
+          [12, -43],
+          [11.5, -37],
+          [13, -24],
+          [9, -17],
+          [5.4, -24],
+          [7, -37]
+        ],
+        v.e
+      );
+      [-36, -30, -24].forEach((y) => limb(c, [6, y + 1.4], [12.6, y - 1.4], 1.5, v.d));
+      limb(c, [-4, -46], [9, -19], 1.8, v.d);
+      limb(c, [16, -46], [9, -19], 1.8, v.d);
+      limb(c, [-20, 1], [26, 1], 3, v.d);
+    }
+  });
+  Object.assign(PRIZE_TRIMS, {
+    school: (c, q, at, w, line) => {
+      [0.14, 0.34].forEach(
+        (k, i) => line(
+          [
+            [k, -w],
+            [k, w]
+          ],
+          i ? q.e : q.d,
+          2.2
+        )
+      );
+    }
+  });
+  Object.assign(PRIZE_HATS, {
+    /* a round cap with a small peak, coloured sections and a button on top */
+    school: (c, dome, peak) => {
+      dome(-18, -3);
+      c.save();
+      c.clip();
+      limb(c, [-2, -20], [-9, -2], 1.6, "#ffcf33");
+      limb(c, [-1, -20], [4, -4], 1.6, "#ffcf33");
+      c.restore();
+      peak([9, -6], [15, -7], [18.6, -4]);
+      disc(c, -1, -18.4, 1.9, "#ffcf33");
+      star(c, 7.4, -11, 3, "#ffcf33");
+    }
+  });
 
   // src/challenges/swim/race.js
   var SAILS = { surf: 1, foil: 1, kite: 1 };
@@ -18008,15 +19604,15 @@
     c.beginPath();
     glass.forEach((p) => c.lineTo(...p));
     c.clip();
-    const top = -19 * k;
-    box(c, -8, top, 16, 30, { ale: "#b4601c", ginger: "#f1c95a", water: "#a9dcf2" }[kind]);
-    box(c, -3.6, top, 2.4, 30, "rgba(255,255,255,.4)");
+    const top2 = -19 * k;
+    box(c, -8, top2, 16, 30, { ale: "#b4601c", ginger: "#f1c95a", water: "#a9dcf2" }[kind]);
+    box(c, -3.6, top2, 2.4, 30, "rgba(255,255,255,.4)");
     if (kind === "ginger") [0, 1, 2, 3].forEach((i) => disc(c, -2 + i * 1.8, -4 - i * 3.6, 0.8, "#fff"));
     c.restore();
     if (kind === "ale") {
-      box(c, -7, top - 4, 14, 6, "#fff6dc", 2.6);
-      disc(c, -3, top - 4, 3.2, "#fff6dc");
-      disc(c, 3, top - 4.4, 3.4, "#fff6dc");
+      box(c, -7, top2 - 4, 14, 6, "#fff6dc", 2.6);
+      disc(c, -3, top2 - 4, 3.2, "#fff6dc");
+      disc(c, 3, top2 - 4.4, 3.4, "#fff6dc");
     }
     if (kind === "ginger") {
       limb(c, [1, -8], [6, -31], 1.8, "#e2321f");
@@ -19316,8 +20912,8 @@
             const b = q.B, r = q.rr, vy = b.vy + b.w * r[0], up = Math.max(0, q.deep - 6e-3) * 0.12 / H, was = q.n;
             q.n = Math.max(0, was + (up - vy) * q.mn);
             push(b, r, 0, 1, q.n - was);
-            const vx = b.vx - b.w * r[1], f = q.f, top = q.n * T.grip;
-            q.f = Math.max(-top, Math.min(top, f - vx * q.mf));
+            const vx = b.vx - b.w * r[1], f = q.f, top2 = q.n * T.grip;
+            q.f = Math.max(-top2, Math.min(top2, f - vx * q.mf));
             push(b, r, 1, 0, q.f - f);
           }
       }
@@ -19806,6 +21402,7 @@
     ],
     tube: [() => TUBE, { train: [4.2, 27.2, 33.82] }],
     steam: [() => STEAM, { home: 66.5, clock: 5417 }],
+    bus: [() => BUS, { list: { n: 5 }, hide: { swaps: 3 }, run: { speed: 218 } }],
     swim: [() => SWIM, { shut: 66 }],
     oly: [() => OLY, { first: true, rivals: { power: [0.035, 0.1] } }],
     cross: [() => CROSS, { first: true, gain: 0.32, kick: { rivals: [0.103, 0.19] } }],
@@ -19869,6 +21466,7 @@
       horse: () => drawHorseMedal(c, 0, 0, r, 1, won2),
       tube: () => drawTicket(c, 0, 0, r, 1, won2),
       steam: () => drawSteamMedal(c, 0, 0, r, 1, won2),
+      bus: () => drawBusPass(c, 0, 0, r * 0.9, 1, won2),
       swim: () => drawSwimMedal(c, 0, 0, r, 1, won2),
       oly: () => drawOlyMedal(c, 0, 0, r, 1, won2 ? 1 : 0),
       cross: () => drawOlyMedal(c, 0, 0, r, 1, won2 ? 1 : 0, CROSS_WORDS),
@@ -19954,6 +21552,11 @@
     steam: () => [
       "The engine is faster, so you have to get home sooner.",
       "You will need smooth landings all the way, and full steam as often as you can."
+    ],
+    bus: () => [
+      `There are ${MASTER_RULES.bus[1].list.n} things on the list, and you see it for no longer than before.`,
+      "Your little brother hides one of your shoes in a box, and swaps the boxes round.",
+      "You run faster, so there is less time to jump and duck."
     ],
     swim: () => [
       "The Neptune shuts a few minutes earlier, so there is no time to lose.",
@@ -20390,8 +21993,8 @@
   var chalDraw = () => {
     const people2 = chalPeople();
     $("chalList").innerHTML = CHALLENGES.map((c) => {
-      const list = chalSort(c, people2), did = list.filter((x) => !x.s), top = did[0] || list.find((x) => x.s === 1), open = list.filter((x) => x.s === 2).length;
-      return `<button class="chalRow" data-h="${c.id}">${c.pic()}<span><b>${c.name}</b>${me() && c.did(me()) ? COMPLETE : ""}<small>${did.length ? `Finished by ${did.length}` : "Nobody has finished it yet"}${top ? `. Best: ${esc(top.r.name)}${did.length && c.score(top.r) === "Finished" ? "" : `, ${top.s ? c.part(top.r).replace("Best so far: ", "") : c.score(top.r)}`}` : open && c.id !== "beach" ? `. ${open} ready to try` : ""}</small></span>${CHEV}</button>`;
+      const list = chalSort(c, people2), did = list.filter((x) => !x.s), top2 = did[0] || list.find((x) => x.s === 1), open = list.filter((x) => x.s === 2).length;
+      return `<button class="chalRow" data-h="${c.id}">${c.pic()}<span><b>${c.name}</b>${me() && c.did(me()) ? COMPLETE : ""}<small>${did.length ? `Finished by ${did.length}` : "Nobody has finished it yet"}${top2 ? `. Best: ${esc(top2.r.name)}${did.length && c.score(top2.r) === "Finished" ? "" : `, ${top2.s ? c.part(top2.r).replace("Best so far: ", "") : c.score(top2.r)}`}` : open && c.id !== "beach" ? `. ${open} ready to try` : ""}</small></span>${CHEV}</button>`;
     }).join("");
   };
   var known = false;
@@ -20845,7 +22448,7 @@
     if (!e) return;
     const r = me(), T = TWO;
     const song = PARKSONGS.two, lk = { ...look(r), vest: TWO_PACER, track: {} }, feet = { L: $("ltEase"), R: $("ltPush"), D: $("ltDrink") };
-    let state = "set", t = -COUNT_SECS, off = 0, legs = 0, was = 0, stop = 0, warned = "", last2 = "", move = 1, rest = 0, signed = false, men = 3, gone = 9, told = "", out = 0;
+    let state = "set", t = -COUNT_SECS, off = 0, legs2 = 0, was = 0, stop = 0, warned = "", last2 = "", move = 1, rest = 0, signed = false, men = 3, gone = 9, told = "", out = 0;
     const { say, quiet, count: count2 } = lineUp(g, () => t);
     g.tap = (foot) => {
       pressed(feet[foot]);
@@ -20998,7 +22601,7 @@
       else if (t >= 0) keepPlaying("song", t, songLen(song), 9e3, 0.5, songBar("two"));
       const resting = state === "rest", a = T.shifts[e.shift].km[1], b = resting ? T.shifts[e.shift + 1].km[0] : a, km = resting ? a + (b - a) * Math.min(1, rest / T.rest) : stop && state !== "lost" ? T.km : e.km(), race = Math.max(0, km / T.km * e.team), fastest = resting ? 3 : 1;
       off += dt * (state === "set" ? 0 : 250) * fastest * Math.exp(-Math.max(0, after - 1.9) * 2);
-      legs += state === "set" ? 0 : dt * 9.8;
+      legs2 += state === "set" ? 0 : dt * 9.8;
       const { c, w } = fit($("trCv")), ok = e.where() === "in", day2 = Math.min(1, 0.05 + km / T.km * 0.95);
       lk.mood = state === "lost" || e.hole > 0.55 ? "weary" : null;
       drawMonza(c, w, off, tm, day2);
@@ -21007,7 +22610,7 @@
         from: e.was,
         move,
         off: stop && state !== "lost" ? 0 : e.x - 50 + out,
-        legs,
+        legs: legs2,
         look: lk,
         men,
         gone,
@@ -21267,7 +22870,7 @@
     if (!e) return;
     const r = me(), T = ULTRA;
     const lk = { ...look(r), track: {} }, feet = { L: $("ulEase"), R: $("ulPush"), W: $("ulWater"), E: $("ulFood"), S: $("ulSalt"), T: $("ulLoo") }, CARE = { W: "water", E: "food", S: "salt", T: "loo" };
-    let state = "set", t = -COUNT_SECS, off = 0, legs = 0, was = 0, stop = 0, last2 = "", wanted = "", asked2 = -9, seen = -1, calls = 0, shoutAt = -9, sipAt = -9, sipOf = null, jakeSip = -9, wasFlat = false, hill = -1, gap = 0, where = "";
+    let state = "set", t = -COUNT_SECS, off = 0, legs2 = 0, was = 0, stop = 0, last2 = "", wanted = "", asked2 = -9, seen = -1, calls = 0, shoutAt = -9, sipAt = -9, sipOf = null, jakeSip = -9, wasFlat = false, hill = -1, gap = 0, where = "";
     $("ulPad").classList.remove("wait");
     $("ulFoodS").textContent = T.foods[0].name;
     const { say, quiet, count: count2 } = lineUp(g, () => t);
@@ -21398,16 +23001,16 @@
       else if (t >= 0) playSong("ultra", t);
       const { c, w } = fit($("trCv")), v = state === "run" ? e.v : state === "done" ? Math.max(0, 1 - after / 1.4) : 0, km = e.km + off, stopped = e.stop > 0 && state === "run", flat = state === "flat" ? 1 : e.flat;
       if (state === "done") off += dt * v * 0.8;
-      legs += dt * 7.8 * (v ? 0.5 + 0.5 * v : 0);
+      legs2 += dt * 7.8 * (v ? 0.5 + 0.5 * v : 0);
       gap += ((stopped ? 0 : v < 0.7 && state === "run" ? 22 : 0) - gap) * Math.min(1, dt * 2);
       lk.sip = t - sipAt < 1.2 && state === "run" && !stopped ? sipOf : null;
       lk.mood = state === "flat" || flat > 0.1 || e.walk || e.ache ? "weary" : null;
       if (state === "run" && Math.floor(t / 17) !== jakeSip) jakeSip = Math.floor(t / 17);
       drawJapan(c, w, km * UL_PX, tm, km);
       const jx = ultraPack(c, w, lk, {
-        legs,
+        legs: legs2,
         gap,
-        jake: stopped ? tm * 8 : legs + 1.4,
+        jake: stopped ? tm * 8 : legs2 + 1.4,
         jakeSip: t % 17 > 13 && t % 17 < 14.4 && !stopped,
         jakePose: state === "set" || state === "flat" ? "rest" : state === "done" && after > 1.2 ? "win" : "run",
         pose: state === "set" || state === "flat" ? "rest" : state === "done" && after > 1.2 ? "win" : "run",
@@ -21597,7 +23200,7 @@
     if (!e) return;
     const r = me(), T = HORSE;
     const lk = { ...look(r), track: {} }, feet = { U: $("hoUp"), N: $("hoDown"), D: $("hoGo") }, pips2 = $("hoPips").children;
-    let state = "set", t = -COUNT_SECS, legs = 0, was = 0, stop = 0, last2 = "", place = 0, way = 0, told = 0, hoof = 0, ahead = 1, wants = null, lastPip = -1;
+    let state = "set", t = -COUNT_SECS, legs2 = 0, was = 0, stop = 0, last2 = "", place = 0, way = 0, told = 0, hoof = 0, ahead = 1, wants = null, lastPip = -1;
     $("trWhere").hidden = true;
     const { say, quiet, count: count2 } = lineUp(g, () => t);
     g.tap = (foot) => {
@@ -21721,10 +23324,10 @@
         }
       } else if (t >= 0) playSong("horse", t);
       const { c, w } = fit($("trCv")), X = hoX(w);
-      if (state !== "set") legs += dt * (stop ? 8 : 9.4 * Math.max(0.45, e.me.v));
+      if (state !== "set") legs2 += dt * (stop ? 8 : 9.4 * Math.max(0.45, e.me.v));
       lk.mood = e.legs < T.surge.cost && state === "run" ? "weary" : null;
       drawHorseRace(c, w, X, e, {
-        legs,
+        legs: legs2,
         look: lk,
         pose: state === "set" ? "rest" : stop && after > 0.7 && place === 1 ? "win" : "run",
         tm
@@ -21908,7 +23511,7 @@
     if (!e) return;
     const r = me(), T = TUBE;
     const song = PARKSONGS.tube, lk = { ...look(r), track: {} }, feet = { L: $("tuL"), R: $("tuR"), S: $("tuShout"), D: $("tuDodge") };
-    let state = "set", t = -COUNT_SECS, legs = 0, was = 0, stop = 0, last2 = "", way = 0, words2 = 0, ding = 0, mode = "", ahead = true, told = 0, rate = "";
+    let state = "set", t = -COUNT_SECS, legs2 = 0, was = 0, stop = 0, last2 = "", way = 0, words2 = 0, ding = 0, mode = "", ahead = true, told = 0, rate = "";
     $("trWhere").hidden = true;
     const { say, quiet, count: count2 } = lineUp(g, () => t);
     g.tap = (foot) => {
@@ -22037,10 +23640,10 @@
       if (state === "run" && t > T.train[0] - 1.2) e.first = Math.max(0, e.first - dt * 1.6);
       e.open = e.t < T.train[1] ? 0 : Math.max(0, Math.min(1, (e.t - T.train[1]) * 1.6, (T.train[2] + 0.25 - e.t) * 3));
       if (state !== "set")
-        legs += dt * (stop ? state === "done" ? 9 : 0 : e.v < 0.05 ? 4 : 5 + 8.5 * Math.min(1.2, e.v));
+        legs2 += dt * (stop ? state === "done" ? 9 : 0 : e.v < 0.05 ? 4 : 5 + 8.5 * Math.min(1.2, e.v));
       lk.mood = e.trip > 0 || state === "gone" ? "weary" : null;
       drawTubeWorld(c, w, tuX(w), e, tm, {
-        legs,
+        legs: legs2,
         look: lk,
         pose: state === "set" ? "rest" : state === "gone" && after > 0.5 ? "rest" : "run",
         words: words2,
@@ -22472,6 +24075,486 @@
     });
   };
 
+  // src/challenges/bus/party.js
+  var drawBusParty = (cv, t, name, look2, beat, won2) => {
+    const q = cv.getBoundingClientRect(), { c, w, h } = fit(cv, 640 * Math.max(1, q.height / Math.max(320, q.width) / 1.25)), foot = cv.nextElementSibling ? cv.nextElementSibling.offsetHeight : 0, fl = h - Math.max(110, (foot + 40) * h / Math.max(1, q.height)) - 30, mid = w / 2, b = t / beat, hop = (z) => Math.abs(Math.sin(z * Math.PI)), big = Math.min(1.35, Math.max(1.05, w / 440)), by = h * 0.1, jolt = Math.sin(t * 9) * 1.5, top2 = Math.max(by + 190, fl - 440 * big), seat = fl - 116 * big;
+    box(c, 0, 0, w, h, "#ffc21a");
+    c.save();
+    c.translate(0, jolt);
+    box(c, -10, by - 70, w + 20, 66, "#ffe07a");
+    const ww = Math.min(w - 30, 760), wx = mid - ww / 2, wh = seat - top2 - 8;
+    box(c, wx - 9, top2 - 9, ww + 18, wh + 18, "#17131f", 26);
+    c.save();
+    c.beginPath();
+    c.roundRect(wx, top2, ww, wh, 20);
+    c.clip();
+    const g = c.createLinearGradient(0, top2, 0, top2 + wh);
+    g.addColorStop(0, "#54b4ee");
+    g.addColorStop(1, "#e4f6ff");
+    c.fillStyle = g;
+    c.fillRect(wx, top2, ww, wh);
+    const far = top2 + wh * 0.42;
+    box(c, wx, far, ww, wh, "#62b455");
+    poly(
+      c,
+      [
+        [mid - 12, far],
+        [mid + 12, far],
+        [mid + ww * 0.34, top2 + wh],
+        [mid - ww * 0.34, top2 + wh]
+      ],
+      "#5b5f6b"
+    );
+    for (let i = 0; i < 6; i++) {
+      const k = 1 - (t * 0.5 + i / 6) % 1, z = k * k, y = far + z * wh * 0.6;
+      limb(c, [mid, y], [mid, y + 18 * z], 1 + 6 * z, "#fff");
+      for (const s of [-1, 1]) {
+        const x = mid + s * (26 + z * ww * 0.5);
+        box(c, x - 26 * z, y - 66 * z, 52 * z, 66 * z, ["#c9705a", "#e8c48a", "#b9c9d9"][i % 3]);
+        poly(
+          c,
+          [
+            [x - 32 * z, y - 64 * z],
+            [x, y - 98 * z],
+            [x + 32 * z, y - 64 * z]
+          ],
+          "#6b4a42"
+        );
+      }
+    }
+    c.restore();
+    for (let i = 0; i < Math.ceil(w / 90); i++)
+      disc(
+        c,
+        45 + i * 90,
+        by - 32,
+        15,
+        (i + Math.floor(b)) % 2 ? "#fff6c8" : ["#ff9ad0", "#8df3ff", "#b6f07a"][Math.floor(b / 2) % 3],
+        9
+      );
+    for (let i = 0, n2 = Math.max(1, Math.ceil(w / 420)); i < n2; i++)
+      drawBunting(c, i * w / n2, (i + 1) * w / n2, by + 102, 24, t, i);
+    box(c, -10, fl - 4, w + 20, h, "#5d5668");
+    for (let i = 0; i < 80; i++)
+      disc(c, rnd(i) * w, fl + 6 + rnd(i + 40) * (h - fl), 2, ["#ffcf33", "#ff6fae", "#8df3ff"][i % 3]);
+    const n = Math.max(4, Math.round(w / 92));
+    for (let i = 0; i < n; i++)
+      drawRunner(
+        c,
+        w * (i + 0.5) / n,
+        seat + 24 * big - hop(b + i % 2 * 0.5) * 20,
+        big * 1.02,
+        b * Math.PI + i,
+        schoolKid(i),
+        (Math.floor(b / 2) + i) % 3 ? "win" : "rest"
+      );
+    for (let x = -20, i = 0; x < w; x += 84, i++) {
+      box(c, x, seat, 80, fl - seat + 2, i % 2 ? "#1f3a6e" : "#28498a", 14);
+      for (let k = 0; k < 3; k++) star(c, x + 20 + k * 20, seat + 26 + k % 2 * 22, 6, "#ffcf33");
+    }
+    [w * 0.1, w * 0.9].forEach((x) => {
+      limb(c, [x, by - 8], [x, fl + 8], 8, "#e0313f");
+      limb(c, [x - 2, by - 8], [x - 2, fl + 8], 2, "#ff9aa2");
+    });
+    const wide = Math.min(w * 0.3, 190), dance = (x, z, i, lk) => {
+      const part = Math.floor(b / 8) % 2;
+      c.save();
+      c.translate(x, fl + 18 - hop(b + i * 0.5) * (part ? 24 : 11));
+      c.rotate(Math.sin(b * Math.PI / 2 + i) * 0.1);
+      drawRunner(c, 0, 0, z, b * Math.PI + i, lk, part ? "run" : "win");
+      c.restore();
+    };
+    dance(mid - wide, big * 1.06, 1, schoolKid(1));
+    dance(mid + wide, big * 1.1, 3, {
+      ...tuPerson(2),
+      vest: { id: "bud", c: "#24304f", d: "#ffcf33", style: "band", long: true },
+      hat: { style: "steam", c: "#24304f" }
+    });
+    dance(mid, big * 1.26, 0, { ...look2, fit: 1 });
+    const bw = Math.min(w - 28, 580);
+    box(c, mid - bw / 2, by, bw, 74, "#17131f", 12);
+    box(c, mid - bw / 2 + 5, by + 5, bw - 10, 64, "#2b2733", 8);
+    OLY_TEXT(c, won2 ? `${name} caught the bus!` : "Catch the School Bus", mid, by + 52, 46, "#ffc21a", bw - 34);
+    if (won2) {
+      const fall = Math.max(0, 1 - t / 0.9);
+      drawBusPass(
+        c,
+        w > 860 ? mid + bw / 2 + 96 : mid,
+        (w > 860 ? by + 44 : by + 142) - fall * fall * h,
+        62,
+        calm ? 1 : Math.cos(t * 1.6),
+        true
+      );
+    }
+    c.restore();
+    for (let i = 0; i < 64; i++) {
+      c.save();
+      c.translate(rnd(i + 20) * w + Math.sin(t + i) * 14, (rnd(i) * h + t * (46 + rnd(i + 3) * 60)) % h);
+      c.rotate(t * 3 + i);
+      box(c, -5, -3, 10, 6, ["#ffcf33", "#e0313f", "#2f8dff", "#1fa95f", "#ff6fae"][i % 5]);
+      c.restore();
+    }
+  };
+  PARKSONGS.bus = {
+    key: 60,
+    steps: 192,
+    bars: 32,
+    lead: "whistle",
+    chordal: "pluck",
+    scale: MAJOR,
+    chords: "11451465",
+    kick: "x.....x.x.......",
+    snare: "....x.......x...",
+    hat: "x.x.x.x.x.x.x.x.",
+    low: "1...5...1...5.6.",
+    comp: "..x...x...x...x.",
+    tune: [
+      "1.3.5.3.6.5.3...",
+      "1.3.5.3.a.5.....",
+      "4.6.a.6.b.a.6...",
+      "5.4.3.2.5...5...",
+      "1.3.5.3.6.5.3.5.",
+      "a.a.6.a.5.3.....",
+      "6.6.5.6.a.6.5.4.",
+      "5.6.7.b.5...5.7."
+    ],
+    late: {
+      from: 20,
+      key: 62,
+      lead: "brass",
+      chordal: "synth",
+      kick: "x..xx..xx..xx.x.",
+      snare: "..x...x...x...xx",
+      hat: "xxxxxxxxxxxxxxxx",
+      low: "1.8.1.8.1.8.5.6.",
+      comp: "..x..x....x..x.."
+    }
+  };
+  PARKSONGS.busparty = {
+    key: 62,
+    steps: 232,
+    lead: "brass",
+    chordal: "accordion",
+    scale: MAJOR,
+    chords: "14151451",
+    kick: "x...x...x...x...",
+    snare: "....x..x....x.xx",
+    hat: "..x...x...x...x.",
+    low: "1.5.1.5.1.5.1.5.",
+    comp: "..x...x...x...x.",
+    tune: [
+      "5.5.3.5.a-..5...",
+      "6.6.4.6.a-..6...",
+      "5.5.3.5.a.b.c...",
+      "b-..a.b.5-......",
+      "c.c.a.c.e-..c...",
+      "d.c.a.6.a-..6...",
+      "5.6.7.a.b.d.c.b.",
+      "a...5...a-......"
+    ]
+  };
+
+  // src/challenges/bus/page.js
+  var goes = () => dayTime(BUS.start, BUS.leave * BUS.clock);
+  var busTime = (r) => r.busBest ? mmss(r.busBest) : "";
+  var busShelf = (r) => shelfOf(r, "bus", {
+    about: `It is the first day back at school! You get up at ${dayTime(BUS.start, 0)}, and the bus goes at ${goes()}. Brush your teeth, get dressed, pack your bag, and run to the bus stop.`,
+    place: "town",
+    start: ["Get out of bed", "Get up again"],
+    how: "Look at the list, remember what goes in your bag, and find it all. Then jump, duck, and stop at the roads on the way to the bus.",
+    win: r.train.bus ? `You caught the bus!${r.busBest ? ` Your quickest morning is ${busTime(r)}` : ""}` : "Get there in time to win a golden bus pass and a school uniform. You also get faster for good"
+  });
+  var PYJAMAS = { id: "bup", c: "#8a6fd0", d: "#ffe27a", e: "#ffffff", style: "dots", long: true };
+  var COATS2 = {
+    rain: { id: "bur", c: "#ffcf33", d: "#b98a08", style: "plain", long: true },
+    cold: { id: "buw", c: "#c8202f", d: "#f4f0e6", style: "band", long: true }
+  };
+  var dressed = (e, lk) => {
+    const on = /* @__PURE__ */ new Set();
+    e.jobs.forEach((q, i) => {
+      if (i < e.n || i === e.n && e.last && e.last[1]) on.add(q.kind === "feet" ? "feet" : q.of && q.of[q.right]);
+    });
+    const { kit } = BUS_PRIZE, school = { ...BUS_PRIZE.vest, long: true };
+    return {
+      ...lk,
+      vest: on.has(e.sky) && COATS2[e.sky] ? COATS2[e.sky] : on.has("jumper") ? school : PYJAMAS,
+      shorts: on.has("trousers") ? { ...kit.short, long: true } : { ...PYJAMAS, id: "buq" },
+      socks: on.has("socks") ? kit.sock : null,
+      shoe: on.has("feet") ? "#17131f" : on.has("socks") ? "#7b8191" : "#ff9acb",
+      hat: !on.has(e.sky) ? null : e.sky === "sun" ? { style: "sun", c: "#ffe6a8" } : e.sky === "cold" ? { style: "bobble", c: "#c8202f" } : null
+    };
+  };
+  var busBrief = (g, r) => {
+    const k = (f, n) => `<span><canvas width="152" height="152" data-bu="${f}" aria-hidden="true"></canvas><em>${n}</em></span>`;
+    briefPage(g, r, {
+      title: "Catch the School Bus",
+      practice: "School bus practice",
+      sees: "Your runner with a school bag, running along a street of houses to a yellow school bus",
+      where: "First day back",
+      shout: "The alarm did not go off. Up, up, up!",
+      card: `<h2>Be on the bus when it goes</h2><p style="margin:6px 0 12px">You get up at <b>${dayTime(BUS.start, 0)}</b>, and the bus goes at <b>${goes()}</b>. It takes about a minute to play.</p>${chBuilds(r, "bus", g.practice)}
+    <div class="keyTip"><h3>Remember the list!</h3><p>You see what goes in your bag today for only <b>a few seconds</b>. Anything you forget, you have to run back for. The list is different every time.</p></div>
+    <div class="how"><p><b>1. Brush your teeth.</b><span class="byKey"> Keys: <kbd>←</kbd> and <kbd>→</kbd>.</span> Press left, right, left, right. Too fast, and there is toothpaste everywhere.</p>
+    <p style="margin-top:10px"><b>2. Get dressed and pack your bag.</b><span class="byKey"> Keys: <kbd>←</kbd> <kbd>↓</kbd> <kbd>→</kbd>.</span> Tap the right thing out of three. Pyjamas are not for school!</p><div class="hoKey buKey">${k("jumper", "Yes")}${k("pyjama", "No!")}${k("kit", "Is it on the list?")}</div>
+    <p style="margin-top:10px"><b>3. Coat and shoes.</b> Look out of the window to choose a coat, and put each shoe on the right foot.</p>
+    <p style="margin-top:10px"><b>4. Run for the bus.</b><span class="byKey"> Keys: <kbd>↑</kbd> to jump, <kbd>↓</kbd> to duck, and the space bar to stop.</span> <b>Jump</b> over puddles, bins and the dog. <b>Duck</b> under branches and ladders. At every road, <b>stop and look</b> both ways.</p></div>
+    <p class="small" style="margin:12px 0 0"><b>On a real road,</b> always stop, look and listen before you cross, and never run out to catch a bus. There will be another one.</p>`,
+      won: () => `You have already caught the bus.${r.busBest ? ` Your quickest morning is ${busTime(r)}. Can you beat it?` : ""}`,
+      start: ["Get out of bed", "Get out of bed"],
+      run: runBus
+    });
+    $("trCard").querySelectorAll("[data-bu]").forEach((v) => {
+      const c = v.getContext("2d");
+      c.lineCap = c.lineJoin = "round";
+      drawThing(c, v.dataset.bu, 76, 78, 1.6);
+    });
+    const e = makeBus(), lk = dressed({ ...e, n: e.jobs.length }, look(r));
+    animate((t) => {
+      const { c, w } = fit($("trCv")), m = e.me, was = m.d;
+      m.d = t * 150 % (BUS.run.long - 300);
+      if (m.d < was) m.air = m.low = 0;
+      const o = e.way.find((q) => q.kind !== "road" && q.x + q.len > m.d - 20), near = o ? (m.d - o.x + 60) / (o.len + 120) : 0, on = near > 0 && near < 1;
+      m.air = on && !BUS_MOVE[o.kind] ? BUS.run.air * (1 - near) : 0;
+      m.low = on && BUS_MOVE[o.kind] === 2 ? BUS.run.low * (1 - near) : 0;
+      drawStreet(c, w, busX(w), e, { look: lk, legs: t * 11, tm: t });
+    });
+  };
+  var TO_DO = {
+    teeth: ["Brush your teeth! Left, right, left, right.", "Teeth"],
+    dress: ["Get dressed! What do you wear to school?", "Dress"],
+    list: ["Quick, look at the list! What do you need today?", "Bag"],
+    bag: ["Pack your bag! Which one was on the list?", "Bag"],
+    coat: ["Look out of the window. Which one do you need?", "Coat"],
+    box: ["Your little brother has hidden your shoe! Watch the boxes.", "Shoes"],
+    feet: ["Which foot does this shoe go on?", "Shoes"],
+    door: ["Have you got everything?", ""],
+    run: ["Run for the bus!", ""]
+  };
+  var BUS_SAYS = {
+    puddle: "SPLASH! Jump over the puddles.",
+    bin: "Crash! Jump over the bins.",
+    dog: "Woof! The dog wants to play. Jump next time.",
+    branch: "Ouch! Duck under the branches.",
+    ladder: "Clang! Duck under the ladder.",
+    road: "STOP! The lollipop lady saves you. Always stop and look."
+  };
+  var NOT_THAT = {
+    dress: "You cannot wear that to school!",
+    coat: "Look at the weather again!",
+    box: "Not in there! Your brother is laughing.",
+    feet: "Wrong foot! The buckle goes on the outside."
+  };
+  var nameOf2 = (q) => q.what || q.kind;
+  var buttons = (q) => q.kind === "teeth" ? ["Left", "", "Right"] : q.kind === "pick" ? q.of.map((k) => BUS_WORDS[k]) : q.kind === "list" ? ["", "Got it!", ""] : q.kind === "box" ? ["Left box", "Middle box", "Right box"] : q.kind === "feet" ? ["Left foot", "", "Right foot"] : q.kind === "run" ? ["Jump", "Stop and look", "Duck"] : ["", "", ""];
+  var runBus = (g) => {
+    const e = startRace(g, makeBus, busEnd);
+    if (!e) return;
+    const r = me(), T = BUS, lk = look(r), song = PARKSONGS.bus, feet = [$("buA"), $("buB"), $("buC")], cv = $("trCv");
+    let state = "set", t = -COUNT_SECS, was = 0, legs2 = 0, stop = 0, side = -1, brush = -1, job = -1, told = 0, shown = "", rate = "", last2 = "", wide = 400;
+    $("trWhere").hidden = true;
+    const { say, quiet, count: count2 } = lineUp(g, () => t);
+    const start = () => {
+      job = e.n;
+      say(TO_DO[nameOf2(e.job())][0], 1.6);
+    };
+    const press = (i) => {
+      if (state !== "run") return;
+      const q = e.job(), did = e.press(i);
+      if (!did) return;
+      if (did === "brush") {
+        side = i - 1;
+        beep([i ? 520 : 440], "sine", 0.03);
+      } else if (did === "froth") {
+        side = i - 1;
+        beep([200, 160], "sine", 0.08);
+        say("Splat! Too fast. Toothpaste everywhere!", 1);
+      } else if (did === "jump") beep([380, 560], "sine", 0.05);
+      else if (did === "duck") beep([420, 280], "sine", 0.05);
+      else if (did === "look") {
+        beep([660, 660], "sine", 0.09);
+        say("Stop. Look left, look right. All clear!", 1.4);
+      } else if (did === "no") say("There is no road here. Keep running!", 0.8);
+      else if (did === "wrong" && q.what !== "bag") {
+        beep([220, 160], "triangle", 0.1);
+        say(NOT_THAT[nameOf2(q)], 1.4);
+      } else beep([660, 880], "sine", 0.05);
+    };
+    g.tap = (foot) => {
+      const out = e.job().kind === "run", i = { A: 0, B: 1, C: 2, U: out ? 0 : 1, N: out ? 2 : 1 }[foot];
+      if (i === void 0) return;
+      pressed(feet[i]);
+      press(i);
+    };
+    cv.onpointerdown = (ev) => {
+      const q = e.job();
+      if (g.over || !["pick", "box", "feet"].includes(q.kind) || ev.button) return;
+      const at = cv.getBoundingClientRect(), x = (ev.clientX - at.left) / at.width * wide;
+      const i = q.kind === "feet" ? x < wide / 2 ? 0 : 2 : [0, 1, 2].find((n) => Math.abs(x - cardAt(wide, n)[0]) < cardAt(wide, n)[1] / 2 + 5);
+      if (i !== void 0) press(i);
+    };
+    g.peek = () => ({
+      state,
+      t,
+      n: e.n,
+      job: e.job().kind,
+      what: e.job().what,
+      right: e.job().right,
+      lock: e.lock,
+      d: e.me.d,
+      end: e.end,
+      forgot: [...e.forgot],
+      count: { ...e.count }
+    });
+    const ROWS2 = ["Teeth", "Dress", "Bag", "Coat", "Shoes"], rowOf = (n) => ROWS2.indexOf(TO_DO[nameOf2(e.jobs[n])][1]);
+    animate((tm) => {
+      if (g.over) return false;
+      const dt = Math.min(0.1, tm - was);
+      was = tm;
+      t += dt;
+      count2(tm);
+      if (state === "set" && t >= 0) {
+        state = "run";
+        start();
+      }
+      if (state === "run") {
+        e.step(dt);
+        if (e.n !== job && !e.end) start();
+        for (const q2 of e.news.splice(0)) {
+          if (BUS_SAYS[q2]) {
+            beep([220, 160, 120], "triangle", 0.09);
+            say(BUS_SAYS[q2], 1.4);
+          } else if (q2 === "forgot") {
+            beep([330, 262, 220], "triangle", 0.12);
+            say(
+              `Oh no! Back for the ${BUS_WORDS[e.forgot[0]].toLowerCase()}${e.forgot.length > 1 ? " and more" : ""}.`,
+              2
+            );
+          } else if (q2 === "flow") {
+            beep([784, 988, 1175], "sine", 0.05);
+            say(`${e.run} clean in a row! You are flying.`, 1.2);
+          }
+        }
+        if (T.leave - e.t < 10 && Math.floor(t * 2) > Math.floor((t - dt) * 2)) beep([880], "square", 0.05);
+        if (e.job().kind === "run" && quiet() && t - told > 5) {
+          told = t;
+          const left = Math.max(1, Math.round(e.left() / 60));
+          say(`${plural(left, "minute")} until the bus goes!`, 1.2);
+        }
+        if (e.end) {
+          state = e.end;
+          stop = tm;
+          $("buPad").hidden = $("trStop").hidden = true;
+          if (state === "done") {
+            say(`${r.name} CAUGHT THE BUS, at ${dayTime(T.start, e.clock())}!`);
+            beep([523, 659, 784, 1047, 1319], "triangle", 0.13);
+          } else {
+            say("There goes the bus! You will have to walk.");
+            beep([392, 330, 262], "triangle", 0.2);
+          }
+        }
+      }
+      const after = stop ? tm - stop : 0, gone = state === "gone";
+      if (stop) {
+        hushBand(0.5);
+        if (after > (gone ? 4.4 : 2.4)) {
+          g.over = true;
+          cv.onpointerdown = null;
+          return busEnd(g), false;
+        }
+      } else if (t >= 0) keepPlaying("song", t, songLen(song), 9e3, 0.5, songBar("bus"));
+      const { c, w } = fit(cv), q = e.job(), out = q.kind === "run", on = state === "run";
+      wide = w;
+      const lk2 = dressed(e, lk);
+      if (gone && after > 0.5) return drawBusGone(c, w, after - 0.5, lk2, e.sky);
+      brush += (side - brush) * Math.min(1, dt * 18);
+      if (out && !stop) legs2 += dt * (4 + e.me.v * 8);
+      if (!out) {
+        drawHouse(c, w, e, { look: lk2, tm, side: brush });
+        const now = rowOf(e.n);
+        drawJobs(
+          c,
+          10,
+          10,
+          w - 118,
+          ROWS2.map((name, i) => [name, q.kind === "door" || i < now ? 2 : i === now ? 1 : 0])
+        );
+      } else if (state === "done" && after > 0.8) {
+        const go2 = after - 0.8;
+        drawStreet(
+          c,
+          w,
+          -400,
+          { ...e, me: { ...e.me, d: T.run.long - 300 }, way: [], away: true },
+          { look: lk2, legs: legs2, tm, still: true }
+        );
+        drawBus2(c, busX(w) + 118 + go2 * go2 * 300, 396, 1.35, tm, { go: 1, open: 0 });
+      } else {
+        drawStreet(c, w, busX(w), e, { look: lk2, legs: legs2, tm, still: !!stop });
+        drawBusMap(c, 10, 10, w - 118, e);
+      }
+      const hot = on && T.leave - e.t < 10;
+      box(c, w - 100, 10, 90, 56, hot && t * 2 % 1 < 0.5 ? "#d3202f" : "#0b2440d8", 12);
+      OLY_TEXT(c, dayTime(T.start, state === "set" ? 0 : e.clock()), w - 55, 42, 34, hot ? "#fff" : "#eaff3d", 80);
+      OLY_TEXT(c, `bus ${goes()}`, w - 55, 59, 16, "#fff", 82);
+      if (tm < COUNT_SECS + 0.9) drawCount(c, w, tm);
+      const words2 = state === "set" ? buttons(e.jobs[0]) : buttons(q), held2 = !out && on && e.lock > 0, next = `${words2}|${held2}|${e.no}|${out}`;
+      if (next !== shown) {
+        shown = next;
+        feet.forEach((b, i) => {
+          b.querySelector("b").textContent = words2[i];
+          b.querySelector("kbd").textContent = (out ? ["↑", "space", "↓"] : ["←", "↓", "→"])[i];
+          b.classList.toggle("off", !words2[i]);
+          b.classList.toggle("wait", held2);
+          b.setAttribute("aria-disabled", !words2[i] || held2 || e.no.includes(i) && !out);
+          b.classList.toggle("none", !out && e.no.includes(i));
+        });
+        $("buPad").classList.toggle("out", out);
+      }
+      const m = e.me, o = on && out && !m.stuck && !m.wait && e.way.find((x) => !x.by && x.x + x.len > m.d - T.run.body), far = o ? o.x - m.d : 999, due = o && !m.air && !m.low && far < (o.kind === "road" ? T.look.far : 78) ? BUS_MOVE[o.kind] : -1;
+      feet.forEach((b, i) => b.classList.toggle("due", i === due));
+      const word = !on ? "Get ready" : out ? m.stuck ? "Ouch!" : m.wait ? "Look both ways" : due >= 0 ? ["Jump!", "Stop and look!", "Duck!"][due] : "Run!" : e.why === "forgot" ? "Run back!" : e.why === "froth" ? "Wipe it up!" : e.why ? "Try again" : q.kind === "teeth" ? `${Math.max(0, T.teeth.strokes - q.done)} to go` : q.kind === "list" ? "Remember it all" : q.what === "bag" ? `${e.bag.length} of ${e.today.length} packed` : q.kind === "door" ? "Off you go!" : "Choose one";
+      if (word !== last2) {
+        $("buWord").textContent = last2 = word;
+        $("buWord").classList.toggle("warn", due >= 0 || !!e.why || m.stuck > 0);
+      }
+      const s = `${mmss(Math.ceil(e.left()))} until the bus goes`;
+      if (s !== rate) $("buRate").textContent = rate = s;
+      $("buTime").style.width = Math.max(0, 1 - e.t / T.leave) * 100 + "%";
+    });
+  };
+  var busParty = () => {
+    const r = me(), has = !!r.train.bus, lk = prizeLook(r, BUS_PRIZE);
+    startParty({
+      label: "Party on the back seat of the school bus",
+      words: has ? `“All aboard!” says the driver. ${r.name} made it, and the back seat is saved for you. The golden bus pass is yours!` : "Preview only. Catch the school bus to win the golden bus pass.",
+      leave: "Get off the bus",
+      tune: "busparty",
+      draw: (t, beat) => drawBusParty($("finCv"), t, r.name, lk, beat, has)
+    });
+  };
+  var busEnd = (g, still) => {
+    const r = raceOver(g, still);
+    if (!r) return;
+    const T = BUS, e = g.e, won2 = still || e.end === "done", time = e.clock(), p = profileOf(r), old = r.busBest || 0, n = e.count, spare2 = T.leave * T.clock - time;
+    const won1 = won2 && winPrize(g, r);
+    if (!g.practice && won2) {
+      if (!still) r.busBest = old ? Math.min(old, time) : time;
+      save(r);
+    }
+    const home2 = e.job().kind !== "run", short = 1 - e.me.d / T.run.long;
+    const tip = e.forgot.length ? "say the list out loud while you can see it. Every thing that you forget costs you a run back home" : n.froth > 1 ? "brush at a steady speed. Too fast, and you have to wipe up the toothpaste" : n.wrong > 2 ? "look at all three things before you choose. A wrong one costs more time than a good look" : home2 ? "start each job as soon as the last one is done. You can tap the pictures too" : n.hits > 3 ? "watch the right-hand side of the picture, and jump or duck when the button turns red" : "you were very close! Put the list away as soon as you know it, and do not wait between jobs";
+    endPage(g, {
+      won: won2,
+      tried: still ? null : { busBest: time },
+      html: `${won2 ? `<div class="olyMedal">${busBadge(true)}</div>` : ""}<h2>${won2 ? "You caught the bus!" : !home2 && short < 0.12 ? "So close! You missed it by a whisker" : "You missed the bus"}</h2>${still ? "" : `<p>${won2 ? `${esc(r.name)} was ready and on the bus in <b>${mmss(time)}</b>, with <b>${spare2 < 60 ? secsWord(Math.max(1, spare2)) : plural(Math.round(spare2 / 60), "minute")}</b> to spare.` : home2 ? "It went before you were out of the door." : `You had <b>${Math.max(1, Math.round(short * 100))}%</b> of the way to go. It is a long walk to school.`}</p><table><tr><td>In your bag</td><td class="t">${e.bag.filter((k) => e.today.includes(k)).length} of ${e.today.length} first time</td></tr><tr><td>Roads crossed safely</td><td class="t">${n.looked}</td></tr><tr><td>Bumps on the way</td><td class="t">${n.hits}</td></tr><tr><td>Longest clean run</td><td class="t">${n.best} in a row</td></tr></table>${e.forgot.length ? `<p>You ran back for: <b>${e.forgot.map((k) => BUS_WORDS[k].toLowerCase()).join(", ")}</b>.</p>` : ""}`}
+    ${g.practice ? `<p><b>That was practice, so nothing has changed.</b>${IS_OPEN.bus ? r.train.bus ? "" : " The real one is in the shop." : ` The real bus comes soon: ${opensWhen(T).toLowerCase()}.`}</p>` : won1 ? `<div class="big pb">You won the golden bus pass!</div>${chTable(p, r)}<p>You are ${secsWord(p.T - fitness(r))} faster in every race from now on. You also won the <b>${BUS_PRIZE.outfit} outfit</b>, with a cap and tie. It is under Prizes in the shop.</p>` : won2 && !still ? `<p>${old && time < old ? `Your quickest morning yet! It was ${mmss(old)}.` : `Your quickest morning is ${busTime(r)}.`}</p>` : ""}${won2 ? "" : `<p><b>What to try next time:</b> ${tip}.</p>`}`,
+      shout: won2 ? "The doors shut behind you. Phew!" : "Never mind. There is another bus tomorrow!",
+      again: won2 ? "Play again" : "Try again",
+      party: busParty,
+      toParty: "Go to the back seat"
+    });
+  };
+
   // src/challenges/swim/party.js
   var swimDrink = (look2) => ["child", "teen"].includes(look2.age) ? "ginger" : "ale";
   var landlord = () => ({
@@ -22634,14 +24717,14 @@
       );
     }
     {
-      const top = fl + 48, n = Math.max(5, Math.round(w / 84));
-      box(c, 0, top, w, 9, "#8a5a34");
-      box(c, 0, top + 9, w, 40, "#f4f0e6");
-      box(c, 0, top + 49, w, h, "#2b2036");
-      for (let i = 0; i * 26 < h - top; i++) limb(c, [0, top + 74 + i * 26], [w, top + 74 + i * 26], 1.6, "#3d2f4a");
-      for (let i = 0; i * 44 < w + 30; i++) box(c, i * 44, top + 9, 22, 40, "#2f8dff33");
+      const top2 = fl + 48, n = Math.max(5, Math.round(w / 84));
+      box(c, 0, top2, w, 9, "#8a5a34");
+      box(c, 0, top2 + 9, w, 40, "#f4f0e6");
+      box(c, 0, top2 + 49, w, h, "#2b2036");
+      for (let i = 0; i * 26 < h - top2; i++) limb(c, [0, top2 + 74 + i * 26], [w, top2 + 74 + i * 26], 1.6, "#3d2f4a");
+      for (let i = 0; i * 44 < w + 30; i++) box(c, i * 44, top2 + 9, 22, 40, "#2f8dff33");
       for (let i = 0; i < n; i++) {
-        const x = w * (i + 0.5) / n, y = top + 1 - hop(b + i * 0.25) * 4;
+        const x = w * (i + 0.5) / n, y = top2 + 1 - hop(b + i * 0.25) * 4;
         if (i % 3 === 0) {
           disc(c, x, y - 3, 30, "#fff", 6);
           disc(c, x - 8, y - 10, 17, "#d98f34", 7);
@@ -22740,11 +24823,7 @@
   };
 
   // src/challenges/swim/page.js
-  var dayTime = (n) => {
-    const m = Math.floor(SWIM.start + n / 60 + 1e-6);
-    return `${Math.floor(m / 60) % 12 || 12}:${String(m % 60).padStart(2, "0")}`;
-  };
-  var shutTime = () => dayTime(SWIM.shut * SWIM.clock);
+  var shutTime = () => dayTime(SWIM.start, SWIM.shut * SWIM.clock);
   var drinkWords = (r) => swimDrink(look(r)) === "ale" ? "a pint of ale" : "a big glass of ginger beer";
   var swimTime = (r) => r.swimBest ? mmss(r.swimBest) : "";
   var swimShelf = (r) => {
@@ -22765,7 +24844,7 @@
       sees: "Your runner swimming along a sunny beach with colourful huts, past boats and kite surfers",
       where: "Seasalter, Kent",
       shout: "The sun is out, the wind is up, and the Neptune is a long way off.",
-      card: `<h2>Get to the pub before it shuts</h2><p style="margin:6px 0 12px">Swim from Seasalter to the Old Neptune in Whitstable. You start at <b>${dayTime(0)}</b>, and it shuts at <b>${shutTime()}</b>. In time, and the landlord brings you ${drinkWords(r)}. Too late, and all you get is a glass of water on a bench outside. It takes about a minute to play.</p>${chBuilds(r, "swim", g.practice)}
+      card: `<h2>Get to the pub before it shuts</h2><p style="margin:6px 0 12px">Swim from Seasalter to the Old Neptune in Whitstable. You start at <b>${dayTime(SWIM.start, 0)}</b>, and it shuts at <b>${shutTime()}</b>. In time, and the landlord brings you ${drinkWords(r)}. Too late, and all you get is a glass of water on a bench outside. It takes about a minute to play.</p>${chBuilds(r, "swim", g.practice)}
     <div class="keyTip"><h3>Look ahead and pick your lane</h3><p>There are <b>four lanes</b> of sea, and there is always a way through. Red arrows on the right show that something fast is coming.</p></div>
     <div class="how"><p><b>1. Swim round nets and boats.</b><span class="byKey"> Keys: <kbd>↑</kbd> and <kbd>↓</kbd>.</span> Press Up to go nearer the beach, and Down to go further out.</p><div class="hoKey swKey">${k("net", "Oyster net: go round")}${k("boat", "Sailing boat: go round")}</div>
     <p style="margin-top:10px"><b>2. Dive under anything with a sail, a wing or a kite.</b><span class="byKey"> Key: <kbd>→</kbd> or the space bar.</span> You can go round them too. Diving uses up your breath, and it comes back slowly.</p><div class="hoKey swKey">${k("surf", "Windsurfer: dive")}${k("kite", "Kite surfer: changes lane!")}${k("foil", "Wing foiler: comes from behind!")}</div>
@@ -22813,7 +24892,7 @@
     const e = startRace(g, makeSwim, swimEnd);
     if (!e) return;
     const r = me(), T = SWIM, BEAT = T.bar / 4, lk = { ...look(r) }, feet = { U: $("swUp"), N: $("swDown"), D: $("swDive") };
-    let state = "set", t = -COUNT_SECS, legs = 0, was = 0, stop = 0, last2 = "", way = 0, told = 0, bell = false, lead = true, rate = "", inTime = 0, note2 = -9;
+    let state = "set", t = -COUNT_SECS, legs2 = 0, was = 0, stop = 0, last2 = "", way = 0, told = 0, bell = false, lead = true, rate = "", inTime = 0, note2 = -9;
     $("trWhere").hidden = true;
     const { say, quiet, count: count2 } = lineUp(g, () => t);
     const moved = () => {
@@ -22937,17 +25016,17 @@
       const { c, w } = fit($("trCv"));
       if (late && after > 0.7) return drawSwimShut(c, w, after, lk);
       if (state !== "set") {
-        const pace2 = Math.PI / BEAT * (e.fast > 0 ? 2 : 1), turn = Math.PI, off = pace2 * t - legs;
-        if (e.stuck > 0 && !stop) legs += dt * 11;
-        else legs += dt * pace2 + (off - Math.round(off / turn) * turn) * Math.min(1, dt * 5);
+        const pace2 = Math.PI / BEAT * (e.fast > 0 ? 2 : 1), turn = Math.PI, off = pace2 * t - legs2;
+        if (e.stuck > 0 && !stop) legs2 += dt * 11;
+        else legs2 += dt * pace2 + (off - Math.round(off / turn) * turn) * Math.min(1, dt * 5);
       }
-      drawSwim(c, w, swimX(w), e, { look: lk, legs, tm, still: !!stop });
+      drawSwim(c, w, swimX(w), e, { look: lk, legs: legs2, tm, still: !!stop });
       drawSwimMap(c, 10, 10, w - 118, e, tm);
       if (t - note2 < 0.7) drawNote(c, w, e, (t - note2) / 0.7);
       if (!stop) drawSung(c, w, 74, songWords("swim", t), 22);
       const hot = T.shut - e.t < 10 && state === "run";
       box(c, w - 100, 10, 90, 56, hot && t / BEAT % 1 < 0.5 ? "#d3202f" : "#0b2440d8", 12);
-      OLY_TEXT(c, dayTime(e.clock()), w - 55, 42, 34, hot ? "#fff" : "#eaff3d", 80);
+      OLY_TEXT(c, dayTime(SWIM.start, e.clock()), w - 55, 42, 34, hot ? "#fff" : "#eaff3d", 80);
       OLY_TEXT(c, `shuts ${shutTime()}`, w - 55, 59, 16, "#fff", 82);
       if (tm < COUNT_SECS + 0.9) drawCount(c, w, tm);
       const on = state === "run", d = e.me.d, sail = on && !e.under && e.near.some(
@@ -22999,7 +25078,7 @@
     endPage(g, {
       won: won2,
       tried: still ? null : { swimBest: time },
-      html: `${won2 ? `<div class="olyMedal">${swimBadge(true)}</div>` : ""}<h2>${won2 ? "You made it to the Neptune!" : short < 200 ? "So close! The Neptune has just shut" : "The Neptune has shut"}</h2>${still ? "" : `<p>${won2 ? `${esc(r.name)} got there in <b>${mmss(time)}</b>, at ${dayTime(time)}, with <b>${plural(spare2, "minute")}</b> to spare.` : `You had <b>${short} metres</b> to go. All you can have is a glass of water on a bench outside.`}</p><table><tr><td>Pearls</td><td class="t">${n.pearl}</td></tr><tr><td>Dives</td><td class="t">${n.dives}</td></tr><tr><td>Times you hit something</td><td class="t">${hits}</td></tr><tr><td>Blown off course</td><td class="t">${n.blown}</td></tr><tr><td>Longest clean swim</td><td class="t">${n.best} in a row</td></tr>${g.moves ? `<tr><td>Moves in time with the music</td><td class="t">${g.notes} of ${g.moves}</td></tr>` : ""}</table>`}
+      html: `${won2 ? `<div class="olyMedal">${swimBadge(true)}</div>` : ""}<h2>${won2 ? "You made it to the Neptune!" : short < 200 ? "So close! The Neptune has just shut" : "The Neptune has shut"}</h2>${still ? "" : `<p>${won2 ? `${esc(r.name)} got there in <b>${mmss(time)}</b>, at ${dayTime(SWIM.start, time)}, with <b>${plural(spare2, "minute")}</b> to spare.` : `You had <b>${short} metres</b> to go. All you can have is a glass of water on a bench outside.`}</p><table><tr><td>Pearls</td><td class="t">${n.pearl}</td></tr><tr><td>Dives</td><td class="t">${n.dives}</td></tr><tr><td>Times you hit something</td><td class="t">${hits}</td></tr><tr><td>Blown off course</td><td class="t">${n.blown}</td></tr><tr><td>Longest clean swim</td><td class="t">${n.best} in a row</td></tr>${g.moves ? `<tr><td>Moves in time with the music</td><td class="t">${g.notes} of ${g.moves}</td></tr>` : ""}</table>`}
     ${g.practice ? `<p><b>That was practice, so nothing has changed.</b>${IS_OPEN.swim ? r.train.swim ? "" : " The real one is in the shop." : ` The real swim opens soon: ${opensWhen(T).toLowerCase()}.`}</p>` : won1 ? `<div class="big pb">You won Neptune’s pearl!</div>${chTable(p, r)}<p>You are ${secsWord(p.T - fitness(r))} faster in every race from now on. You also won the <b>stripy seaside outfit</b>, with a swimming cap and goggles. It is under Prizes in the shop.</p>` : won2 && !still ? `<p>${old && time < old ? `A new best time! It was ${mmss(old)}.` : `Your best time is ${swimTime(r)}.`}</p>` : ""}${won2 ? "" : `<p><b>What to try next time:</b> ${tip}.</p>`}
     `,
       shout: won2 ? "Dripping wet, you walk up the beach to the door." : "The lights go out. But the sea will be there tomorrow!",
@@ -23146,7 +25225,7 @@
     if (!e) return;
     const r = me(), T = MILE;
     const song = PARKSONGS.mile, lk = { ...look(r), track: {} }, feet = { L: $("ltEase"), R: $("ltPush"), D: $("ltDrink") };
-    let kickAt = -9, signed = false, state = "set", t = -COUNT_SECS, d = 0, legs = 0, was = 0, stop = 0, lap = 0, warned = -1, last2 = "", v = 0, away = 0;
+    let kickAt = -9, signed = false, state = "set", t = -COUNT_SECS, d = 0, legs2 = 0, was = 0, stop = 0, lap = 0, warned = -1, last2 = "", v = 0, away = 0;
     const { say, quiet, count: count2 } = lineUp(g, () => t);
     g.tap = (foot) => {
       pressed(feet[foot]);
@@ -23266,7 +25345,7 @@
         hushBand(0.6);
         d += dt * v * 1500 / T.secs;
       } else if (t >= 0) keepPlaying("song", t, songLen(song), 9e3, 0.5, songBar("mile"));
-      if (state !== "set") legs += dt * 10.4 * v;
+      if (state !== "set") legs2 += dt * 10.4 * v;
       const { c, w } = fit($("trCv")), X = Math.min(w * 0.3, 340), bend = mileBend(d), rest = state === "set";
       lk.mood = state === "tied" || state === "dropped" || e.strain > 0.55 ? "weary" : null;
       mileScene(c, w, X, d, tm);
@@ -23284,13 +25363,13 @@
         w,
         X,
         e.gap + away,
-        state === "done" ? legs : tm * 10.4,
+        state === "done" ? legs2 : tm * 10.4,
         () => drawRunner(
           c,
           X,
           367,
           1.3,
-          legs,
+          legs2,
           lk,
           rest || state === "tied" && after > 1.4 ? "rest" : state === "done" && after > 1 ? "win" : "run"
         ),
@@ -23299,14 +25378,14 @@
       );
       const m = lk.track.mouth.map((z) => z / ($("trCv").height / 420));
       if (lk.mood) drawSweat(c, m[0], m[1], tm);
-      const top = 178 + Math.sin(tm * 5) * 3 + Math.min(0, m[1] - 225);
+      const top2 = 178 + Math.sin(tm * 5) * 3 + Math.min(0, m[1] - 225);
       if (!stop) {
         poly(
           c,
           [
-            [X - 9, top - 12],
-            [X + 9, top - 12],
-            [X, top]
+            [X - 9, top2 - 12],
+            [X + 9, top2 - 12],
+            [X, top2]
           ],
           "#eaff3d"
         );
@@ -23455,7 +25534,7 @@
     const song = PARKSONGS.oly, lk = { ...look(r), track: {} }, feet = { L: $("olEase"), R: $("olPush"), I: $("olIn"), O: $("olOut"), D: $("olKick") }, label = (f, s) => {
       if (feet[f].firstChild.textContent !== s) feet[f].firstChild.textContent = s;
     };
-    let state = "set", t = -COUNT_SECS, legs = 0, was = 0, stop = 0, lap = 0, last2 = "", move = -1, going = false, tiedSaid = false, place = 0, boxAt = -9;
+    let state = "set", t = -COUNT_SECS, legs2 = 0, was = 0, stop = 0, lap = 0, last2 = "", move = -1, going = false, tiedSaid = false, place = 0, boxAt = -9;
     $("olPad").classList.remove("sprint");
     label("L", "Ease off");
     label("R", "Push");
@@ -23583,7 +25662,7 @@
         }
       } else if (t >= 0) keepPlaying("song", t, songLen(song), 9e3, 0.5, songBar("oly"));
       if (state !== "set")
-        legs += dt * (e.kicked && !stop ? 10.5 + 4 * Math.min(1, e.cad / T.need) : 10.4) * Math.min(1, e.me.v);
+        legs2 += dt * (e.kicked && !stop ? 10.5 + 4 * Math.min(1, e.cad / T.need) : 10.4) * Math.min(1, e.me.v);
       const { c, w } = fit($("trCv")), X = Math.min(w * 0.4, 420), d = e.me.d;
       lk.mood = e.tied || !e.kicked && e.energy < 0.25 ? "weary" : null;
       drawOlympic(c, w, d * PXM, tm, olyBend(Math.max(0, d)), X);
@@ -23593,7 +25672,7 @@
           limb(c, [x, y], [x - 34, y], 2.4, i % 2 ? "#eaff3dc0" : "#ffffffb0");
         }
       drawOlyPack(c, w, X, e, {
-        legs,
+        legs: legs2,
         look: lk,
         pose: state === "set" ? "rest" : stop && after > 0.5 && place < 4 ? "win" : "run",
         tm,
@@ -23759,7 +25838,7 @@
     if (!e) return;
     const r = me(), T = CROSS;
     const song = PARKSONGS.cross, lk = { ...look(r), track: {} }, feet = { L: $("ltEase"), R: $("ltPush"), D: $("ltDrink") };
-    let state = "set", t = -COUNT_SECS, legs = 0, was = 0, stop = 0, lap = 0, last2 = "", place = 0, zone = "", warned = null, told = 0;
+    let state = "set", t = -COUNT_SECS, legs2 = 0, was = 0, stop = 0, lap = 0, last2 = "", place = 0, zone = "", warned = null, told = 0;
     $("ltPad").classList.remove("sprint");
     const { say, quiet, count: count2 } = lineUp(g, () => t);
     g.tap = (foot) => {
@@ -23885,7 +25964,7 @@
       }
       const { c, w } = fit($("trCv")), X = Math.min(w * 0.4, 420), d = e.me.d, air = e.t - e.air, hop = !e.kicking && air < 0.5 ? 34 * Math.sin(air / 0.5 * Math.PI) : 0, trip = e.trip && e.t - e.trip < 0.5 ? Math.sin((e.t - e.trip) / 0.5 * Math.PI) : 0;
       if (state !== "set" && !hop)
-        legs += dt * (e.kicking && !stop ? 10.4 + 3.6 * Math.min(1.1, e.cad / T.kick.need) : 10) * Math.min(1, Math.max(0.4, e.me.v));
+        legs2 += dt * (e.kicking && !stop ? 10.4 + 3.6 * Math.min(1.1, e.cad / T.kick.need) : 10) * Math.min(1, Math.max(0.4, e.me.v));
       lk.mood = e.blown || e.tired > 0.6 && !e.kicking ? "weary" : null;
       drawPark(c, w, d, tm, X);
       if (e.kicking && !stop && e.cad > T.kick.need * 0.7)
@@ -23894,7 +25973,7 @@
           limb(c, [x, y], [x - 34, y], 2.4, i % 2 ? "#eaff3dc0" : "#ffffffb0");
         }
       drawCrossPack(c, w, X, e, {
-        legs,
+        legs: legs2,
         look: lk,
         pose: state === "set" ? "rest" : stop && after > 0.5 && place < 4 ? "win" : "run",
         tm,
@@ -23985,7 +26064,7 @@
   };
 
   // src/challenges/play.js
-  var blocksDone = (r, top) => TRAINING.reduce((a, t) => a + Math.min(top, r.train[t.id] || 0), 0);
+  var blocksDone = (r, top2) => TRAINING.reduce((a, t) => a + Math.min(top2, r.train[t.id] || 0), 0);
   var medalWord = (p) => OLY_MEDALS[p] ? OLY_MEDALS[p].name : olyNth(p);
   var fastNeed = (r) => {
     const b = best(r.races);
@@ -24208,6 +26287,24 @@
           `The express got home first. You had ${Math.max(0.1, STEAM.miles - e.d / STEAM.mile).toFixed(1)} miles to go. Smooth landings fill the boiler, and full steam wins races`
         ]
       },
+      bus: {
+        pic: (r) => busBadge(!r || !!r.train.bus),
+        score: (r) => busTime(r) || "Finished",
+        rank: (r) => r.busBest || 1e6,
+        scene: () => busPic(),
+        shelf: (r) => busShelf(r),
+        brief: (g, r) => busBrief(g, r),
+        party: () => busParty(),
+        cup: (r) => [
+          `Won by being on the school bus before it went.${r.busBest ? ` Your quickest morning is ${busTime(r)}` : ""}`,
+          `Catch the School Bus to win this and the ${BUS_PRIZE.outfit} outfit. It is open to everybody in the shop`
+        ],
+        says: (e) => [
+          e.end === "done",
+          e.clock(),
+          e.forgot.length ? "The bus went without you. You had to run back for something you forgot. Say the list out loud while you can see it" : "The bus went without you. Keep your eyes on the right-hand side, and jump or duck just before you get there"
+        ]
+      },
       swim: {
         pic: (r) => swimBadge(!r || !!r.train.swim),
         score: (r) => swimTime(r) || "Finished",
@@ -24312,7 +26409,7 @@
   };
   var trainingTab = (r) => {
     const n = sessions(r), t = r.train;
-    const top = TRAINING.filter((x) => t[x.id] < topOf(t)).sort((a, c) => nextSaves(r, c.id) - nextSaves(r, a.id))[0], thin = ["lt", "vo2"].filter((k) => spare(t, k) > 0), next = inOrder("coach").find((k) => CHALLENGE[k].next && !hiddenYet(k) && !t[k] && PLAY[k].open(r));
+    const top2 = TRAINING.filter((x) => t[x.id] < topOf(t)).sort((a, c) => nextSaves(r, c.id) - nextSaves(r, a.id))[0], thin = ["lt", "vo2"].filter((k) => spare(t, k) > 0), next = inOrder("coach").find((k) => CHALLENGE[k].next && !hiddenYet(k) && !t[k] && PLAY[k].open(r));
     $("proSys").innerHTML = stageLine(r) + TRAINING.map((x) => {
       const wait = roadWait(t, x.id);
       return `<div class="bar"><div><span>${x.sys}</span><span>${blk(t[x.id])} of ${MASTER.max} blocks${thin.includes(x.id) ? ", held back" : ""}</span></div>${roadBar(t[x.id])}${wait ? `<small class="wait">${LOCK}${wait}</small>` : ""}</div>`;
@@ -24321,7 +26418,7 @@
     ).map((c) => {
       const have = doneOf(r)[c.id];
       return `<tr><td>${c.name}<br><small>${have < 1 ? `${shellsOf(r)} of ${BEACH.shells.length} shells. ` : ""}Builds ${buildsList(c.id)}</small></td><td class="t">${secsWord(chHas(r, c.id))}</td></tr>${t[c.id + "2"] ? `<tr><td>${MASTER_STAR}Master level: ${MASTER_CH[c.id].title}</td><td class="t">${secsWord(chHas(r, c.id + "2"))}</td></tr>` : ""}`;
-    }).join("")}</table>` : "") + `<p style="margin-top:14px"><b>Coach’s advice:</b> ${!top ? next ? `Every system is fully trained. Your next step is ${CHALLENGE[next].next}!` : ((x) => x ? `Every system is fully trained. Your next step is the master level: ${x.c.name}!` : "You have mastered everything in the game. Now go and race!")(promoMaster(r).find((x) => ["paid", "ready", "short"].includes(x.state))) : `${thin.length ? "Some hard training is held back because the base underneath is too small. " : ""}${((n2) => n2 >= 1 ? `${top.name} would help most next, saving about ${secsWord(n2)}.` : `${top.name} are nearly finished. You only need ${blk(topOf(t) - t[top.id])} of a block to reach ${topOf(t)}.`)(Math.round(nextSaves(r, top.id)))}`}</p>`;
+    }).join("")}</table>` : "") + `<p style="margin-top:14px"><b>Coach’s advice:</b> ${!top2 ? next ? `Every system is fully trained. Your next step is ${CHALLENGE[next].next}!` : ((x) => x ? `Every system is fully trained. Your next step is the master level: ${x.c.name}!` : "You have mastered everything in the game. Now go and race!")(promoMaster(r).find((x) => ["paid", "ready", "short"].includes(x.state))) : `${thin.length ? "Some hard training is held back because the base underneath is too small. " : ""}${((n2) => n2 >= 1 ? `${top2.name} would help most next, saving about ${secsWord(n2)}.` : `${top2.name} are nearly finished. You only need ${blk(topOf(t) - t[top2.id])} of a block to reach ${topOf(t)}.`)(Math.round(nextSaves(r, top2.id)))}`}</p>`;
     const steps = [
       ["Build the base", "Long and easy runs come first", t.long >= 4],
       ["Raise the threshold", "Hold a faster pace for longer", t.long >= 4 && t.lt >= 4],
@@ -24385,8 +26482,8 @@
       [mmss(Math.round(five)), "flat 5k estimate"]
     ].map(([a, l]) => `<div><span class="big">${a}</span>${l}</div>`).join("");
     {
-      const now = streakNow(r), done = r.streak && r.streak.last >= today(), top = bestStreak(r), next = nextGift(r), more = next && next.day - now, skin = look(r).skin || "#e8b48c";
-      $("proStreak").innerHTML = `<h2>Training streak</h2><div class="top2"><div class="count"><svg viewBox="0 0 58 74" aria-hidden="true"><path d="M29 72C6 72 4 48 17 32c1 6 4 8 7 8C21 24 28 10 40 3c-2 14 15 24 14 44-1 15-11 25-25 25z" fill="${now ? "#ff5a1f" : "#cfc4d4"}"/><path d="M29 72c-13 0-15-14-6-24 1 4 3 5 5 5 0-9 4-15 9-19 0 9 8 14 7 24-1 8-7 14-15 14z" fill="${now ? "#ffd23d" : "#f2e9ef"}"/></svg><b id="streakN">${now}</b><span>${now === 1 ? "day" : "days"} in a row<br><small>Longest: ${plural(top, "day")}</small></span></div>
+      const now = streakNow(r), done = r.streak && r.streak.last >= today(), top2 = bestStreak(r), next = nextGift(r), more = next && next.day - now, skin = look(r).skin || "#e8b48c";
+      $("proStreak").innerHTML = `<h2>Training streak</h2><div class="top2"><div class="count"><svg viewBox="0 0 58 74" aria-hidden="true"><path d="M29 72C6 72 4 48 17 32c1 6 4 8 7 8C21 24 28 10 40 3c-2 14 15 24 14 44-1 15-11 25-25 25z" fill="${now ? "#ff5a1f" : "#cfc4d4"}"/><path d="M29 72c-13 0-15-14-6-24 1 4 3 5 5 5 0-9 4-15 9-19 0 9 8 14 7 24-1 8-7 14-15 14z" fill="${now ? "#ffd23d" : "#f2e9ef"}"/></svg><b id="streakN">${now}</b><span>${now === 1 ? "day" : "days"} in a row<br><small>Longest: ${plural(top2, "day")}</small></span></div>
       <ol class="week" aria-label="The last seven days">${weekOf(r).map(
         ([d, on], i) => `<li class="${on ? "on" : ""}${i === 6 ? " now" : ""}"><i>${on ? "✓" : ""}</i><span aria-hidden="true">${i === 6 ? "Today" : d}</span><span class="sr">${i === 6 ? "Today" : plural(6 - i, "day") + " ago"}: ${on ? "played" : "not played"}</span></li>`
       ).join("")}</ol></div>
@@ -24553,12 +26650,12 @@
   );
   var roadBar = (n) => `<span class="meter road"><i style="width:${Math.min(1, n / MASTER.max) * 100}%"></i>${[TRAIN_MAX, ELITE.max].map((x) => `<u style="left:${x / MASTER.max * 100}%"></u>`).join("")}</span>`;
   var roadWait = (t, k) => {
-    const top = topOf(t);
-    if (t[k] < top || top === MASTER.max) return "";
-    const l = TRAINING.filter((x) => t[x.id] < top).map(
+    const top2 = topOf(t);
+    if (t[k] < top2 || top2 === MASTER.max) return "";
+    const l = TRAINING.filter((x) => t[x.id] < top2).map(
       (x) => `${x.id === "vo2" ? "VO2 max" : x.sys.toLowerCase()} (${blk(t[x.id])} so far)`
     );
-    return `Blocks ${top + 1} to ${top === TRAIN_MAX ? ELITE.max : MASTER.max} open when you have ${top} of ${l.join(" and ")}`;
+    return `Blocks ${top2 + 1} to ${top2 === TRAIN_MAX ? ELITE.max : MASTER.max} open when you have ${top2} of ${l.join(" and ")}`;
   };
   var stageLine = (r) => {
     const t = r.train, now = masterOpen(t) ? 2 : eliteOpen(t) ? 1 : 0, tops = [TRAIN_MAX, ELITE.max, MASTER.max], next = now < 2 && ["long", "lt", "vo2"].reduce((n, k) => n + Math.max(0, tops[now] - t[k]), 0);
@@ -24584,14 +26681,14 @@
     const shelf = {
       train: () => `<div class="shelf"><h2>Training</h2><p class="small">${TRAIN_COST} points a block, and each block stands for about ${BLOCK_WEEKS} weeks of running. This makes the biggest difference. Build your base first: hard blocks only count for half until there is enough easy running behind them.</p>${stageLine(r)}<div class="items" style="grid-template-columns:repeat(auto-fill,minmax(172px,1fr))">${TRAINING.map(
         (t) => {
-          const n = r.train[t.id], top = topOf(r.train), full = n >= top, weak = SUPPORT[t.id] && !full && n < TRAIN_MAX && n + 1 > SUPPORT[t.id](r.train);
-          return `<button data-k="train" data-id="${t.id}" ${full || r.pts < TRAIN_COST && !r[OWED[t.id]] ? "disabled" : ""}>${t.name}<small>${t.note}</small><small><b>${t.doing(paces(r))}</b></small>${roadBar(n)}${OWED[t.id] && !full ? `<small class="${r[OWED[t.id]] ? "junk" : ""}"><b>${r[OWED[t.id]] ? "Already paid for. Finish your session" : t.id === "long" ? `You run this one yourself. Next route: ${nextRoute(r).name}` : `You run this one yourself ${t.id === "lt" ? "on the hills" : "on the track"}`}</b></small>` : ""}${full ? "" : levelLine(r, t.id)}<small>${full ? top === MASTER.max ? `All ${top} blocks done!` : `${top} of ${MASTER.max} blocks done. ${roadWait(r.train, t.id)}` : `${blk(n)} of ${MASTER.max} blocks done. ${sessionSaves(r, t.id)}`}</small>${weak ? `<small class="junk">Needs more ${t.id === "lt" ? "long runs" : "long and threshold runs"} first</small>` : ""}</button>`;
+          const n = r.train[t.id], top2 = topOf(r.train), full = n >= top2, weak = SUPPORT[t.id] && !full && n < TRAIN_MAX && n + 1 > SUPPORT[t.id](r.train);
+          return `<button data-k="train" data-id="${t.id}" ${full || r.pts < TRAIN_COST && !r[OWED[t.id]] ? "disabled" : ""}>${t.name}<small>${t.note}</small><small><b>${t.doing(paces(r))}</b></small>${roadBar(n)}${OWED[t.id] && !full ? `<small class="${r[OWED[t.id]] ? "junk" : ""}"><b>${r[OWED[t.id]] ? "Already paid for. Finish your session" : t.id === "long" ? `You run this one yourself. Next route: ${nextRoute(r).name}` : `You run this one yourself ${t.id === "lt" ? "on the hills" : "on the track"}`}</b></small>` : ""}${full ? "" : levelLine(r, t.id)}<small>${full ? top2 === MASTER.max ? `All ${top2} blocks done!` : `${top2} of ${MASTER.max} blocks done. ${roadWait(r.train, t.id)}` : `${blk(n)} of ${MASTER.max} blocks done. ${sessionSaves(r, t.id)}`}</small>${weak ? `<small class="junk">Needs more ${t.id === "lt" ? "long runs" : "long and threshold runs"} first</small>` : ""}</button>`;
         }
       ).join("")}</div></div>`,
       goals: () => {
-        const all = promoKeys(), k = saleNow(), top = k && (offOf(r, k) || saleDay().star === k) ? k : "";
+        const all = promoKeys(), k = saleNow(), top2 = k && (offOf(r, k) || saleDay().star === k) ? k : "";
         if (all.includes(chosen)) return chalDetails(r, chosen);
-        return saleNews() + chalList(r, all, top);
+        return saleNews() + chalList(r, all, top2);
       },
       race: () => `<div class="shelf"><h2>Race pacers</h2><p class="small">Choose one to run your next race with you. A pacer also cuts the time you lose if your race plan does not suit the day, and the stars cut it most. Changed your mind? Tap again to get the points back, or tap another pacer to swap.</p><div class="items pacers">${PACERS.map(
         (f) => {
@@ -25004,7 +27101,7 @@
       let v = e.cad < 40 ? 0.4 : Math.min(1.15, 0.5 + 0.5 * q);
       if (e.maxed) v = Math.min(v, 0.62);
       else if (gap < 40 && q > 0.88 && q < 1.15) v = 1 + Math.max(-0.12, Math.min(0.12, gap * 0.025));
-      const top = 0.95 + 0.06 * rep / (T.reps - 1), goal = (v < 1 ? 0.3 + (v - 0.4) / 0.6 * (top - 0.3) : top + 3 * (v - 1)) + now.hard - (e.flow() ? T.ease : 0);
+      const top2 = 0.95 + 0.06 * rep / (T.reps - 1), goal = (v < 1 ? 0.3 + (v - 0.4) / 0.6 * (top2 - 0.3) : top2 + 3 * (v - 1)) + now.hard - (e.flow() ? T.ease : 0);
       e.effort += (goal - e.effort) * dt / (e.maxed ? 4 : goal > e.effort ? T.rise : T.fall);
       if (e.effort >= 1) {
         e.effort = 1;
@@ -25060,7 +27157,7 @@
       g.over = true;
       return trackEnd(g, groups);
     }
-    let crewLegs = 0, state = "set", rep = 0, left = COUNT_SECS, mine = 0, group = 0, spent = 0, late = 0, off = 0, from = 0, lines = [0, 400 * PX, 800 * PX], legs = 0, was = 0, walk = 0, shown = 0, said = "", hush = 0, topped = false, done = null, piece = "", since = 0, plan2 = plans2[0].at(0), was2 = 0, told = -1, beat = 0, hitAt = 0, flowing = false, puff = -9, puffOk = true;
+    let crewLegs = 0, state = "set", rep = 0, left = COUNT_SECS, mine = 0, group = 0, spent = 0, late = 0, off = 0, from = 0, lines2 = [0, 400 * PX, 800 * PX], legs2 = 0, was = 0, walk = 0, shown = 0, said = "", hush = 0, topped = false, done = null, piece = "", since = 0, plan2 = plans2[0].at(0), was2 = 0, told = -1, beat = 0, hitAt = 0, flowing = false, puff = -9, puffOk = true;
     const WALK = 250, rest = () => Math.max(T.rest * 0.6, T.rest - late), feet = { L: $("trL"), R: $("trR") };
     $("trCard").hidden = $("trWhere").hidden = true;
     $("trPad").hidden = $("trStop").hidden = false;
@@ -25172,7 +27269,7 @@
         spent += dt;
         gap = group - mine;
         speed2 = e.v;
-        legs += stride(e, legs, dt, now - e.good, true);
+        legs2 += stride(e, legs2, dt, now - e.good, true);
         if (e.cad < 40) pose = "rest";
         if (e.maxed && !topped) {
           topped = true;
@@ -25198,7 +27295,7 @@
             state = "rest";
             left = rest();
             e.recover(left - 1.6);
-            lines = [off, off + WALK + 24, off + WALK + 24 + 400 * PX, off + WALK + 24 + 800 * PX];
+            lines2 = [off, off + WALK + 24, off + WALK + 24 + 400 * PX, off + WALK + 24 + 800 * PX];
             say(
               d < groups[rep - 1] * 0.015 ? `${mmss(times[rep - 1])}. You stayed with the group! ${T.breath.on ? "Now breathe." : "Now rest."}` : `${mmss(times[rep - 1])}. That was ${secsWord(d)} behind the group. ${T.breath.on ? "Now breathe!" : "Now rest."}`,
               2.2
@@ -25226,7 +27323,7 @@
           if (left <= 1.6) {
             state = "set";
             left = 1.6;
-            off = lines[1] - 24;
+            off = lines2[1] - 24;
             mine = group = 0;
             beep([440, 440], "square", 0.5);
           }
@@ -25236,8 +27333,8 @@
         }
       }
       if (pose === "rest") {
-        if (speed2 > 0.05) legs += dt * 5.4;
-        else legs += (Math.round(legs / Math.PI) * Math.PI - legs) * Math.min(1, dt * 6);
+        if (speed2 > 0.05) legs2 += dt * 5.4;
+        else legs2 += (Math.round(legs2 / Math.PI) * Math.PI - legs2) * Math.min(1, dt * 6);
       }
       const step = 60 / T.need[Math.min(T.reps - 1, rep)], now2 = state + rep;
       if (now2 !== piece) {
@@ -25249,10 +27346,10 @@
       else if (state === "rest") keepPlaying("float" + rep, tm - since, step * 8, 3e3, 0.55, floatBar(step, rep));
       else hushBand(0.5);
       const { c, w } = fit($("trCv")), X = Math.min(w * 0.42, 380), q = (state === "run" ? mine : 0) % 400 / 100, bend = q % 2 < 1 ? Math.sin(Math.PI * q % Math.PI) : 0;
-      if (state === "set") off = lines.length > 3 ? lines[1] - 24 : -24;
+      if (state === "set") off = lines2.length > 3 ? lines2[1] - 24 : -24;
       if (state === "set") from = off + 24;
-      drawTrack(c, w, off, tm, g.night, bend, X, lines);
-      lines.forEach((z) => {
+      drawTrack(c, w, off, tm, g.night, bend, X, lines2);
+      lines2.forEach((z) => {
         const x = X + z - off - 34;
         if (x > -40 && x < w + 40) {
           people(c, x, 318 + sag(x, X, bend), 1, state === "run" ? tm : 0);
@@ -25282,7 +27379,7 @@
         367,
         () => {
           lk.mood = e.maxed || state !== "run" && e.effort > 0.7 ? "weary" : null;
-          drawRunner(c, X, 367, 1.3, legs, lk, state === "end" && tm - done > 0.8 ? "win" : pose);
+          drawRunner(c, X, 367, 1.3, legs2, lk, state === "end" && tm - done > 0.8 ? "win" : pose);
         }
       ]);
       crew.sort((a, b) => a[0] - b[0]).forEach((k) => k[1]());
@@ -25292,13 +27389,13 @@
       if (state === "rest" && T.breath.on) drawBreath(c, w, e.breaths, walk, tm - puff, puffOk);
       const m = lk.track.mouth.map((z) => z / ($("trCv").height / 420));
       if (e.effort > 0.8) drawSweat(c, m[0], m[1], tm);
-      const top = 178 + Math.sin(tm * 5) * 3 + Math.min(0, m[1] - 225);
+      const top2 = 178 + Math.sin(tm * 5) * 3 + Math.min(0, m[1] - 225);
       poly(
         c,
         [
-          [X - 9, top - 12],
-          [X + 9, top - 12],
-          [X, top]
+          [X - 9, top2 - 12],
+          [X + 9, top2 - 12],
+          [X, top2]
         ],
         "#eaff3d"
       );
@@ -25511,7 +27608,7 @@
       longPack(c, w, X, 0, t * 7.2, lk, t * 7.4, "run", null);
     });
   };
-  var longPack = (c, w, X, ahead, ph, lk, legs, pose, sip) => [
+  var longPack = (c, w, X, ahead, ph, lk, legs2, pose, sip) => [
     ...MATES.map((q, i) => [
       q.y,
       () => {
@@ -25520,7 +27617,7 @@
           drawRunner(c, x, q.y, 1.16, pose === "rest" ? Math.PI * i : ph + i * 1.9, { ...q.look, sip }, pose);
       }
     ]),
-    [367, () => drawRunner(c, X, 367, 1.3, legs, lk, pose)]
+    [367, () => drawRunner(c, X, 367, 1.3, legs2, lk, pose)]
   ].sort((a, b) => a[0] - b[0]).forEach((q) => q[1]());
   var runLong = (g) => {
     const r = me();
@@ -25532,7 +27629,7 @@
       g.over = true;
       return longEnd(g, km, true);
     }
-    let state = "set", left = COUNT_SECS, done = 0, gap = 0, off = 0, legs = 0, was = 0, sipAt = -9, sipOf = null, mateSip = -9, mateOf = null, said = "", hush = 0, stop = 0, seen = -1, beat = 0, dryAt = false, signed = false;
+    let state = "set", left = COUNT_SECS, done = 0, gap = 0, off = 0, legs2 = 0, was = 0, sipAt = -9, sipOf = null, mateSip = -9, mateOf = null, said = "", hush = 0, stop = 0, seen = -1, beat = 0, dryAt = false, signed = false;
     const feet = { L: $("lrDrink"), R: $("lrRun") };
     $("trCard").hidden = true;
     $("lrPad").hidden = $("trStop").hidden = false;
@@ -25645,20 +27742,20 @@
       if (state === "run") keepPlaying("pop", e.t, L.beat, 4200, 0.6, popBar);
       else if (state === "end") hushBand(0.7);
       off += dt * v * 190;
-      legs += dt * (pose === "run" ? 7.6 * (0.55 + 0.45 * v) : 0);
+      legs2 += dt * (pose === "run" ? 7.6 * (0.55 + 0.45 * v) : 0);
       const { c, w } = fit($("trCv")), X = Math.min(w * 0.36, 380), drinking = e.t - sipAt < 1.7, mates = state === "run" && e.t > mateSip && e.t < mateSip + 1.7;
       lk.sip = drinking && state === "run" ? sipOf : null;
       lk.mood = !e.fuel && state === "run" ? "weary" : null;
       drawRoute(c, w, R, off, tm, done);
-      longPack(c, w, X, gap * PX, state === "end" ? legs : tm * 7.6, lk, legs, pose, mates ? mateOf : null);
-      const m = lk.track.mouth.map((z) => z / ($("trCv").height / 420)), top = 178 + Math.sin(tm * 5) * 3 + Math.min(0, m[1] - 225);
+      longPack(c, w, X, gap * PX, state === "end" ? legs2 : tm * 7.6, lk, legs2, pose, mates ? mateOf : null);
+      const m = lk.track.mouth.map((z) => z / ($("trCv").height / 420)), top2 = 178 + Math.sin(tm * 5) * 3 + Math.min(0, m[1] - 225);
       if (lk.mood) drawSweat(c, m[0], m[1], tm);
       poly(
         c,
         [
-          [X - 9, top - 12],
-          [X + 9, top - 12],
-          [X, top]
+          [X - 9, top2 - 12],
+          [X + 9, top2 - 12],
+          [X, top2]
         ],
         "#eaff3d"
       );
@@ -25805,7 +27902,7 @@
       return threshEnd(g, km, true);
     }
     const early = COUNT_SECS - T.set;
-    let state = "set", rep = 0, t = -early, clock = -early, gone = 0, gap = 0, off = 0, legs = 0, was = 0, tilt = 0, said = "", hush = 0, stop = 0, seen = -1, warned = -1, last2 = "";
+    let state = "set", rep = 0, t = -early, clock = -early, gone = 0, gap = 0, off = 0, legs2 = 0, was = 0, tilt = 0, said = "", hush = 0, stop = 0, seen = -1, warned = -1, last2 = "";
     $("trCard").hidden = true;
     $("ltPad").hidden = $("trStop").hidden = false;
     $("ltPad").focus({ preventScroll: true });
@@ -25919,7 +28016,7 @@
       if (state === "end") hushBand(0.6);
       else if (clock >= 0) keepPlaying("drive", clock, T.bar, 8e3, 0.5, driveBar);
       off += dt * v * 235;
-      legs += dt * (pose === "run" ? 9 * (0.5 + 0.5 * v) : 0);
+      legs2 += dt * (pose === "run" ? 9 * (0.5 + 0.5 * v) : 0);
       tilt += (e.hill / 23 * 0.075 - tilt) * Math.min(1, dt * 5);
       lk.mood = e.stuck > 0 || e.lac > 0.8 ? "weary" : null;
       const { c, w } = fit($("trCv")), X = Math.min(w * 0.36, 380);
@@ -25930,16 +28027,16 @@
       c.save();
       c.transform(1, -tilt, 0, 1, 0, tilt * X);
       drawRoute(c, w, HILLS, off, tm, gone / all);
-      longPack(c, w, X, gap * PX, state === "end" ? legs : tm * 9, lk, legs, pose, null);
+      longPack(c, w, X, gap * PX, state === "end" ? legs2 : tm * 9, lk, legs2, pose, null);
       c.restore();
-      const m = lk.track.mouth.map((z) => z / ($("trCv").height / 420)), top = 178 + Math.sin(tm * 5) * 3 + Math.min(0, m[1] - 225);
+      const m = lk.track.mouth.map((z) => z / ($("trCv").height / 420)), top2 = 178 + Math.sin(tm * 5) * 3 + Math.min(0, m[1] - 225);
       if (lk.mood) drawSweat(c, m[0], m[1], tm);
       poly(
         c,
         [
-          [X - 9, top - 12],
-          [X + 9, top - 12],
-          [X, top]
+          [X - 9, top2 - 12],
+          [X + 9, top2 - 12],
+          [X, top2]
         ],
         "#eaff3d"
       );
@@ -26021,12 +28118,12 @@
   var earned = (g, r, q) => {
     const k = OWED[g.kind];
     if (g.practice || !r[k]) return 0;
-    const had = r.train[g.kind], top = topOf(r.train);
+    const had = r.train[g.kind], top2 = topOf(r.train);
     delete r[k];
     if (g.kind === "long") r.runs = (r.runs || 0) + 1;
-    if (had < top) {
+    if (had < top2) {
       r.train[g.kind] = grownTo(r.train, g.kind, boostFor(q));
-      if (topOf(r.train) > top) g.opened = topOf(r.train);
+      if (topOf(r.train) > top2) g.opened = topOf(r.train);
       (r.log = r.log || []).push(q == null ? [g.kind, r.rounds] : [g.kind, r.rounds, Math.round(q * 100), g.level]);
     }
     save(r);
@@ -26368,10 +28465,10 @@
     const n = taps.length, last2 = taps[n - 1];
     return n < 2 || now - last2 > 1.1 ? 0 : 60 / Math.max((last2 - taps[0]) / (n - 1), now - last2, 0.05);
   };
-  var stride = (e, legs, dt, ago, free) => {
+  var stride = (e, legs2, dt, ago, free) => {
     let turn = dt * Math.PI * e.legs / 60;
     if (free && e.cad > 40 && ago < 0.8) {
-      const off = (e.foot === "R" ? 0.5 : 1.5) * Math.PI + Math.PI * e.cad / 60 * ago - legs - turn;
+      const off = (e.foot === "R" ? 0.5 : 1.5) * Math.PI + Math.PI * e.cad / 60 * ago - legs2 - turn;
       turn = Math.max(0, turn + Math.atan2(Math.sin(off), Math.cos(off)) * Math.min(1, dt * 6));
     }
     return turn;
@@ -26599,7 +28696,7 @@
       $("skip").hidden = $("tapper").hidden = true;
       showResult();
     };
-    let legs = 0, gap = 0, sickAt = 0, sickOff = 0, sickX = null;
+    let legs2 = 0, gap = 0, sickAt = 0, sickOff = 0, sickX = null;
     lk.track = {};
     const paint = (p2, tm, after) => {
       const { c: x, w: w2 } = fit($("cv")), X = Math.min(w2 * 0.42, 380), d = s.pace(p2), off = d * LEN + after * 60 * Math.max(0, 1 - after / 2);
@@ -26643,7 +28740,7 @@
             x.rotate(0.3 * Math.min(1, (tm - sickAt) * 4));
             x.translate(-X, -367);
           }
-          drawRunner(x, X, 367, 1.3, sick ? 0.35 : legs, lk, after > 1.1 ? "win" : "run");
+          drawRunner(x, X, 367, 1.3, sick ? 0.35 : legs2, lk, after > 1.1 ? "win" : "run");
           x.restore();
         }
       });
@@ -26742,7 +28839,7 @@
         gap = Math.min(1100, Math.max(-260, gap + (1 - v) * dt * 330));
         if (v >= 1 && gap > 0) gap -= gap * dt * 0.16;
       }
-      legs += stride(effort, legs, dt, performance.now() / 1e3 - effort.good, effort.mode === "run");
+      legs2 += stride(effort, legs2, dt, performance.now() / 1e3 - effort.good, effort.mode === "run");
       if (p === 1 && !race.fin) race.fin = tm;
       const after = race.fin ? tm - race.fin : 0;
       if (effort.mode !== mode) {
@@ -26831,6 +28928,9 @@
     ["hoUp", "U"],
     ["hoDown", "N"],
     ["hoGo", "D"],
+    ["buA", "A"],
+    ["buB", "B"],
+    ["buC", "C"],
     ["swUp", "U"],
     ["swDown", "N"],
     ["swDive", "D"],
@@ -27051,7 +29151,7 @@
     const r = me(), T = CAMP;
     const song = PARKSONGS.kenya, lk = { ...look(r), track: {} }, feet = { L: $("ltEase"), R: $("ltPush"), D: $("ltDrink") };
     let sipAt = -9, signed = false;
-    let state = "set", t = -COUNT_SECS, off = 0, legs = 0, was = 0, tilt = 0, stop = 0, stopOff = 0, sickX = null, seen = -1, warned = -1, last2 = "", v = 0, away = 0;
+    let state = "set", t = -COUNT_SECS, off = 0, legs2 = 0, was = 0, tilt = 0, stop = 0, stopOff = 0, sickX = null, seen = -1, warned = -1, last2 = "", v = 0, away = 0;
     const { say, quiet, count: count2 } = lineUp(g, () => t);
     g.tap = (foot) => {
       pressed(feet[foot]);
@@ -27172,7 +29272,7 @@
       if (stop) hushBand(0.6);
       else if (t >= 0) keepPlaying("song", t, songLen(song), 9e3, 0.5, songBar("kenya"));
       off += dt * v * 235;
-      if (state !== "set") legs += dt * 9.4 * (state === "run" ? 1 : v);
+      if (state !== "set") legs2 += dt * 9.4 * (state === "run" ? 1 : v);
       tilt += (e.tilt * (stop ? 0 : 1) / 23 * 0.075 - tilt) * Math.min(1, dt * 5);
       const sick = state === "ill", { c, w } = fit($("trCv")), X = Math.min(w * 0.3, 340);
       lk.sip = state === "run" && t - sipAt < 1.5 ? "water" : null;
@@ -27196,7 +29296,7 @@
         w,
         X,
         e.gap + away,
-        state === "set" ? 0.8 : state === "done" ? legs : tm * 9.4,
+        state === "set" ? 0.8 : state === "done" ? legs2 : tm * 9.4,
         () => {
           c.save();
           if (sick) {
@@ -27209,7 +29309,7 @@
             X,
             367,
             1.3,
-            sick ? 0.35 : legs,
+            sick ? 0.35 : legs2,
             lk,
             state === "set" || state === "dry" && after > 1.6 ? "rest" : state === "done" && after > 1 ? "win" : "run"
           );
@@ -27223,14 +29323,14 @@
         sickX = sickX || m;
         drawSick(c, ...sickX, 374, after - 0.45, 0);
       } else if (lk.mood === "weary") drawSweat(c, m[0], m[1], tm);
-      const top = 178 + Math.sin(tm * 5) * 3 + Math.min(0, m[1] - 225);
+      const top2 = 178 + Math.sin(tm * 5) * 3 + Math.min(0, m[1] - 225);
       if (!stop) {
         poly(
           c,
           [
-            [X - 9, top - 12],
-            [X + 9, top - 12],
-            [X, top]
+            [X - 9, top2 - 12],
+            [X + 9, top2 - 12],
+            [X, top2]
           ],
           "#eaff3d"
         );
@@ -27320,12 +29420,12 @@
       ok ? 1 : b ? Math.max(0.03, Math.min(0.97, (START_TIME - b.t) / (START_TIME - GOAL))) : 0
     ];
   };
-  var blockGoals = (r, top = TRAIN_MAX) => TRAINING.map((t) => {
-    const n = Math.min(top, r.train[t.id]);
+  var blockGoals = (r, top2 = TRAIN_MAX) => TRAINING.map((t) => {
+    const n = Math.min(top2, r.train[t.id]);
     return [
-      `${top} blocks of ${t.name.replace("Long", "long").replace("Lactate", "lactate")}`,
-      n >= top ? "Done" : `${blk(n)} of ${top} blocks done`,
-      n / top
+      `${top2} blocks of ${t.name.replace("Long", "long").replace("Lactate", "lactate")}`,
+      n >= top2 ? "Done" : `${blk(n)} of ${top2} blocks done`,
+      n / top2
     ];
   });
   var LOCK = '<svg viewBox="0 0 24 26" aria-hidden="true"><path d="M6 12V8a6 6 0 0 1 12 0v4" fill="none" stroke="currentColor" stroke-width="3"/><rect x="3" y="11" width="18" height="13" rx="3" fill="currentColor"/></svg>';
@@ -27421,12 +29521,12 @@
     const at = (k) => (chalOf(k).open(r) ? 0 : 10) + CHALLENGE[k].rating[0];
     return [...keys].sort((a, b) => at(a) - at(b));
   };
-  var chalList = (r, all, top) => {
+  var chalList = (r, all, top2) => {
     const keys = [
-      ...top ? [top] : [],
+      ...top2 ? [top2] : [],
       ...easyFirst(
         r,
-        all.filter((k) => k !== top)
+        all.filter((k) => k !== top2)
       )
     ];
     const one = keys.filter((k) => masterFirst(r, k)).length, two = keys.filter((k) => r.train[k + "2"]).length;
@@ -28140,7 +30240,7 @@
     return true;
   };
   var finale = (a) => {
-    const r = me(), t0 = performance.now(), x = !a.master && wonBy(r, a), lv = a.master ? 9 : AWARDS.indexOf(a) + 1, top = a.master && r.train[a.master + "2s"];
+    const r = me(), t0 = performance.now(), x = !a.master && wonBy(r, a), lv = a.master ? 9 : AWARDS.indexOf(a) + 1, top2 = a.master && r.train[a.master + "2s"];
     openStage(
       a.name,
       (a.master ? `${r.name} won the ${a.name} and ${winsOf(a)}, in ${a.title}.` : x ? `${r.name} ran 5k in ${mmss(x.t)} and won the ${a.medal[0]} medal and ${winsOf(a)}.` : `Preview only. Break ${minutes(a.n)} to win the ${a.medal[0]} medal and ${winsOf(a)}.`) + " This is a make-believe award for the game.",
@@ -28157,7 +30257,7 @@
         lk,
         a,
         lv,
-        a.master ? top ? MASTER_CH[a.master].word(top) : "" : x ? mmss(x.t) : "",
+        a.master ? top2 ? MASTER_CH[a.master].word(top2) : "" : x ? mmss(x.t) : "",
         pop
       )
     );
@@ -28278,11 +30378,11 @@
   var masterBlocks = (k) => ELITE.max + MASTER_CH[k].gate;
   var masterPaid = (r, k) => !!(r.owed2 && r.owed2[k]);
   var masterTrain = (r, k) => {
-    const top = masterBlocks(k), n = blocksDone(r, top);
+    const top2 = masterBlocks(k), n = blocksDone(r, top2);
     return [
-      `${top} blocks of each kind of training`,
-      n >= top * 3 - 1e-6 ? "Done" : `${Math.floor(n + 1e-6)} of ${top * 3} blocks done`,
-      Math.min(1, n / (top * 3) + 1e-9)
+      `${top2} blocks of each kind of training`,
+      n >= top2 * 3 - 1e-6 ? "Done" : `${Math.floor(n + 1e-6)} of ${top2 * 3} blocks done`,
+      Math.min(1, n / (top2 * 3) + 1e-9)
     ];
   };
   var masterQ = (r, k) => {
@@ -28561,11 +30661,11 @@
       return `${you}You share the lead with ${esc(listed(level.map((y) => y.name)))}. One more puts you in front!`;
     return `${you}${down ? `You are in the lead, ${x.ok - down.ok} ahead of ${esc(down.name)}!` : "You are in the lead. Share it to get others to join in!"}`;
   };
-  var dayList = (rows, top) => {
+  var dayList = (rows, top2) => {
     const most = Math.max(1, ...rows.map((x) => x.ok)), pages = new Set(
       boardAll().filter((r) => !r.real && r.races.length).map((r) => r.fid || r.id)
     );
-    return `<ol class="race">${rows.slice(0, top).map(
+    return `<ol class="race">${rows.slice(0, top2).map(
       (x) => `<li class="${x.id === S.active ? "me" : ""}"><i class="p${x.place}">${x.place}</i>${faceBit(x)}<span><b>${pages.has(x.id) ? nameTap({ id: x.id, name: x.name }) : esc(x.name)}</b><span class="meter"><i style="width:${x.ok / most * 100}%"></i></span></span><span class="n"><b>${x.ok}</b><small>of ${x.n}</small></span></li>`
     ).join("")}</ol>`;
   };
@@ -29289,11 +31389,11 @@ Anybody with a personal link can play as that runner, so share it only with peop
     }
   };
   var shareText = async () => {
-    const r = me(), last2 = r.races[r.races.length - 1], b = best(r.races), top = boardAll().filter((x) => !x.real && x.races.length).map((x) => [x.name, best(x.races).t]).sort((a, c) => a[1] - c[1]);
+    const r = me(), last2 = r.races[r.races.length - 1], b = best(r.races), top2 = boardAll().filter((x) => !x.real && x.races.length).map((x) => [x.name, best(x.races).t]).sort((a, c) => a[1] - c[1]);
     return `${last2 ? `${r.name} ran ${mmss(last2.t)} at ${cname(last2.c)} parkrun.${b.id === last2.id ? " New personal best!" : ` Best so far: ${mmss(b.t)}.`}` : `${r.name} has started Word Runner!`}
 
 Leaderboard
-${top.slice(0, 12).map((x, i) => `${i + 1}. ${x[0]} ${mmss(x[1])}`).join("\n")}
+${top2.slice(0, 12).map((x, i) => `${i + 1}. ${x[0]} ${mmss(x[1])}`).join("\n")}
 
 Come and race: ${LINK}`;
   };
@@ -29463,7 +31563,7 @@ ${tame(p.backup.code)}`;
   };
   var when = (r, at) => r.real ? new Date(at).toLocaleDateString("en-GB", { month: "short", year: "numeric" }) : `<span class="when"><span>${day(at).replace(/ (?=\d{4})/, "</span> <span>")}</span><small>${clockOf(at)}</small></span>`;
   var board = () => {
-    const f = $("course").value, rs = boardAll(), top = rs.map((r) => ({ r, b: best(r.races, f) })).filter((x) => x.b).sort((a, b) => a.b.t - b.b.t);
+    const f = $("course").value, rs = boardAll(), top2 = rs.map((r) => ({ r, b: best(r.races, f) })).filter((x) => x.b).sort((a, b) => a.b.t - b.b.t);
     note();
     dayDraw();
     readDays();
@@ -29484,11 +31584,11 @@ ${tame(p.backup.code)}`;
     $("friends").innerHTML = Object.values(S.friends).map(
       (f2) => `${f2.backup ? `<button data-k="${esc(f2.id)}">Copy ${esc(f2.name)}’s backup (${day(f2.backup.at)})</button>` : ""}<button data-f="${esc(f2.id)}">Remove ${esc(f2.name)}${f2.real ? "’s real times" : ""}</button>`
     ).join("");
-    $("best").innerHTML = top.length ? `<table><tr><th>Place</th><th>Runner</th><th>Time</th><th>${f ? "When" : "Parkrun"}</th></tr>${top.map((x, i) => `<tr class="${x.r.id === S.active ? "me" : ""}"><td>${i + 1}</td><td>${faceFor(x.r) ? facePic(faceFor(x.r), "tiny hop") : ""}${nameTap(x.r)}</td><td class="t">${mmss(x.b.t)}</td><td>${f ? when(x.r, x.b.at) : `${courseTap(x.b.c)}<small class="ranOn">${x.r.real ? when(x.r, x.b.at) : `${day(x.b.at)}, ${clockOf(x.b.at)}`}</small>`}</td></tr>`).join("")}</table>` : "<p>No times here yet. Finish a round and run the race to set one.</p>";
-    const lanes = top.map((x, i) => ({ ...x, place: i + 1 })).map((x) => ({ ...x, own: faceFor(x.r) })).filter((x, i, all2) => x.own && faceOf(x.own.id) && all2.findIndex((y) => y.own && y.own.id === x.own.id) === i).slice(0, 5);
+    $("best").innerHTML = top2.length ? `<table><tr><th>Place</th><th>Runner</th><th>Time</th><th>${f ? "When" : "Parkrun"}</th></tr>${top2.map((x, i) => `<tr class="${x.r.id === S.active ? "me" : ""}"><td>${i + 1}</td><td>${faceFor(x.r) ? facePic(faceFor(x.r), "tiny hop") : ""}${nameTap(x.r)}</td><td class="t">${mmss(x.b.t)}</td><td>${f ? when(x.r, x.b.at) : `${courseTap(x.b.c)}<small class="ranOn">${x.r.real ? when(x.r, x.b.at) : `${day(x.b.at)}, ${clockOf(x.b.at)}`}</small>`}</td></tr>`).join("")}</table>` : "<p>No times here yet. Finish a round and run the race to set one.</p>";
+    const lanes = top2.map((x, i) => ({ ...x, place: i + 1 })).map((x) => ({ ...x, own: faceFor(x.r) })).filter((x, i, all2) => x.own && faceOf(x.own.id) && all2.findIndex((y) => y.own && y.own.id === x.own.id) === i).slice(0, 5);
     $("faceRace").hidden = !lanes.length;
     $("faceRace").innerHTML = lanes.map(
-      (x, i) => `<div class="lane${x.own.id === S.active ? " mine" : ""}" style="--to:${Math.round(34 + 58 * Math.max(0, Math.min(1, (top[0].b.t / x.b.t - 0.6) / 0.4)))}%;--wait:${i * 0.18}s"><span class="who1"><b>${x.place}</b> ${esc(x.r.name)}</span><span class="dash"><i></i><i></i><i></i>${facePic(x.own)}${x.place === 1 ? '<svg class="crown" viewBox="0 0 40 24" aria-hidden="true"><path d="M3 22L1 5l10 7 9-11 9 11 10-7-2 17z" fill="#ffd23d" stroke="#24102f" stroke-width="2"/></svg>' : ""}</span><span class="tm">${mmss(x.b.t)}</span></div>`
+      (x, i) => `<div class="lane${x.own.id === S.active ? " mine" : ""}" style="--to:${Math.round(34 + 58 * Math.max(0, Math.min(1, (top2[0].b.t / x.b.t - 0.6) / 0.4)))}%;--wait:${i * 0.18}s"><span class="who1"><b>${x.place}</b> ${esc(x.r.name)}</span><span class="dash"><i></i><i></i><i></i>${facePic(x.own)}${x.place === 1 ? '<svg class="crown" viewBox="0 0 40 24" aria-hidden="true"><path d="M3 22L1 5l10 7 9-11 9 11 10-7-2 17z" fill="#ffd23d" stroke="#24102f" stroke-width="2"/></svg>' : ""}</span><span class="tm">${mmss(x.b.t)}</span></div>`
     ).join("");
     const mb = me() && best(me().races), n = mb ? beaten(mb.t).length : 0, nx = nextRecord(mb ? mb.t : Infinity);
     $("recSum").innerHTML = !me() ? "Add a runner to start chasing them." : `${esc(me().name)} has beaten <b>${n} of ${RECORDS.length}</b>.${nx ? ` Next to chase: ${nx.name}’s ${nx.time}, for ${recName(nx)}.` : " That is every one!"}`;
@@ -29526,7 +31626,7 @@ ${tame(p.backup.code)}`;
     return [...rows.values()];
   };
   var courseDraw = () => {
-    const id = courseId, rows = courseRows(id).sort((a, b) => courseBy === "fast" ? a.t - b.t || a.at - b.at : b.at - a.at), top = [...rows].sort((a, b) => a.t - b.t || a.at - b.at), nice = top.filter((x) => !x.r.real), who1 = new Set(rows.map((x) => x.r.real ? x.r.id : x.r.fid || x.r.id));
+    const id = courseId, rows = courseRows(id).sort((a, b) => courseBy === "fast" ? a.t - b.t || a.at - b.at : b.at - a.at), top2 = [...rows].sort((a, b) => a.t - b.t || a.at - b.at), nice = top2.filter((x) => !x.r.real), who1 = new Set(rows.map((x) => x.r.real ? x.r.id : x.r.fid || x.r.id));
     $("courseN").innerHTML = [
       [rows.length, rows.length === 1 ? "result" : "results"],
       [who1.size, who1.size === 1 ? "runner" : "runners"],
@@ -29537,13 +31637,13 @@ ${tame(p.backup.code)}`;
     $("courseNew").setAttribute("aria-pressed", courseBy === "new");
     const many = rows.length > 200, best1 = /* @__PURE__ */ new Set();
     const pb = new Set(
-      top.filter((x) => {
+      top2.filter((x) => {
         const k = x.r.real ? x.r.id : x.r.fid || x.r.id;
         return best1.has(k) ? false : best1.add(k);
       })
     );
     $("courseAll").innerHTML = rows.length ? `<table><tr><th>${courseBy === "fast" ? "Place" : "Rank"}</th><th>Runner</th><th>Time</th><th>When</th></tr>${rows.slice(0, 200).map(
-      (x) => `<tr class="${me() && x.r.id === S.active ? "me" : ""}"><td>${top.indexOf(x) + 1}</td><td>${faceBit(x.r)}${nameTap(x.r)}</td><td class="t">${mmss(x.t)}${pb.has(x) ? '<small class="pbTag">Best</small>' : ""}</td><td>${when(x.r, x.at)}</td></tr>`
+      (x) => `<tr class="${me() && x.r.id === S.active ? "me" : ""}"><td>${top2.indexOf(x) + 1}</td><td>${faceBit(x.r)}${nameTap(x.r)}</td><td class="t">${mmss(x.t)}${pb.has(x) ? '<small class="pbTag">Best</small>' : ""}</td><td>${when(x.r, x.at)}</td></tr>`
     ).join(
       ""
     )}</table>${many ? `<p class="small" style="margin-top:8px">Showing the first 200 of ${rows.length} results.</p>` : ""}` : "<p>Nobody has raced here yet.</p>";
@@ -31661,6 +33761,7 @@ ${tame(p.backup.code)}`;
     makeSteam,
     openChallenge,
     makeTube,
+    makeBus,
     makeSwim,
     makeHorse,
     makeUltra,

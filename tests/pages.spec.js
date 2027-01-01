@@ -310,7 +310,7 @@ test('the page for one parkrun shows everybody’s results, in both orders', asy
   await b.click('#courseBack');
   assert.ok(await b.isVisible('#board'));
 });
-const ALL = ['swim', 'steam', 'tube', 'horse', 'oly', 'cross', 'two', 'mile', 'ultra', 'camp', 'beach'];
+const ALL = ['bus', 'swim', 'steam', 'tube', 'horse', 'oly', 'cross', 'two', 'mile', 'ultra', 'camp', 'beach'];
 const NOTHING = Object.fromEntries(ALL.filter(k => k !== 'beach').map(k => [k, 0]));
 /* somebody who has won everything there is to win */
 const BESTS = {
@@ -328,6 +328,7 @@ const BESTS = {
   tubeBest: 747,
   steamBest: 5000,
   swimBest: 3300,
+  busBest: 1100,
 };
 const MASTERS = Object.fromEntries(
   ALL.flatMap(k => [
@@ -351,8 +352,18 @@ const WORSE = {
   tubeBest: 748,
   steamBest: 5001,
   swimBest: 3301,
+  busBest: 1101,
 };
-const LOW = ['two', 'horse', 'tube', 'steam', 'swim', 'oly', 'cross']; /* a smaller number is better at master level */
+const LOW = [
+  'two',
+  'horse',
+  'tube',
+  'steam',
+  'swim',
+  'bus',
+  'oly',
+  'cross',
+]; /* a smaller number is better at master level */
 const WORSE_MASTERS = Object.fromEntries(
   ALL.flatMap(k => [
     [k + '2', 1],
@@ -363,6 +374,7 @@ const WON = [...ALL.filter(k => k !== 'beach'), ...ALL.map(k => k + '2')];
 
 /* how the leaderboards show those, first for the challenge and then for its master level */
 const SCORES = {
+  bus: ['18:20', '0:01:17'],
   swim: ['55:00', '0:01:17'],
   steam: ['1:23:20', '0:01:17'],
   tube: ['74.7 seconds', '7.7 seconds'],
@@ -450,6 +462,11 @@ test('the right keys work in each challenge, and turning the sound on again play
   await p.runner(24, BESTS);
   await p.evaluate(noTracks); /* this is about which music is chosen. Whether it is heard is in sound.spec.js. */
   const KEYS = [
+    ['bus', 'arrowleft', 'A'],
+    ['bus', ' ', 'B'],
+    ['bus', '3', 'C'],
+    ['bus', 'arrowup', 'U'],
+    ['bus', 'arrowdown', 'N'],
     ['swim', 'arrowup', 'U'],
     ['swim', 's', 'N'],
     ['swim', ' ', 'D'],
@@ -519,7 +536,7 @@ test('the shop has every challenge, with its master level and its outfits', asyn
     assert.doesNotMatch(list, /undefined|NaN/);
     if (blocks) {
       assert.deepEqual((await challengesWith(p, () => '[data-k=master]')).sort(), [...ALL].sort(), 'the master levels');
-      assert.match(list, /11 of 11 first trophies, and 11 of 11 master trophies/);
+      assert.match(list, /12 of 12 first trophies, and 12 of 12 master trophies/);
     }
     for (const k of ALL) {
       await p.click(`#shelves [data-k=chal][data-id=${k}]`);
@@ -530,6 +547,7 @@ test('the shop has every challenge, with its master level and its outfits', asyn
     const prizes = (await p.words('#shelves')).toLowerCase();
     const outfits = await p.evaluate(() =>
       [
+        BUS_PRIZE,
         SWIM_PRIZE,
         STEAM_PRIZE,
         TUBE_PRIZE,
@@ -544,7 +562,7 @@ test('the shop has every challenge, with its master level and its outfits', asyn
         .map(a => a.outfit)
         .concat(Object.values(WR.MASTER_CH).map(m => m.out[0])),
     );
-    assert.equal(outfits.length, 21);
+    assert.equal(outfits.length, 23);
     for (const o of outfits) assert.ok(prizes.includes(o.toLowerCase()), `the ${o} outfit is not under Prizes`);
     assert.deepEqual(p.errors, []);
     await p.done();

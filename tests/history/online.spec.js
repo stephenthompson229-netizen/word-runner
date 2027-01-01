@@ -95,6 +95,7 @@ test('the leaderboards show a player, and hide one who asked to be hidden', asyn
     r = runnerIn(x.save);
   r.name = 'Zebedee';
   r.swimBest = 3300; // newer than the save
+  r.busBest = 1100; // and so is this
   const h = {
     ...copy(r),
     id: 'rhidden1234',
@@ -120,6 +121,7 @@ test('the leaderboards show a player, and hide one who asked to be hidden', asyn
     'tubeBest',
     'steamBest',
     'swimBest',
+    'busBest',
     'ultraBest',
     'twoTop',
     'mileTop',

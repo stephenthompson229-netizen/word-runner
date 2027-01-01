@@ -1,6 +1,6 @@
 /* THE NEW YEAR'S SWIM
    From Seasalter to the Old Neptune, a pub on the beach in Whitstable, before it shuts. Change lanes to get round the nets and the boats, dive under the sails, and use the current. The race is worked out by makeSwim in race.js. Anybody can enter. Until SWIM.from it is only in the practice list on the settings page. */
-import { $, esc, mmss, plural, secsWord } from '../../core/tools.js';
+import { $, dayTime, esc, mmss, plural, secsWord } from '../../core/tools.js';
 import { S, me, save } from '../../core/save.js';
 import { fitness, profileOf } from '../../core/fitness.js';
 import { IS_OPEN } from '../../core/opening.js';
@@ -20,12 +20,7 @@ import { drawSwimParty, drawSwimShut, swimDrink } from './party.js';
 import { makeSwim, swimLong, swimWay } from './race.js';
 import { SEA_ART, drawNote, drawSung, drawSwim, drawSwimMap, swimBadge, swimX } from './sea.js';
 
-/* the time of day, so many race seconds after the start: 2:41 */
-const dayTime = n => {
-  const m = Math.floor(SWIM.start + n / 60 + 1e-6);
-  return `${Math.floor(m / 60) % 12 || 12}:${String(m % 60).padStart(2, '0')}`;
-};
-const shutTime = () => dayTime(SWIM.shut * SWIM.clock);
+const shutTime = () => dayTime(SWIM.start, SWIM.shut * SWIM.clock);
 /* what the landlord brings */
 const drinkWords = r => (swimDrink(look(r)) === 'ale' ? 'a pint of ale' : 'a big glass of ginger beer');
 export const swimTime = r => (r.swimBest ? mmss(r.swimBest) : '');
@@ -50,7 +45,7 @@ export const swimBrief = (g, r) => {
     sees: 'Your runner swimming along a sunny beach with colourful huts, past boats and kite surfers',
     where: 'Seasalter, Kent',
     shout: 'The sun is out, the wind is up, and the Neptune is a long way off.',
-    card: `<h2>Get to the pub before it shuts</h2><p style="margin:6px 0 12px">Swim from Seasalter to the Old Neptune in Whitstable. You start at <b>${dayTime(0)}</b>, and it shuts at <b>${shutTime()}</b>. In time, and the landlord brings you ${drinkWords(r)}. Too late, and all you get is a glass of water on a bench outside. It takes about a minute to play.</p>${chBuilds(r, 'swim', g.practice)}
+    card: `<h2>Get to the pub before it shuts</h2><p style="margin:6px 0 12px">Swim from Seasalter to the Old Neptune in Whitstable. You start at <b>${dayTime(SWIM.start, 0)}</b>, and it shuts at <b>${shutTime()}</b>. In time, and the landlord brings you ${drinkWords(r)}. Too late, and all you get is a glass of water on a bench outside. It takes about a minute to play.</p>${chBuilds(r, 'swim', g.practice)}
     <div class="keyTip"><h3>Look ahead and pick your lane</h3><p>There are <b>four lanes</b> of sea, and there is always a way through. Red arrows on the right show that something fast is coming.</p></div>
     <div class="how"><p><b>1. Swim round nets and boats.</b><span class="byKey"> Keys: <kbd>↑</kbd> and <kbd>↓</kbd>.</span> Press Up to go nearer the beach, and Down to go further out.</p><div class="hoKey swKey">${k('net', 'Oyster net: go round')}${k('boat', 'Sailing boat: go round')}</div>
     <p style="margin-top:10px"><b>2. Dive under anything with a sail, a wing or a kite.</b><span class="byKey"> Key: <kbd>→</kbd> or the space bar.</span> You can go round them too. Diving uses up your breath, and it comes back slowly.</p><div class="hoKey swKey">${k('surf', 'Windsurfer: dive')}${k('kite', 'Kite surfer: changes lane!')}${k('foil', 'Wing foiler: comes from behind!')}</div>
@@ -264,7 +259,7 @@ const runSwim = g => {
     if (!stop) drawSung(c, w, 74, songWords('swim', t), 22);
     const hot = T.shut - e.t < 10 && state === 'run';
     box(c, w - 100, 10, 90, 56, hot && (t / BEAT) % 1 < 0.5 ? '#d3202f' : '#0b2440d8', 12);
-    OLY_TEXT(c, dayTime(e.clock()), w - 55, 42, 34, hot ? '#fff' : '#eaff3d', 80);
+    OLY_TEXT(c, dayTime(SWIM.start, e.clock()), w - 55, 42, 34, hot ? '#fff' : '#eaff3d', 80);
     OLY_TEXT(c, `shuts ${shutTime()}`, w - 55, 59, 16, '#fff', 82);
     if (tm < COUNT_SECS + 0.9) drawCount(c, w, tm);
     const on = state === 'run',
@@ -371,7 +366,7 @@ const swimEnd = (g, still) => {
   endPage(g, {
     won,
     tried: still ? null : { swimBest: time },
-    html: `${won ? `<div class="olyMedal">${swimBadge(true)}</div>` : ''}<h2>${won ? 'You made it to the Neptune!' : short < 200 ? 'So close! The Neptune has just shut' : 'The Neptune has shut'}</h2>${still ? '' : `<p>${won ? `${esc(r.name)} got there in <b>${mmss(time)}</b>, at ${dayTime(time)}, with <b>${plural(spare, 'minute')}</b> to spare.` : `You had <b>${short} metres</b> to go. All you can have is a glass of water on a bench outside.`}</p><table><tr><td>Pearls</td><td class="t">${n.pearl}</td></tr><tr><td>Dives</td><td class="t">${n.dives}</td></tr><tr><td>Times you hit something</td><td class="t">${hits}</td></tr><tr><td>Blown off course</td><td class="t">${n.blown}</td></tr><tr><td>Longest clean swim</td><td class="t">${n.best} in a row</td></tr>${g.moves ? `<tr><td>Moves in time with the music</td><td class="t">${g.notes} of ${g.moves}</td></tr>` : ''}</table>`}
+    html: `${won ? `<div class="olyMedal">${swimBadge(true)}</div>` : ''}<h2>${won ? 'You made it to the Neptune!' : short < 200 ? 'So close! The Neptune has just shut' : 'The Neptune has shut'}</h2>${still ? '' : `<p>${won ? `${esc(r.name)} got there in <b>${mmss(time)}</b>, at ${dayTime(SWIM.start, time)}, with <b>${plural(spare, 'minute')}</b> to spare.` : `You had <b>${short} metres</b> to go. All you can have is a glass of water on a bench outside.`}</p><table><tr><td>Pearls</td><td class="t">${n.pearl}</td></tr><tr><td>Dives</td><td class="t">${n.dives}</td></tr><tr><td>Times you hit something</td><td class="t">${hits}</td></tr><tr><td>Blown off course</td><td class="t">${n.blown}</td></tr><tr><td>Longest clean swim</td><td class="t">${n.best} in a row</td></tr>${g.moves ? `<tr><td>Moves in time with the music</td><td class="t">${g.notes} of ${g.moves}</td></tr>` : ''}</table>`}
     ${g.practice ? `<p><b>That was practice, so nothing has changed.</b>${IS_OPEN.swim ? (r.train.swim ? '' : ' The real one is in the shop.') : ` The real swim opens soon: ${opensWhen(T).toLowerCase()}.`}</p>` : won1 ? `<div class="big pb">You won Neptune’s pearl!</div>${chTable(p, r)}<p>You are ${secsWord(p.T - fitness(r))} faster in every race from now on. You also won the <b>stripy seaside outfit</b>, with a swimming cap and goggles. It is under Prizes in the shop.</p>` : won && !still ? `<p>${old && time < old ? `A new best time! It was ${mmss(old)}.` : `Your best time is ${swimTime(r)}.`}</p>` : ''}${won ? '' : `<p><b>What to try next time:</b> ${tip}.</p>`}
     `,
     shout: won

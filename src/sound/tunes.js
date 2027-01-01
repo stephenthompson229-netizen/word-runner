@@ -1,7 +1,8 @@
 /* THE PARKRUN SONGS: an original happy tune for each parkrun, 8 bars long and then round again. The code that plays them is in bands.js.
    Each bar has 16 letters. In a tune, 1 to 7 are the notes of the scale, a to g are the same notes higher up, x y z are 5 6 7 lower down, - holds the note and . is a rest.
    steps: running steps a minute, which is always inside the perfect rhythm for a race, so tapping in time with the music helps. Two letters go by for every step.
-   key: the bottom note of the scale. chords: one for each bar. low: the bass, where 1 is the bottom of the chord, 3 and 5 are higher in it, 6 is one above that and 8 is the top. comp: when the chords are played. x means a hit. swing: how late every second letter is. */
+   key: the bottom note of the scale. chords: one for each bar. low: the bass, where 1 is the bottom of the chord, 3 and 5 are higher in it, 6 is one above that and 8 is the top. comp: when the chords are played. x means a hit. swing: how late every second letter is.
+   bars: how many are recorded for a phone that plays it as one track. late: what is different from bar `from` on. */
 export const MAJOR = [0, 2, 4, 5, 7, 9, 11],
   FOLK = [0, 2, 4, 5, 7, 9, 10];
 export const PARKSONGS = {

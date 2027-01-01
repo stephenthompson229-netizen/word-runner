@@ -11,6 +11,7 @@
    vo2: the track. Real players find it harder than these players did with their usual hands. So they find it harder to keep to the group: lag is the seconds to find a new pace.
    hills: the steam train, how much of the shape of a hill they expect.
    current: the New Year's Swim, how well they use it. ahead is the same as for the horses.
+   bus: Catch the School Bus. look: seconds to choose one thing out of three. know: the chance of remembering each thing on a list of four. brush: seconds for one stroke. watch: the chance of following the right box.
    away: the tube, seconds a thumb is off the Run button for another press. sprint: taps a minute in the tube, where thumbs are busy. */
 window.PLAYERS = (() => {
   const SKILL = {
@@ -22,6 +23,7 @@ window.PLAYERS = (() => {
       vo2: { lag: 1.2, jit: 0.26, lapse: 0.45 },
       horse: { lag: 0.45, jit: 0.14, lapse: 0.16, ahead: 0.8, surge: 0.35 },
       swim: { lag: 0.5, jit: 0.15, lapse: 0.15, ahead: 1.1, current: 0.2 },
+      bus: { lag: 0.5, jit: 0.16, lapse: 0.13, look: 1.6, know: 0.72, brush: 0.33, watch: 0.5 },
       steam: { lag: 0.36, jit: 0.12, lapse: 0.14, hills: 0.2 },
       tube: { lag: 0.55, jit: 0.16, lapse: 0.12, sprint: 300, away: 0.45 },
     },
@@ -33,6 +35,7 @@ window.PLAYERS = (() => {
       vo2: { lag: 0.85, jit: 0.2, lapse: 0.32 },
       horse: { lag: 0.33, jit: 0.09, lapse: 0.08, ahead: 1.1, surge: 0.6 },
       swim: { lag: 0.37, jit: 0.1, lapse: 0.08, ahead: 1.6, current: 0.5 },
+      bus: { lag: 0.37, jit: 0.11, lapse: 0.07, look: 1.2, know: 0.84, brush: 0.27, watch: 0.7 },
       steam: { lag: 0.29, jit: 0.08, lapse: 0.07, hills: 0.45 },
       tube: { lag: 0.42, jit: 0.1, lapse: 0.06, sprint: 350, away: 0.35 },
     },
@@ -44,6 +47,7 @@ window.PLAYERS = (() => {
       vo2: { lag: 0.45, jit: 0.12, lapse: 0.15 },
       horse: { lag: 0.282, jit: 0.072, lapse: 0.056, ahead: 1.34, surge: 0.75 },
       swim: { lag: 0.316, jit: 0.079, lapse: 0.056, ahead: 1.9, current: 0.68 },
+      bus: { lag: 0.316, jit: 0.085, lapse: 0.05, look: 1, know: 0.91, brush: 0.24, watch: 0.82 },
       steam: { lag: 0.254, jit: 0.065, lapse: 0.049, hills: 0.6 },
       tube: { lag: 0.36, jit: 0.082, lapse: 0.039, sprint: 374, away: 0.296 },
     },
@@ -55,6 +59,7 @@ window.PLAYERS = (() => {
       vo2: { lag: 0.1, jit: 0.025, lapse: 0.01 },
       horse: { lag: 0.2, jit: 0.035, lapse: 0.012, ahead: 2, surge: 1 },
       swim: { lag: 0.2, jit: 0.04, lapse: 0.012, ahead: 2.6, current: 1 },
+      bus: { lag: 0.2, jit: 0.045, lapse: 0.012, look: 0.7, know: 0.985, brush: 0.19, watch: 0.97 },
       steam: { lag: 0.18, jit: 0.03, lapse: 0.01, hills: 0.9 },
       tube: { lag: 0.25, jit: 0.045, lapse: 0.008, sprint: 460, away: 0.18 },
     },
@@ -393,6 +398,74 @@ window.PLAYERS = (() => {
         }
       };
     },
+    /* does each job in turn, and forgets some of the list. Outside, it tries to jump or duck in the middle of the time when that works. */
+    bus: (e, { bus: q }) => {
+      const knows = new Set(e.today.filter(() => rnd() < q.know ** (e.today.length / 4)));
+      let job = -1;
+      let at = 0; // when to press next
+      let foot = 0;
+      let plan = null;
+      const late = (secs, t) => t + Math.max(0.05, secs + nz() * q.jit * 2);
+      const free = () => [0, 1, 2].filter(i => !e.no.includes(i));
+      const any = l => l[Math.floor(rnd() * l.length)];
+      const choice = j => {
+        if (j.kind === 'feet') return rnd() < q.lapse * 2 && !e.no.length ? 2 - j.right : j.right;
+        if (j.kind === 'box') return rnd() < q.watch ? j.right : any(free());
+        if (j.what === 'bag' && !knows.has(j.of[j.right])) return any(free());
+        return rnd() < q.lapse ? any(free()) : j.right;
+      };
+      const out = t => {
+        const o = e.way.find(x => !x.by && x.x > e.me.d);
+        if (!o) return;
+        if (!plan || plan.o !== o) plan = { o, err: nz() * q.jit * 1.6, miss: rnd() < q.lapse, seen: 0 };
+        if (plan.miss) return;
+        const v = Math.max(0.5, e.me.v) * BUS.run.speed;
+        if (o.kind === 'road') {
+          if (!plan.seen && o.x - e.me.d < BUS.look.far) plan.seen = late(q.lag + 0.1, t);
+          if (plan.seen && t >= plan.seen) e.press(1);
+          return;
+        }
+        const body = BUS.run.body;
+        const last = o.x - body;
+        const first = o.x + o.len + body - BUS.run.air * v;
+        if (e.me.d >= (first + last) / 2 + plan.err * v) {
+          e.press(['branch', 'ladder'].includes(o.kind) ? 2 : 0);
+          plan.miss = !!(e.me.air || e.me.low);
+        }
+      };
+      return t => {
+        const j = e.job();
+        if (j.kind === 'run') return out(t);
+        if (e.lock > 0) {
+          at = 0;
+          return;
+        }
+        if (!at || job !== e.n) {
+          const fresh = job !== e.n;
+          job = e.n;
+          at = late(
+            j.kind === 'teeth'
+              ? fresh
+                ? 0.5
+                : q.brush
+              : j.kind === 'list'
+                ? 0.9 * j.of.length * q.look
+                : q.look *
+                  (j.kind === 'box' ? 0.5 : j.kind === 'feet' ? 0.8 : j.what === 'bag' ? 1.15 : e.no.length ? 0.6 : 1),
+            t,
+          );
+          return;
+        }
+        if (t < at) return;
+        at = 0;
+        if (j.kind === 'teeth') {
+          e.press(foot);
+          foot = 2 - foot;
+          at = t + Math.max(0.05, q.brush + nz() * q.jit * 0.6);
+        } else if (j.kind === 'list') e.press(1);
+        else if (j.kind !== 'door') e.press(choice(j));
+      };
+    },
     /* holds on the way down, lets go on the way up, and trusts the landing ring */
     steam: (e, { steam: q }) => {
       const plan = [];
@@ -551,6 +624,7 @@ window.PLAYERS = (() => {
     cross: { make: () => WR.makeCross(), most: 200, result: e => [e.place() <= (CROSS.first ? 1 : 3), e.place()] },
     horse: { make: () => WR.makeHorse(), most: 200, result: e => [e.place() === 1, e.me.done || 200] },
     steam: { make: () => WR.makeSteam(), most: 200, result: e => [e.t < STEAM.home, e.t] },
+    bus: { make: () => WR.makeBus(), most: 120, result: e => [e.end === 'done', e.t] },
     swim: { make: () => WR.makeSwim(), most: 90, result: e => [e.end === 'done', e.t] },
     tube: { make: () => WR.makeTube(), most: 90, result: e => [e.end === 'done', e.leap || 99] },
     beach: {
@@ -711,6 +785,7 @@ window.PLAYERS = (() => {
       tap: f => click(f === 'L' ? 'olEase' : 'olPush'),
     },
     horse: { move: pushOrEase('hoDown', 'hoUp'), go: () => click('hoGo') },
+    bus: { press: i => click(['buA', 'buB', 'buC'][i]) },
     swim: { move: pushOrEase('swDown', 'swUp'), dive: () => click('swDive') },
     tube: {
       tap: () => {

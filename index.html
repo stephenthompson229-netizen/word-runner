@@ -11,7 +11,7 @@
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><link rel="manifest" href="manifest.json">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Barlow+Condensed:wght@600;800&display=swap">
-<link rel="stylesheet" href="style.css?v=70">
+<link rel="stylesheet" href="style.css?v=71">
 </head>
 <body>
 <header><b>Word Runner</b>
@@ -90,6 +90,9 @@
   <div id="swPad" class="tapper" tabindex="-1" role="group" aria-label="New Year’s Swim controls: up a lane, down a lane and dive" hidden><div class="gauge"><div class="beat"><span id="swWord" class="tapWord"></span><span id="swRate" class="tapRate"></span></div></div>
     <button id="swUp" class="foot"><svg viewBox="0 0 40 24" aria-hidden="true"><path d="M20 2 38 22H2z"/></svg><b>Up</b><span class="keys byKey"><kbd>↑</kbd></span></button><button id="swDown" class="foot"><b>Down</b><svg viewBox="0 0 40 24" aria-hidden="true"><path d="M20 22 38 2H2z"/></svg><span class="keys byKey"><kbd>↓</kbd></span></button><button id="swDive" class="foot"><b>Dive</b><span class="keys byKey"><kbd>→</kbd> or space</span></button>
     <div class="bars"><div><span>Breath <b id="swBreathN"></b></span><div class="meter"><i id="swBreath"></i></div></div><div><span id="swDistN"></span><div class="meter"><i id="swDist"></i></div></div></div></div>
+  <div id="buPad" class="tapper" tabindex="-1" role="group" aria-label="School bus controls: three buttons that change with each job" hidden><div class="gauge"><div class="beat"><span id="buWord" class="tapWord"></span><span id="buRate" class="tapRate"></span></div></div>
+    <button id="buA" class="foot"><b></b><span class="keys byKey"><kbd></kbd></span></button><button id="buB" class="foot"><b></b><span class="keys byKey"><kbd></kbd></span></button><button id="buC" class="foot"><b></b><span class="keys byKey"><kbd></kbd></span></button>
+    <div class="bars"><div><div class="meter"><i id="buTime"></i></div></div></div></div>
   <div id="olPad" class="tapper" tabindex="-1" role="group" aria-label="Race controls: ease off, push, move in, move out and kick" hidden><div class="gauge"><div class="zones thr" aria-hidden="true"><b id="olNeedle"></b></div><div class="beat"><span id="olWord" class="tapWord"></span><span id="olRate" class="tapRate"></span></div></div>
     <button class="go foot" id="olEase"><b>Ease off</b><span class="byKey keys"><kbd>←</kbd></span></button><button class="go foot" id="olPush"><b>Push</b><span class="byKey keys"><kbd>→</kbd></span></button><button class="go foot" id="olIn"><b>Move in</b><span class="byKey keys"><kbd>↑</kbd></span></button><button class="go foot" id="olKick"><b>Kick</b><span class="byKey keys"><kbd>K</kbd></span></button><button class="go foot" id="olOut"><b>Move out</b><span class="byKey keys"><kbd>↓</kbd></span></button>
     <div class="bars"><div><span id="olDistN"></span><span class="meter"><i id="olDist"></i></span></div><div><span>Energy <b id="olLegsN"></b></span><span class="meter"><i id="olLegs"></i></span></div></div></div>
@@ -181,14 +184,14 @@
 </main>
 <div id="finale" role="dialog" aria-label="Lifetime achievement award" hidden><canvas id="finCv"></canvas><div class="foot"><p id="finT"></p><div id="finTry" hidden></div><button id="finWear" hidden>Wear it now</button> <button class="go" id="finX">Take a bow</button></div><div id="finFace" hidden></div></div>
 <div id="wearAsk" role="dialog" aria-modal="true" aria-labelledby="wearHead" aria-describedby="wearQ" hidden><div id="wearBox" tabindex="-1"><canvas id="wearPic" aria-hidden="true"></canvas><h2 id="wearHead"></h2><ul id="wearList"></ul><p id="wearQ"><b>Do you want to wear it now?</b></p><div class="row"><button class="go" id="wearYes">Wear it now</button><button id="wearNo">Not now</button></div><p class="small" id="wearMore"></p></div></div>
-<script src="config.js?v=70"></script>
-<script src="questions.js?v=70"></script>
-<script src="carol.js?v=70"></script>
-<script src="maths.js?v=70"></script>
-<script src="maths6.js?v=70"></script>
-<script src="general.js?v=70"></script><script src="science.js?v=70"></script><script src="spanish.js?v=70"></script><script src="geology.js?v=70"></script><script src="french.js?v=70"></script>
-<script src="settings.js?v=70"></script>
-<script src="challenges.js?v=70"></script>
-<script src="game.js?v=70"></script>
+<script src="config.js?v=71"></script>
+<script src="questions.js?v=71"></script>
+<script src="carol.js?v=71"></script>
+<script src="maths.js?v=71"></script>
+<script src="maths6.js?v=71"></script>
+<script src="general.js?v=71"></script><script src="science.js?v=71"></script><script src="spanish.js?v=71"></script><script src="geology.js?v=71"></script><script src="french.js?v=71"></script>
+<script src="settings.js?v=71"></script>
+<script src="challenges.js?v=71"></script>
+<script src="game.js?v=71"></script>
 </body>
 </html>

@@ -152,6 +152,22 @@ export const MASTER_CH = {
       ['Brass goggles', 'round', '#ffcf4a'],
     ],
   },
+  bus: {
+    title: 'Catch the School Bus: little brother',
+    gate: 4,
+    goal: 'Catch the bus with a longer list, and a little brother who hides your shoe',
+    word: clockWord,
+    trophy: 'Head of the school trophy',
+    out: [
+      'Head of the school',
+      'school',
+      '#6a1f2e',
+      '#ffcf4a',
+      '#1f3a6e',
+      ['Head’s cap', 'school', '#6a1f2e'],
+      ['Gold round glasses', 'round', '#ffcf4a'],
+    ],
+  },
   swim: {
     title: 'New Year’s Swim: early closing',
     gate: 4,

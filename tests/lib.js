@@ -283,6 +283,7 @@ const start = async ({ safari = false } = {}) => {
             horse: 1,
             tube: 1,
             steam: 1,
+            bus: 1,
             swim: 1,
             mile: 1,
             oly: 1,

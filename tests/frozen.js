@@ -9,6 +9,7 @@ const read = p =>
     const ids = l => l.map(x => x.id),
       kit = {};
     for (const a of [
+      BUS_PRIZE,
       SWIM_PRIZE,
       STEAM_PRIZE,
       TUBE_PRIZE,
@@ -24,6 +25,7 @@ const read = p =>
     ])
       kit[a.n] = [a.vest.id, ...Object.values(a.kit || {}).map(x => x.id)].join();
     const clock = {
+        bus: () => BUS.clock,
         swim: () => SWIM.clock,
         steam: () => STEAM.clock / STEAM.home,
         tube: () => TUBE.clock / TUBE.train[2],

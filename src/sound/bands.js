@@ -486,7 +486,8 @@ export const songBar = (id, plain) =>
   PARKSONGS[id].anthem && !plain
     ? anthemBar(id)
     : (out, n, t) => {
-        const q = PARKSONGS[id],
+        const song = PARKSONGS[id],
+          q = song.late && n >= song.late.from ? { ...song, ...song.late } : song, // some get more exciting near the end
           b = n % 8,
           again = n > 7,
           H = 30 / q.steps,

@@ -23,9 +23,10 @@ const OLD = JSON.parse(fs.readFileSync(path.join(__dirname, '../saves.json'))).f
   ),
   FULL = OLD.at(-1);
 /* the best tries at the challenges, written out here on purpose, so that a slip in challenges.js is noticed. A few of the most and least that they can be are here too. */
-const LOW = 'twoTop olyTop olyBest crossTop crossBest ultraBest horseTop horseBest tubeBest steamBest swimBest'.split(
-    ' ',
-  ),
+const LOW =
+    'twoTop olyTop olyBest crossTop crossBest ultraBest horseTop horseBest tubeBest steamBest swimBest busBest'.split(
+      ' ',
+    ),
   HIGH = 'campTop mileTop beach beachTop beachRuns horseTries tens nines prime'.split(' '),
   LIMITS = {
     olyTop: [1, 10],
@@ -79,6 +80,7 @@ test('what cannot be true is refused', async () => {
     ['shoe', '<b>'],
     ['steamBest', -1],
     ['swimBest', -1],
+    ['busBest', -1],
     ['streak', { n: 5, best: 4, last: 1 }],
     ['beach', 2],
   ])
@@ -163,7 +165,7 @@ test('two copies keep the better score, whichever is kept', async () => {
 test('two copies keep every trophy, and what was owed for it is gone', async () => {
   assert.deepEqual(Object.keys(MASTER_CH).sort(), Object.keys(CHALLENGE).sort(), 'they all have a master level');
   const T = Object.keys(MASTER_CH).flatMap(k => (CHALLENGE[k].prize ? [k, k + '2'] : [k + '2']));
-  assert.equal(T.length, 21);
+  assert.equal(T.length, 23);
   for (const k of T) {
     const owed = 'owed' + k[0].toUpperCase() + k.slice(1),
       none = { ...FULL, train: { ...FULL.train, [k]: 0 }, owed2: { [k.slice(0, -1)]: 1, other: 1 }, [owed]: 1 },

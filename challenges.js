@@ -289,15 +289,44 @@ const CHALLENGE = {
       outfit: 'the New Year’s Swim',
     },
   },
+  bus: {
+    T: BUS,
+    rating: [3, 5],
+    prize: BUS_PRIZE,
+    name: 'Catch the School Bus',
+    short: 'School bus',
+    the: false,
+    about:
+      'Brush your teeth, get dressed, pack your bag and run for the bus before it goes. The score is the quickest morning.',
+    invite: 'Get up, get ready, remember everything, and catch the school bus!',
+    how: 'Catch the School Bus',
+    when: 'Catch the bus and you get',
+    wins: () => ['A golden bus pass', 'A school uniform with a cap and tie', 'A party on the back seat'],
+    practise: 'Catch the School Bus',
+    preview: 'Party on the bus',
+    watch: 'the party on the bus',
+    next: 'Catch the School Bus',
+    master: 'low',
+    scores: { busBest: ['low', 0, 1e6] },
+    tune: 'bus',
+    looks: ['bus'],
+    pad: 'buPad',
+    keys: { arrowleft: 'A', 1: 'A', arrowright: 'C', 3: 'C', ' ': 'B', 2: 'B', arrowup: 'U', arrowdown: 'N' },
+    launch: {
+      soon: 'It is ten past eight, and the bus goes at half past! Brush your teeth, get dressed, remember what goes in your bag, and run for it.',
+      outfit: 'Catch the School Bus',
+    },
+  },
 };
 /* where each one goes in the lists that players know. A new challenge that is not in a list goes at the top of it, so none can be forgotten.
    shop: the shop and the owner's page. medals: the medal tables. board: the leaderboard, with the hardest first. coach: what to do next when all the training is done. practice: the Settings page, where vo2, long and lt are the training sessions. */
 const ORDER = {
-  shop: ['swim', 'steam', 'tube', 'horse', 'beach', 'ultra', 'cross', 'camp', 'two', 'mile', 'oly'],
-  medals: ['ultra', 'steam', 'swim', 'tube', 'horse', 'cross', 'camp', 'two', 'mile', 'oly', 'beach'],
-  board: ['steam', 'tube', 'horse', 'swim', 'oly', 'cross', 'two', 'mile', 'ultra', 'camp', 'beach'],
-  coach: ['camp', 'two', 'cross', 'ultra', 'swim', 'steam', 'tube', 'horse', 'mile', 'oly', 'beach'],
+  shop: ['bus', 'swim', 'steam', 'tube', 'horse', 'beach', 'ultra', 'cross', 'camp', 'two', 'mile', 'oly'],
+  medals: ['bus', 'ultra', 'steam', 'swim', 'tube', 'horse', 'cross', 'camp', 'two', 'mile', 'oly', 'beach'],
+  board: ['bus', 'steam', 'tube', 'horse', 'swim', 'oly', 'cross', 'two', 'mile', 'ultra', 'camp', 'beach'],
+  coach: ['bus', 'camp', 'two', 'cross', 'ultra', 'swim', 'steam', 'tube', 'horse', 'mile', 'oly', 'beach'],
   practice: [
+    'bus',
     'beach',
     'swim',
     'steam',
