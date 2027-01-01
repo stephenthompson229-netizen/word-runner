@@ -20269,7 +20269,7 @@
   // src/challenges/tries.js
   var triesWord = (n) => `${n} ${n === 1 ? "try" : "tries"}`;
   var forTries = (cost) => `${cost} points for ${triesWord(TRIES.n)}`;
-  var triesShort = (r, key) => triesLeft(r, key) ? `${triesWord(triesLeft(r, key))} left` : `${TRIES.cost} points for ${TRIES.n} more tries`;
+  var triesShort = (r, key) => triesLeft(r, key) ? `${triesWord(triesLeft(r, key))} left` : forTries(TRIES.cost);
   var triesLine = (r, key) => {
     const n = triesLeft(r, key), need = TRIES.cost - r.pts;
     return n ? `You have ${triesWord(n)} left` : need > 0 ? `You have no tries left. You need ${plural(need, "more point")} to buy ${TRIES.n} more` : `You have no tries left. ${TRIES.n} more cost ${TRIES.cost} points`;
@@ -27205,7 +27205,7 @@
   };
   var row2 = (r, k) => {
     const { T, name, wins } = CHALLENGE[k], c = chalOf(k), did = c.did(r), open = c.open(r), price = PLAY[k].paid(r) ? triesShort(r, k) : `${T.cost} points${T.cost < T.full ? ` <s>${T.full}</s>` : ""}`;
-    return `<button class="chRow ${open ? "" : "locked"}" data-k="chal" data-id="${k}"><span class="chThumb">${PLAY[k].scene()}${open ? "" : LOCK}${did ? `<span class="chWon">${c.pic(r)}${r.train[k + "2"] ? masterBadge(k, true) : ""}</span>` : ""}</span><span class="chWords"><b>${name}</b>${did ? COMPLETE : ""}<small class="good">${secsWord(chGain(r, k))} faster over 5k</small><small>${wins(r)[0]}</small><span class="chCost"><b>${open ? "" : "Locked. "}${price}</b>${offOf(r, k) ? `<b class="sale">${offOf(r, k)}% off</b>` : ""}</span>${masterLine(r, k)}</span></button>`;
+    return `<button class="chRow ${open ? "" : "locked"}" data-k="chal" data-id="${k}"><span class="chThumb">${PLAY[k].scene()}${open ? "" : LOCK}${did ? `<span class="chWon">${c.pic(r)}${r.train[k + "2"] ? masterBadge(k, true) : ""}</span>` : ""}</span><span class="chWords"><b>${name}</b>${did ? COMPLETE : ""}<small class="good">${secsWord(chGain(r, k))} faster over 5k</small>${did ? "" : `<small>${wins(r)[0]}</small>`}<span class="chCost"><b>${open ? "" : "Locked. "}${price}</b>${offOf(r, k) ? `<b class="sale">${offOf(r, k)}% off</b>` : ""}</span>${masterLine(r, k)}</span></button>`;
   };
   var chalList = (r, keys) => {
     const one = keys.filter((k) => masterFirst(r, k)).length, two = keys.filter((k) => r.train[k + "2"]).length;

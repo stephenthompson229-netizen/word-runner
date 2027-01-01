@@ -11,7 +11,7 @@ const triesWord = n => `${n} ${n === 1 ? 'try' : 'tries'}`;
 export const forTries = cost => `${cost} points for ${triesWord(TRIES.n)}`;
 /* short, for a list */
 export const triesShort = (r, key) =>
-  triesLeft(r, key) ? `${triesWord(triesLeft(r, key))} left` : `${TRIES.cost} points for ${TRIES.n} more tries`;
+  triesLeft(r, key) ? `${triesWord(triesLeft(r, key))} left` : forTries(TRIES.cost);
 /* in full, for somebody who has already paid to enter */
 export const triesLine = (r, key) => {
   const n = triesLeft(r, key),

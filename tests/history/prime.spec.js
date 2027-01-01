@@ -66,11 +66,12 @@ test('a wrong answer gives a hint and no points, and the right one wins the badg
 });
 
 test('the prime question cannot be answered after midnight on a page that was left open', async ({ game }) => {
-  const p = await game.open({ at: '2027-01-01T23:59:57Z' });
+  const p = await game.open({ at: '2027-01-01T23:55:00Z' });
   await p.runner(5, { pts: 100 });
   await p.evaluate(() => WR.go('home'));
   assert.ok(await p.isVisible('#prime'));
-  await p.waitForFunction(() => Date.now() > Date.parse(PRIME.till));
+  await p.evaluate(() => (window.ahead += 6 * 60000));
+  assert.ok(await p.evaluate(() => Date.now() > Date.parse(PRIME.till)));
   await pick(p, 2);
   assert.ok(await p.isHidden('#prime'));
   const r = await mine(p);

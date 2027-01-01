@@ -35,7 +35,7 @@ test('five tries, then 50 points for five more, and the questions for somebody w
   assert.match(await p.words('#trLeft'), /no tries left\. 5 more cost 50 points/);
   /* the same in the shop, and before the start */
   await challenges(p);
-  assert.match(await rowOf(p, 'beach'), /50 points for 5 more tries/);
+  assert.match(await rowOf(p, 'beach'), /50 points for 5 tries/);
   await p.click('#shelves [data-k=chal][data-id=beach]');
   await p.click('#shelves .chStart');
   assert.equal(await p.innerText('#trGo'), 'On to the sand for 50 points');
