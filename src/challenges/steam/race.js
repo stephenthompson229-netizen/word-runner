@@ -120,6 +120,8 @@ export const makeSteam = (dice = Math.random, wins = 0, lost = 0) => {
       hurry: 0,
       passed: 0,
       front: false,
+      chase: 0,
+      chasing: false,
       pull: false,
       smoke: 0,
       wait: 0,
@@ -204,8 +206,13 @@ export const makeSteam = (dice = Math.random, wins = 0, lost = 0) => {
   /* the race between the two of them: who is in front, the pull beside the carriages, and the smoke behind the engine */
   const beside = dt => {
     e.hurry = Math.max(0, e.hurry - dt);
-    e.tt += dt * (1 + (e.hurry ? T.driver[1] : 0));
-    const gap = e.train() - e.d / T.mile;
+    const gap = e.train() - e.d / T.mile,
+      share = (far, [from, by, most]) => Math.max(0, Math.min(most, (far - from) * by)),
+      { from, by, most, ease } = T.chase;
+    e.chase = e.t > 4 ? share(-gap, [from, by, most]) - share(gap, ease) : 0;
+    if (e.chase > 0.3 && !e.chasing) e.news.push('chase');
+    if (e.chase > 0.3 || e.chase <= 0) e.chasing = e.chase > 0;
+    e.tt += dt * (1 + e.chase + (e.hurry ? T.driver[1] : 0));
     if (!e.front && gap < 0 && e.t > 4) {
       e.front = true;
       if (e.passed++ < T.driver[2]) e.hurry = T.driver[0];

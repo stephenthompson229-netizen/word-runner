@@ -1042,6 +1042,39 @@ test('in the steam train race, the driver answers back, the carriages pull, and 
   assert.ok(stood[2] > leapt[2] + 1, 'a runner who does not leap has to wait');
 });
 
+test('in the steam train race, the train is never far away, and a faster runner still does better', async ({
+  game,
+}) => {
+  const p = await game.open();
+  const got = await p.evaluate(() => {
+    /* a runner who goes at the same speed all the way, and how much of the race is close to the train, or a long way in front */
+    const race = speed => {
+      const e = WR.makeSteam(() => 0.5);
+      let near = 0;
+      let far = 0;
+      let all = 0;
+      let calls = 0;
+      while (e.d < STEAM.miles * STEAM.mile - 800 && e.tt < e.home) {
+        Object.assign(e, { s: speed, air: false, wait: 0, walls: [] });
+        e.y = e.ground(e.d);
+        e.step(1 / 60);
+        const lead = e.d / STEAM.mile - e.train();
+        calls += e.news.splice(0).filter(n => n === 'chase').length;
+        if (e.t < 4) continue;
+        all++;
+        if (Math.abs(lead) < 0.5) near++;
+        if (lead > 0.8) far++;
+      }
+      return { near: near / all, far: far / all, calls, left: e.home - e.tt };
+    };
+    return [380, 440, 500].map(race);
+  });
+  const words = JSON.stringify(got);
+  for (const r of got) assert.ok(r.near > 0.6 && r.far < 0.1, words);
+  assert.ok(got[2].calls > 0, 'the driver says so');
+  assert.ok(got[2].left > got[0].left, `being faster is still better: ${words}`);
+});
+
 test('in the steam train race, bogs and sheep can be leapt, the wind helps or hinders, and tapping wins the sprint', async ({
   game,
 }) => {

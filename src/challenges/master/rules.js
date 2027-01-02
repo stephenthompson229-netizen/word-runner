@@ -48,7 +48,7 @@ export const MASTER_RULES = {
     { horses: HORSE.horses.map(([n, a, b, pace, vet, c]) => [n, a, b, pace + 0.015, vet - 0.3, c]) },
   ],
   tube: [() => TUBE, { train: [4.2, 27.2, 33.82] }],
-  steam: [() => STEAM, { home: 65.1, clock: 5303 }],
+  steam: [() => STEAM, { home: 64.29, clock: 5237, chase: { ease: [0.45, 0.4, 0.15] } }],
   bus: [() => BUS, { list: { n: 5 }, hide: { swaps: 4 }, run: { speed: 209 }, hold: { secs: 0.7 }, bro: { on: 1 } }],
   swim: [() => SWIM, { shut: 66 }],
   oly: [() => OLY, { first: true, rivals: { power: [0.035, 0.1] } }],

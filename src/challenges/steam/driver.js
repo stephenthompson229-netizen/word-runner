@@ -2,9 +2,10 @@
 import { box, disc, limb } from '../../drawing/art.js';
 import { OLY_TEXT } from '../olympic/race.js';
 
-/* what the driver shouts: when the runner goes past, when the train goes past the runner, and when the runner has to stop at the gates */
+/* what the driver shouts: when the runner goes past, when the runner is getting away, when the train goes past the runner, and when the runner has to stop at the gates */
 const SHOUTS = {
   pass: ['Oi! More coal!', 'Not on my railway!', 'Shovel faster, Gwyn!', 'Who was THAT?', 'Hold my tea!'],
+  chase: ['I’m coming to get you!', 'You can’t hide!', 'Full speed ahead!', 'Here I come!'],
   behind: ['Toodle-pip!', 'Mind the smoke!', 'See you in Tywyn!', 'Two legs, no wheels!', 'Tickets, please!'],
   /* the passengers, when the runner is beside the carriages */
   people: [

@@ -16393,6 +16393,7 @@
   // src/challenges/steam/driver.js
   var SHOUTS = {
     pass: ["Oi! More coal!", "Not on my railway!", "Shovel faster, Gwyn!", "Who was THAT?", "Hold my tea!"],
+    chase: ["I’m coming to get you!", "You can’t hide!", "Full speed ahead!", "Here I come!"],
     behind: ["Toodle-pip!", "Mind the smoke!", "See you in Tywyn!", "Two legs, no wheels!", "Tickets, please!"],
     /* the passengers, when the runner is beside the carriages */
     people: [
@@ -16599,6 +16600,8 @@
       hurry: 0,
       passed: 0,
       front: false,
+      chase: 0,
+      chasing: false,
       pull: false,
       smoke: 0,
       wait: 0,
@@ -16665,8 +16668,11 @@
     e.next = () => e.walls.find((w) => !w.done && w.d > e.d && (!w.gate || e.shut(w)));
     const beside = (dt) => {
       e.hurry = Math.max(0, e.hurry - dt);
-      e.tt += dt * (1 + (e.hurry ? T.driver[1] : 0));
-      const gap = e.train() - e.d / T.mile;
+      const gap = e.train() - e.d / T.mile, share = (far, [from2, by2, most2]) => Math.max(0, Math.min(most2, (far - from2) * by2)), { from, by, most, ease } = T.chase;
+      e.chase = e.t > 4 ? share(-gap, [from, by, most]) - share(gap, ease) : 0;
+      if (e.chase > 0.3 && !e.chasing) e.news.push("chase");
+      if (e.chase > 0.3 || e.chase <= 0) e.chasing = e.chase > 0;
+      e.tt += dt * (1 + e.chase + (e.hurry ? T.driver[1] : 0));
       if (!e.front && gap < 0 && e.t > 4) {
         e.front = true;
         if (e.passed++ < T.driver[2]) e.hurry = T.driver[0];
@@ -22721,7 +22727,7 @@
       { horses: HORSE.horses.map(([n, a, b, pace2, vet, c]) => [n, a, b, pace2 + 0.015, vet - 0.3, c]) }
     ],
     tube: [() => TUBE, { train: [4.2, 27.2, 33.82] }],
-    steam: [() => STEAM, { home: 65.1, clock: 5303 }],
+    steam: [() => STEAM, { home: 64.29, clock: 5237, chase: { ease: [0.45, 0.4, 0.15] } }],
     bus: [() => BUS, { list: { n: 5 }, hide: { swaps: 4 }, run: { speed: 209 }, hold: { secs: 0.7 }, bro: { on: 1 } }],
     swim: [() => SWIM, { shut: 66 }],
     oly: [() => OLY, { first: true, rivals: { power: [0.035, 0.1] } }],
@@ -25100,7 +25106,7 @@
     <p style="margin-top:10px"><b>2. Land on a downhill slope.</b> In the air, wait until a bright slope is coming up under you, and then hold to drop onto it. A <b>smooth landing</b> makes you faster, and every one in a row is worth more. Land on an uphill slope and you go <b>thud</b>, and lose some speed.</p><p style="margin-top:10px"><b>Watch the ring.</b> It shows where you are going to land. <b>Green</b> is a good downhill landing. <b>Gold</b> is a smooth one. If it is <b>orange</b>, hold to land sooner, or let go to fly further.</p>
     <p style="margin-top:10px"><b>3. Build up steam.</b> Smooth landings and brass whistles fill your boiler. When it is full you get <b>FULL STEAM</b>: a big push, and a few seconds when nothing slows you down. A thud lets steam out.</p>
     <p style="margin-top:10px"><b>4. Leap what is in the way:</b> walls, sheep, bogs and gates. <b>Hold</b> as you run up to one, and <b>let go just before it</b>. Run into it, and it slows you down.</p>
-    <p style="margin-top:10px"><b>5. Race the train.</b> Run beside the <b>carriages</b> and the air pulls you along. The <b>smoke</b> behind the engine hides the ring. Go past, and the driver speeds up! At a <b>shut gate</b> you leap, or wait. The train stops for water at Dolgoch, both ways, and for longer at Abergynolwyn. On the way home <b>everything runs the other way</b>, so be ready!</p><p style="margin-top:10px"><b>6. High or low?</b> <b>Golden whistles</b> hang high up, and fill a third of the boiler. Fly high with the wind behind you, and stay low when it is in your face. Then <b>tap as fast as you can</b> along the platform!</p></div>
+    <p style="margin-top:10px"><b>5. Race the train.</b> Run beside the <b>carriages</b> and the air pulls you along. The <b>smoke</b> behind the engine hides the ring. Go past, and the driver chases you! At a <b>shut gate</b> you leap, or wait. The train stops for water at Dolgoch, both ways, and at Abergynolwyn. On the way home <b>everything runs the other way</b>, so be ready!</p><p style="margin-top:10px"><b>6. High or low?</b> <b>Golden whistles</b> hang high up, and fill a third of the boiler. Fly high with the wind behind you, and stay low when it is in your face. Then <b>tap as fast as you can</b> along the platform!</p></div>
     <h3 style="margin:16px 0 6px">The real race</h3><p>Every August hundreds of runners race a steam train on the Talyllyn Railway in Wales. The first race was in 1984, with about 48 runners. The course is fields, farm tracks and hills beside the line, and the train takes about an hour and three quarters. Only the best runners beat it. The record is just over 1 hour 18 minutes.</p>
     <p class="small" style="margin:12px 0 0">The hills in the game are much bouncier than the real ones. The course is made up, and the race is not connected with the game or with the railway.</p>
     `,
@@ -25247,6 +25253,10 @@
             steamToot();
             driver.shout("pass", tm);
             say(e.hurry ? "You are past the train! The driver speeds up!" : "You are past the train!", 1.6);
+          } else if (n === "chase") {
+            steamToot();
+            driver.shout("chase", tm);
+            if (quiet(0.5)) say("You are getting away, so the driver is chasing you!", 1.6);
           } else if (n === "behind") {
             driver.shout("behind", tm);
             say("The train is going past you! Stay beside it.", 1.6);

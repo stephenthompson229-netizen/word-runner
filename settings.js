@@ -1591,7 +1591,7 @@ const TUBE_PRIZE = {
    drag: how fast speed above the plain running speed fades away. smooth: the most degrees between the runner and the slope for a smooth landing, the speed that the first one adds, how much more each one after it in a row adds, and the most. thud: degrees for a bad landing, and the share of the speed that is left. keep: the least share of the speed that is left after any landing, even on an uphill. help: how much lighter and heavier the game may make a flight, so that it comes down on a downhill slope. Closer to 1 is harder. fade: that help is all there until the first mile, and by the second only this share of it is left.
    wall: how high the walls are, the share of the speed left after climbing one, how far past the top of a hill they stand, how many seconds before one is soon enough to let go for a leap, how fast a leap goes up, and the speed it adds. arc: where the whistles hang.
    steam: what a perfect landing and a whistle add to the boiler, what a thud takes away, how many seconds full steam lasts, the extra speed for a slow runner, and the push that everybody gets. clock: race seconds when the train gets home. train: [mile, seconds it stops there]. home: when the train gets home, in seconds. coal: each win gets the next train home this many seconds sooner, up to this many wins. tea: until the first win, the driver stops for longer. It starts after this many races lost, and each one adds this many seconds, up to the most.
-   driver: when the runner goes past, the driver goes faster for this many seconds, by this share, and does it this many times in a race. slip: the pull beside the carriages: from how far behind the engine, to how far, in miles, and how much speed it adds in a second. smoke: how far behind the engine, and how far in front of it, the smoke hides the landing ring.
+   driver: when the runner goes past, the driver goes faster for this many seconds, by this share, and does it this many times in a race. chase: when the runner is more than `from` miles in front, the driver goes faster, by this share for each mile more, up to the most. ease: the same when the runner is a long way behind, but slower. This keeps the two of them near each other, so that there is always a race. slip: the pull beside the carriages: from how far behind the engine, to how far, in miles, and how much speed it adds in a second. smoke: how far behind the engine, and how far in front of it, the smoke hides the landing ring.
    gates: the level crossings. at: about where they are, in miles. shut: from how far before one the train shuts the gates, and how far past it the train is when they open. wait: the longest that a runner stands there, in seconds.
    bog: the miles between which there are bogs, how long one is, and the share of the speed left after running into it. sheep: the mile after which they wander onto the path, how far they wander, and the share of the speed left. gold: how high over the top of a hill a golden whistle hangs, and what it adds to the boiler.
    rain: the miles between which it rains, and how many degrees harder it makes a smooth landing. wind: two gusts, from mile to mile, one against the runner and one behind, either way round, and how much speed it takes or gives in a second in the air.
@@ -1617,20 +1617,21 @@ const STEAM = {
   wall: [14, 0.72, 72, 0.4, 160, 10],
   arc: [95, 60],
   steam: { land: 0.22, whistle: 0.05, thud: 0.1, secs: 5, plus: 95, kick: 145 },
-  clock: 5428,
+  clock: 5363,
   train: [
-    [3.4, 4],
-    [7, 9],
-    [10.6, 4],
+    [3.4, 2],
+    [7, 4],
+    [10.6, 2],
   ],
-  home: 68.48,
+  home: 67.66,
   coal: { secs: 0.4, most: 5 },
   tea: { from: 2, secs: 0.7, most: 4.9 },
   driver: [1.8, 0.4, 4],
+  chase: { from: 0.1, by: 1.6, most: 0.7, ease: [0.35, 0.5, 0.25] },
   slip: [0.36, 0.1, 45],
   smoke: [0.1, 0.05],
-  bog: [4.6, 13, 84, 0.7],
-  sheep: [3, 30, 0.8],
+  bog: [3, 13, 84, 0.7],
+  sheep: [2, 30, 0.8],
   gold: [150, 0.34],
   rain: [8.3, 10.8, 5],
   wind: {
